@@ -629,7 +629,7 @@ Read these files before editing:
 
 - `AGENTS.md` and `firmware/AGENTS.md`
 - `firmware/hw747-platform/README.md`
-- `firmware/hw747-platform/Kconfig.projbuild`
+- `firmware/hw747-platform/main/Kconfig.projbuild`
 - `firmware/hw747-platform/sdkconfig.defaults`
 - `firmware/hw747-platform/sdkconfig.capture.defaults`
 - `firmware/hw747-platform/main/app_main.c`
