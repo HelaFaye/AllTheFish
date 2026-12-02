@@ -34,7 +34,7 @@ The canonical physical pads and viewing conventions remain in [pinout.json](../.
 | GPIO43–44 | Outer header UART0 TX/RX | Reclaimable if UART0 is not needed. GPIO43 TX is 3.3 V CMOS; GPIO inputs are not 5 V tolerant |
 | GPIO48 | Onboard WS2812 | High penalty, not an exclusion. Reclaim only after deciding whether the LED is disabled, isolated or intentionally shared |
 | GPIO19–20 | Native USB D−/D+ connected directly to USB-C; not header-exposed | High access/function penalty; requires a board-level access and USB/recovery decision |
-| GPIO0 | BOOT button and strap; not among the exposed header pads | Not part of the ordinary external candidate pool; preserve BOOT/recovery |
+| GPIO0 | Onboard BOOT button and strap; not among the exposed header pads | Very high penalty, not a silicon exclusion: reclaim only with an alternate way to preserve reliable ROM download/boot recovery and required reset strap behavior |
 | GPIO26–32 | In-package flash/PSRAM interface; not exposed on this board | Treat as unavailable for this prototype |
 
 The SPI0/1 warning for GPIO33–GPIO37 applies when an Octal memory configuration uses those lines. The FH4R2 in-package Quad-SPI configuration is different. Re-evaluate if the package or external memory configuration changes.
