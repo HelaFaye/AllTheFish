@@ -3,7 +3,7 @@
 **Date:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** Pinned ESP-IDF v6.1.1 platform smoke passed on a pre-probe merge head; SPI2/SPI3 compile/link probe, final-ELF symbol guard and strict UART-marker regression tests are integrated into the existing workflow, but no updated-head Actions result is yet observed. No SPI runtime, electrical validation, schematic or PCB is validated  
+**Stage:** Current PR-head software qualification passed: pinned ESP-IDF v6.1.1 build, SPI-slave compile/link + four ELF symbols, strict UART marker tests, QEMU startup/memory smoke, artifact cleanup and immutable Node 24 action pins. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
 **Active review:** [Draft PR #2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2)  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
@@ -32,7 +32,7 @@ Engineering rules:
 
 ## 2. Repository state and existing artifacts
 
-The initial board-inventory baseline was established on main at 499e2e6. PR #2 is based on `ba91f3ef72d4b3e2649fde2cb0fa838cab1bee66` (`ba91f3e`). Current main is `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`); the latest comparison shows this feature branch 36 commits ahead and two commits behind. The most recent firmware/workflow source commit is `bd4405fa9752b51246345431173ccbb585cefd8e` (`bd4405f`); subsequent closeout commits update documentation only. The branch-specific root `AGENTS.md` has been refreshed from current main's generic rules while preserving a concise HW-747 branch addendum. I have not merged/rebased the newer main commits: current guidance explicitly says fetching is not permission to merge or rebase. Reconcile the base deliberately before merge. PR #2 remains open/draft; issue #1 remains open.
+The initial board-inventory baseline was established on main at `499e2e6`. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`). Current feature head is `121fa8a40b7d8b4344e16e6eecfa1486d72b3c94` (`121fa8a`) on `bringup/gpio-resource-assessment`; compare reports 52 commits ahead and zero behind. The branch was synchronized with `main` using the two-parent merge commit `a74ed294c1f9574520c0fff92a859aeff8d2dba7`, after verifying its tree hash was unchanged. PR #2 is open/draft, GitHub reports mergeable, and it changes 23 files. It remains draft because Issue #1's SP2/OOB/power and physical verification blockers are unresolved; no merge was performed. Issue #1 remains open.
 
 The current engineering workspace contains:
 
@@ -54,19 +54,17 @@ The current engineering workspace contains:
 | `tools/validate_hw747_pinout.py` | Validates the pin inventory and both underside viewing conventions |
 | `.github/workflows/validate-board.yml` | Runs the board pin inventory validator in CI |
 
-GitHub Actions has passed the board-inventory validator on the current PR branch after synchronizing with the latest `main`. The latest run is:
+**Current CI on PR head `121fa8a`:**
 
-- Workflow: **Validate board definitions**
-- Run: [46906937259](https://github.com/HelaFaye/AllTheFish/actions/runs/46906937259)
-- Job: `validate-hw-747`
-- Result: success
-- Steps: checkout, Python setup, and `python tools/validate_hw747_pinout.py` all completed successfully.
+- [Board inventory run 46964901599](https://github.com/HelaFaye/AllTheFish/actions/runs/46964901599) passed `validate-hw-747`.
+- [Platform qualification run 46964902043](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043) passed both `build-qemu` and `hw747-platform` jobs. The existing workflow ran four UART marker unit tests; verified the immutable ESP-IDF v6.1.1 source pin; built/linked the firmware; found `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free` in the final ELF; validated the standalone UART marker; and booted the merged image on the pinned `esp32s3-supermini` QEMU model.
+- The retained [qualification artifact](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043/artifacts/15652745492) contains 12 regular files: final ELF, 4 MiB merged flash image, symbol listing, `idf.py`/GCC/NM versions, sdkconfig and serial/QEMU logs. UART reports 4 MiB flash image/physical capacity, 2 MiB PSRAM, passing 4/64/256 KiB PSRAM pattern tests, and a passing 16 KiB internal DMA-capable heap allocation/read/write smoke test. The exact marker is `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED`; no SPI controller is initialized or exercised.
+- The SPI API marker was verified as a complete UART line. The four tests accept exact LF/CRLF records and reject prefixed/suffixed substrings.
+- The QMP Unix socket left by pinned qemu_esp32 is removed by `check_qemu.py` cleanup. [Follow-up run 46963979287](https://github.com/HelaFaye/AllTheFish/actions/runs/46963979287) passed with 12 regular artifact files and no unsupported-entry warning.
+- GitHub Actions dependencies are pinned to Node 24-native action releases by full commit SHA. The migration was verified on the latest head in run `46964902043`; the job logs have no Node 20 deprecation warning.
+- The QEMU UART log still emits `rtcinit: o_code calibration fail`, then completes startup and memory qualification. Preserve this as a simulator warning; it is not physical-board evidence.
 
-The preceding documentation-sync run [46906619648](https://github.com/HelaFaye/AllTheFish/actions/runs/46906619648) also passed. The main-branch baseline run is [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058). This job validates the structured HW-747 pad inventory and validator assertions; it does not build firmware, exercise the SPI drivers, or verify physical continuity, loading or timing.
-
-The first platform run [46914388572](https://github.com/HelaFaye/AllTheFish/actions/runs/46914388572) built and packaged QEMU successfully, then stopped because the ESP-IDF export environment was not sourced (idf.py was not on PATH). Commit c6614f7 fixed environment activation. Run [46916032825](https://github.com/HelaFaye/AllTheFish/actions/runs/46916032825) then verified the ESP-IDF pin, built the firmware and merged the 4 MiB image, but boot testing found that the artifact omitted qemu_esp32/firmware/boards.py. Commit b4fb8b4 added the pinned helper directory, a cache keyed by the exact qemu_esp32 commit, reset-reason reporting and precise DMA-heap test naming.
-
-The latest successful platform run before the SPI-slave API probe was [46918498254](https://github.com/HelaFaye/AllTheFish/actions/runs/46918498254), on the PR's synthetic merge head `288f950699628353debca934d64994e6310f2b88`. It passed the pinned QEMU build/payload and ESP-IDF firmware/boot jobs, but its merge commit predates compile-probe commit `887dace`; it therefore does **not** verify the new compile/link probe or ELF symbol guard. The retained pre-probe smoke-test UART artifact is [15625098259](https://github.com/HelaFaye/AllTheFish/actions/runs/46918498254/artifacts/15625098259). Treat it as platform startup/memory evidence only.
+Treat it as platform startup/memory evidence only.
 
 Run locally after any board inventory change:
 
@@ -423,7 +421,7 @@ git status -sb
 python tools/validate_hw747_pinout.py
 ```
 
-Then follow [PLAN.md](PLAN.md). First inspect the new platform-bringup CI result for the compile/link guard and final-ELF symbol assertions; the most recent successful run [46918498254](https://github.com/HelaFaye/AllTheFish/actions/runs/46918498254) predates the probe. If that gate passes, complete physical Phase A and the physical portion of Phase B on the actual HW-747 before implementing SPI2/SPI3 runtime tests. Read [spi-capture-architecture.md](spi-capture-architecture.md) before the bench harness. Do not begin with the OOB preamble, do not power a downstream I2SPI chain through a switch that removes node-MCU VBUS, and do not create a PCB from the original handoff pin table.
+The software/API CI gate is now closed. The immediate next milestone is **physical Phase A on the exact HW-747 V0.0.2**; do not add SPI runtime code or infer board electrical behavior from QEMU. First gather front/back photos with orientation visible, verify every exposed pad against the canonical `pinout.json`, identify the BAT-marked connection and charger/regulator ICs without bridging anything, measure the 3V3/5V/input/battery domains and rail behavior with a documented setup, and record GPIO0/3/45/46 reset-time levels. Then run the pinned firmware on the actual board and record USB Serial/JTAG, ROM-download recovery, reset and flash/PSRAM startup. Read [gpio-resource-assessment.md](gpio-resource-assessment.md), [spi-capture-architecture.md](spi-capture-architecture.md), and [PLAN.md](PLAN.md) before bench work. Do not begin with the OOB preamble, do not power a downstream I2SPI chain through a switch that removes node-MCU VBUS, and do not create a PCB from the original handoff pin table.
 
 The next checkpoint should contain:
 1. Physical pin continuity results and any pinout corrections, with annotated photos.
@@ -446,3 +444,13 @@ Record each completed gate in [PROGRESS.md](PROGRESS.md), update [PLAN.md](PLAN.
 - Current review state at latest inspection: PR #2 open/draft, not mergeable; latest PR head before this documentation clarification was `6244a72035a6e930af5e56067559b0187bb3b494`. The firmware/workflow source checkpoint is `bd4405fa9752b51246345431173ccbb585cefd8e`; later commits are documentation/PR-description updates only. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7`; live comparison showed the feature branch 41 commits ahead and two behind. Issue #1 remains open. No merge/rebase was performed.
 
 **Next engineer action:** manually run the existing [platform-bringup workflow](https://github.com/HelaFaye/AllTheFish/actions/workflows/platform-bringup.yml) on `bringup/gpio-resource-assessment` and inspect both job logs plus the retained `hw747-platform-qualification` artifact. If the run is green, update the CI evidence and then proceed to physical Phase A. Do not proceed to SPI-slave runtime or make hardware claims from QEMU.
+
+
+## Continuation closeout — PR review, CI qualification and next physical gate — 2026-12-02
+
+- Reviewed the only open PR (#2), all 23 changed paths, the full patch, root and firmware `AGENTS.md`, PR reviews/threads, and pinned ESP-IDF v6.1.1 SPI-slave declarations/definitions. No submitted reviews or unresolved review threads were present. The API/configuration/descriptor probe matches the pinned headers and remains compile/link-only.
+- Synchronized `bringup/gpio-resource-assessment` with current `main` using two-parent merge `a74ed294c1f9574520c0fff92a859aeff8d2dba7`; verified that the merge commit's tree is identical to the pre-merge feature tree. Current main is `d50fbfc`; branch is now 52 commits ahead and zero behind. No PR merge was performed. PR #2 remains draft/mergeable; Issue #1 remains open and its P0 blockers remain unresolved.
+- `86d55ccb` removes the QMP Unix socket path after QEMU stops, preventing the artifact uploader from encountering an unsupported socket. Run [46963979287](https://github.com/HelaFaye/AllTheFish/actions/runs/46963979287) passed; its 12-file artifact had no socket warning.
+- `044493a` and `5855877` upgraded the existing workflows to current Node 24-native actions, pinned by full SHA: checkout v7.0.1, cache v6.1.0, upload-artifact v7.0.2, download-artifact v8.0.2, and setup-python v7.1.0. Root `AGENTS.md` now requires immutable action SHA pins and checking major-version/runtime/runner compatibility. No new workflow was added.
+- `194699f` and `README`/plan/firmware documentation closeouts updated the operational guidance. Latest PR head is `121fa8a`; board run [46964901599](https://github.com/HelaFaye/AllTheFish/actions/runs/46964901599) and platform run [46964902043](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043) both passed. Latest firmware artifact: [15652745492](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043/artifacts/15652745492). It confirms the exact compile/link-only UART marker, all four linked symbols, 4 MiB flash, 2 MiB PSRAM and memory smoke results. The internal DMA heap test is allocation/read/write only, not a DMA transaction. The QEMU model is not evidence of actual HW-747 electrical behavior or SPI slave operation.
+- **Next:** complete physical Phase A and actual-board Phase B startup/USB recovery measurements. Only after candidate-pad continuity/loading and reset behavior are recorded should isolated SPI2/SPI3 bench tests begin. Keep PR #2 draft and issue #1 open; no PCB layout/fabrication until P0 interface and power dispositions exist.
