@@ -23,16 +23,16 @@ def has_exact_uart_line(log_text: str, expected_line: str) -> bool:
 
 class ExactUartLineTests(unittest.TestCase):
     def test_exact_line_is_accepted(self) -> None:
-        self.assertTrue(has_exact_uart_line(f"boot\\n{SPI_API_MARKER}\\nready\\n", SPI_API_MARKER))
+        self.assertTrue(has_exact_uart_line(f"boot\n{SPI_API_MARKER}\nready\n", SPI_API_MARKER))
 
     def test_crlf_line_endings_are_accepted(self) -> None:
-        self.assertTrue(has_exact_uart_line(f"boot\\r\\n{SPI_API_MARKER}\\r\\n", SPI_API_MARKER))
+        self.assertTrue(has_exact_uart_line(f"boot\r\n{SPI_API_MARKER}\r\n", SPI_API_MARKER))
 
     def test_prefixed_substring_is_rejected(self) -> None:
-        self.assertFalse(has_exact_uart_line(f"UART: {SPI_API_MARKER}\\n", SPI_API_MARKER))
+        self.assertFalse(has_exact_uart_line(f"UART: {SPI_API_MARKER}\n", SPI_API_MARKER))
 
     def test_suffixed_substring_is_rejected(self) -> None:
-        self.assertFalse(has_exact_uart_line(f"{SPI_API_MARKER} extra\\n", SPI_API_MARKER))
+        self.assertFalse(has_exact_uart_line(f"{SPI_API_MARKER} extra\n", SPI_API_MARKER))
 
 
 def parse_args() -> argparse.Namespace:
