@@ -3,7 +3,8 @@
 **Date:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** Prototype platform and interface audit; no firmware, schematic, or PCB is yet validated  
+**Stage:** Source-backed platform/interface review; dual-direction SPI capture topology proposed but not implemented or measured. No firmware, schematic, or PCB is validated  
+**Active review:** [Draft PR #2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2)  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
 This handoff is intended to let the next engineer continue without relying on chat history. Treat it as the current source of project direction. The initial supplied handoff is not authoritative where it conflicts with this document or cited sources.
@@ -31,7 +32,9 @@ Engineering rules:
 
 ## 2. Repository state and existing artifacts
 
-The repository was initially empty. It now contains the following engineering baseline on `main`:
+The repository was initially empty. The initial board-inventory baseline is on `main`; the GPIO assessment and capture-architecture refinements are being reviewed on draft PR #2 (`bringup/gpio-resource-assessment`). `main` remains at `499e2e6`. The live PR checkpoint inspected before this documentation update was `39e02ae`; keep the PR in draft until review and hardware-dependent gates are addressed.
+
+The current engineering workspace contains:
 
 | Path | Purpose |
 |---|---|
@@ -39,19 +42,22 @@ The repository was initially empty. It now contains the following engineering ba
 | `docs/engineering/initial-audit.md` | Audit of the original v1.0 handoff; records interface/protocol/power blockers |
 | `docs/engineering/prototype-platform.md` | HW-747 V0.0.2 platform facts, pad inventory, memory and GPIO caveats |
 | `docs/engineering/gpio-resource-assessment.md` | ESP32-S3 GPIO matrix/IO-MUX capabilities, board-level pin penalties, and SPI slave driver constraints |
+| `docs/engineering/spi-capture-architecture.md` | Proposed dual-direction capture: SPI2 RX records MOSI while SPI3 samples a passive tap of SPI2 MISO |
+| `docs/engineering/PLAN.md` | Sequenced engineering gates and conditions that block PCB work |
+| `docs/engineering/PROGRESS.md` | Timestamped repository checkpoint, evidence, changes and unresolved work |
 | `hardware/boards/hw-747-v0.0.2/pinout.json` | Canonical structured board pin inventory |
 | `tools/validate_hw747_pinout.py` | Validates the pin inventory and both underside viewing conventions |
 | `.github/workflows/validate-board.yml` | Runs the board pin inventory validator in CI |
 
-GitHub Actions has passed the board-inventory validator repeatedly. The latest run after adding UART logic-level assertions is:
+GitHub Actions has passed the board-inventory validator on both the main baseline and the PR branch. The latest verified PR run at the pre-documentation-update head was:
 
 - Workflow: **Validate board definitions**
-- Run: [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058)
+- Run: [46902400445](https://github.com/HelaFaye/AllTheFish/actions/runs/46902400445)
 - Job: `validate-hw-747`
 - Result: success
-- Assertions: HW-747 V0.0.2 identity, 4 MB flash / 2 MB PSRAM, 18 outer pads and their labels/order, 20 underside pads, 35 unique exposed GPIOs, mirrored underside view, strapping pins, native USB pins, GPIO48 WS2812, B+/B− pad labels, and 3.3 V UART TX / non-5V-tolerant GPIO assumptions.
+- Steps: checkout, Python setup, and `python tools/validate_hw747_pinout.py` all completed successfully.
 
-An earlier baseline run is [46895875355](https://github.com/HelaFaye/AllTheFish/actions/runs/46895875355).
+The main-branch baseline run is [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058). The workflow is path-filtered to board inventory, validator and workflow files; this documentation-only update does not change those inputs and does not create a new validation claim.
 
 Run locally after any board inventory change:
 
@@ -63,9 +69,9 @@ The validator checks data consistency only. It does not prove copper connectivit
 
 ### GitHub tracking
 
-Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) is the P0 blocker tracker. Keep it open until the SP2 connector, OOB control, power domains and prototype validation plan have documented dispositions.
+Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) is the P0 blocker tracker. Keep it open until the SP2 connector, OOB control, power domains and prototype validation plan have documented dispositions. The plan and progress log are now separate maintained documents; update them whenever a gate changes.
 
-No firmware implementation or fabrication-ready schematic/PCB exists yet.
+The repository still contains no firmware implementation, schematic, PCB, physical continuity measurements, charger identification or power-rail measurements.
 
 ## 3. Prototype hardware facts
 
@@ -276,19 +282,25 @@ Candidate first mapping for GP-SPI2 uses the IO-MUX pins already exposed on the 
 - MISO: GPIO13 / FSPIQ
 - CS: GPIO10 / FSPICS0
 
-This is a **baseline candidate**, not a final electrical assignment. It follows ESP-IDF's documented default direct IO-MUX mapping for the SPI slave. GPIO9/14 are additional FSPI signals; the chip datasheet lists FSPI-associated IO-MUX functions on GPIO33–GPIO38 as an alternate candidate group, but the selected ESP-IDF driver's route must be tested before calling it direct IO-MUX. The GPIO matrix can route SPI through other exposed, direction-capable pads. The board inventory and onboard components form a soft penalty mask, not a hard exclusion list: account for straps, UART, USB, JTAG, WS2812 loading, underside access and unknown board traces. See [GPIO resource assessment](gpio-resource-assessment.md).
+This is a **baseline candidate**, not a final electrical assignment. It follows ESP-IDF's documented default direct IO-MUX mapping for the SPI slave. GPIO9/14 are additional FSPI signals; the chip datasheet lists FSPI-associated IO-MUX functions on GPIO33–GPIO38 as an alternate candidate group, but the selected ESP-IDF driver's route must be tested before calling it direct IO-MUX. The GPIO matrix can route SPI through other exposed, direction-capable pads. The board inventory and onboard components form a soft penalty mask, not a hard exclusion list: account for straps, UART, USB, JTAG, WS2812 loading, underside access and unknown board traces. See [GPIO resource assessment](gpio-resource-assessment.md) and [dual-direction SPI capture architecture](spi-capture-architecture.md).
+
+The revised capture hypothesis is documented in [spi-capture-architecture.md](spi-capture-architecture.md). It avoids asking one SPI RX lane to observe both directions: SPI2's RX buffer records host MOSI while SPI3's MOSI/data-in input is routed to a separate GPIO pad temporarily tapped onto SPI2's MISO output net. SPI3 uses the same SCLK, CS and SPI mode as SPI2, with its MISO output disabled. GPIO9 is the first bench candidate for the tap because it is exposed and unused as QUADHD in the proposed one-bit SPI2 mapping; it is not a frozen pin assignment.
 
 Test sequence:
 
-1. SPI2 slave standalone: repeated full-duplex transfers, beginning at a conservative clock.
-2. SPI3 slave standalone: identical known-pattern tests.
-3. Enable SPI2 and SPI3 concurrently, each with an independent CS and no shared signals initially.
-4. Route the same SCK/MOSI input nets to both controllers using the GPIO matrix; verify exact simultaneous samples. A standard SPI-slave RX stream receives the host-to-slave MOSI direction; it does not also sample the slave-to-host MISO direction. Decide whether the snooper needs only host commands or both bus directions, and design/measure a separate MISO capture path if full-duplex observation is required.
-5. Ensure SPI3 never drives MISO on the shared GameCube-facing net.
-6. Test transaction sizes: 1, 2, 3, 4, 7, 8, 9, 12, 16, 32, 64, 128, 512, 4096 bytes and long continuous-CS cases. Use a DMA-disabled CPU/FIFO path for short non-word-aligned cases (up to 64 bytes); with DMA, use word-aligned RX buffers and transfer lengths divisible by four, and clock host lengths divisible by four.
-7. Test back-to-back CS edges, gaps, clock pause, descriptor starvation, DMA errors, reset mid-transfer and malformed transactions.
-8. Record logic-analyzer captures and raw RX buffers. Compare both peripheral captures byte-for-byte against the analyzer. Do not treat `trans_len` as the true overrun count: when the host clocks beyond a descriptor, ESP-IDF reports the configured buffer length rather than the actual wire length. Use a descriptor above the maximum expected transfer and analyzer CS/SCK traces to detect overrun.
-9. Only after standalone and shared-input tests pass, implement the application/snooper state machines.
+1. Identify the actual GameCube EXI SPI mode, clock, CS behavior and bit ordering from source plus a physical capture. Do not assume mode or clock.
+2. SPI2 slave standalone: compare its RX buffer against host MOSI and its TX output against the expected host response.
+3. SPI3 receive-only standalone: drive a known pattern onto the proposed input-tap pad; verify SPI3 RX while its MISO output is disabled.
+4. Verify pad continuity/loading, then connect the proposed MISO tap (initially GPIO13 MISO to GPIO9 input via a short jumper). Keep SPI2's unused QUADWP/QUADHD signals at `-1`.
+5. Enable SPI2 and SPI3 together with common SCLK and CS, identical mode, and pre-armed/paired descriptor queues. SPI2 RX records MOSI; SPI3 RX records the MISO tap. The GPIO matrix must fan out SCLK/CS without corrupting either receiver.
+6. Confirm SPI3 cannot drive the GameCube-facing MISO net. Check its configuration (MISO output pin unused / `-1`, no SPI3 TX buffer) and physical high-impedance behavior.
+7. Test transaction sizes: 1, 2, 3, 4, 7, 8, 9, 12, 16, 32, 64, 128, 512, 4096 bytes and long continuous-CS cases. Use a DMA-disabled CPU/FIFO path for short non-word-aligned cases (up to 64 bytes); with DMA, use word-aligned RX buffers and transfer lengths divisible by four, and clock host lengths divisible by four.
+8. Test back-to-back CS edges, gaps, clock pauses, descriptor starvation on either controller, DMA errors, reset mid-transfer and malformed transactions.
+9. Compare SPI2 RX byte-for-byte with analyzer MOSI and SPI3 RX byte-for-byte with analyzer MISO. Track paired transaction sequence IDs; if either controller misses/reorders a transaction, invalidate the pair rather than silently shifting alignment. Use analyzer CS/SCLK traces for actual boundaries and overruns because `trans_len` saturates at the configured descriptor length.
+10. Repeat at the actual host clock and across every SPI mode used by the target. Measure MISO edge quality and setup margin with the tap attached.
+11. Only after standalone and concurrent capture pass should application/snooper state machines be implemented.
+
+This is a proposed receive-tap topology, not a claim that the existing board or driver configuration has already demonstrated it. The selected ESP-IDF release must be pinned before coding; validate the RX-only SPI3 configuration and shared input routing against that exact release.
 
 DMA/real-time policy:
 - Use internal DMA-capable SRAM for the first transaction descriptors and latency-critical buffers.
@@ -392,13 +404,14 @@ python tools/validate_hw747_pinout.py
 git switch -c bringup/hw747-board-identification
 ```
 
-Then complete **Phase A** and **Phase B** before implementing either SPI controller. Do not begin with the OOB preamble, do not power a downstream I2SPI chain through a switch that removes node-MCU VBUS, and do not create a PCB from the original handoff pin table.
+Then follow [PLAN.md](PLAN.md), beginning with **Phase A** physical board identification and **Phase B** pinned toolchain/memory qualification. Read [spi-capture-architecture.md](spi-capture-architecture.md) before implementing the SPI test harness. Do not begin with the OOB preamble, do not power a downstream I2SPI chain through a switch that removes node-MCU VBUS, and do not create a PCB from the original handoff pin table.
 
-The next checkpoint should be a commit containing:
-1. Physical pin continuity results and any pinout corrections.
-2. BAT/charger continuity and IC identification notes.
+The next checkpoint should contain:
+1. Physical pin continuity results and any pinout corrections, with annotated photos.
+2. BAT/charger continuity and IC identification notes; no bridging before identification.
 3. Power-rail measurements and an updated source/load diagram.
-4. An ESP-IDF skeleton with logged FH4R2 memory configuration and repeatable USB recovery.
-5. CI passing against the corrected pinout inventory.
+4. A pinned ESP-IDF project with logged FH4R2 memory configuration and repeatable USB recovery.
+5. Isolated SPI2 and SPI3 tests, then the MISO-tap experiment with raw buffers and logic-analyzer captures.
+6. CI passing for the inventory/validator and host-side tests added with firmware.
 
-At that point, proceed to the isolated SPI2/SPI3 proof.
+Record each completed gate in [PROGRESS.md](PROGRESS.md), update [PLAN.md](PLAN.md), and keep this handoff synchronized.

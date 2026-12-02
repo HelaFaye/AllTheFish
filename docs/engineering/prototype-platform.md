@@ -176,18 +176,20 @@ Proposed logical assignment:
 | Controller | Intended role | Status |
 |---|---|---|
 | SPI2 | GameCube-facing application/RPC slave | Candidate; no hardware validation yet |
-| SPI3 | Independent observation of control framing | Candidate; no hardware validation yet |
+| SPI3 | Receive-only tap of SPI2's MISO response net | Proposed capture role; not built or measured |
 
-The two controllers can be allocated separately at the chip-peripheral level. SPI2 has a documented default IO-MUX mapping on GPIO10–GPIO14 and GPIO9; the ESP-IDF SPI-slave guide documents that mapping. SPI3 and alternative pads can use GPIO-matrix routing. If any signal of an SPI bus uses the matrix, ESP-IDF routes the entire bus through the matrix. The SPI-slave guide says matrix routing behaves like IO-MUX routing at host clock frequencies up to 80 MHz, while separately specifying a 60 MHz maximum SPI-slave SCLK; actual board, host and fan-out timing must still be measured. This is not yet proof that the planned two-slave configuration, shared SCK/MOSI observation, CS framing, DMA descriptor lifecycle, or ISR timing will work as proposed.
+The proposed division of work is asymmetric: SPI2 is the application slave and its RX buffer already records host-to-device MOSI; SPI2 TX drives device-to-host MISO. SPI3 can potentially capture the response direction by using its own MOSI/data-in input as a receiver for a separate GPIO pad electrically tapped onto the SPI2 MISO net. SPI3 shares SCLK and CS with SPI2, uses the same SPI mode, and has its MISO output disabled. This is not a native second MISO receive lane: it is a GPIO-matrix-routed input tap that must be proved.
+
+SPI2's documented default IO-MUX mapping is GPIO10–GPIO14 and GPIO9. GPIO-matrix routing can place peripheral inputs on other available pads; if any signal of an SPI bus uses the matrix, ESP-IDF routes the entire bus through the matrix. The 80 MHz matrix statement in the SPI-slave guide is not the slave's operating limit; the guide separately specifies a 60 MHz maximum SPI-slave SCLK. Neither figure guarantees this dual-controller tap, the HW-747 traces, GameCube EXI timing, or signal integrity. See [the proposed SPI capture architecture](spi-capture-architecture.md).
 
 Test in this order:
 
-1. SPI2 slave alone, with known external master and exact byte captures.
-2. SPI3 slave alone, on a separate test harness.
-3. Both controllers active simultaneously, using separate CS inputs.
-4. Shared SCK/MOSI inputs routed through the GPIO matrix.
-5. SPI3 MISO confirmed physically disconnected/disabled so it cannot contend with the SPI2 response.
-6. Long/short transaction and queue-starvation stress, with a logic-analyzer reference.
+1. SPI2 slave alone, with known external master and exact MOSI/MISO captures.
+2. SPI3 receive-only alone, with a controlled signal applied to its proposed GPIO data-input tap.
+3. Verify the input-tap pad and short-jumper loading on the real board.
+4. Enable both controllers with common SCLK and CS; route SPI2 MOSI to SPI2 RX and the SPI2 MISO net to SPI3's MOSI/data-in input.
+5. Pre-arm paired descriptors and verify that SPI3 never drives MISO.
+6. Compare SPI2 RX to analyzer MOSI and SPI3 RX to analyzer MISO, including transaction-boundary and queue-starvation stress.
 
 Do not rely on a fixed 8-byte snoop descriptor to cover arbitrary-length SPI transactions until overrun behavior is measured. ESP-IDF documents that `trans_len` saturates at the configured descriptor length if the host clocks more data than the buffer can hold; software cannot use it to recover the actual wire length. Use a descriptor larger than the maximum expected transaction and retain CS/SCK logic-analyzer evidence for overrun tests.
 
@@ -234,4 +236,4 @@ It does **not** validate board trace routing, voltage/current limits, charger be
 - [ ] Verify native USB CDC/JTAG flashing and recovery.
 - [ ] Verify runtime flash and PSRAM detection after enabling QSPI PSRAM.
 
-The exact board pin inventory is now recorded; it is not yet an electrical schematic or fabrication package.
+The exact board pin inventory is now recorded; it is not yet an electrical schematic or fabrication package. No proposed MISO tap, shared-CS/SCLK routing, SPI3 receive-only mode or dual-controller capture has been physically verified.

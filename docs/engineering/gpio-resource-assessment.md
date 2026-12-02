@@ -62,11 +62,19 @@ GPIO3/45/46, GPIO39–42, GPIO43/44 and GPIO48 are not forbidden by the silicon.
 
 ### SPI3 observer and bus direction
 
-Treat SPI3 as a matrix-routed observer candidate. First test SPI2 and SPI3 separately, then test concurrent shared-input fan-out (common SCLK/MOSI and the required CS arrangement).
+The preferred **full-duplex capture hypothesis** is asymmetric:
 
-Do not connect or enable SPI3's MISO output onto the GameCube-facing bus. Configure unused signals as unused (`-1`) where the API permits, and verify high impedance at the physical pad. A conventional SPI-slave RX path receives the host-to-slave MOSI stream; disabling SPI3's MISO output does not automatically provide a second receive lane for the SPI2 slave's outgoing MISO stream. Decide whether the software observer needs host commands only or both bus directions. Full-duplex observation requires a separately qualified response-direction capture path.
+- SPI2 is the application slave. Its RX buffer records host-to-device MOSI; its TX path drives device-to-host MISO.
+- SPI3 is a receive-only observer. Route SPI3's MOSI/data-in input from a separate GPIO pad electrically tapped onto SPI2's MISO net. Route the same SCLK and CS to both controllers and configure both for the same SPI mode.
+- Disable SPI3's MISO output. Leave its MISO output signal unused (`-1`) and queue receive-only transactions (no SPI3 TX buffer). Confirm that it cannot drive the shared GameCube-facing MISO line.
 
-The GPIO matrix supports peripheral inputs from GPIOs, but simultaneous fan-out of one external SCLK/MOSI net to both controllers must still be proved on silicon. Compare both RX buffers and transaction boundaries with a logic-analyzer capture.
+This does **not** make SPI3 a native MISO receiver. The SPI3 input signal is still its MOSI/data-in path; the external tap simply presents the response-direction wire to that input. SPI2 therefore captures MOSI while SPI3 captures MISO.
+
+For a first bench experiment, GPIO9 is a candidate SPI3 data-input pad: it is exposed on the outer header and QUADHD is unused by the proposed one-bit SPI2 mapping. A short temporary jumper from the SPI2 MISO pad (candidate GPIO13) to GPIO9 would let SPI3's MOSI input sample the response signal. This is a test fixture, not a final assignment. Verify continuity, onboard loading, GPIO9 availability, input routing, pad capacitance and MISO timing with the jumper attached. Use another verified input-capable GPIO if this candidate proves unsuitable.
+
+The GPIO documentation also describes dual-purpose pads where a peripheral output and GPIO input coexist, with `gpio_input_enable()` enabling the input path. Same-pad internal loopback may be tested later, but do not assume the two SPI drivers permit it until their exact pin setup is measured. Prefer the separate-pad jumper for the first experiment because it makes the observed net explicit.
+
+The GPIO matrix supports peripheral input routing, but common SCLK/CS fan-out and the SPI3 data tap are not proven on this board. See [spi-capture-architecture.md](spi-capture-architecture.md) for the topology, driver configuration intent and pass/fail sequence. Compare SPI2 RX against analyzer MOSI and SPI3 RX against analyzer MISO; do not compare both buffers against MOSI.
 
 ## 4. SPI-slave driver constraints
 
@@ -99,12 +107,12 @@ The 60 MHz SCLK figure is a device capability statement, not a guarantee for the
 1. Measure candidate-pad continuity and onboard loading on the actual HW-747 V0.0.2. Mark findings as source-backed, measured, proposed or open.
 2. Build a minimal SPI2 slave using GPIO12/11/13/10.
 3. Test SPI2 alone with DMA-disabled short transfers and DMA word-aligned transfers.
-4. Test SPI3 alone using matrix-routed pads.
-5. Test concurrent operation with separate CS lines, then with the intended shared SCLK/MOSI/CS inputs.
-6. Verify SPI3 MISO is physically high-impedance on the shared bus.
-7. Decide whether the snooper captures host MOSI only or both directions.
-8. Exercise exact-capacity, overrun, continuous-CS, back-to-back-CS, clock pause, queue starvation and reset cases against a logic analyzer.
-9. Qualify GPIO33–GPIO38 as an alternate FSPI-related bank and record whether the selected driver uses IO-MUX or matrix routing.
+4. Test SPI3 receive-only using its MOSI/data-in input and an isolated signal source; leave its MISO output unused.
+5. Verify a candidate MISO tap pad and short jumper (initial candidate GPIO13 MISO → GPIO9 SPI3 data input).
+6. Run SPI2 and SPI3 concurrently with common SCLK/CS and the same measured SPI mode; verify SPI2 RX=MOSI and SPI3 RX=MISO.
+7. Confirm SPI3 MISO cannot drive the bus and inspect both controller pad/matrix configuration.
+8. Exercise exact-capacity, overrun, continuous-CS, back-to-back-CS, clock pause, independent queue starvation and reset cases against a logic analyzer.
+9. Record GPIO33–GPIO38 alternate FSPI-bank driver routing separately; do not conflate it with this MISO-tap experiment.
 10. Freeze assignments only after electrical, firmware and debug-resource trade-offs are documented.
 
 No hardware pass is implied. Board traces, onboard loading, driver routing, signal integrity, GPIO fan-out, MISO high impedance and performance remain bench-verification tasks.

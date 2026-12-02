@@ -16,7 +16,7 @@ This repository starts with an engineering audit, not a fabrication-ready design
 
 **Stage: feasibility and interface validation.**
 
-The pickup instructions are in [docs/engineering/ENGINEER_HANDOFF.md](docs/engineering/ENGINEER_HANDOFF.md). The source-backed review is in [docs/engineering/initial-audit.md](docs/engineering/initial-audit.md). The primary blockers are:
+The current handoff is in [docs/engineering/ENGINEER_HANDOFF.md](docs/engineering/ENGINEER_HANDOFF.md), the sequenced work is tracked in [PLAN.md](docs/engineering/PLAN.md), and verified changes/open questions are recorded in [PROGRESS.md](docs/engineering/PROGRESS.md). The source-backed review is in [docs/engineering/initial-audit.md](docs/engineering/initial-audit.md); the SPI direction-capture experiment is specified in [spi-capture-architecture.md](docs/engineering/spi-capture-architecture.md). The primary blockers are:
 
 1. Correctly establish the SP2 connector pinout and footprint from the SD2SP2 reference design.
 2. Design an out-of-band control mechanism that cannot be mistaken for an SD command or disturb an active SD transaction.
@@ -45,6 +45,8 @@ No PCB is approved for fabrication. No throughput, stock-boot compatibility, ele
 - [ESP32-S3 Series Datasheet](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf) and [ESP32-S3 hardware design guidelines](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html) — FH4R2 memory configuration, pin reservations, and peripheral use.
 - [Prototype platform notes](docs/engineering/prototype-platform.md) — pinout, memory configuration, and SPI2/SPI3 allocation.
 - [GPIO resource assessment](docs/engineering/gpio-resource-assessment.md) — silicon routing, board-level pin penalties, and SPI slave driver constraints.
+- [SPI capture architecture](docs/engineering/spi-capture-architecture.md) — proposed SPI2 MOSI + SPI3 MISO-tap capture topology and falsifiable bench tests.
+- [Engineering plan](docs/engineering/PLAN.md) and [progress log](docs/engineering/PROGRESS.md) — current gates, verified checkpoint and next actions.
 - [Pinout validator](tools/validate_hw747_pinout.py) — checks the exact pad inventory and mirrored underside views.
 
 ## Repository status labels
