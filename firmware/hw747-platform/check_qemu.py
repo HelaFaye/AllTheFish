@@ -122,7 +122,13 @@ def main() -> int:
         return 0
     finally:
         if node is not None:
-            node.stop()
+            qmp_socket = Path(node.qmp_path)
+            try:
+                node.stop()
+            finally:
+                # qemu_esp32 closes the QMP connection but leaves its Unix socket path.
+                # Remove it so artifact upload contains only regular files.
+                qmp_socket.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
