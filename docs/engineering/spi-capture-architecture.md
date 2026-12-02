@@ -1,8 +1,8 @@
 # Dual-direction SPI capture architecture — HW-747 V0.0.2
 
 **Target:** ESP32-S3FH4R2 on ESP32-S3 SuperMini HW-747 V0.0.2  
-**Status:** Proposed bench topology only. No firmware implementation, continuity measurement, logic-analyzer capture or electrical validation is available.  
-**Driver documentation baseline:** ESP-IDF v6.1.1 ESP32-S3 SPI Slave and GPIO documentation. The exact ESP-IDF implementation release must still be pinned before firmware work.
+**Status:** Proposed bench topology with a default-off, one-shot test implementation. The ESP-IDF v6.1.1 implementation is pinned and the compile/link sentinel is in CI. The one-shot experiment has not yet been shown to compile on the final PR head or run on a board; there are no continuity measurements, logic-analyzer captures or electrical validation.  
+**Driver documentation baseline:** ESP-IDF v6.1.1 ESP32-S3 SPI Slave and GPIO documentation; exact commit `051e4c4eb20346e043cdd47bc388fde75ff8af63`.
 
 ## 1. Problem statement
 
@@ -52,7 +52,7 @@ A dedicated second-pad tap is preferred for the first test because the net being
 
 ## 3. Driver configuration concept
 
-This is configuration intent, not drop-in firmware. Confirm all structure fields and driver requirements against the pinned ESP-IDF release before coding.
+The following remains the proposed GameCube topology. A separately gated one-shot test implementation now uses these candidate assignments and is compiled against the pinned ESP-IDF release. It is not a GameCube driver and does not make the GPIO assignments or EXI mode verified.
 
 **SPI2 application slave**
 
@@ -74,6 +74,24 @@ This is configuration intent, not drop-in firmware. Confirm all structure fields
 - Do not map SPI3 MISO to GPIO13, GPIO9, or any other GameCube-facing net.
 
 The ESP-IDF SPI Slave documentation describes full-duplex transfers, independent RX/TX buffer selection (a null RX or TX buffer skips that direction), unused signal pins set to `-1`, GPIO-matrix routing, and the need to queue transactions before the host starts. It also warns that a slave is CPU-serviced and can exhibit response latency. This is why SPI2 response data must be prepared before the host transaction; the MISO tap observes what actually appeared on the wire, not what the application intended to send.
+
+## 3A. One-shot software test harness
+
+The implementation is in `firmware/hw747-platform/main/spi_capture_experiment.c` and is included in the platform project. The runtime path is controlled by `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT`, default `n`. The normal platform image and QEMU smoke path leave it disabled. CI is intended to build a second, enabled configuration in a separate build directory, inspect its ELF and retain it; the enabled image is never booted in QEMU because the pinned GP-SPI model does not implement slave transactions.
+
+The selectable path is `CONFIG_ALLTHEFISH_SPI_CAPTURE_TEST_PATH`:
+
+| Value | Test | Wiring/data path |
+|---:|---|---|
+| 0 | SPI2 full-duplex baseline | GPIO11 MOSI in, GPIO13 MISO out, GPIO12 SCLK, GPIO10 CS |
+| 1 | SPI3 receive-only baseline | Drive known test data directly into GPIO9, with GPIO12 SCLK and GPIO10 CS; SPI3 MISO is unused |
+| 2 | Paired SPI2 + SPI3 response tap | SPI2 drives GPIO13 MISO; temporary GPIO13-to-GPIO9 jumper feeds SPI3 MOSI/data-in; share GPIO12 SCLK and GPIO10 CS; SPI3 MISO is unused |
+
+`CONFIG_ALLTHEFISH_SPI_CAPTURE_SPI_MODE` selects the fixture mode (0–3). Mode 0 is only a default for a controlled external master; it is not a GameCube EXI determination. The source contains fixed 16-byte MOSI and MISO patterns. The firmware prints `SPI_CAPTURE_READY` after queueing the selected controller(s), then expects the external master to clock exactly 128 bits. It prints the captured buffers and a vector comparison result.
+
+The one-shot code allocates 4-byte-aligned, internal DMA-capable buffers and queues one descriptor per selected controller. The paired test waits for both results; if a queued descriptor cannot be recovered, it restarts instead of returning with driver-owned stack/buffer state. It does not re-arm for another transaction, measure timing, count sustained drops or implement application dispatch. An ESP-IDF `trans_len` value alone cannot prove the exact wire-clock count on an oversized descriptor; use a logic analyzer to verify exactly 128 SCLKs and CS framing.
+
+**Controlled-master-only safety boundary:** do not connect the GameCube host. Before physical use, establish a safe board supply and verify candidate pads/loading for the exact unit. Use a current-limited, 3.3 V logic-compatible external master and logic analyzer. Keep SPI3 MISO physically un-routed and verify it remains non-driving. Preserve the raw buffer output, full analyzer trace, firmware hash, sdkconfig, board revision and test setup. A matching test vector is only a first functional observation, not proof of electrical margins, EXI compatibility, repeated capture or stress behavior.
 
 ## 4. Synchronization and failure handling
 
@@ -150,9 +168,10 @@ Do not claim full-duplex capture until all of the following are recorded:
 - This topology is source-informed but not yet demonstrated on silicon.
 - GPIO9 is a temporary candidate, not an allocated or continuity-verified pad.
 - Shared SCLK/CS fan-out to both SPI controllers is not yet measured.
-- RX-only SPI3 setup with MISO unused must be built and checked against the pinned IDF release.
-- The host's actual EXI mode, clock and transaction timing have not yet been captured.
-- No firmware, QEMU model, physical measurement, throughput result or PCB readiness is claimed.
+- The one-shot harness is present but the final enabled-configuration CI build has not yet been confirmed; no hardware execution or analyzer trace is available.
+- GPIO9, GPIO10, GPIO11, GPIO12 and GPIO13 are candidate mappings only; physical continuity, onboard loading and shared SCLK/CS fan-out are not measured.
+- The host's actual EXI mode, clock and transaction timing have not yet been captured; test mode 0 is not an EXI claim.
+- No SPI-slave hardware pass, DMA stress, repeated capture, throughput result, EXI compatibility or PCB readiness is claimed.
 
 ## References
 
