@@ -65,9 +65,14 @@ def main() -> int:
             print("\n".join(log_text.splitlines()[-100:]), file=sys.stderr)
             return 1
 
+        # The SPI API marker is a separate UART line, not part of the platform summary.
+        if re.search(r"SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED", log_text) is None:
+            print("Missing compile/link-only SPI-slave API marker", file=sys.stderr)
+            print("\n".join(log_text.splitlines()[-100:]), file=sys.stderr)
+            return 1
+
         summary = summary_match.group(1)
         required = {
-            "SPI-slave API compile/link probe": r"SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED",
             "HW-747 profile": r"profile=HW-747-V0\.0\.2",
             "ESP32-S3 target": r"target=esp32s3",
             "CPU reset reason": r"reset_reason=[0-9]+",
