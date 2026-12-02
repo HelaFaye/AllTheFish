@@ -63,7 +63,7 @@ GitHub Actions has passed the board-inventory validator on the current PR branch
 
 The preceding documentation-sync run [46906619648](https://github.com/HelaFaye/AllTheFish/actions/runs/46906619648) also passed. The main-branch baseline run is [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058). This job validates the structured HW-747 pad inventory and validator assertions; it does not build firmware, exercise the SPI drivers, or verify physical continuity, loading or timing.
 
-The new platform workflow is [run 46914388572](https://github.com/HelaFaye/AllTheFish/actions/runs/46914388572), in progress at the QEMU build step when last checked. Do not treat it as passed until both the emulator build and firmware boot job complete successfully.
+The first platform run [46914388572](https://github.com/HelaFaye/AllTheFish/actions/runs/46914388572) built and packaged QEMU successfully, then stopped because the ESP-IDF export environment was not sourced (idf.py was not on PATH). Commit c6614f7 sources IDF_PATH/export.sh in the firmware steps. The corrected run [46916032825](https://github.com/HelaFaye/AllTheFish/actions/runs/46916032825) is in progress. The following workflow revision also packages the pinned qemu_esp32 firmware helper directory required by check_qemu.py.
 
 Run locally after any board inventory change:
 
@@ -273,7 +273,7 @@ Deliverables: measurement sheet, annotated board photos, charger datasheet and a
 
 1. Use the pinned ESP-IDF v6.1.1 release, target commit 051e4c4eb20346e043cdd47bc388fde75ff8af63, verified from Espressif's signed release tag. CI uses the matching espressif/idf:v6.1.1 container and checks its IDF commit.
 2. The initial target is firmware/hw747-platform. It enables 4 MiB flash and Quad-SPI PSRAM (2 MiB expected, 40 MHz initial setting, auto-detected device type).
-3. Runtime output records chip revision, CPU count/frequency, flash image/physical sizes, PSRAM size, internal DMA-capable free heap, minimum free heap and read/write test results for 4 KiB, 64 KiB and 256 KiB PSRAM allocations.
+3. Runtime output records chip revision, CPU count/frequency, reset reason, flash image/physical sizes, PSRAM size, internal DMA-capable free heap, minimum free heap and read/write test results for 4 KiB, 64 KiB and 256 KiB PSRAM allocations.
 4. Build it with:
    ```sh
    idf.py -C firmware/hw747-platform set-target esp32s3
@@ -281,7 +281,7 @@ Deliverables: measurement sheet, annotated board photos, charger datasheet and a
    ```
 5. The separate platform-bringup.yml workflow builds patched QEMU from the pinned qemu_esp32 commit and boots the real merged firmware image on its esp32s3-supermini model.
 6. QEMU limitation: at qemu_esp32 commit 47327463992ef6c4ba9dcc6154a21c6148a943ff, the ESP32-S3 GP-SPI2/3 model is master-only. In patch 0002-esp32s3-GP-SPI2-3-masters-with-GDMA-pin-link-to-wire.patch, the A_CMD handler checks the slave-mode bit, logs slave mode with LOG_UNIMP, and returns. QEMU therefore cannot qualify SPI slave DMA, CS timing, MISO behavior or the dual-controller receive tap.
-7. The QEMU SuperMini model checks the SoC/firmware/memory software path; it is not the exact HW-747 electrical netlist. UART0 is the initial console. Native USB ROM-download recovery, USB wiring, straps and all power/board measurements remain physical gates.
+7. The QEMU SuperMini model checks the SoC/firmware/memory software path; it is not the exact HW-747 electrical netlist. UART0 is the initial console. The internal DMA-heap test is allocation/read-write only, not a DMA transfer. Native USB ROM-download recovery, USB wiring, straps and all power/board measurements remain physical gates.
 
 Do not call Phase B complete until the QEMU workflow passes and the actual HW-747 has repeatable flash/PSRAM startup and native USB/ROM recovery recorded. Do not begin SPI slave implementation until the pinned toolchain and memory startup are stable; do not use QEMU's master-only GP-SPI model as an SPI slave test.
 

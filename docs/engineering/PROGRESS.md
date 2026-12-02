@@ -103,3 +103,11 @@ The documentation work and current-base synchronization are complete on the PR b
 **Limitations:** no local build was run; no physical board measurements; no firmware SPI slave, MISO tap, EXI transaction or USB ROM-download recovery proof. QEMU startup/memory coverage cannot validate the GP-SPI slave path because that model is not implemented.
 
 **Next action:** inspect every step/result in run 46914388572. Fix any toolchain/build/runtime failure and rerun; then repeat platform startup/USB recovery on the actual HW-747 before entering Phase C. Continue to keep issue #1 open.
+
+
+## Platform CI failure analysis and second iteration — 2026-12-02
+
+- Run [46914388572](https://github.com/HelaFaye/AllTheFish/actions/runs/46914388572): the QEMU build job completed successfully, including build, BIOS packaging and artifact upload. The firmware job verified the exact ESP-IDF source commit, then failed because the GitHub container job overrides the image entrypoint and did not source IDF_PATH/export.sh; idf.py was therefore absent from PATH. No firmware compile or QEMU boot was attempted.
+- Commit c6614f7 sources IDF_PATH/export.sh in both the pin-verification and firmware-build steps. The corrected workflow run is [46916032825](https://github.com/HelaFaye/AllTheFish/actions/runs/46916032825).
+- A separate source/API review found check_qemu.py imports qemu_esp32/firmware/boards.py, but the first artifact only contained the QEMU executable and BIOS. The workflow is being corrected to package the pinned firmware helper directory too, and to cache the patched QEMU payload by exact qemu_esp32 commit.
+- The platform firmware output now records reset reason and distinguishes internal DMA-heap allocation/read-write from actual DMA transfer testing. No DMA engine or GP-SPI slave transaction is claimed.

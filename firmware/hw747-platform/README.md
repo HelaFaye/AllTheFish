@@ -1,0 +1,42 @@
+# HW-747 V0.0.2 platform qualification
+
+This is the first ESP-IDF firmware target for the ESP32-S3FH4R2 used on the HW-747 V0.0.2 SuperMini.
+
+## What it checks
+
+- ESP32-S3 target, silicon revision, core count, configured CPU frequency and reset reason.
+- Flash image-header size and flash-driver reported physical capacity: both expected to be 4 MiB.
+- Quad-SPI PSRAM initialization and reported capacity: expected 2 MiB.
+- PSRAM write/read patterns at 4 KiB, 64 KiB and 256 KiB.
+- Allocation, write and read from a 16 KiB internal DMA-capable heap block.
+- Internal DMA-capable free heap and minimum free heap.
+
+The internal DMA check is an allocator/read-write smoke test, not a DMA-engine or SPI DMA transaction test. This firmware does not configure SPI2 or SPI3 and does not exercise the proposed MISO tap.
+
+## Pinned software
+
+- ESP-IDF v6.1.1, signed Espressif release tag targeting commit 051e4c4eb20346e043cdd47bc388fde75ff8af63.
+- CI image: espressif/idf:v6.1.1. The workflow sources IDF_PATH/export.sh and verifies the source checkout commit.
+- qemu_esp32 commit: 47327463992ef6c4ba9dcc6154a21c6148a943ff.
+- Espressif QEMU source baseline: 7411393a2f61e6f0b05af00276d30780769e0839, pinned in qemu_esp32's patches/espressif-qemu/BASE.
+
+## Build
+
+Run inside the pinned ESP-IDF v6.1.1 environment:
+
+```sh
+idf.py -C firmware/hw747-platform set-target esp32s3
+idf.py -C firmware/hw747-platform build
+```
+
+The application binary is firmware/hw747-platform/build/hw747_platform.bin.
+
+## QEMU scope and limitations
+
+CI boots the actual merged firmware image on qemu_esp32's esp32s3-supermini model. That model represents the ESP32-S3FH4R2 SoC/memory configuration with 4 MiB flash and 2 MiB PSRAM. It is useful for CPU startup, flash identification, PSRAM initialization and memory-allocation smoke tests.
+
+**GP-SPI slave mode is not implemented by the pinned emulator.** In the qemu_esp32 GP-SPI2/3 model patch 0002, the A_CMD path checks the slave-mode bit, emits LOG_UNIMP, and returns. Therefore a passing QEMU run cannot qualify SPI2/SPI3 slave mode, DMA transactions, CS timing, MISO high impedance, the MISO-tap topology or GameCube EXI. Those require a separate implementation/test rig and physical bench evidence.
+
+The SuperMini QEMU model is not an electrical model of the exact HW-747 board. It cannot validate board copper, UART voltage, BAT/charger/regulator circuitry, pad loading, signal integrity, reset straps, USB ROM-download recovery or power sequencing. The current firmware uses UART0 as its initial console; verify native USB Serial/JTAG and ROM recovery separately on the real board.
+
+CI uses the platform-bringup workflow and retains the merged image, ELF, sdkconfig, serial logs and QEMU output.

@@ -39,8 +39,8 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 1. Pin ESP-IDF v6.1.1 at commit 051e4c4eb20346e043cdd47bc388fde75ff8af63; CI uses the matching espressif/idf:v6.1.1 image and verifies the IDF commit.
 2. Build firmware/hw747-platform with 4 MiB flash and Quad-SPI PSRAM enabled (2 MiB expected; initial 40 MHz setting).
-3. Record chip revision, CPU frequency, flash image and physical sizes, PSRAM size, reset reason, internal DMA-capable free heap and minimum free heap.
-4. Run PSRAM write/read tests at 4 KiB, 64 KiB and 256 KiB, plus an internal DMA-capable allocation/read/write smoke test.
+3. Record chip revision, CPU frequency, reset reason, flash image and physical sizes, PSRAM size, internal DMA-capable free heap and minimum free heap.
+4. Run PSRAM write/read tests at 4 KiB, 64 KiB and 256 KiB, plus an internal DMA-capable allocation/read/write smoke test. This is not a DMA transaction test.
 5. Build pinned qemu_esp32 revision 47327463992ef6c4ba9dcc6154a21c6148a943ff from the Espressif QEMU base in its patches/espressif-qemu/BASE; boot the actual firmware image with the SuperMini board model.
 6. Treat that QEMU run as CPU/flash/PSRAM/startup coverage only. The pinned model does not implement GP-SPI2/3 slave mode; see the firmware platform README.
 7. Repeat flash/PSRAM boot, USB Serial/JTAG connection, ROM-download recovery and reset-strap checks on the actual HW-747. These cannot be closed by QEMU.

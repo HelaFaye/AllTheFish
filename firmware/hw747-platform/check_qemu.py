@@ -69,13 +69,14 @@ def main() -> int:
         required = {
             "HW-747 profile": r"profile=HW-747-V0\.0\.2",
             "ESP32-S3 target": r"target=esp32s3",
+            "CPU reset reason": r"reset_reason=[0-9]+",
             "4 MiB flash image": r"flash_image_bytes=4194304",
             "4 MiB physical flash": r"flash_physical_bytes=4194304",
             "2 MiB PSRAM": r"psram_bytes=2097152",
             "4 KiB PSRAM test": r"psram_test_4k=PASS",
             "64 KiB PSRAM test": r"psram_test_64k=PASS",
             "256 KiB PSRAM test": r"psram_test_256k=PASS",
-            "internal DMA heap test": r"internal_dma_test=PASS",
+            "internal DMA heap test": r"internal_dma_heap_test=PASS",
         }
         missing = [label for label, pattern in required.items() if re.search(pattern, summary) is None]
         if missing:

@@ -117,6 +117,7 @@ void app_main(void)
     const size_t internal_dma_free_bytes =
         heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
     const size_t minimum_free_heap_bytes = esp_get_minimum_free_heap_size();
+    const unsigned reset_reason = (unsigned)esp_reset_reason();
 
     const bool flash_ok =
         flash_image_result == ESP_OK &&
@@ -129,15 +130,16 @@ void app_main(void)
 
     printf(
         "ALLTHEFISH_PLATFORM: profile=HW-747-V0.0.2 target=%s chip_revision=%u "
-        "cores=%u cpu_freq_mhz=%u flash_image_bytes=%" PRIu32
+        "cores=%u cpu_freq_mhz=%u reset_reason=%u flash_image_bytes=%" PRIu32
         " flash_physical_bytes=%" PRIu32 " psram_bytes=%u "
         "internal_dma_free_bytes=%u minimum_free_heap_bytes=%u "
         "psram_test_4k=%s psram_test_64k=%s psram_test_256k=%s "
-        "internal_dma_test=%s\n",
+        "internal_dma_heap_test=%s\n",
         CONFIG_IDF_TARGET,
         (unsigned)chip_info.revision,
         (unsigned)chip_info.cores,
         (unsigned)CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ,
+        reset_reason,
         flash_image_bytes,
         flash_physical_bytes,
         (unsigned)psram_bytes,
