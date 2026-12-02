@@ -8,7 +8,7 @@ The proposed system combines:
 - An ESP32-S3 coprocessor path for network, Bluetooth, and other services.
 - An optional downstream I2SPI v3 chain.
 
-The initial prototype target is an ESP32-S3 SuperMini using an **ESP32-S3FH4R2**. Espressif specifies this chip with 4 MB in-package Quad-SPI flash and 2 MB in-package Quad-SPI PSRAM. The precise SuperMini board revision and exposed header pins remain to be verified.
+The initial prototype is an **ESP32-S3 SuperMini HW-747 V0.0.2** using an **ESP32-S3FH4R2** (4 MB in-package Quad-SPI flash + 2 MB in-package Quad-SPI PSRAM). Its 18 outer pads, 20 underside GPIO pads, mirrored viewing conventions, and board caveats are recorded in the [canonical pinout inventory](hardware/boards/hw-747-v0.0.2/pinout.json).
 
 This repository starts with an engineering audit, not a fabrication-ready design. The supplied baseline handoff contains several electrical and protocol inconsistencies that must be resolved before schematic capture, PCB layout, or hardware ordering.
 
@@ -21,7 +21,7 @@ The initial audit is in [docs/engineering/initial-audit.md](docs/engineering/ini
 1. Correctly establish the SP2 connector pinout and footprint from the SD2SP2 reference design.
 2. Design an out-of-band control mechanism that cannot be mistaken for an SD command or disturb an active SD transaction.
 3. Preserve I2SPI v3's distinction between continuously powered node MCUs and individually switched sensor rails.
-4. Establish the exact ESP32-S3 SuperMini board pin map; the prototype chip is ESP32-S3FH4R2, not the WROOM-1-N16R8 from the handoff.
+4. Keep the HW-747 V0.0.2 pin inventory authoritative and measure the board-specific power, charger, BAT jumper, and GPIO continuity before circuit design.
 5. Define a real-time-safe SPI capture and dispatch architecture, then test it in simulation and on a bench.
 6. Confirm the GameCube EXI software and speed/transfer constraints from the actual libogc and Swiss implementations.
 
@@ -43,7 +43,8 @@ No PCB is approved for fabrication. No throughput, stock-boot compatibility, ele
 - [qemu_esp32](https://github.com/HelaFaye/qemu_esp32) — ESP32 firmware emulation, board modelling, and fault-injection approach.
 - [Swiss](https://github.com/Extrems/Swiss) — GameCube EXI implementation and storage integration reference.
 - [ESP32-S3 Series Datasheet](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf) and [ESP32-S3 hardware design guidelines](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html) — FH4R2 memory configuration, pin reservations, and peripheral use.
-- [Prototype platform notes](docs/engineering/prototype-platform.md) — SPI2/SPI3 allocation and board-identification gates.
+- [Prototype platform notes](docs/engineering/prototype-platform.md) — pinout, memory configuration, and SPI2/SPI3 allocation.
+- [Pinout validator](tools/validate_hw747_pinout.py) — checks the exact pad inventory and mirrored underside views.
 
 ## Repository status labels
 
