@@ -116,6 +116,87 @@ jobs:
             0x10000 firmware/hw747-platform/build/hw747_platform.bin
           cp firmware/hw747-platform/build/hw747_platform.elf "$RUNNER_TEMP/hw747-platform/"
           cp firmware/hw747-platform/sdkconfig "$RUNNER_TEMP/hw747-platform/sdkconfig"
+          grep -E '^# CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT is not set
+        shell: bash
+        env:
+          QEMU_XTENSA: ${{ runner.temp }}/qemu/qemu-system-xtensa
+          QEMU_BIOS: ${{ runner.temp }}/qemu/bios
+        run: |
+          chmod +x "$QEMU_XTENSA"
+          python3 firmware/hw747-platform/check_qemu.py \
+            "$RUNNER_TEMP/hw747-platform/flash.bin" \
+            "$RUNNER_TEMP/hw747-platform/qemu-run" \
+            --qemu-repo "$RUNNER_TEMP/qemu"
+      - name: Upload firmware and QEMU logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hw747-platform-qualification
+          path: ${{ runner.temp }}/hw747-platform
+          if-no-files-found: warn
+ firmware/hw747-platform/sdkconfig
+
+          # Compile the test-only SPI2/SPI3 runtime path in an isolated build
+          # directory. Do not boot this image: qemu_esp32 has no SPI-slave model.
+          CAPTURE_BUILD="$RUNNER_TEMP/hw747-capture-build"
+          CAPTURE_SDKCONFIG="$RUNNER_TEMP/hw747-capture-sdkconfig"
+          PROJECT_ROOT="$GITHUB_WORKSPACE"
+          CAPTURE_DEFAULTS="$PROJECT_ROOT/firmware/hw747-platform/sdkconfig.defaults;$PROJECT_ROOT/firmware/hw747-platform/sdkconfig.capture.defaults"
+          idf.py -C firmware/hw747-platform -B "$CAPTURE_BUILD" \\
+            -D "SDKCONFIG=$CAPTURE_SDKCONFIG" \\
+            -D "SDKCONFIG_DEFAULTS=$CAPTURE_DEFAULTS" set-target esp32s3
+          idf.py -C firmware/hw747-platform -B "$CAPTURE_BUILD" \\
+            -D "SDKCONFIG=$CAPTURE_SDKCONFIG" \\
+            -D "SDKCONFIG_DEFAULTS=$CAPTURE_DEFAULTS" build
+          grep -E '^CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT=y
+        shell: bash
+        env:
+          QEMU_XTENSA: ${{ runner.temp }}/qemu/qemu-system-xtensa
+          QEMU_BIOS: ${{ runner.temp }}/qemu/bios
+        run: |
+          chmod +x "$QEMU_XTENSA"
+          python3 firmware/hw747-platform/check_qemu.py \
+            "$RUNNER_TEMP/hw747-platform/flash.bin" \
+            "$RUNNER_TEMP/hw747-platform/qemu-run" \
+            --qemu-repo "$RUNNER_TEMP/qemu"
+      - name: Upload firmware and QEMU logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hw747-platform-qualification
+          path: ${{ runner.temp }}/hw747-platform
+          if-no-files-found: warn
+ "$CAPTURE_SDKCONFIG"
+          xtensa-esp-elf-nm --defined-only "$CAPTURE_BUILD/hw747_platform.elf" \\
+            > "$RUNNER_TEMP/hw747-platform/capture-defined-symbols.txt"
+          grep -E '[[:space:]]allthefish_spi_capture_experiment_run
+        shell: bash
+        env:
+          QEMU_XTENSA: ${{ runner.temp }}/qemu/qemu-system-xtensa
+          QEMU_BIOS: ${{ runner.temp }}/qemu/bios
+        run: |
+          chmod +x "$QEMU_XTENSA"
+          python3 firmware/hw747-platform/check_qemu.py \
+            "$RUNNER_TEMP/hw747-platform/flash.bin" \
+            "$RUNNER_TEMP/hw747-platform/qemu-run" \
+            --qemu-repo "$RUNNER_TEMP/qemu"
+      - name: Upload firmware and QEMU logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hw747-platform-qualification
+          path: ${{ runner.temp }}/hw747-platform
+          if-no-files-found: warn
+ \\
+            "$RUNNER_TEMP/hw747-platform/capture-defined-symbols.txt"
+          for symbol in spi_slave_initialize spi_slave_queue_trans spi_slave_get_trans_result spi_slave_free; do
+            if ! grep -E "[[:space:]]$symbol$" "$RUNNER_TEMP/hw747-platform/capture-defined-symbols.txt"; then
+              echo "Missing capture-build SPI-slave symbol: $symbol" >&2
+              exit 1
+            fi
+          done
+          cp "$CAPTURE_BUILD/hw747_platform.elf" "$RUNNER_TEMP/hw747-platform/hw747_platform_spi_capture.elf"
+          cp "$CAPTURE_SDKCONFIG" "$RUNNER_TEMP/hw747-platform/sdkconfig.spi-capture"
       - name: Boot the real firmware image on the ESP32-S3 SuperMini model
         shell: bash
         env:
