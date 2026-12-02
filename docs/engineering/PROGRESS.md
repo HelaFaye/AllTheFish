@@ -70,9 +70,10 @@ The documentation work and current-base synchronization are complete on the PR b
 - `0615127` — added `spi-capture-architecture.md`, `PLAN.md` and this progress log.
 - `d153132` — aligned `README.md`, `ENGINEER_HANDOFF.md`, `prototype-platform.md` and `gpio-resource-assessment.md` with the proposed receive-tap topology.
 - `c86b5c1` — refreshed the handoff's CI record and appended the first session closeout.
-- `e728fed` — merged current `main` into the PR branch. Main had advanced via `ba91f3e`, adding only `AGENTS.md`. The branch now compares as 14 commits ahead and zero behind current main.
-- Current PR state: open, draft, mergeable; 14 commits and 10 changed files. Issue #1 remains open.
-- Latest current-head validation: [run 46906937259](https://github.com/HelaFaye/AllTheFish/actions/runs/46906937259), job `validate-hw-747`, success. The preceding documentation-sync run [46906619648](https://github.com/HelaFaye/AllTheFish/actions/runs/46906619648) also passed.
+- `e728fed` — merged current `main` into the PR branch. Main had advanced via `ba91f3e`, adding only `AGENTS.md`. The branch is synchronized with current main (zero commits behind at the last comparison).
+- `df9fda8` — refreshed the handoff/progress record after the base synchronization and updated the PR description/comment.
+- Current PR state: open, draft, mergeable, 10 changed files; consult GitHub for the live commit count. Issue #1 remains open.
+- Latest completed inventory validation after base synchronization: [run 46906937259](https://github.com/HelaFaye/AllTheFish/actions/runs/46906937259), job `validate-hw-747`, success. The preceding documentation-sync run [46906619648](https://github.com/HelaFaye/AllTheFish/actions/runs/46906619648) also passed. The subsequent closeout commit is documentation-only and has no associated workflow run.
 
 **Tests actually run in this continuation:** the GitHub Actions `validate-hw-747` job passed at current synchronized head `e728fed`. No local firmware build, static-analysis command, simulator test or physical test was run. This workflow validates the structured board inventory only; it does not establish firmware or electrical correctness.
 

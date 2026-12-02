@@ -32,7 +32,7 @@ Engineering rules:
 
 ## 2. Repository state and existing artifacts
 
-The repository was initially empty. The initial board-inventory baseline and validator were established on `main` at `499e2e6`. During this continuation, `main` advanced independently to `ba91f3e` in commit [Add repository-specific agent workflow guidance](https://github.com/HelaFaye/AllTheFish/commit/ba91f3ef72d4b3e2649fde2cb0fa838cab1bee66), which adds only `AGENTS.md`. That commit was incorporated into the PR branch with merge commit `e728fed`. The current PR branch now has `main` as its merge base (14 commits ahead, zero behind at the last comparison); keep the PR in draft pending review and hardware-dependent gates.
+The repository was initially empty. The initial board-inventory baseline and validator were established on `main` at `499e2e6`. During this continuation, `main` advanced independently to `ba91f3e` in commit [Add repository-specific agent workflow guidance](https://github.com/HelaFaye/AllTheFish/commit/ba91f3ef72d4b3e2649fde2cb0fa838cab1bee66), which adds only `AGENTS.md`. That commit was incorporated into the PR branch with merge commit `e728fed`. The current PR branch is synchronized with `main` (zero commits behind at the last comparison); use GitHub's PR view for the live ahead count. Keep the PR in draft pending review and hardware-dependent gates.
 
 The current engineering workspace contains:
 
