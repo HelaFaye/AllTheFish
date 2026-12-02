@@ -1,0 +1,396 @@
+# AllTheFish — Engineer Handoff
+
+**Date:** 2026-12-02  
+**Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
+**Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
+**Stage:** Prototype platform and interface audit; no firmware, schematic, or PCB is yet validated  
+**Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
+
+This handoff is intended to let the next engineer continue without relying on chat history. Treat it as the current source of project direction. The initial supplied handoff is not authoritative where it conflicts with this document or cited sources.
+
+---
+
+## 1. Project objective
+
+AllTheFish is an experimental GameCube Serial Port 2 (SP2) expansion concept. The proposed system combines:
+
+1. An SP2-connected microSD storage path, intended to preserve compatibility with existing GameCube software and Swiss/SD2SP2 workflows.
+2. An ESP32-S3 coprocessor for network, Bluetooth and other services.
+3. An optional downstream I2SPI v3 chain.
+
+The immediate objective is **not** to build the complete device. It is to prove the electrical interfaces and control transport, then build a minimal ESP32-S3 prototype that demonstrates independent data and control handling. Do not start production PCB layout while the P0 blockers remain open.
+
+Engineering rules:
+
+- Keep source facts, calculations, proposals and bench measurements distinct.
+- Do not invent pin assignments, voltage/current limits or timings.
+- Preserve SD-card and I2SPI protocol semantics.
+- Every electrical claim must have either a datasheet/schematic source or a documented measurement.
+- A QEMU or host-side test is not hardware validation.
+- Safe reset and fault state: all chip selects inactive, no push-pull bus contention, downstream node controllers not unintentionally depowered.
+
+## 2. Repository state and existing artifacts
+
+The repository was initially empty. It now contains the following engineering baseline on `main`:
+
+| Path | Purpose |
+|---|---|
+| `README.md` | Project scope, current status, references and engineering principles |
+| `docs/engineering/initial-audit.md` | Audit of the original v1.0 handoff; records interface/protocol/power blockers |
+| `docs/engineering/prototype-platform.md` | HW-747 V0.0.2 platform facts, pad inventory, memory and GPIO caveats |
+| `hardware/boards/hw-747-v0.0.2/pinout.json` | Canonical structured board pin inventory |
+| `tools/validate_hw747_pinout.py` | Validates the pin inventory and both underside viewing conventions |
+| `.github/workflows/validate-board.yml` | Runs the board pin inventory validator in CI |
+
+The initial GitHub Actions run passed:
+
+- Workflow: **Validate board definitions**
+- Run: [46895875355](https://github.com/HelaFaye/AllTheFish/actions/runs/46895875355)
+- Job: `validate-hw-747`
+- Result: success
+- Assertions: 18 outer pads, 20 underside GPIO pads, 35 unique exposed GPIOs, mirrored underside view, board and memory identity.
+
+Run locally after any board inventory change:
+
+```sh
+python tools/validate_hw747_pinout.py
+```
+
+The validator checks data consistency only. It does not prove copper connectivity, voltage/current capability, charger behavior, or electrical safety.
+
+### GitHub tracking
+
+Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) is the P0 blocker tracker. Keep it open until the SP2 connector, OOB control, power domains and prototype validation plan have documented dispositions.
+
+No firmware implementation or fabrication-ready schematic/PCB exists yet.
+
+## 3. Prototype hardware facts
+
+### 3.1 Board identity and memory
+
+Prototype board: **ESP32-S3 SuperMini HW-747 V0.0.2**.
+
+SoC: **ESP32-S3FH4R2**.
+
+Integrated memory, per Espressif:
+- 4 MB in-package Quad-SPI flash.
+- 2 MB in-package Quad-SPI PSRAM.
+
+Do not describe this as 4 MB PSRAM. Do not configure OPI/Octal PSRAM. Enable QSPI PSRAM in the selected framework and verify it at runtime. Some default development-board profiles leave PSRAM disabled.
+
+References:
+- [Espressif ESP32-S3 datasheet](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf)
+- [Espressif ESP32-S3 hardware design guidelines — in-package flash/PSRAM](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html)
+- [ESP32-S3 Super Mini board reference](https://www.espboards.dev/esp32/esp32-s3-super-mini/)
+
+### 3.2 Physical board pin inventory
+
+The canonical map lives in `hardware/boards/hw-747-v0.0.2/pinout.json`. Do not reproduce it independently in code or documents.
+
+Outer castellated pads (component-side view, USB-C at top):
+
+| Left, top → bottom | Right, top → bottom |
+|---|---|
+| TX / GPIO43 | 5V |
+| RX / GPIO44 | GND |
+| GPIO1 | 3V3 |
+| GPIO2 | GPIO13 |
+| GPIO3 | GPIO12 |
+| GPIO4 | GPIO11 |
+| GPIO5 | GPIO10 |
+| GPIO6 | GPIO9 |
+| GPIO7 | GPIO8 |
+
+Underside solder pads (back-view, USB-C at top):
+
+| Left inner, top → bottom | Middle, top → bottom | Right inner, top → bottom |
+|---|---|---|
+| 34 | 38 | 48 |
+| 33 | 37 | 47 |
+| 21 | 36 | 46 |
+| 18 | 35 | 45 |
+| 17 |  | 42 |
+| 16 |  | 41 |
+| 15 |  | 40 |
+| 14 |  | 39 |
+
+That is 18 outer pads (15 GPIO plus 5V/GND/3V3) and 20 underside GPIO pads, or 35 unique exposed GPIOs.
+
+**Viewing convention:** when viewed through the board from the component side, looking down with USB-C at top, the underside columns mirror horizontally. The middle column stays in the middle. The machine-readable pinout records both views and CI checks the mirror transform.
+
+### 3.3 Board connections and cautions
+
+- BOOT button: GPIO0 (not an external header pin).
+- Reset: EN.
+- Native USB: GPIO19 D− and GPIO20 D+ directly to USB-C; not broken out to header pads.
+- UART0: GPIO43 TX / GPIO44 RX. Reusing them loses or complicates UART console and serial-download access.
+- Onboard WS2812: GPIO48. Reserve it unless deliberately sharing/repurposing the LED pin.
+- Strapping pins: GPIO0, GPIO3, GPIO45, GPIO46. Preserve reset-time levels. GPIO46 is input-only; GPIO45 participates in VDD_SPI voltage selection.
+- GPIO39–GPIO42 are the default external JTAG pins. Keep them available if external JTAG debug is required.
+- B+ and B− are the battery terminal pads on the underside.
+- The top-right BAT marking is **not to be treated as a standalone battery terminal**. Board reference material describes a charge-current selection/BOOST jumper (approx. 100 mA to 300 mA for cells above 500 mAh); the user reports a BAT marking in this location on the physical board. Verify continuity with a multimeter before soldering or bridging it. Confirm the exact charger IC marking and its datasheet before relying on its behavior.
+- Do not infer 5V/3V3 current limits from the header labels. Measure the board power path and identify the regulator and charger.
+
+### 3.4 Memory pins and SPI mux facts
+
+For FH4R2's in-package Quad-SPI flash/PSRAM:
+
+- GPIO33–GPIO37 are **not** consumed by the in-package Quad-SPI PSRAM. They remain usable unless an off-package Octal-SPI memory device is added.
+- Octal memory variants such as ESP32-S3R8/R16V do consume GPIO33–GPIO37 for DQ4–DQ7 and DQS; this does not apply to this FH4R2.
+- GPIO26–GPIO32 are memory-interface GPIOs and are not exposed on the HW-747 board.
+- GPIO9–GPIO14 are exposed and have alternate IO-MUX functions for general-purpose SPI2/FSPI: GPIO9=FSPIHD, 10=FSPICS0, 11=FSPID, 12=FSPICLK, 13=FSPIQ, 14=FSPIWP. Those labels do not mean they are automatically consumed by the FH4R2's in-package Quad-SPI memory.
+
+The official Espressif schematic checklist is the deciding source for FH4R2 package-memory allocation, not generic SuperMini pinout libraries that collapse QSPI and OPI cases.
+
+## 4. Initial source-backed findings
+
+### 4.1 SP2 connector map
+
+The supplied handoff's SP2 pin table is wrong. Cross-check the SD2SP2 symbol, netlist, schematic export and PCB footprint:
+
+| SP2 contact | SD2SP2 signal | SD2SP2 connection |
+|---:|---|---|
+| 1 | +3.3 | microSD VDD |
+| 2 | GND | Ground |
+| 3 | INT | microSD DAT2 |
+| 4 | CLK | microSD CLK |
+| 5 | DO | microSD CMD |
+| 6 | DI | microSD DAT0 |
+| 7 | CS | microSD DAT3/CD |
+| 8 | GND | Ground |
+
+Sources:
+- [SD2SP2 V1.2a schematic export](https://github.com/citrus3000psi/SD2SP2/blob/master/V1.2a/gc_sp2.xml)
+- [SD2SP2 V1.2a netlist](https://github.com/citrus3000psi/SD2SP2/blob/master/V1.2a/gc_sp2.net)
+- [SD2SP2 V1.2a KiCad PCB](https://github.com/citrus3000psi/SD2SP2/blob/master/V1.2a/gc_sp2.kicad_pcb)
+- [SD2SP2 repository](https://github.com/citrus3000psi/SD2SP2)
+
+The reference edge footprint alternates copper sides. Do not rely on the pin table alone: confirm actual connector insertion orientation, view side, pad order, board thickness, bevel/chamfer and dimensions using the physical SP2 connector and reference PCB. SD2SP2 documents a 1.2 mm board and ENIG as its manufacturing precedent; confirm connector tolerances before adopting those values.
+
+### 4.2 Proposed OOB frame is rejected
+
+The handoff's `A5 5A 5C 03` preamble is not proven SD-safe. SD SPI command-start bytes use the `01xxxxxx` pattern. `0x5A` and `0x5C` fall in that range (CMD26 and CMD28 command-byte values). Making only the first byte look like an ignored/stuff byte does not prevent later bytes being consumed by a selected SD card's command parser.
+
+Do not implement or test this proposed preamble against a console/card as a safe protocol.
+
+The SP2 contact named INT is tied to microSD DAT2 in the SD2SP2 reference. Do not assume it is a free sideband pin. Determine card state, host behavior, electrical levels, and whether DAT2 is driven/biased during initialization and SPI operation before assigning any new use.
+
+Preferred investigation order:
+1. Explore whether an independent sideband or hardware isolation/gating method is possible.
+2. If proposing byte framing, prove safety for every parser state, packet alignment, truncation, reset, error and retry case against an SD card model.
+3. Test on multiple real cards and an instrumented GameCube host only after the model and electrical isolation pass.
+4. Never disturb stock SD2SP2 transactions just to deliver an AllTheFish control packet.
+
+### 4.3 I2SPI v3 power model
+
+The supplied I2SPI v3 design distinguishes node-MCU supply from the local switched sensor rail:
+
+- RJ45 VBUS keeps each node controller powered so it can receive I2C commands and answer discovery.
+- The node switches its own sensor rail via its high-side sensor-power FET.
+- `POWER_ALL (0x03)`, `SET_SENSOR_POWER (0x12)` and `SET_SENSOR_RESET (0x13)` control sensor power/reset; they are not a substitute for powering the node MCU itself.
+
+Do not put the node-controller VBUS behind a gate that is OFF during I2C discovery. Keep optional whole-chain isolation, node MCU VBUS, and sensor rails as separate domains.
+
+Normative references:
+- [I2SPI v3 specification](https://github.com/HelaFaye/SlimeVR-Tracker-ESP/blob/wip/fan-hub-selector-ready/docs/I2SPI.md)
+- [Shared I2SPI v3 command header](https://github.com/HelaFaye/SlimeVR-Tracker-ESP/blob/wip/fan-hub-selector-ready/src/sensorinterface/ATTinyCSProtocol.h)
+
+### 4.4 I2SPI identify semantics
+
+I2SPI v3 defines `0x20 IDENTIFY`. The host writes the normal three-byte frame; the selected node then answers a separate four-byte I2C read containing magic `0x5C`, protocol version `0x03`, compiled node ID and status.
+
+The handoff's proposed `0x21 IDENTIFY_READ` is not present in the referenced v3 header. Do not present it as an existing v3 operation. If AllTheFish needs a GameCube-facing adapter command, specify it as an AllTheFish transport operation; keep the downstream I2SPI node protocol unchanged unless there is a deliberate, versioned change.
+
+### 4.5 Power reservoir calculation is wrong
+
+The handoff calculates 100 µF droop as 175 mV for a 350 mA, 500 µs load pulse. The ideal capacitor calculation is:
+
+```
+ΔV = I × Δt / C
+   = 0.35 A × 500 µs / 100 µF
+   = 1.75 V
+```
+
+That is ten times the stated droop. 1 mF would produce 175 mV ideal droop for those same inputs, before ESR/ESL/source impedance. Rebuild the rail budget from measured current waveforms, source impedance, regulator transient response, inrush and brownout thresholds. Do not select capacitors from the original calculation.
+
+### 4.6 ESP-IDF SPI slave callbacks
+
+ESP-IDF SPI slave transaction callbacks execute in interrupt context. Callback code must remain short and ISR-safe. Do not perform blocking I2C forwarding or arbitrary protocol dispatch from the callback. Use the callback to capture minimal metadata and notify a high-priority task; let a task validate and route complete transactions.
+
+References:
+- [ESP-IDF SPI Slave Driver, ESP32-S3](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_slave.html)
+
+### 4.7 Fixed eight-byte snooper descriptor not qualified
+
+The handoff assumes an eight-byte SPI3 DMA descriptor can observe a transaction of any length. That assumption is unproven. Test short and long transactions, overrun while CS remains asserted, back-to-back transfers, clock pauses, queue starvation and reset. Capture CS, SCK, MOSI, MISO and software descriptors against a logic analyzer. Do not rely on a fixed-size DMA descriptor for arbitrary-length capture unless actual silicon tests prove its behavior.
+
+### 4.8 GameCube EXI / libogc / Swiss
+
+Current public devkitPro libogc source implements `EXI_Imm`, `EXI_ImmEx`, `EXI_Dma` and `EXI_Transfer`. Generic API source does not show an explicit channel-2 reject in `EXI_Dma`; `EXI_Transfer` performs 32-byte DMA alignment and cache maintenance for suitably large transfers.
+
+This does not prove the exact target toolchain, physical SP2 behavior, transfer timing, lock semantics or game coexistence. The current Swiss `cube/swiss/source/exi.c` helper uses immediate transactions in up-to-four-byte chunks; keep Swiss's internal helper distinct from the generic libogc DMA API.
+
+Sources:
+- [devkitPro libogc exi.c](https://github.com/devkitPro/libogc/blob/master/libogc/exi.c)
+- [devkitPro libogc exi.h](https://github.com/devkitPro/libogc/blob/master/gc/ogc/exi.h)
+- [Swiss EXI source](https://github.com/Extrems/Swiss/blob/master/cube/swiss/source/exi.c)
+
+The original handoff's illustrative API spellings `EXIDma`, `EXILock`, `EXISelect` do not match current public libogc naming unless the engineer introduces wrappers or targets a different library version.
+
+## 5. Ordered engineering plan
+
+Follow this order. Do not skip ahead to PCB layout.
+
+### Phase A — confirm the physical prototype
+
+1. Clone the repo and run the board pinout validator.
+2. Photograph the actual HW-747 V0.0.2 front and back with USB-C orientation visible.
+3. Confirm continuity of outer and underside GPIO pads against `pinout.json`; record any differences as a new board revision or inventory correction.
+4. With no battery connected, use a multimeter to determine what the top-side BAT marking connects to. Do not bridge it.
+5. Identify and photograph the charger IC marking. Find its datasheet and confirm charge-current programming and battery path.
+6. Identify the 5V input, 3V3 regulator output and ground planes. Measure no-load voltages and regulator temperature under a known safe test load.
+7. Record any board-level connections to GPIO48 (WS2812), BOOT/EN, native USB, UART0, and JTAG pads.
+8. Record measured supply current at idle, Wi-Fi/BLE radio activity, PSRAM use and SPI stress.
+
+Deliverables: measurement sheet, annotated board photos, charger datasheet and any corrections to `pinout.json`.
+
+### Phase B — toolchain and memory qualification
+
+1. Select one ESP-IDF release and pin it explicitly in the repository. Do not float to `latest`.
+2. Build a minimal ESP32-S3FH4R2 firmware with 4 MB QSPI flash and 2 MB QSPI PSRAM enabled.
+3. Use native USB CDC for logs if it works reliably; retain BOOT-button recovery for ROM download mode.
+4. At startup log chip model/revision, flash size/mode, PSRAM size/mode, CPU frequency, reset reason and free internal DMA-capable memory.
+5. Allocate a test buffer in PSRAM, write/read patterns, test boundary sizes, and report the real usable PSRAM bytes.
+6. Confirm boot/recovery with no peripherals connected and no unexpected pull on GPIO0/3/45/46.
+
+Do not start the SPI tests until both memory detection and native USB recovery are repeatable.
+
+### Phase C — SPI2 and SPI3 proofs
+
+Candidate first mapping for GP-SPI2 uses the IO-MUX pins already exposed on the right outer header:
+- SCK: GPIO12 / FSPICLK
+- MOSI: GPIO11 / FSPID
+- MISO: GPIO13 / FSPIQ
+- CS: GPIO10 / FSPICS0
+
+This is a **candidate**, not a final electrical assignment. GPIO9/14 are additional FSPI IO-MUX choices. Confirm signal direction and host-side mapping with an isolated test harness.
+
+Test sequence:
+
+1. SPI2 slave standalone: repeated full-duplex transfers, beginning at a conservative clock.
+2. SPI3 slave standalone: identical known-pattern tests.
+3. Enable SPI2 and SPI3 concurrently, each with an independent CS and no shared signals initially.
+4. Route the same SCK/MOSI input nets to both controllers using the GPIO matrix; verify exact simultaneous samples.
+5. Ensure SPI3 never drives MISO on the shared GameCube-facing net.
+6. Test transaction sizes: 1, 2, 3, 4, 7, 8, 9, 12, 16, 32, 64, 128, 512, 4096 bytes and long continuous-CS cases.
+7. Test back-to-back CS edges, gaps, clock pause, descriptor starvation, DMA errors, reset mid-transfer and malformed transactions.
+8. Record logic-analyzer captures and raw RX buffers. Compare both peripheral captures byte-for-byte against the analyzer.
+9. Only after standalone and shared-input tests pass, implement the application/snooper state machines.
+
+DMA/real-time policy:
+- Use internal DMA-capable SRAM for the first transaction descriptors and latency-critical buffers.
+- Keep ISR callbacks bounded and ISR-safe.
+- Hand completed transaction metadata to a task using an ISR-safe notification/queue.
+- Perform I2C and protocol dispatch in task context.
+- Measure queue depth/latency and prove there is no dropped or shifted transaction.
+- Do not assume PSRAM DMA is necessary; evaluate it later.
+
+Deliverables: minimal firmware project, test harness source, test matrix, logic-analyzer captures, throughput/latency logs, and pass/fail report.
+
+### Phase D — SD-safe out-of-band control feasibility
+
+1. Model SD SPI command parsing and the selected-card state.
+2. Reconfirm why `A5 5A 5C 03` is invalid as a safety argument; keep it rejected.
+3. Investigate independent sideband choices and hardware gating. Treat SP2 INT/DAT2 as occupied until protocol/electrical evidence says otherwise.
+4. Define complete command framing, response framing, timeout, CRC, replay protection, parser reset, retry and power-loss behavior for any AllTheFish-specific transport.
+5. Test all legal packets and truncations against the SD-card model.
+6. Test on multiple real microSD cards and a real console only after model tests and electrical isolation are accepted.
+
+Deliverables: written transport specification, executable SD-parser tests, real-card test matrix and captures.
+
+### Phase E — I2SPI v3 bridge
+
+1. Keep downstream node controllers powered while the sensor rails are switched independently.
+2. Use normative three-byte I2SPI v3 commands and normal four-byte identify reads.
+3. Validate one-hot ARM/IDENTIFY, error recovery, POWER_ALL, node power and sensor-rail behavior.
+4. Use the optional SPI_READY extension only with nodes that advertise support via status bit 5; sample bit 4 live as the normative spec requires.
+5. Do not invent or silently deploy `0x21 IDENTIFY_READ`.
+6. Test resets, missing nodes, stale readiness, I2C timeouts and node power faults.
+
+Deliverables: adapter bridge tests, protocol conformance report and power-domain diagram.
+
+### Phase F — GameCube EXI and Swiss compatibility
+
+1. Identify and pin the exact libogc/libogc2 toolchain version.
+2. Build a minimal homebrew test for EXI Channel 2 selection, locking, immediate transfers and DMA transfers.
+3. Confirm alignment, cache maintenance, transfer size, speed divider and callback semantics on hardware.
+4. Capture actual SP2 SCK/MOSI/MISO/CS behavior for each test.
+5. Confirm SD2SP2 storage remains readable before and after the AllTheFish transaction path.
+6. Test Swiss and normal boot separately; only then test any stock-game coexistence scenarios.
+7. Keep failure recovery able to deselect the AllTheFish interface and return the SD card to a known-safe state.
+
+Deliverables: homebrew EXI test application, libogc version note, Swiss test log and raw captures.
+
+### Phase G — schematic and PCB
+
+Only begin after Phases A–F have a written disposition and the P0 items are closed or explicitly redesigned.
+
+- Use the SD2SP2 reference connector symbol/netlist/edge footprint as the geometric source; verify against the physical connector.
+- Confirm board thickness, copper side, ENIG, edge bevel and contact wear assumptions with the manufacturer.
+- Make the board power tree explicit: SP2 3.3 V, ESP32-S3 board input, 3V3 rail, 5V rail, battery, charger, node-controller VBUS and switched sensor rails.
+- Add test points for every power domain, reset, strapping, SPI, SD CS, I2C and strobe.
+- Include safe reset pull states and hardware MISO isolation.
+- Run ERC/DRC and netlist comparison against the structured pin inventory.
+- Include a current/thermal budget with measured peak and steady-state load profiles.
+- Do not order boards until independent review signs off the complete schematic, layout, BOM and manufacturing outputs.
+
+## 6. Specific decisions not yet made
+
+Do not silently make these decisions in a schematic or firmware patch:
+
+- Exact AllTheFish control transport and whether INT/DAT2 is usable.
+- How control packets are isolated from the microSD transaction.
+- Whether ESP32-S3 is powered from SP2 3.3 V, a separate 5 V source, USB, battery or a managed power tree.
+- Power budget and safe current limits for the console, board regulator and downstream chain.
+- Charge-current jumper behavior on the exact HW-747 V0.0.2 unit.
+- Final GPIO assignments for SPI3, I2C, control gates, status and power enables.
+- Exact ESP-IDF release and compiler/toolchain.
+- Target libogc/libogc2 version and EXI API wrapper strategy.
+- Whether external JTAG is required or USB Serial/JTAG is sufficient.
+
+## 7. Useful references
+
+- [AllTheFish repository](https://github.com/HelaFaye/AllTheFish)
+- [SD2SP2](https://github.com/citrus3000psi/SD2SP2)
+- [Swiss](https://github.com/Extrems/Swiss)
+- [qemu_esp32](https://github.com/HelaFaye/qemu_esp32)
+- [I2SPI v3 specification](https://github.com/HelaFaye/SlimeVR-Tracker-ESP/blob/wip/fan-hub-selector-ready/docs/I2SPI.md)
+- [I2SPI shared protocol header](https://github.com/HelaFaye/SlimeVR-Tracker-ESP/blob/wip/fan-hub-selector-ready/src/sensorinterface/ATTinyCSProtocol.h)
+- [ESP32-S3FH4R2 schematic checklist](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html)
+- [ESP32-S3 Super Mini board reference](https://www.espboards.dev/esp32/esp32-s3-super-mini/)
+- [devkitPro libogc EXI implementation](https://github.com/devkitPro/libogc/blob/master/libogc/exi.c)
+
+---
+
+## 8. First actions for the next engineer
+
+Start here:
+
+```sh
+git clone https://github.com/HelaFaye/AllTheFish.git
+cd AllTheFish
+git status -sb
+python tools/validate_hw747_pinout.py
+git switch -c bringup/hw747-board-identification
+```
+
+Then complete **Phase A** and **Phase B** before implementing either SPI controller. Do not begin with the OOB preamble, do not power a downstream I2SPI chain through a switch that removes node-MCU VBUS, and do not create a PCB from the original handoff pin table.
+
+The next checkpoint should be a commit containing:
+1. Physical pin continuity results and any pinout corrections.
+2. BAT/charger continuity and IC identification notes.
+3. Power-rail measurements and an updated source/load diagram.
+4. An ESP-IDF skeleton with logged FH4R2 memory configuration and repeatable USB recovery.
+5. CI passing against the corrected pinout inventory.
+
+At that point, proceed to the isolated SPI2/SPI3 proof.
