@@ -75,6 +75,20 @@ Do not mirror the middle column or reverse the top-to-bottom ordering. The orien
 
 ## 3. Board-level connections and cautions
 
+### 3.1 GPIO logic voltage — TX is not 5 V
+
+The outer-header **TX** pad is **GPIO43 / UART0_TX**, driven directly by the ESP32-S3 UART/GPIO domain. Its logic level is **3.3 V CMOS**, not 5 V. The separate **5V** pad is a power/VBUS connection and does not set the UART signal voltage.
+
+Espressif documents UART0 TXD0 on GPIO43 and shows UART download/debug connections using a 3.3 V-powered ESP32-S3. Espressif's esptool guidance explicitly says the ESP ROM UART uses a 3.3 V connection and warns not to connect a 5 V TTL serial adapter directly.
+
+- Use a 3.3 V UART adapter/receiver.
+- If interfacing to a 5 V logic UART, level-shift the signal(s) appropriately.
+- Do not apply 5 V to GPIO44/RX or any other ESP32-S3 GPIO; the GPIOs are not 5 V tolerant.
+- A series resistor used for edge/ringing control is not a level shifter.
+
+Sources: [Espressif UART0 GPIO assignment and 3.3 V UART wiring](https://docs.espressif.com/projects/esp-techpedia/en/latest/esp-friends/get-started/try-firmware/try-firmware-hardware/esp32s3.html), [Espressif esptool serial connection guidance](https://docs.espressif.com/projects/esptool/en/release-v4/esp32s3/esptool/serial-connection.html), and [ESP32-S3FH4R2 electrical characteristics](https://www.espressif.com/sites/default/files/documentation/esp32-s3fh4r2.pdf).
+
+
 | Function | Board connection | Engineering treatment |
 |---|---|---|
 | Native USB D− / D+ | GPIO19 / GPIO20 directly to USB-C | Not exposed on the outer/underside GPIO headers; preserve for native USB |
