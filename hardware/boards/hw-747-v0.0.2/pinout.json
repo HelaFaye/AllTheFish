@@ -27,8 +27,11 @@
             "UART0_TX"
           ],
           "cautions": [
-            "UART0 console and UART download path"
-          ]
+            "GPIO43 / UART0_TX is a 3.3V logic signal; the adjacent 5V header pin is a separate power connection.",
+            "Not a 5V logic output. Use a 3.3V-compatible UART receiver or suitable level translator.",
+            "Do not apply 5V logic to ESP32-S3 GPIO inputs; they are not 5V tolerant."
+          ],
+          "logic_voltage": "3.3V CMOS"
         },
         {
           "label": "RX",
@@ -259,6 +262,26 @@
       "charger": "Reported onboard LTH7 charger circuit",
       "top_side_bat_marking": "Treat as a possible charge-current selection jumper, not as a battery lead terminal.",
       "charge_current_jumper_note": "ESPboards documents a BOOST solder jumper that changes charge current from about 100 mA to about 300 mA; user reports the corresponding top-side marking as BAT. Verify the exact copper connection on this physical board with a multimeter before soldering or bridging it."
+    },
+    "logic": {
+      "gpio_logic_voltage": "3.3V",
+      "gpio_5v_tolerant": false,
+      "uart0_tx": {
+        "pad_label": "TX",
+        "gpio": 43,
+        "signal": "UART0_TX",
+        "logic_voltage": "3.3V CMOS",
+        "is_5v_logic": false,
+        "note": "The 5V VBUS/power pad is a separate pin; it does not set GPIO43 output level."
+      },
+      "uart0_rx": {
+        "pad_label": "RX",
+        "gpio": 44,
+        "signal": "UART0_RX",
+        "logic_voltage": "3.3V input domain",
+        "is_5v_tolerant": false
+      },
+      "external_uart_guidance": "Use a 3.3V UART adapter/receiver. Add appropriate level translation when interfacing to a 5V logic UART. Do not connect a 5V TTL serial adapter directly."
     }
   },
   "electrical_constraints": {
