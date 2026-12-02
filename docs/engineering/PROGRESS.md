@@ -276,3 +276,29 @@ The documentation work and current-base synchronization are complete on the PR b
 **Physical evidence boundary:** no HW-747 unit was available to probe in this continuation. No photos, continuity values, BAT topology, charger/regulator part numbers, rail values/current/temperatures, or GPIO strap waveforms were captured. The blank template remains `NOT_QUALIFIED`; G2 and actual-board G3 remain open. Neither green validator CI nor QEMU closes any physical gate.
 
 **Next engineer action:** use the [Phase A procedure](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md) and a unit-specific copy of the [record template](../../hardware/qualification/hw-747-v0.0.2/phase-a/phase-a-record.template.json) on the exact HW-747 V0.0.2. Photograph both sides with orientation; complete the unpowered pad continuity matrix; investigate BAT without bridging; identify charger/regulator parts from exact markings and manufacturer datasheets; map source/load paths; then measure 5V/3V3/battery domains with documented input/load/current/temperature conditions; passively capture GPIO0/3/45/46 reset behavior. Preserve raw data and leave unknowns unresolved. Only after Phase A review should actual-board Phase B startup/USB/ROM recovery begin. SPI runtime and MISO-tap work remain blocked.
+
+
+## Phase A evidence schema v2 and qualification-claim guard — 2026-12-02
+
+**Implementation commits:** `e9edeead605432f8ce4d02aa2b4c8f0e19b586c6` (schema-v2 expansion) and `d90f9d47cdc5e0b4f3eb864c860dde7a65cc38fd` (evidence/assessment hardening). Current work remains on `bringup/gpio-resource-assessment`.
+
+**Audit finding addressed:** the prior validator checked pad inventory and continuity traceability but did not structurally validate several sections used to substantiate physical qualification. It could therefore accept an incomplete rail/strap/power-tree record, or a manually edited qualification label without complete physical evidence.
+
+**Changes:**
+- Bumped `record_schema_version` to 2 and retained the blank physical status `NOT_QUALIFIED`.
+- Added structural validation for photo categories, relative paths and SHA-256 provenance; charger IC marking/manufacturer/part/datasheet requirements; power-tree components/paths/diagram; rail measurement entries and required domains; reset strap observation records; and review metadata.
+- Added a hard safety contract: all resistance/continuity observations must reference a `unpowered_disconnected` test condition. Powered testing is rejected.
+- Continuity rows require at least one evidence reference. Optional assessment values are constrained; a `QUALIFIED` record requires every valid pad/BAT check assessed as matching the stated expectation.
+- A `QUALIFIED` record is rejected unless the original front/back photos are hashed, all 38 pads are measured, BAT is measured, charger identified, power tree mapped with verified paths, all three rail domains complete, GPIO0/3/45/46 measured, there are no open findings, and an independent review is approved.
+- Added eight schema-v2 tests, then three further regressions for required continuity evidence, malformed required-domain arrays and invalid BOOT-button state values. Suite total is **20**. The validator remains a schema/provenance guard, not an electrical truth oracle.
+
+**CI:**
+- [Board validation 46974060398](https://github.com/HelaFaye/AllTheFish/actions/runs/46974060398) passed on `d90f9d4`; all 20 Phase A tests passed and the blank schema-v2 record passed canonical inventory validation.
+- [Platform qualification 46974060404](https://github.com/HelaFaye/AllTheFish/actions/runs/46974060404): its build/parser/payload job passed; its separate firmware/QEMU job was in progress at the latest check.
+- [Platform qualification 46973119645](https://github.com/HelaFaye/AllTheFish/actions/runs/46973119645) completed both jobs successfully on the preceding head `f024c9b`. It passed the pinned IDF verification, firmware build/link, QEMU boot/memory tests, artifact upload and cleanup. The later commits change schema/validation/docs, not firmware.
+
+**Repository state:** PR #2 remains draft; Issue #1 remains open. No PR merge, physical hardware operation or readiness transition was performed. Branch synchronization with main remains zero-behind.
+
+**Physical evidence boundary:** no actual HW-747 unit was available to photograph or probe. No measured continuity, BAT topology, charger/regulator identification, rail voltage/current/temperature, or reset strap waveform is claimed. Phase A remains **NOT QUALIFIED**; actual-board Phase B and all SPI runtime remain blocked.
+
+**Next:** use the schema-v2 template on the exact physical unit. Copy the template to a unit-specific record; capture original/annotated images and hashes; perform unpowered continuity checks only; identify BAT/charger/regulator without bridging; map power paths; take fully instrumented rail readings after limits are established; capture passive reset strap traces; then obtain independent engineering review. Only after physical Phase A should actual-board Phase B begin.

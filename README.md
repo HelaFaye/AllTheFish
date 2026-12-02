@@ -25,7 +25,7 @@ The current handoff is in [docs/engineering/ENGINEER_HANDOFF.md](docs/engineerin
 5. Define a real-time-safe SPI capture and dispatch architecture, then test it in simulation and on a bench.
 6. Confirm the GameCube EXI software and speed/transfer constraints from the actual libogc and Swiss implementations.
 
-The immediate next step is physical Phase A on the actual board. The [Phase A procedure and unit-specific record template](hardware/qualification/hw-747-v0.0.2/phase-a/README.md) covers all 38 exposed pad positions, BAT/charger identification, regulator and rail mapping, and reset-strap evidence. Its validator checks record structure only; no physical measurements are included yet.
+The immediate next step is physical Phase A on the actual board. The [Phase A procedure and unit-specific record template](hardware/qualification/hw-747-v0.0.2/phase-a/README.md) covers all 38 exposed pad positions, BAT/charger identification, regulator and rail mapping, and reset-strap evidence. Its schema-v2 validator covers continuity safety/provenance, photo integrity, charger/power-tree/rail/strap completeness and qualification-review prerequisites. The current blank record contains no physical measurements; schema validation is not board qualification.
 
 No PCB is approved for fabrication. The firmware target and QEMU workflow are software qualification only; neither validates HW-747 copper, voltage/current, reset-strapping, native USB ROM recovery, GameCube timing or SPI slave behavior. No throughput, stock-boot compatibility, electrical safety, or hardware conformance claim should be treated as established until it has been measured.
 
@@ -68,3 +68,6 @@ Complete physical Phase A using the exact HW-747 V0.0.2 unit and the [controlled
 
 
 The Phase A evidence package is now in the repository: [procedure and unit-specific record template](hardware/qualification/hw-747-v0.0.2/phase-a/README.md), plus a validator and nine regression tests. Board-validation run [46972793082](https://github.com/HelaFaye/AllTheFish/actions/runs/46972793082) passed on head `29ceb8a`, including all nine tests and the blank 38-pad record check. The matching platform run [46972793114](https://github.com/HelaFaye/AllTheFish/actions/runs/46972793114) passed its QEMU build/payload job; its separate ESP-IDF firmware/QEMU job was still running at the latest inspection. Earlier platform run [46971848520](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848520) passed both jobs on the initial package implementation. These CI checks validate the records/software model only; the physical HW-747 remains **NOT QUALIFIED** until its measurements and evidence are entered and reviewed.
+
+
+The Phase A record validator currently has 20 standard-library regression tests in the existing board-validation workflow. The validator requires unpowered conditions for resistance/continuity checks and rejects a `QUALIFIED` status unless all required evidence categories and an approved independent review are recorded. This only constrains the record; it does not validate the truth of entered measurements.

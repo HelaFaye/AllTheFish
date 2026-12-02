@@ -542,3 +542,55 @@ Follow-up provenance hardening requires instrument manufacturer/model/serial/cal
 8. Once Phase A has been measured and reviewed, run physical Phase B on the actual board: flash/PSRAM startup, USB Serial/JTAG, ROM-download recovery and reset/strap behavior. Keep SPI-slave runtime, MISO tap and application snooper logic blocked until the relevant physical gates pass.
 
 **No physical measurements were taken in this work session.** The device remains NOT QUALIFIED. QEMU/SPI compile-link results cannot substitute for physical continuity, power, strap, USB recovery or SPI-slave evidence. Keep PR #2 draft and Issue #1 open; no PCB layout or fabrication.
+
+
+---
+
+## Continuation handoff — Phase A schema v2 and qualification guard — 2026-12-02
+
+**Current implementation checkpoint:** `d90f9d47cdc5e0b4f3eb864c860dde7a65cc38fd`  
+**Branch:** `bringup/gpio-resource-assessment`  
+**PR #2:** open/draft. **Issue #1:** open.  
+**CI:** board validation [46974060398](https://github.com/HelaFaye/AllTheFish/actions/runs/46974060398) passed all 20 tests on this checkpoint. Platform [46974060404](https://github.com/HelaFaye/AllTheFish/actions/runs/46974060404) passed QEMU build/parser/payload; firmware/QEMU job remained in progress at the last check. The preceding platform [46973119645](https://github.com/HelaFaye/AllTheFish/actions/runs/46973119645) completed both jobs successfully.
+
+### Schema v2 changes
+
+The record schema was bumped to v2 and now structurally covers all required Phase A evidence categories:
+- All 38 canonical pad positions and per-check physical probe points, expected relationship, basis, raw reading, instrument/test-condition references, timestamp and evidence reference.
+- Original/annotated photo path and SHA-256 validation.
+- Instrument model/serial/calibration status and named test conditions.
+- BAT observations and no-bridging invariant.
+- Charger IC literal top marking, manufacturer, exact part number and datasheet reference.
+- Power-tree components/path statuses/diagram.
+- 5V, 3V3 and battery-domain rail entries with source, load, voltage/current/temperature, instrument and test-condition context.
+- GPIO0/3/45/46 reset observations with BOOT-button state and probe-loading context.
+- Independent review metadata and qualification status.
+
+Continuity tests are rejected unless their referenced condition says `unpowered_disconnected`. Every performed continuity check requires an evidence path. For a record to claim `QUALIFIED`, every pad row must be measured and every valid pad/BAT continuity check assessed as matching its stated expectation; the charger must be identified from its marking and datasheet; power-tree paths must be verified; all three rail domains and all four strap pins must have complete observations; original front/back photos must be hashed; no open findings may remain; and an independent reviewer must approve the record.
+
+The validator does not prove that the entered expectations, part identification, or measurements are truthful/correct. A reviewer must compare evidence to the exact board, datasheets and raw captures.
+
+### Verification
+
+- [46974060398](https://github.com/HelaFaye/AllTheFish/actions/runs/46974060398): board inventory validation plus all **20 Phase A tests** passed. The schema-v2 blank template passed the 38-pad canonical-inventory check.
+- [46974060404](https://github.com/HelaFaye/AllTheFish/actions/runs/46974060404): QEMU build/parser/payload job passed; separate ESP-IDF firmware/QEMU job was still running at the last check.
+- [46973119645](https://github.com/HelaFaye/AllTheFish/actions/runs/46973119645): both platform jobs passed on the immediately preceding firmware/docs head `f024c9b`. Pinned ESP-IDF verification, firmware compile/link, QEMU firmware startup and memory smoke, artifact packaging/cleanup all passed. This does not qualify hardware or SPI-slave runtime.
+
+### Immediate engineer instructions
+
+1. Start from the [Phase A procedure and schema-v2 template](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md). Copy the template to a unit-specific JSON file; never edit the template directly.
+2. Capture raw/annotated front/back photos with orientation and SHA-256 hashes. Add BAT and charger closeups.
+3. Disconnect USB, external supplies and battery; safely discharge before continuity. Any continuity row must reference a `unpowered_disconnected` condition. Include two distinct physical probe points, expected relationship/basis, raw meter display, numeric resistance where available, instrument ID, test-condition ID, timestamp and evidence path.
+4. Investigate the BAT marking without bridging/soldering. Identify charger/regulator ICs from exact package markings and authoritative manufacturer datasheets.
+5. Map source/load paths before powering unknown nodes. Then measure 5V, 3V3 and battery domain with recorded source current limit, load, duration, measured voltage/current and component temperature.
+6. Capture GPIO0/3/45/46 passively during defined resets. Record BOOT-button state, probe configuration/loading, raw voltage and scope evidence.
+7. Run:
+   ```sh
+   python tools/validate_hw747_pinout.py
+   python tools/validate_hw747_phase_a.py --record <unit-record.json>
+   python -m unittest discover -s tools -p 'test_validate_hw747_phase_a.py' -v
+   ```
+8. Review every result against the physical unit and datasheets. Do not mark `QUALIFIED` merely because schema validation passes; the review disposition must be independently approved.
+9. After physical Phase A review, proceed to actual-board Phase B startup, flash/PSRAM, USB Serial/JTAG and ROM-download recovery. Keep SPI-slave runtime and MISO-tap work blocked until these gates pass.
+
+**No physical measurements were performed in this continuation.** The unit remains NOT QUALIFIED. Do not merge PR #2, close Issue #1, start application snooper state machines, or begin PCB layout/fabrication on the strength of schema/QEMU evidence.
