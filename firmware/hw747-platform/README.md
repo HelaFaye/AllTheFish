@@ -68,3 +68,8 @@ CI uses the existing platform-bringup workflow and retains the merged image, ELF
 ## Physical HW-747 qualification is separate
 
 The Phase A procedure and unit-specific evidence record are maintained in [the hardware qualification package](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md). The QEMU startup/memory result must not be copied into that record as physical evidence. Before any SPI-slave runtime work, qualify the actual board's pad continuity/loading, BAT and charger/regulator circuitry, power rails and reset straps, followed by actual-board flash/PSRAM and USB Serial/JTAG/ROM-download recovery. The default firmware's API compile/link probe remains `runtime=NOT_EXECUTED`; this marker does not describe the separately compiled, default-off experiment.
+
+
+## Merged-head qualification — 2026-12-02
+
+PR #2 merged the platform target and one-shot experiment into `main` at [`a68bf983bd7ab96f76351f82d16f35c907c8093d`](https://github.com/HelaFaye/AllTheFish/commit/a68bf983bd7ab96f76351f82d16f35c907c8093d). Exact merged PR-head platform run [46983383930](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930) passed both jobs, including the default-off and enabled-profile build/ELF assertions and normal-image QEMU startup/memory smoke. The opt-in image was not booted. Retained qualification artifact: [15658384691](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930/artifacts/15658384691). The separate board-validation run [46983383872](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383872) passed 22 Phase A schema tests and blank 38-pad record validation. None of these results are physical board qualification or SPI-slave runtime evidence.

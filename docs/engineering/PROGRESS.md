@@ -2,12 +2,14 @@
 
 **Last updated:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
-**Current main at latest inspection:** `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`)  
-**Active branch:** `bringup/gpio-resource-assessment`  
-**Active PR:** [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) — open, draft  
+**Current main at latest inspection:** `a68bf983bd7ab96f76351f82d16f35c907c8093d` (`a68bf98`)  
+**Active branch:** `main`  
+**Integrated PR:** [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) — merged  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
 
-## Verified repository checkpoint
+> The entries below are a chronological engineering log. Older PR/branch statuses are historical snapshots; the authoritative current state is recorded in the final merge closeout section.
+
+## Historical repository checkpoint before the GPIO-assessment PR
 
 The live repository was inspected on 2026-12-02. At the start of this documentation update, PR #2 was open/draft, based on `main` at `499e2e6`, and its inspected head was `39e02ae`. It contained 10 commits and seven changed files. GitHub reported it mergeable, with no review submissions, inline review threads or PR comments.
 
@@ -448,3 +450,27 @@ The PR review identified a Phase A schema-v2 gap: a record could set `record_sta
 - Corrected the README stage line to report the already-passed opt-in build/ELF and normal QEMU smoke instead of saying the build is still being revalidated.
 
 The board workflow should now report **22 tests**. Do not merge until the updated PR head passes. The earlier one-shot enabled-profile build and normal-profile QEMU evidence remain [platform run 46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959). No physical board work was done; Phase A remains NOT_QUALIFIED.
+
+
+## PR #2 review and merge closeout — 2026-12-02
+
+**Repository:** `HelaFaye/AllTheFish`  
+**Current main:** [`a68bf983bd7ab96f76351f82d16f35c907c8093d`](https://github.com/HelaFaye/AllTheFish/commit/a68bf983bd7ab96f76351f82d16f35c907c8093d)  
+**Merged PR head:** `fd895cb3918f92329ffea314a2b449d9a924dbb9`  
+**PR #2:** [merged](https://github.com/HelaFaye/AllTheFish/pull/2)  
+**Issue #1:** open
+
+### Review and merge
+
+- Enumerated all open PRs in the repository: PR #2 was the only open PR.
+- Reviewed the entire 31-file PR diff, repository/firmware `AGENTS.md`, ESP-IDF configuration and source, CI workflows/action pins, Phase A record schema/validator/tests, PR discussion, and the current review state. There were no prior human review submissions or inline review threads.
+- The review found a Phase A provenance gap: a record could show an approved review while operator identity was missing or matched the reviewer. Commit [`fd895cb`](https://github.com/HelaFaye/AllTheFish/commit/fd895cb3918f92329ffea314a2b449d9a924dbb9) made operator identity mandatory for reviewed dispositions, rejected case/whitespace-insensitive reviewer/operator matches, added two tests, and documented that this check does not prove genuine human independence.
+- The current-head board workflow [46983383872](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383872) passed **22 tests** and validated the blank record against 38 canonical physical pad positions (35 GPIO pads). No physical result is inferred.
+- The current-head platform workflow [46983383930](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930) passed both jobs. It verified the pinned ESP-IDF v6.1.1, default-off normal sdkconfig, separate enabled capture profile, experiment entry point and four SPI-slave API symbols in the capture ELF, and normal-image QEMU startup/memory smoke. The opt-in image was never booted. Artifact [15658384691](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930/artifacts/15658384691).
+- PR #2 was marked ready and merged using a history-preserving merge. GitHub confirmed merge commit `a68bf983bd7ab96f76351f82d16f35c907c8093d`.
+
+### Remaining physical and integration work
+
+Phase A remains `NOT_QUALIFIED`. No exact-unit photographs, unpowered continuity matrix, BAT topology, charger/regulator identification, observed power tree, instrumented rail readings or reset captures have been produced. No actual-board Phase B startup/USB/ROM recovery, SPI slave transaction, DMA transfer, MISO electrical/loading/high-impedance test, logic-analyzer trace, repeated queue/stress test, EXI mode/timing capture or Swiss compatibility test has been performed.
+
+**Next:** complete the unit-specific Phase A procedure and obtain a separate human engineering review; only after safe exact-board power and pad conditions are established, complete actual-board Phase B; then perform SPI2-only, SPI3 receive-only and paired MISO-tap tests using a controlled 3.3 V master and logic analyzer. Do not connect the GameCube/EXI host. Do not start application snooper state machines or PCB layout/fabrication until their hardware/interface gates have evidence-backed dispositions. Keep Issue #1 open.

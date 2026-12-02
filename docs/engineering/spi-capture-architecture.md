@@ -1,7 +1,7 @@
 # Dual-direction SPI capture architecture — HW-747 V0.0.2
 
 **Target:** ESP32-S3FH4R2 on ESP32-S3 SuperMini HW-747 V0.0.2  
-**Status:** Proposed bench topology with a default-off, one-shot test implementation. The ESP-IDF v6.1.1 implementation is pinned and the compile/link sentinel is in CI. The one-shot experiment has not yet been shown to compile on the final PR head or run on a board; there are no continuity measurements, logic-analyzer captures or electrical validation.  
+**Status:** Software harness and separate enabled-profile compile/ELF checks are merged in PR #2; merged-head platform run [46983383930](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930) passed, including normal-profile QEMU startup/memory smoke. The opt-in image was not booted. The one-shot experiment has not been run on a board; there are no continuity measurements, logic-analyzer captures or electrical validation.  
 **Driver documentation baseline:** ESP-IDF v6.1.1 ESP32-S3 SPI Slave and GPIO documentation; exact commit `051e4c4eb20346e043cdd47bc388fde75ff8af63`.
 
 ## 1. Problem statement
@@ -168,7 +168,7 @@ Do not claim full-duplex capture until all of the following are recorded:
 - This topology is source-informed but not yet demonstrated on silicon.
 - GPIO9 is a temporary candidate, not an allocated or continuity-verified pad.
 - Shared SCLK/CS fan-out to both SPI controllers is not yet measured.
-- The one-shot harness is present; its enabled-profile build and ELF checks passed in [platform run 46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) after shared-SCLK macro correction (commit `1ec9bb3`). The normal profile passed QEMU smoke; the opt-in image was not booted. No hardware execution or analyzer trace is available.
+- The one-shot harness and its enabled-profile build/ELF checks are merged in PR #2. Merged-head platform run [46983383930](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930) passed both jobs. The normal profile passed QEMU smoke; the opt-in image was not booted. No hardware execution or analyzer trace is available.
 - GPIO9, GPIO10, GPIO11, GPIO12 and GPIO13 are candidate mappings only; physical continuity, onboard loading and shared SCLK/CS fan-out are not measured.
 - The host's actual EXI mode, clock and transaction timing have not yet been captured; test mode 0 is not an EXI claim.
 - No SPI-slave hardware pass, DMA stress, repeated capture, throughput result, EXI compatibility or PCB readiness is claimed.

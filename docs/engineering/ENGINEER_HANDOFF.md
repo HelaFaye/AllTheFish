@@ -3,8 +3,8 @@
 **Date:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** One-shot SPI2/SPI3 controlled-master harness implemented; separate enabled-profile compile/ELF checks and normal-profile QEMU smoke passed on the source-fix commit. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
-**Active review:** [Draft PR #2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2)  
+**Stage:** PR #2 merged into `main`; the one-shot SPI2/SPI3 harness and Phase A evidence tooling are integrated. Merged-head board validation (22 tests) and platform/QEMU qualification passed. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
+**Integrated PR:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) — merged  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
 This handoff is intended to let the next engineer continue without relying on chat history. Treat it as the current source of project direction. The initial supplied handoff is not authoritative where it conflicts with this document or cited sources.
@@ -32,7 +32,7 @@ Engineering rules:
 
 ## 2. Repository state and existing artifacts
 
-The initial board-inventory baseline was established on main at `499e2e6`. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`). The most recent documented status checkpoint began from `98f722cb89d032cba0b430d9a2e7aca3a9763444`; the SPI source correction is commit `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9` (`1ec9bb3`). Use [PR #2](https://github.com/HelaFaye/AllTheFish/pull/2) for the live branch tip and its current ahead/behind comparison. The branch was synchronized with `main` using the two-parent merge commit `a74ed294c1f9574520c0fff92a859aeff8d2dba7`, after verifying its tree hash was unchanged. PR #2 is open/draft, GitHub reports mergeable, and it changes 31 files. It remains draft because Issue #1's SP2/OOB/power and physical verification blockers are unresolved; no merge was performed. Issue #1 remains open.
+The initial board-inventory baseline was established on main at `499e2e6`. PR #2 merged on 2026-12-02 with history-preserving merge commit [`a68bf983bd7ab96f76351f82d16f35c907c8093d`](https://github.com/HelaFaye/AllTheFish/commit/a68bf983bd7ab96f76351f82d16f35c907c8093d); its merged head was `fd895cb3918f92329ffea314a2b449d9a924dbb9` and contained 31 changed files. The merge integrated the HW-747 GPIO assessment, schema-v2 Phase A qualification record/validator, pinned ESP-IDF/QEMU platform target, non-executing SPI-slave API probe and Kconfig-default-off one-shot SPI2/SPI3 controlled-master harness. Issue #1 remains open; its physical, SP2/OOB/power and EXI/Swiss blockers were not closed by the software merge.
 
 The current engineering workspace contains:
 
@@ -834,3 +834,28 @@ Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/ru
 The Phase A validator now requires a named operator for every reviewed disposition and rejects a reviewer identity that matches the operator after trimming and case-folding. This closes the previous schema gap where the same recorded person could be both operator and reviewer while the record was marked approved. Two regression tests cover both cases. The procedure now documents that this validates recorded identities only; it cannot prove actual organizational independence. Require a genuinely separate human reviewer and preserve review comments/evidence.
 
 The Phase A regression suite is now 22 tests. Before merging PR #2, inspect the new current-head board validation result. The SPI build/QEMU gate remains separately verified by run 46978950959; the enabled capture firmware remains compile/ELF-only and must not be booted in QEMU.
+
+
+## Post-merge handoff — 2026-12-02
+
+**Current branch:** `main`  
+**Merge commit:** [`a68bf983bd7ab96f76351f82d16f35c907c8093d`](https://github.com/HelaFaye/AllTheFish/commit/a68bf983bd7ab96f76351f82d16f35c907c8093d)  
+**Merged PR head:** `fd895cb3918f92329ffea314a2b449d9a924dbb9`  
+**PR #2:** merged  
+**Issue #1:** open / P0 blocker tracker
+
+### Verified merge-head software state
+
+- Board validation [46983383872](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383872) passed 22 Phase A regression tests and the blank schema-v2 record check against 38 canonical pad positions. The validator explicitly does not infer physical measurements.
+- Platform qualification [46983383930](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930) passed both jobs on the merged PR head. It checked the pinned ESP-IDF v6.1.1, normal profile with capture option disabled, separate enabled capture profile, capture ELF entry point and four SPI-slave symbols, and normal-image QEMU startup/memory smoke. Only the default image booted in QEMU; the enabled capture image was compile/ELF-inspected only. Artifact: [15658384691](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930/artifacts/15658384691).
+- Phase A's reviewed-record validator requires a recorded operator distinct from the reviewer (case/whitespace insensitive). This checks strings in the record; a genuinely separate human reviewer remains necessary.
+
+### Next engineer actions
+
+1. Start a unit-specific copy of `hardware/qualification/hw-747-v0.0.2/phase-a/phase-a-record.template.json` and follow `hardware/qualification/hw-747-v0.0.2/phase-a/README.md`. Capture orientation-annotated front/back images plus unmodified originals/hashes; complete the 38-pad continuity record only with all power disconnected and the board discharged; never bridge BAT; identify charger/regulator markings and datasheets; map observed power paths; record safe rail measurements and passive GPIO0/3/45/46 reset observations; list unresolved findings; and request a genuinely independent human review.
+2. Keep the physical record `NOT_QUALIFIED` until all evidence categories are complete and independently approved. Schema CI is not hardware qualification.
+3. After safe Phase A disposition, perform actual-board Phase B flash/PSRAM startup, USB Serial/JTAG and ROM-download recovery. These require the physical unit.
+4. Only after safe pad/power conditions are established, run the three controlled SPI fixture paths in order (SPI2 full duplex, SPI3 receive-only, paired GPIO13-to-GPIO9 response tap) with a controlled 3.3 V master and logic analyzer. Preserve raw 128-clock traces, exact wiring, firmware hash, sdkconfig, instrument details and conditions. Do not connect the GameCube/EXI host.
+5. Extend repeated queues, sequence/drop counters, DMA boundary cases, CS/clock stress and fault recovery only after one-shot behavior is independently reviewed. Do not start application snooper state machines, PCB layout or fabrication while Issue #1 blockers remain.
+
+**Non-claims:** no photos/continuity measurements, BAT/charger/power-tree/rail/reset evidence, actual-board Phase B, physical SPI transaction, DMA transfer, MISO electrical/load result, analyzer capture, GameCube EXI timing or Swiss compatibility is part of this merge. Issue #1 remains open; no PCB release or fabrication is authorized.
