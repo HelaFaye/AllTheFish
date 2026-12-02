@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
-**Current main:** `7089a59` (updates root AGENTS maintenance guidance)  
+**Current main at latest inspection:** `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`)  
 **Active branch:** `bringup/gpio-resource-assessment`  
 **Active PR:** [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) — open, draft  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
@@ -180,3 +180,27 @@ The documentation work and current-base synchronization are complete on the PR b
 - The next watched workflow run must prove: pinned IDF check; compile/link-only probe marker; all four driver function definitions in the final ELF; QEMU platform smoke. A QEMU pass remains non-evidence for SPI slave runtime.
 
 **Remaining:** physical Phase A and Phase B; actual-board USB Serial/JTAG and ROM recovery; controlled SPI2/SPI3 runtime tests; MISO tap; EXI/Swiss; SD-safe control; I2SPI power domains; P0 disposition; no PCB.
+
+
+## Strict UART marker parsing and platform-workflow coverage — 2026-12-02
+
+**Repository refs inspected:** `bringup/gpio-resource-assessment`; firmware/workflow source checkpoint `bd4405fa9752b51246345431173ccbb585cefd8e`. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7`; the feature branch is 36 commits ahead and two commits behind its merge base comparison. PR #2 remains open/draft and GitHub reports `mergeable=false`. Issue #1 remains open.
+
+**Instructions reviewed first:** root `AGENTS.md` and `firmware/AGENTS.md`. They require the SPI API probe to stay compile/link-only, prohibit treating the pinned QEMU master-only GP-SPI model as slave-mode evidence, and require use of the existing platform workflow rather than adding a duplicate workflow. No durable instruction change was needed, so neither AGENTS file was edited.
+
+**Changes on the feature branch:**
+- `02ed08b` and follow-up `1a09d5d` — added `has_exact_uart_line()` to `firmware/hw747-platform/check_qemu.py`, switched the SPI API marker acceptance check from substring search to complete-line equality via `splitlines()`, and added four standard-library `unittest` cases. The cases accept exact LF and CRLF records and reject prefix/suffix false positives.
+- `bd4405f` — integrated `python3 -m unittest discover -s firmware/hw747-platform -p 'check_qemu.py' -v` into the existing `.github/workflows/platform-bringup.yml` QEMU build job immediately after checkout. No duplicate workflow or extra dependency was added.
+- Updated `README.md`, `firmware/hw747-platform/README.md`, and `docs/engineering/PLAN.md` to state the strict marker contract and keep CI status pending.
+
+**Validation observed:**
+- The exact PR-head query for workflow runs on `bd4405f` returned no runs, and its combined commit-status query returned no status checks. Therefore the new Python tests, ESP-IDF build/link and final-ELF symbol assertions, and QEMU boot have **not** been reported as passed on this checkpoint.
+- The last known successful platform workflow remains [46918498254](https://github.com/HelaFaye/AllTheFish/actions/runs/46918498254), whose synthetic merge head predates the SPI API probe. It is not evidence for this updated branch.
+- No local test execution or physical-board test was performed in this continuation. The workflow contains the test step, but its current-head result remains pending/unobserved.
+
+**Next actions:**
+1. Manually dispatch [platform-bringup.yml](https://github.com/HelaFaye/AllTheFish/actions/workflows/platform-bringup.yml) from `bringup/gpio-resource-assessment`, or inspect the PR-triggered run if it appears. Confirm all four parser tests, the pinned IDF check, firmware compile/link, all four `xtensa-esp-elf-nm` symbol assertions, the standalone UART marker, and the QEMU platform smoke test.
+2. If that run fails, use its job logs to fix the narrow failure and rerun; do not mark G4 CI-qualified until a successful run is attached to the updated source.
+3. Continue physical Phase A only with the actual HW-747 V0.0.2 in hand: pad continuity, BAT marking, charger/regulator identity, rails/load/current/temperature and reset straps. QEMU cannot close these gates.
+4. Keep PR #2 draft and issue #1 open. Reconcile the two-commit main divergence deliberately before merge; do not merge/rebase simply to clear the mergeability flag.
+
