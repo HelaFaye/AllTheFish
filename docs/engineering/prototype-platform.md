@@ -2,7 +2,8 @@
 
 **Target selection:** ESP32-S3 SuperMini development board  
 **User-specified memory:** 4 MB PSRAM  
-**Exact board/module revision:** Not yet independently identified  
+**Chip:** ESP32-S3FH4R2 (user-confirmed)
+**Exact SuperMini board revision:** Not yet independently identified  
 **Status:** Prototype target selected; pinout and memory configuration remain to be verified
 
 ## 1. Architectural impact
@@ -19,8 +20,8 @@ The ESP32-S3 has four SPI controllers:
 
 | Controller | Role | AllTheFish use |
 |---|---|---|
-| SPI0 | Memory SPI / cache and GDMA access to flash and PSRAM | Reserved for memory subsystem |
-| SPI1 | CPU memory access to flash and PSRAM | Reserved for memory subsystem |
+| SPI0 | Memory-system SPI controller | Reserved for in-package flash/PSRAM access |
+| SPI1 | Memory-system SPI controller sharing the flash/PSRAM bus | Reserved for memory subsystem |
 | SPI2 | General-purpose SPI controller | Candidate: GameCube-facing coprocessor slave |
 | SPI3 | General-purpose SPI controller | Candidate: independent OOB/control snooper |
 
@@ -39,21 +40,22 @@ The proposed dual-controller architecture remains a feasibility target:
 Do not assume this dual-slave configuration is already validated. Verify simultaneous initialization, shared input routing, CS behavior, DMA allocation, and callback/ISR timing in the selected ESP-IDF release and on the actual board.
 
 Sources:
-- [ESP32-S3 datasheet, SPI interfaces](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf)
-- [ESP32-S3 Technical Reference Manual, SPI Controller](https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf)
+- [ESP32-S3 Series Datasheet, Table 1-1 and §2.7](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf)
+- [ESP32-S3 hardware design guidelines, in-package Flash/PSRAM mapping](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html)
 - [ESP-IDF SPI Slave Driver, ESP32-S3](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_slave.html)
+- [ESP-IDF SPI peripheral overview](https://docs.espressif.com/projects/esp-idf/en/v5.1/esp32s3/api-reference/peripherals/spi_master.html)
 
 ## 3. PSRAM and GPIO implications
 
-The user's 4 MB PSRAM figure is a prototype requirement, but the exact SuperMini board revision and memory part number have not yet been inspected. "ESP32-S3 SuperMini" is not a single official Espressif module designation, and board variants exist.
+The user has identified the chip marking as ESP32-S3FH4R2. Per Espressif's current datasheet and hardware-design guidelines, this part integrates 4 MB Quad-SPI flash and 2 MB Quad-SPI PSRAM. Therefore the earlier 4 MB PSRAM assumption is not correct for the integrated memory in this chip. If a particular SuperMini board has additional external PSRAM, that would be a separate part and must be identified from the board schematic/BOM; no such external device is assumed here. The exact SuperMini board revision and pin breakout remain to be inspected.
 
 The memory interface matters to GPIO availability:
 
-- Quad-SPI PSRAM uses the memory interface pins and does not consume GPIO33–GPIO37 in the same way as octal PSRAM.
-- Octal-SPI PSRAM uses GPIO33–GPIO37 for data and DQS, making those pins unavailable for general use.
-- Other flash/PSRAM arrangements may reserve additional pins. The chip/board marking and schematic must decide this, not the RAM capacity printed in a shop listing.
+- ESP32-S3FH4R2's in-package Quad-SPI flash and PSRAM use the dedicated flash/PSRAM pin group (SPICLK, SPICS0, SPICS1, SPID, SPIQ, SPIWP and SPIHD). Espressif says those pins must not be repurposed.
+- Its in-package Quad-SPI PSRAM does **not** consume GPIO33–GPIO37; those pins are consumed by the Octal-SPI PSRAM variants instead.
+- The board schematic and exact chip marking determine any additional reservations. Do not infer the pin map from the RAM capacity advertised by a shop.
 
-Espressif's hardware-design guidelines explicitly distinguish quad-SPI and octal-SPI pin mappings. For example, the documented ESP32-S3FH4R2 integrates 4 MB quad-SPI flash plus 2 MB quad-SPI PSRAM; ESP32-S3R8 integrates 8 MB octal PSRAM. That example is not an assertion that the user's board is either part.
+Espressif's hardware-design guidelines explicitly identify ESP32-S3FH4R2 as 4 MB in-package Quad-SPI flash plus 2 MB in-package Quad-SPI PSRAM. This is the exact part the user has identified. The guidance also states that its in-package Quad-SPI PSRAM does not consume GPIO33–GPIO37.
 
 Source: [Espressif ESP32-S3 schematic checklist](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html).
 
@@ -107,8 +109,9 @@ Source: [ESP-IDF SPI Slave Driver — ESP32-S3](https://docs.espressif.com/proje
 ### Gate A — identify the actual board
 
 - [ ] Capture the chip/module marking and board revision.
-- [ ] Verify PSRAM capacity at runtime.
-- [ ] Verify quad/octal memory configuration from the chip marking and board design.
+- [x] Identify the chip as ESP32-S3FH4R2.
+- [x] Resolve the in-package memory configuration from Espressif documentation: 4 MB Quad-SPI flash + 2 MB Quad-SPI PSRAM.
+- [ ] Verify the runtime-detected flash/PSRAM capacities and ESP-IDF memory mode on the actual board.
 - [ ] Map the accessible GPIO pads against the exact board revision.
 - [ ] Record onboard LED, buttons and USB connections.
 
