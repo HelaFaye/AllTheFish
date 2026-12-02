@@ -16,7 +16,7 @@ This repository starts with an engineering audit, not a fabrication-ready design
 
 **Stage: feasibility and interface validation.**
 
-The current handoff is in [docs/engineering/ENGINEER_HANDOFF.md](docs/engineering/ENGINEER_HANDOFF.md), the sequenced work is tracked in [PLAN.md](docs/engineering/PLAN.md), and verified changes/open questions are recorded in [PROGRESS.md](docs/engineering/PROGRESS.md). The source-backed review is in [docs/engineering/initial-audit.md](docs/engineering/initial-audit.md); the SPI direction-capture experiment is specified in [spi-capture-architecture.md](docs/engineering/spi-capture-architecture.md). The primary blockers are:
+The current handoff is in [docs/engineering/ENGINEER_HANDOFF.md](docs/engineering/ENGINEER_HANDOFF.md), the sequenced work is tracked in [PLAN.md](docs/engineering/PLAN.md), and verified changes/open questions are recorded in [PROGRESS.md](docs/engineering/PROGRESS.md). The source-backed review is in [docs/engineering/initial-audit.md](docs/engineering/initial-audit.md); the SPI direction-capture experiment is specified in [spi-capture-architecture.md](docs/engineering/spi-capture-architecture.md). The initial ESP-IDF platform smoke target is under [firmware/hw747-platform](firmware/hw747-platform). The primary blockers are:
 
 1. Correctly establish the SP2 connector pinout and footprint from the SD2SP2 reference design.
 2. Design an out-of-band control mechanism that cannot be mistaken for an SD command or disturb an active SD transaction.
@@ -25,7 +25,7 @@ The current handoff is in [docs/engineering/ENGINEER_HANDOFF.md](docs/engineerin
 5. Define a real-time-safe SPI capture and dispatch architecture, then test it in simulation and on a bench.
 6. Confirm the GameCube EXI software and speed/transfer constraints from the actual libogc and Swiss implementations.
 
-No PCB is approved for fabrication. No throughput, stock-boot compatibility, electrical safety, or hardware conformance claim should be treated as established until it has been measured.
+No PCB is approved for fabrication. The firmware target and QEMU workflow are software qualification only; neither validates HW-747 copper, voltage/current, reset-strapping, native USB ROM recovery, GameCube timing or SPI slave behavior. No throughput, stock-boot compatibility, electrical safety, or hardware conformance claim should be treated as established until it has been measured.
 
 ## Design principles
 
@@ -48,6 +48,7 @@ No PCB is approved for fabrication. No throughput, stock-boot compatibility, ele
 - [SPI capture architecture](docs/engineering/spi-capture-architecture.md) — proposed SPI2 MOSI + SPI3 MISO-tap capture topology and falsifiable bench tests.
 - [Engineering plan](docs/engineering/PLAN.md) and [progress log](docs/engineering/PROGRESS.md) — current gates, verified checkpoint and next actions.
 - [Pinout validator](tools/validate_hw747_pinout.py) — checks the exact pad inventory and mirrored underside views.
+- [HW-747 platform firmware](firmware/hw747-platform) — pinned ESP-IDF 6.1.1 startup, flash/PSRAM and internal DMA-heap smoke test; QEMU coverage does not include GP-SPI slave mode.
 
 ## Repository status labels
 

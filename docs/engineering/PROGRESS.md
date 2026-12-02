@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
-**Current main:** `ba91f3e` (adds repository-specific `AGENTS.md` guidance)  
+**Current main:** `7089a59` (updates root AGENTS maintenance guidance)  
 **Active branch:** `bringup/gpio-resource-assessment`  
 **Active PR:** [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) — open, draft  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
@@ -75,8 +75,31 @@ The documentation work and current-base synchronization are complete on the PR b
 - Current PR state: open, draft, mergeable, 10 changed files; consult GitHub for the live commit count. Issue #1 remains open.
 - Latest completed inventory validation after base synchronization: [run 46906937259](https://github.com/HelaFaye/AllTheFish/actions/runs/46906937259), job `validate-hw-747`, success. The preceding documentation-sync run [46906619648](https://github.com/HelaFaye/AllTheFish/actions/runs/46906619648) also passed. The subsequent closeout commit is documentation-only and has no associated workflow run.
 
-**Tests actually run in this continuation:** the GitHub Actions `validate-hw-747` job passed at current synchronized head `e728fed`. No local firmware build, static-analysis command, simulator test or physical test was run. This workflow validates the structured board inventory only; it does not establish firmware or electrical correctness.
+**Tests actually run in the previous continuation:** the GitHub Actions `validate-hw-747` job passed at synchronized head `e728fed`. No local firmware build, static-analysis command, simulator test or physical test was run in that session. This workflow validates the structured board inventory only; it does not establish firmware or electrical correctness.
 
 **Remaining blockers:** no ESP-IDF application or version pin; no board continuity/photos or power measurements; no MISO tap or dual-SPI test; no EXI capture; no SD-safe OOB selection; no schematic/PCB approval.
 
 **Next concrete action:** complete physical HW-747 identification/continuity and power-rail measurements (Phase A). In parallel, pin the ESP-IDF toolchain and produce a minimal FH4R2 QSPI flash/PSRAM + USB recovery build (Phase B). Only then implement isolated SPI2 and SPI3 receive-only harnesses and run the MISO-tap experiment.
+
+
+## Platform firmware continuation — 2026-12-02
+
+**Repository refs inspected:** active branch bringup/gpio-resource-assessment, head before this continuation 82ecc21; current main 7089a59; PR #2 remains based at ba91f3e. The branch was one commit behind current main at inspection. I read the active branch AGENTS.md and the newer main AGENTS.md; no merge/rebase was performed because the newer root guidance explicitly says fetching is not permission to merge or rebase.
+
+**Upstream/toolchain review:**
+- Espressif ESP-IDF v6.1.1 signed tag verified; tag target commit 051e4c4eb20346e043cdd47bc388fde75ff8af63.
+- qemu_esp32 pinned at 47327463992ef6c4ba9dcc6154a21c6148a943ff; its Espressif QEMU base is 7411393a2f61e6f0b05af00276d30780769e0839.
+- Source inspection of qemu_esp32's GP-SPI2/3 patch found the slave-mode bit check in the A_CMD path: the model logs LOG_UNIMP and returns. It is not an SPI slave emulator.
+
+**Changes:**
+- 63bf300 — added firmware/hw747-platform: minimal ESP-IDF target for 4 MiB flash, 2 MiB Quad-SPI PSRAM, 4/64/256 KiB PSRAM read/write patterns, and internal DMA-capable heap allocation/read/write.
+- 823de8d — added .github/workflows/platform-bringup.yml: builds qemu_esp32 at the exact pin, builds the firmware in espressif/idf:v6.1.1, and boots the merged image on qemu_esp32's ESP32-S3 SuperMini model. Artifacts retain firmware and serial/QEMU logs.
+- The existing fast board-inventory workflow was left unchanged.
+
+**Validation observed:**
+- Board inventory run [46914388176](https://github.com/HelaFaye/AllTheFish/actions/runs/46914388176) passed.
+- Platform workflow [46914388572](https://github.com/HelaFaye/AllTheFish/actions/runs/46914388572) was started; at the last inspection the QEMU build job was still running. No firmware build or QEMU boot result is claimed until that workflow completes.
+
+**Limitations:** no local build was run; no physical board measurements; no firmware SPI slave, MISO tap, EXI transaction or USB ROM-download recovery proof. QEMU startup/memory coverage cannot validate the GP-SPI slave path because that model is not implemented.
+
+**Next action:** inspect every step/result in run 46914388572. Fix any toolchain/build/runtime failure and rerun; then repeat platform startup/USB recovery on the actual HW-747 before entering Phase C. Continue to keep issue #1 open.

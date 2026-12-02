@@ -14,7 +14,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 | G0 — Correct the source handoff and board inventory | **Source/documentation baseline complete** | Canonical pin inventory and validator pass; SP2/OOB/power contradictions remain tracked rather than silently accepted |
 | G1 — ESP32-S3 GPIO resource assessment | **Documented; PR #2 open** | Source-backed silicon capabilities, board penalties and reset caveats documented; exact hardware pad use still measured separately |
 | G2 — Physical HW-747 identification | **Open / blocking** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
-| G3 — Toolchain and memory bring-up | **Open / blocking before firmware SPI work** | Exact ESP-IDF release pinned; clean reproducible build; FH4R2 QSPI flash/PSRAM verified at runtime; native USB/ROM recovery repeatable |
+| G3 — Toolchain and memory bring-up | **Platform smoke target added; CI pending; hardware gate open** | Pinned ESP-IDF 6.1.1 build + QEMU boot pass; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
 | G4 — SPI2/SPI3 dual-direction capture | **Architecture proposed; no implementation or bench proof** | SPI2 RX matches MOSI, SPI3 receive tap matches MISO, neither drops/reorders transactions, SPI3 never drives MISO, timing/queue margins measured |
 | G5 — SP2 and SD-safe control transport | **Open / P0** | Physical connector orientation/footprint verified; control sideband/gating demonstrated not to corrupt SD traffic; all parser/reset/truncation cases pass |
 | G6 — I2SPI v3 bridge and power domains | **Open** | Normative command semantics retained; node-controller VBUS independent of switched sensor rail; discovery and fault recovery demonstrated |
@@ -37,11 +37,13 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 ### Phase B — pin and qualify the firmware platform
 
-1. Select and pin one exact ESP-IDF release/commit and toolchain.
-2. Build a minimal ESP32-S3FH4R2 application with QSPI PSRAM enabled.
-3. Log chip/revision, flash/PSRAM modes and sizes, reset reason, CPU clock and internal DMA-capable heap.
-4. Test memory integrity and repeatable native USB/ROM-download recovery.
-5. Record reproducible build commands and CI setup before adding SPI code.
+1. Pin ESP-IDF v6.1.1 at commit 051e4c4eb20346e043cdd47bc388fde75ff8af63; CI uses the matching espressif/idf:v6.1.1 image and verifies the IDF commit.
+2. Build firmware/hw747-platform with 4 MiB flash and Quad-SPI PSRAM enabled (2 MiB expected; initial 40 MHz setting).
+3. Record chip revision, CPU frequency, flash image and physical sizes, PSRAM size, reset reason, internal DMA-capable free heap and minimum free heap.
+4. Run PSRAM write/read tests at 4 KiB, 64 KiB and 256 KiB, plus an internal DMA-capable allocation/read/write smoke test.
+5. Build pinned qemu_esp32 revision 47327463992ef6c4ba9dcc6154a21c6148a943ff from the Espressif QEMU base in its patches/espressif-qemu/BASE; boot the actual firmware image with the SuperMini board model.
+6. Treat that QEMU run as CPU/flash/PSRAM/startup coverage only. The pinned model does not implement GP-SPI2/3 slave mode; see the firmware platform README.
+7. Repeat flash/PSRAM boot, USB Serial/JTAG connection, ROM-download recovery and reset-strap checks on the actual HW-747. These cannot be closed by QEMU.
 
 ### Phase C — prove SPI capture
 
@@ -90,6 +92,7 @@ PCB layout remains blocked until G2–G7 have documented pass/fail dispositions 
 - Keep source facts, calculations, proposals, simulated results and bench measurements distinct.
 - Never invent pin continuity, voltage/current ratings, charger behavior, timing or test results.
 - A green inventory CI job validates the JSON/validator contract, not physical hardware.
+- The qemu_esp32 ESP32-S3 GP-SPI2/3 model at the pinned revision is master-only; QEMU must not be used to claim SPI slave behavior.
 - QEMU/host tests validate only their model boundary, not electrical or GameCube compatibility.
 - Do not close Issue #1 or release a PCB while its P0 blockers remain unresolved.
 - Update [PROGRESS.md](PROGRESS.md) and [ENGINEER_HANDOFF.md](ENGINEER_HANDOFF.md) whenever a material checkpoint changes.
