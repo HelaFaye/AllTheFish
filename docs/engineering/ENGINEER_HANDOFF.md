@@ -782,6 +782,11 @@ The pinned IDF source review identified the reason: `tools/cmake/kconfig.cmake` 
 
 ### Follow-up CI after the Kconfig move
 
-- Current follow-up platform run: [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838). The `build-qemu` job passed; its separate firmware job was still initializing at the latest check.
+- Current follow-up platform run: [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838). The `build-qemu` job passed; its separate firmware job passed container initialization, checkout, pinned ESP-IDF verification, runtime-library installation and QEMU artifact download, and is currently in the combined normal/opt-in firmware build step.
 - Board validation [46977872777](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872777) passed all 20 Phase A tests and the 38-pad blank-record check.
 - The follow-up run uses the corrected `main/Kconfig.projbuild`; its output still needs to prove default `n`, enabled `y`, capture ELF symbol, four SPI driver symbols, and default-image QEMU smoke. Until then, the enabled harness build remains unverified.
+
+
+### Final observation for this handoff revision
+
+At the time of this update, run [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838) has not completed. Its QEMU builder job is successful; its firmware job is actively running the build step. Do not treat the corrected Kconfig or opt-in firmware build as verified until that job completes and its sdkconfig/ELF checks are inspected.
