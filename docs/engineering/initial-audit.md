@@ -143,7 +143,7 @@ The board's physical breakout is:
 - Onboard WS2812 on GPIO48.
 - Battery terminals B+ and B− on underside pads; the top-side BAT marking may be a charge-current selection jumper and must be continuity-checked before being touched.
 
-The authoritative pad ordering and both underside viewing conventions are stored in [hardware/boards/hw-747-v0.0.2/pinout.json](../../hardware/boards/hw-747-v0.0.2/pinout.json). Its validator is `python tools/validate_hw747_pinout.py`. Do not recreate a competing pin map in firmware or documents.
+The authoritative pad ordering and both underside viewing conventions are stored in [hardware/boards/hw-747-v0.0.2/pinout.json](../../hardware/boards/hw-747-v0.0.2/pinout.json). Its validator is `python tools/validate_hw747_pinout.py`. Do not recreate a competing pin map in firmware or documents. The [GPIO resource assessment](gpio-resource-assessment.md) evaluates silicon routing options and treats onboard features as resource penalties rather than automatic GPIO exclusions.
 
 ### 4.1 Memory and GPIO reservations
 
@@ -167,7 +167,7 @@ Those function names do **not** mean GPIO9–GPIO14 are being used by the FH4R2'
 ### 4.2 Boot, console and debug constraints
 
 - Strapping GPIOs: **GPIO0, GPIO3, GPIO45, GPIO46**. Preserve their required reset-time levels. GPIO0 is used by BOOT; GPIO3, GPIO45 and GPIO46 are exposed.
-- GPIO46 is input-only.
+- GPIO46 is input/output-capable according to the ESP32-S3 datasheet. It remains a strapping pin, so preserve its reset-time level; after reset it can be reassigned as a normal GPIO.
 - GPIO45 controls VDD_SPI voltage strapping.
 - GPIO43/GPIO44 are UART0 TX/RX; repurposing them can remove UART console/serial-download access.
 - GPIO19/GPIO20 are native USB and are wired directly to USB-C.
