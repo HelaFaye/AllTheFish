@@ -77,7 +77,7 @@ static esp_err_t initialize_spi2(void)
     const spi_bus_config_t bus = {
         .mosi_io_num = GPIO_SPI2_MOSI,
         .miso_io_num = GPIO_SPI2_MISO,
-        .sclk_io_num = GPIO_SHARED_SCLK,
+        .sclk_io_num = GPIO_SPI_SHARED_SCLK,
         .quadwp_io_num = -1,
         .quadhd_io_num = -1,
         .max_transfer_sz = SPI_CAPTURE_TEST_BYTES,
@@ -97,7 +97,7 @@ static esp_err_t initialize_spi3_receive_only(void)
     const spi_bus_config_t bus = {
         .mosi_io_num = GPIO_SPI3_DATA_IN,
         .miso_io_num = -1,
-        .sclk_io_num = GPIO_SHARED_SCLK,
+        .sclk_io_num = GPIO_SPI_SHARED_SCLK,
         .quadwp_io_num = -1,
         .quadhd_io_num = -1,
         .max_transfer_sz = SPI_CAPTURE_TEST_BYTES,
@@ -253,7 +253,7 @@ bool allthefish_spi_capture_experiment_run(void)
         GPIO_SPI2_MOSI,
         GPIO_SPI2_MISO,
         GPIO_SPI3_DATA_IN,
-        GPIO_SHARED_SCLK,
+        GPIO_SPI_SHARED_SCLK,
         GPIO_SHARED_CS
     );
     if (path == SPI_CAPTURE_PATH_SPI3) {
