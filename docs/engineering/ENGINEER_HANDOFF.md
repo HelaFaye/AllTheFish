@@ -32,7 +32,7 @@ Engineering rules:
 
 ## 2. Repository state and existing artifacts
 
-The initial board-inventory baseline was established on main at `499e2e6`. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`). Current documentation head is `98f722cb89d032cba0b430d9a2e7aca3a9763444` (`98f722c`) on `bringup/gpio-resource-assessment`; compare reports **106 commits ahead and zero behind**. The SPI source correction is commit `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9` (`1ec9bb3`). The branch was synchronized with `main` using the two-parent merge commit `a74ed294c1f9574520c0fff92a859aeff8d2dba7`, after verifying its tree hash was unchanged. PR #2 is open/draft, GitHub reports mergeable, and it changes 31 files. It remains draft because Issue #1's SP2/OOB/power and physical verification blockers are unresolved; no merge was performed. Issue #1 remains open.
+The initial board-inventory baseline was established on main at `499e2e6`. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`). The most recent documented status checkpoint began from `98f722cb89d032cba0b430d9a2e7aca3a9763444`; the SPI source correction is commit `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9` (`1ec9bb3`). Use [PR #2](https://github.com/HelaFaye/AllTheFish/pull/2) for the live branch tip and its current ahead/behind comparison. The branch was synchronized with `main` using the two-parent merge commit `a74ed294c1f9574520c0fff92a859aeff8d2dba7`, after verifying its tree hash was unchanged. PR #2 is open/draft, GitHub reports mergeable, and it changes 31 files. It remains draft because Issue #1's SP2/OOB/power and physical verification blockers are unresolved; no merge was performed. Issue #1 remains open.
 
 The current engineering workspace contains:
 
@@ -794,7 +794,7 @@ At the time of this update, run [46977872838](https://github.com/HelaFaye/AllThe
 
 ## Latest continuation checkpoint — 2026-12-02
 
-**Current branch/head:** `bringup/gpio-resource-assessment` at [`98f722cb89d032cba0b430d9a2e7aca3a9763444`](https://github.com/HelaFaye/AllTheFish/commit/98f722cb89d032cba0b430d9a2e7aca3a9763444); `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7`. Compare is 106 ahead / 0 behind. The SPI source correction is [`1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9). PR #2 remains open/draft/mergeable. Issue #1 remains open. No review submissions or inline review threads were present at the latest review check.
+**Branch:** `bringup/gpio-resource-assessment`. This documentation status checkpoint was prepared from `98f722cb89d032cba0b430d9a2e7aca3a9763444`; the SPI source correction is [`1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9). Use [PR #2](https://github.com/HelaFaye/AllTheFish/pull/2) for the live branch head/base comparison. PR #2 remains open/draft/mergeable. Issue #1 remains open. No review submissions or inline review threads were present at the latest review check.
 
 ### Source correction and CI evidence
 

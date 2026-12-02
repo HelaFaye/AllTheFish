@@ -9,7 +9,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 ## Latest continuation checkpoint — 2026-12-02
 
-- Branch head at this documentation update: `98f722cb89d032cba0b430d9a2e7aca3a9763444`; SPI source-fix commit: `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`; `main`: `d50fbfc4f052cade45425b4d451a995e668db9f7`; compare: **106 ahead / 0 behind**. PR #2 is open/draft/mergeable; Issue #1 remains open.
+- This status update was prepared from the documentation checkpoint `98f722cb89d032cba0b430d9a2e7aca3a9763444`; the SPI source-fix commit is `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`. Use [PR #2](https://github.com/HelaFaye/AllTheFish/pull/2) for the live branch tip and ahead/behind comparison. PR #2 is open/draft/mergeable; Issue #1 remains open.
 - Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950964) passed all 20 schema-v2 tests and validated the blank record against all 38 canonical pads. No physical results are inferred.
 - Platform run [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838) passed its QEMU-builder job, normal-profile build/link, four SPI-slave symbol checks and the normal-profile default-off Kconfig assertion. The enabled-profile build then failed because three source references used undefined `GPIO_SHARED_SCLK` instead of the declared `GPIO_SPI_SHARED_SCLK`.
 - Corrected the three references in commit [`1ec9bb3`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9). No signal assignment, Kconfig default, test path or runtime behavior was changed.

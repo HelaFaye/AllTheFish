@@ -393,7 +393,7 @@ Inspect the current-head platform run. If the enabled build passes, move to a co
 ## Continuation — opt-in SPI build failure diagnosis and correction — 2026-12-02
 
 **Repository:** `HelaFaye/AllTheFish`  
-**Branch/head at source-fix checkpoint:** `bringup/gpio-resource-assessment` at `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`; the current documentation closeout head is `98f722cb89d032cba0b430d9a2e7aca3a9763444`  
+**Branch:** `bringup/gpio-resource-assessment`; source-fix commit: `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`; this status closeout was prepared from documentation checkpoint `98f722cb89d032cba0b430d9a2e7aca3a9763444`. Use [PR #2](https://github.com/HelaFaye/AllTheFish/pull/2) for the live branch head.  
 **Main:** `d50fbfc4f052cade45425b4d451a995e668db9f7`  
 **Compare:** 105 ahead / 0 behind  
 **PR #2:** open, draft, mergeable  
@@ -427,7 +427,7 @@ The software correction does not qualify any board pad or circuit. Phase A remai
 
 ## Software capture build gate passed; handoff refreshed — 2026-12-02
 
-- Current branch documentation head: `98f722cb89d032cba0b430d9a2e7aca3a9763444`; source correction: `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`; main: `d50fbfc4f052cade45425b4d451a995e668db9f7`; compare: 106 ahead / 0 behind. PR #2 remains open/draft/mergeable; Issue #1 remains open.
+- Documentation status checkpoint parent: `98f722cb89d032cba0b430d9a2e7aca3a9763444`; source correction: `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`. Use [PR #2](https://github.com/HelaFaye/AllTheFish/pull/2) for the live branch tip and comparison. PR #2 remains open/draft/mergeable; Issue #1 remains open.
 - The opt-in build defect diagnosed in run 46977872838 was a shared-SCLK macro typo. Commit `1ec9bb3` corrected all three references to the defined `GPIO_SPI_SHARED_SCLK` macro without changing GPIO assignments, Kconfig defaults, test paths or transaction behavior.
 - Platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) passed both jobs: ESP-IDF v6.1.1 pin verification, default firmware build/link, default-off Kconfig assertion, separate enabled-profile build, enabled Kconfig assertion, capture function and four SPI-driver ELF symbol assertions, and normal-image QEMU startup/memory smoke. The opt-in image was not booted. Artifact [15660825279](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959/artifacts/15660825279) retains the build evidence.
 - Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950964) passed 20 regression tests and the blank 38-pad record check; this is structural/schema evidence only.
