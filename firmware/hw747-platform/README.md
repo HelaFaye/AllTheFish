@@ -42,4 +42,4 @@ CI boots the actual merged firmware image on qemu_esp32's esp32s3-supermini mode
 
 The SuperMini QEMU model is not an electrical model of the exact HW-747 board. It cannot validate board copper, UART voltage, BAT/charger/regulator circuitry, pad loading, signal integrity, reset straps, USB ROM-download recovery or power sequencing. The current firmware uses UART0 as its initial console; verify native USB Serial/JTAG and ROM recovery separately on the real board.
 
-CI uses the existing platform-bringup workflow and retains the merged image, ELF, sdkconfig, serial logs, QEMU output, linked-symbol listing and toolchain versions. The SPI API compile/link and ELF-symbol checks are pending a workflow run on the current PR head.
+CI uses the existing platform-bringup workflow and retains the merged image, ELF, sdkconfig, serial logs, QEMU output, linked-symbol listing and toolchain versions. The four UART-marker parser tests, SPI API compile/link, four final-ELF symbol assertions and QEMU smoke test are all pending a successful workflow run on the current PR branch; the last known green QEMU run predates the SPI API probe.
