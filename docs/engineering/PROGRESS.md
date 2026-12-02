@@ -145,8 +145,17 @@ The documentation work and current-base synchronization are complete on the PR b
 - Reviewed ESP-IDF v6.1.1 `driver/spi_slave.h` and `driver/spi_common.h` directly. Confirmed the initialize, queue, completion-result and free signatures; `spi_dma_chan_t` / `SPI_DMA_CH_AUTO`; SPI2/SPI3 host constants; and the `spi_bus_config_t` and `spi_slave_interface_config_t` fields.
 - Commit `887dace` adds `spi_slave_api_compile_probe.c` to the existing platform target, adds the explicit `esp_driver_spi` dependency and checks both candidate structures plus final driver symbol references.
 - SPI2 candidate structure uses GPIO12/11/13 and CS10. SPI3 uses MOSI/data-in GPIO9, MISO output `-1`, SCLK12 and CS10. Mode 0 is a type-check placeholder only. The function is called by app_main to ensure the link references remain live, but it does not call any driver entry point.
-- The runtime log/checker now requires `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED`. This marker means only compile/link/config-shape validation passed; neither SPI controller is initialized or exercised.
-- Firmware README and nested AGENTS instructions now explicitly state that this probe is not runtime/electrical validation. QEMU remains out of the slave-mode test path.
-- CI triggered by `887dace` is pending at the time of this log update. No result is claimed until the pinned ESP-IDF build and QEMU smoke workflow complete again.
+- The runtime log/checker requires `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED`. This marker means only compile/link/config-shape validation passed; neither SPI controller is initialized or exercised.
+- The reference table is now volatile to prevent ordinary constant-folding from dropping its function-pointer references. The existing platform workflow is being extended to inspect the final ELF for all four linked SPI-slave function definitions.
+- No workflow run was observed for probe commit `887dace` or docs commit `198c396`; the Actions history still ended at earlier platform smoke run `46918498254`. The update below changes the existing watched workflow file to make the build/link gate explicit; no duplicate workflow is added.
 
 **Next:** inspect the new platform run. Correct any v6.1.1 build/link issue; then, after obtaining the physical board, perform Phase A and replace the compile-only gate with isolated SPI2/SPI3 bench tests.
+
+
+## Compile/link CI hardening — 2026-12-02
+
+- Updated the SPI API function-pointer reference table to `static const volatile`, so the API references are retained as volatile data rather than being eligible for ordinary constant-folding.
+- Extended the existing `platform-bringup.yml` firmware-build step to run `xtensa-esp32s3-elf-nm --defined-only` against the final app ELF and require definitions for `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free`. The symbol listing is retained with the firmware artifact.
+- This remains compile/link-only evidence. The firmware marker explicitly says `runtime=NOT_EXECUTED`; no SPI initialization or transaction call is made, and QEMU is not used to simulate slave mode.
+- The existing workflow file and firmware README are within the existing path filters. No second workflow was added.
+- No new CI result is claimed at this point; the next PR-head Actions run must validate the compiler, final link and QEMU smoke test.

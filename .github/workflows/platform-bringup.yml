@@ -95,6 +95,15 @@ jobs:
           idf.py -C firmware/hw747-platform set-target esp32s3
           idf.py -C firmware/hw747-platform build
           mkdir -p "$RUNNER_TEMP/hw747-platform"
+          # Verify the final ELF retained the pinned ESP-IDF SPI-slave symbols.
+          xtensa-esp32s3-elf-nm --defined-only firmware/hw747-platform/build/hw747_platform.elf \
+            > "$RUNNER_TEMP/hw747-platform/defined-symbols.txt"
+          for symbol in spi_slave_initialize spi_slave_queue_trans spi_slave_get_trans_result spi_slave_free; do
+            if ! grep -E "[[:space:]]$symbol$" "$RUNNER_TEMP/hw747-platform/defined-symbols.txt"; then
+              echo "Missing linked SPI-slave symbol: $symbol" >&2
+              exit 1
+            fi
+          done
           python -m esptool --chip esp32s3 merge-bin --flash-mode dio --flash-size 4MB --pad-to-size 4MB \
             -o "$RUNNER_TEMP/hw747-platform/flash.bin" \
             0x0 firmware/hw747-platform/build/bootloader/bootloader.bin \

@@ -13,7 +13,7 @@ This is the first ESP-IDF firmware target for the ESP32-S3FH4R2 used on the HW-7
 - Compile/link-only references to the ESP-IDF 6.1.1 SPI-slave initialization, queue, result and free APIs.
 - Compile-time SPI2 application-slave and SPI3 receive-only configuration structures, including SPI3 MISO output set to `-1`.
 
-The internal DMA check is an allocator/read-write smoke test, not a DMA-engine or SPI DMA transaction test. The SPI-slave API probe verifies declarations, configuration-structure fields and final link symbols only. It deliberately does not call `spi_slave_initialize()`, queue descriptors, or configure either controller at runtime; it cannot prove a physical SPI route or driver operation. The mode-0 field is a compile-time placeholder, not a chosen GameCube EXI mode. The GPIO13-to-GPIO9 MISO tap remains untested.
+The internal DMA check is an allocator/read-write smoke test, not a DMA-engine or SPI DMA transaction test. The SPI-slave API probe verifies declarations and candidate configuration-structure fields at compile time; CI separately inspects the final ELF for definitions of `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free`. It deliberately does not call `spi_slave_initialize()`, queue descriptors, or configure either controller at runtime; it cannot prove a physical SPI route or driver operation. The mode-0 field is a compile-time placeholder, not a chosen GameCube EXI mode. The GPIO13-to-GPIO9 MISO tap remains untested.
 
 ## Pinned software
 

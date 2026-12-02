@@ -303,7 +303,7 @@ This is a baseline candidate, not a final electrical assignment. It follows ESP-
 - SPI3 receive tap candidate: MOSI/data-in=GPIO9, MISO output=-1, SCLK=12, CS=10.
 - DMA channel symbol: `SPI_DMA_CH_AUTO`; candidate mode field currently 0 only to type-check the struct.
 
-The app reports `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` when this code compiles/links and the candidate structure fields are present. **It never calls `spi_slave_initialize()`, starts a bus, enables output pins or queues a transaction.** This is not a runtime driver or electrical test. Keep the test in CI as a build/API guard only. Do not treat mode 0 or GPIO9 as a frozen configuration.
+The app reports `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` when this code compiles/links and the candidate structure fields are present. The API reference table is volatile to retain the symbol references, and CI also inspects the final ELF for all four SPI-slave API definitions. **It never calls `spi_slave_initialize()`, starts a bus, enables output pins or queues a transaction.** This is not a runtime driver or electrical test. Keep the test in CI as a build/API guard only. Do not treat mode 0 or GPIO9 as a frozen configuration.
 
 Required physical/firmware qualification remains:
 

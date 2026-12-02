@@ -15,7 +15,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 | G1 — ESP32-S3 GPIO resource assessment | **Documented; PR #2 open** | Source-backed silicon capabilities, board penalties and reset caveats documented; exact hardware pad use still measured separately |
 | G2 — Physical HW-747 identification | **Open / blocking** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
 | G3 — Toolchain and memory bring-up | **Pinned firmware build + QEMU smoke pass; physical gate open** | CI builds ESP-IDF 6.1.1 and boots the image on qemu_esp32; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
-| G4 — SPI2/SPI3 dual-direction capture | **Architecture + compile/link API probe; no runtime or bench proof** | API/build guard passes; then SPI2 RX matches MOSI, SPI3 receive tap matches MISO, neither drops/reorders transactions, SPI3 never drives MISO, timing/queue margins measured |
+| G4 — SPI2/SPI3 dual-direction capture | **Compile/link API probe added; CI result pending; no runtime or bench proof** | API/build/ELF-symbol guard passes; then SPI2 RX matches MOSI, SPI3 receive tap matches MISO, neither drops/reorders transactions, SPI3 never drives MISO, timing/queue margins measured |
 | G5 — SP2 and SD-safe control transport | **Open / P0** | Physical connector orientation/footprint verified; control sideband/gating demonstrated not to corrupt SD traffic; all parser/reset/truncation cases pass |
 | G6 — I2SPI v3 bridge and power domains | **Open** | Normative command semantics retained; node-controller VBUS independent of switched sensor rail; discovery and fault recovery demonstrated |
 | G7 — GameCube EXI and Swiss compatibility | **Open** | Pinned libogc/libogc2 APIs, EXI timing/DMA/cache behavior measured; SD2SP2/Swiss read path remains functional |
@@ -49,7 +49,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 ### Phase C — prove SPI capture
 
-1. Keep the compile/link-only API probe in `firmware/hw747-platform`: it checks pinned v6.1.1 SPI-slave declarations, function symbols and candidate configuration structures. It must remain non-executing; a QEMU boot must not initialize either slave controller.
+1. Keep the compile/link-only API probe in `firmware/hw747-platform`: it checks pinned v6.1.1 SPI-slave declarations, function symbols and candidate configuration structures. CI also inspects final ELF definitions for the four SPI-slave functions. It must remain non-executing; a QEMU boot must not initialize either slave controller.
 2. Confirm the actual GameCube EXI mode, clock, CS timing and bit order from source plus a physical capture. Mode 0 in the compile probe is only a placeholder.
 3. Verify candidate pad continuity/loading on the actual HW-747 before runtime allocation; GPIO9 is a temporary MISO-tap candidate, not a reserved pin.
 4. Prove SPI2 alone on a controlled external master (MOSI RX and MISO TX).

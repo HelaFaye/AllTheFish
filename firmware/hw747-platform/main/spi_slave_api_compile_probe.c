@@ -85,7 +85,7 @@ static const spi_slave_transaction_t s_spi3_receive_only_shape = {
  * predicate makes these references reachable so the final link resolves the
  * exact ESP-IDF 6.1.1 SPI-slave symbols too.
  */
-static const struct {
+static const volatile struct {
     __typeof__(&spi_slave_initialize) initialize;
     __typeof__(&spi_slave_queue_trans) queue;
     __typeof__(&spi_slave_get_trans_result) get_result;
