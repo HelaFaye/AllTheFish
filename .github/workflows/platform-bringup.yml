@@ -62,6 +62,7 @@ jobs:
       - name: Verify pinned ESP-IDF release
         shell: bash
         run: |
+          source "$IDF_PATH/export.sh"
           EXPECTED="$(cat firmware/hw747-platform/esp-idf.commit)"
           ACTUAL="$(git -C "$IDF_PATH" rev-parse HEAD)"
           idf.py --version
@@ -78,6 +79,7 @@ jobs:
       - name: Build the FH4R2 platform qualification firmware
         shell: bash
         run: |
+          source "$IDF_PATH/export.sh"
           idf.py -C firmware/hw747-platform set-target esp32s3
           idf.py -C firmware/hw747-platform build
           mkdir -p "$RUNNER_TEMP/hw747-platform"
