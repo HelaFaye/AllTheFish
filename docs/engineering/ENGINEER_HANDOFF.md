@@ -38,6 +38,7 @@ The repository was initially empty. It now contains the following engineering ba
 | `README.md` | Project scope, current status, references and engineering principles |
 | `docs/engineering/initial-audit.md` | Audit of the original v1.0 handoff; records interface/protocol/power blockers |
 | `docs/engineering/prototype-platform.md` | HW-747 V0.0.2 platform facts, pad inventory, memory and GPIO caveats |
+| `docs/engineering/gpio-resource-assessment.md` | ESP32-S3 GPIO matrix/IO-MUX capabilities, board-level pin penalties, and SPI slave driver constraints |
 | `hardware/boards/hw-747-v0.0.2/pinout.json` | Canonical structured board pin inventory |
 | `tools/validate_hw747_pinout.py` | Validates the pin inventory and both underside viewing conventions |
 | `.github/workflows/validate-board.yml` | Runs the board pin inventory validator in CI |
@@ -127,7 +128,7 @@ That is 18 outer pads (15 GPIO plus 5V/GND/3V3) and 20 underside GPIO pads, or 3
 - Native USB: GPIO19 D− and GPIO20 D+ directly to USB-C; not broken out to header pads.
 - UART0: GPIO43 TX / GPIO44 RX. GPIO43/UART0_TX is a **3.3 V CMOS logic output**, not 5 V logic. GPIO44/RX is also a 3.3 V-domain input and is **not 5 V tolerant**. The adjacent 5V header is a separate power connection and does not change UART logic levels. Use a 3.3 V UART adapter/receiver; level-shift any 5 V logic UART; never connect a 5 V TTL adapter directly to GPIO44/RX. Reusing GPIO43/44 loses or complicates UART console and serial-download access.
 - Onboard WS2812: GPIO48. Reserve it unless deliberately sharing/repurposing the LED pin.
-- Strapping pins: GPIO0, GPIO3, GPIO45, GPIO46. Preserve reset-time levels. GPIO46 is input-only; GPIO45 participates in VDD_SPI voltage selection.
+- Strapping pins: GPIO0, GPIO3, GPIO45, GPIO46. Preserve reset-time levels. GPIO46 is input/output-capable according to the ESP32-S3 datasheet; it is not input-only. GPIO45 participates in VDD_SPI voltage selection.
 - GPIO39–GPIO42 are the default external JTAG pins. Keep them available if external JTAG debug is required.
 - B+ and B− are the battery terminal pads on the underside.
 - The top-right BAT marking is **not to be treated as a standalone battery terminal**. Board reference material describes a charge-current selection/BOOST jumper (approx. 100 mA to 300 mA for cells above 500 mAh); the user reports a BAT marking in this location on the physical board. Verify continuity with a multimeter before soldering or bridging it. Confirm the exact charger IC marking and its datasheet before relying on its behavior.
@@ -275,18 +276,18 @@ Candidate first mapping for GP-SPI2 uses the IO-MUX pins already exposed on the 
 - MISO: GPIO13 / FSPIQ
 - CS: GPIO10 / FSPICS0
 
-This is a **candidate**, not a final electrical assignment. GPIO9/14 are additional FSPI IO-MUX choices. Confirm signal direction and host-side mapping with an isolated test harness.
+This is a **baseline candidate**, not a final electrical assignment. It follows ESP-IDF's documented default direct IO-MUX mapping for the SPI slave. GPIO9/14 are additional FSPI signals; the chip datasheet lists FSPI-associated IO-MUX functions on GPIO33–GPIO38 as an alternate candidate group, but the selected ESP-IDF driver's route must be tested before calling it direct IO-MUX. The GPIO matrix can route SPI through other exposed, direction-capable pads. The board inventory and onboard components form a soft penalty mask, not a hard exclusion list: account for straps, UART, USB, JTAG, WS2812 loading, underside access and unknown board traces. See [GPIO resource assessment](gpio-resource-assessment.md).
 
 Test sequence:
 
 1. SPI2 slave standalone: repeated full-duplex transfers, beginning at a conservative clock.
 2. SPI3 slave standalone: identical known-pattern tests.
 3. Enable SPI2 and SPI3 concurrently, each with an independent CS and no shared signals initially.
-4. Route the same SCK/MOSI input nets to both controllers using the GPIO matrix; verify exact simultaneous samples.
+4. Route the same SCK/MOSI input nets to both controllers using the GPIO matrix; verify exact simultaneous samples. A standard SPI-slave RX stream receives the host-to-slave MOSI direction; it does not also sample the slave-to-host MISO direction. Decide whether the snooper needs only host commands or both bus directions, and design/measure a separate MISO capture path if full-duplex observation is required.
 5. Ensure SPI3 never drives MISO on the shared GameCube-facing net.
-6. Test transaction sizes: 1, 2, 3, 4, 7, 8, 9, 12, 16, 32, 64, 128, 512, 4096 bytes and long continuous-CS cases.
+6. Test transaction sizes: 1, 2, 3, 4, 7, 8, 9, 12, 16, 32, 64, 128, 512, 4096 bytes and long continuous-CS cases. Use a DMA-disabled CPU/FIFO path for short non-word-aligned cases (up to 64 bytes); with DMA, use word-aligned RX buffers and transfer lengths divisible by four, and clock host lengths divisible by four.
 7. Test back-to-back CS edges, gaps, clock pause, descriptor starvation, DMA errors, reset mid-transfer and malformed transactions.
-8. Record logic-analyzer captures and raw RX buffers. Compare both peripheral captures byte-for-byte against the analyzer.
+8. Record logic-analyzer captures and raw RX buffers. Compare both peripheral captures byte-for-byte against the analyzer. Do not treat `trans_len` as the true overrun count: when the host clocks beyond a descriptor, ESP-IDF reports the configured buffer length rather than the actual wire length. Use a descriptor above the maximum expected transfer and analyzer CS/SCK traces to detect overrun.
 9. Only after standalone and shared-input tests pass, implement the application/snooper state machines.
 
 DMA/real-time policy:
@@ -295,6 +296,9 @@ DMA/real-time policy:
 - Hand completed transaction metadata to a task using an ISR-safe notification/queue.
 - Perform I2C and protocol dispatch in task context.
 - Measure queue depth/latency and prove there is no dropped or shifted transaction.
+- Prefer queued descriptors (`spi_slave_queue_trans()` / `spi_slave_get_trans_result()`) over repeated blocking `spi_slave_transmit()` calls.
+- Add a readiness/handshake GPIO so the host does not start until a descriptor is armed, if the host protocol can support it.
+- Ensure the core that owns the SPI ISR is not starved; the ISR executes on the core that called `spi_slave_initialize()`.
 - Do not assume PSRAM DMA is necessary; evaluate it later.
 
 Deliverables: minimal firmware project, test harness source, test matrix, logic-analyzer captures, throughput/latency logs, and pass/fail report.
