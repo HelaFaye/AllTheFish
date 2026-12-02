@@ -28,6 +28,8 @@
 #define EXPECTED_PSRAM_BYTES (2U * 1024U * 1024U)
 #define DMA_SMOKE_BYTES      (16U * 1024U)
 
+bool allthefish_spi_slave_api_compile_link_check(void);
+
 static uint8_t psram_pattern(size_t index)
 {
     return (uint8_t)((index * 37U) ^ (index >> 3) ^ 0xA5U);
@@ -113,6 +115,7 @@ void app_main(void)
     const bool psram_test_64k = psram_initialized && test_psram_region(64U * 1024U);
     const bool psram_test_256k = psram_initialized && test_psram_region(256U * 1024U);
     const bool dma_test = test_internal_dma_heap();
+    const bool spi_slave_api_ok = allthefish_spi_slave_api_compile_link_check();
 
     const size_t internal_dma_free_bytes =
         heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
@@ -127,6 +130,12 @@ void app_main(void)
     const bool psram_ok =
         psram_initialized && psram_bytes == EXPECTED_PSRAM_BYTES &&
         psram_test_4k && psram_test_64k && psram_test_256k;
+
+    printf(
+        "SPI_SLAVE_API_COMPILE_LINK: %s runtime=NOT_EXECUTED\n",
+        spi_slave_api_ok ? "PASS" : "FAIL"
+    );
+    fflush(stdout);
 
     printf(
         "ALLTHEFISH_PLATFORM: profile=HW-747-V0.0.2 target=%s chip_revision=%u "
@@ -152,7 +161,7 @@ void app_main(void)
     );
     fflush(stdout);
 
-    if (flash_ok && psram_ok && dma_test) {
+    if (flash_ok && psram_ok && dma_test && spi_slave_api_ok) {
         printf("PLATFORM_QUALIFICATION_PASS\n");
     } else {
         printf(
