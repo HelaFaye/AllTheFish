@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
-**Current main at latest inspection:** `a68bf983bd7ab96f76351f82d16f35c907c8093d` (`a68bf98`)  
+**Mainline integration:** PR #2 merged at `a68bf983bd7ab96f76351f82d16f35c907c8093d`; post-merge documentation closeout committed at `e10950264f7ccb2a14837f2e8969648ab1e85895`  
 **Active branch:** `main`  
 **Integrated PR:** [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) — merged  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
