@@ -121,7 +121,7 @@ void app_main(void)
     const bool spi_capture_experiment_ok = allthefish_spi_capture_experiment_run();
 #else
     const bool spi_capture_experiment_ok = true;
-    printf("SPI_CAPTURE_EXPERIMENT: DISABLED\\n");
+    printf("SPI_CAPTURE_EXPERIMENT: DISABLED\n");
     fflush(stdout);
 #endif
 
