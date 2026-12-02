@@ -21,6 +21,7 @@
 #include "esp_heap_caps.h"
 #include "esp_psram.h"
 #include "esp_system.h"
+#include "spi_capture_experiment.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -116,6 +117,13 @@ void app_main(void)
     const bool psram_test_256k = psram_initialized && test_psram_region(256U * 1024U);
     const bool dma_test = test_internal_dma_heap();
     const bool spi_slave_api_ok = allthefish_spi_slave_api_compile_link_check();
+#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT
+    const bool spi_capture_experiment_ok = allthefish_spi_capture_experiment_run();
+#else
+    const bool spi_capture_experiment_ok = true;
+    printf("SPI_CAPTURE_EXPERIMENT: DISABLED\\n");
+    fflush(stdout);
+#endif
 
     const size_t internal_dma_free_bytes =
         heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
@@ -161,7 +169,7 @@ void app_main(void)
     );
     fflush(stdout);
 
-    if (flash_ok && psram_ok && dma_test && spi_slave_api_ok) {
+    if (flash_ok && psram_ok && dma_test && spi_slave_api_ok && spi_capture_experiment_ok) {
         printf("PLATFORM_QUALIFICATION_PASS\n");
     } else {
         printf(
