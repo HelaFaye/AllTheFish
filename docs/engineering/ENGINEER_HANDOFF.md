@@ -3,7 +3,7 @@
 **Date:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** Pinned ESP-IDF v6.1.1 QEMU platform smoke passes; SPI2/SPI3 slave API compile/link probe and final-ELF symbol guard are added but await CI. No SPI runtime, electrical validation, schematic or PCB is validated  
+**Stage:** Pinned ESP-IDF v6.1.1 platform smoke passed on a pre-probe merge head; SPI2/SPI3 compile/link probe, final-ELF symbol guard and strict UART-marker regression tests are integrated into the existing workflow, but no updated-head Actions result is yet observed. No SPI runtime, electrical validation, schematic or PCB is validated  
 **Active review:** [Draft PR #2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2)  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
@@ -32,7 +32,7 @@ Engineering rules:
 
 ## 2. Repository state and existing artifacts
 
-The initial board-inventory baseline was established on main at 499e2e6. PR #2 is based on `ba91f3ef72d4b3e2649fde2cb0fa838cab1bee66` (`ba91f3e`). Current main is `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`); it is two commits ahead of this branch at the latest comparison. The branch-specific root `AGENTS.md` has been refreshed from current main's generic rules while preserving a concise HW-747 branch addendum. I have not merged/rebased the newer main commits: current guidance explicitly says fetching is not permission to merge or rebase. Reconcile the base deliberately before merge. PR #2 remains open/draft; issue #1 remains open.
+The initial board-inventory baseline was established on main at 499e2e6. PR #2 is based on `ba91f3ef72d4b3e2649fde2cb0fa838cab1bee66` (`ba91f3e`). Current main is `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`); the latest comparison shows this feature branch 36 commits ahead and two commits behind. The most recent firmware/workflow source commit is `bd4405fa9752b51246345431173ccbb585cefd8e` (`bd4405f`); subsequent closeout commits update documentation only. The branch-specific root `AGENTS.md` has been refreshed from current main's generic rules while preserving a concise HW-747 branch addendum. I have not merged/rebased the newer main commits: current guidance explicitly says fetching is not permission to merge or rebase. Reconcile the base deliberately before merge. PR #2 remains open/draft; issue #1 remains open.
 
 The current engineering workspace contains:
 
@@ -305,7 +305,7 @@ This is a baseline candidate, not a final electrical assignment. It follows ESP-
 - DMA channel symbol: `SPI_DMA_CH_AUTO`; candidate mode field currently 0 only to type-check the struct.
 - SPI2 descriptor shape has one-word TX and RX placeholders; SPI3 descriptor shape has RX only and a null TX buffer. These static descriptors are not queued.
 
-The app reports `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` when this code compiles/links and the candidate structure fields are present. The API reference table is volatile to retain the symbol references, and CI also inspects the final ELF for all four SPI-slave API definitions using `xtensa-esp-elf-nm`. The SPI-slave compile/link CI has not yet passed on the current PR head; the previous passing QEMU run predates this probe. **It never calls `spi_slave_initialize()`, starts a bus, enables output pins or queues a transaction.** This is not a runtime driver or electrical test. Keep the test in CI as a build/API guard only. Do not treat mode 0 or GPIO9 as a frozen configuration.
+The app reports `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` when this code compiles/links and the candidate structure fields are present. The API reference table is volatile to retain the symbol references, and CI also inspects the final ELF for all four SPI-slave API definitions using `xtensa-esp-elf-nm`. The QEMU log checker now accepts the API marker only when it is an entire UART line. Four standard-library `unittest` cases cover exact LF/CRLF records and reject prefix/suffix substring matches; the existing `platform-bringup.yml` runs them before the QEMU build. The current-head workflow query for source/workflow commit `bd4405f` returned no run and its combined status had no checks, so the parser tests, SPI compile/link gate, ELF-symbol assertions and QEMU boot remain pending/unobserved on this branch. The earlier passing QEMU run predates the probe. **The probe never calls `spi_slave_initialize()`, starts a bus, enables output pins or queues a transaction.** This remains a compile/link/API guard only, not a runtime driver or electrical test. Do not treat mode 0 or GPIO9 as a frozen configuration.
 
 Required physical/firmware qualification remains:
 
@@ -434,3 +434,15 @@ The next checkpoint should contain:
 6. CI passing for the inventory validator, platform QEMU smoke and SPI API compile/link + ELF-symbol guard; add host tests for protocol/driver logic before runtime SPI work.
 
 Record each completed gate in [PROGRESS.md](PROGRESS.md), update [PLAN.md](PLAN.md), and keep this handoff synchronized.
+
+
+## Continuation closeout — strict UART marker validation — 2026-12-02
+
+- Read root `AGENTS.md` and `firmware/AGENTS.md` before making changes. Their current requirements remain satisfied; no instruction-file edit was warranted.
+- Updated `firmware/hw747-platform/check_qemu.py` so the SPI API marker must match a complete UART line. Added four unit cases: exact LF, exact CRLF, prefixed substring rejection and suffixed substring rejection.
+- Extended the existing `.github/workflows/platform-bringup.yml` job to run those tests before the pinned QEMU build. No standalone workflow or dependency was introduced.
+- Firmware/workflow source checkpoint: `bd4405fa9752b51246345431173ccbb585cefd8e`. Documentation was refreshed afterward; these later changes do not alter the firmware or workflow implementation.
+- Verification limitation: no Actions run or commit status was returned for `bd4405f`. The last known green platform run `46918498254` predates the compile/link probe, so it cannot close the current G4 software gate. Do not mark the new parser tests, firmware link, four-symbol ELF check or current QEMU boot as passed.
+- Current review state at inspection: PR #2 open/draft, not mergeable; feature branch 36 commits ahead/two behind current `main`; issue #1 open. No merge/rebase was performed.
+
+**Next engineer action:** manually run the existing [platform-bringup workflow](https://github.com/HelaFaye/AllTheFish/actions/workflows/platform-bringup.yml) on `bringup/gpio-resource-assessment` and inspect both job logs plus the retained `hw747-platform-qualification` artifact. If the run is green, update the CI evidence and then proceed to physical Phase A. Do not proceed to SPI-slave runtime or make hardware claims from QEMU.
