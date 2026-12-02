@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - "hardware/boards/**"
+      - "hardware/qualification/**"
       - "tools/validate_*_pinout.py"
+      - "tools/validate_hw747_phase_a.py"
+      - "tools/test_validate_hw747_phase_a.py"
       - ".github/workflows/validate-board.yml"
   pull_request:
     paths:
@@ -28,3 +31,7 @@ jobs:
           python-version: "3.12"
       - name: Validate HW-747 V0.0.2 pin inventory
         run: python tools/validate_hw747_pinout.py
+      - name: Test Phase A record validation
+        run: python -m unittest discover -s tools -p 'test_validate_hw747_phase_a.py' -v
+      - name: Validate blank Phase A record against canonical inventory
+        run: python tools/validate_hw747_phase_a.py

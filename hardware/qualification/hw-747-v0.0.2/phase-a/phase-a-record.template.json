@@ -1,0 +1,587 @@
+{
+  "record_schema_version": 1,
+  "record_status": "not_started",
+  "physical_qualification_status": "NOT_QUALIFIED",
+  "created_utc": null,
+  "operator": null,
+  "board": {
+    "profile": "HW-747 V0.0.2 / ESP32-S3FH4R2",
+    "unit_id": null,
+    "pcb_marking_observed": null,
+    "pcb_revision_observed": null,
+    "soc_top_marking_observed": null,
+    "deviations_from_profile": []
+  },
+  "source_inventory": {
+    "path": "hardware/boards/hw-747-v0.0.2/pinout.json",
+    "git_blob_sha": "a9e03736355850e7a82a6c774307a82c240dcd3c"
+  },
+  "photo_evidence": [
+    {
+      "kind": "front",
+      "original_path": null,
+      "annotated_path": null,
+      "sha256": null,
+      "orientation": "component_side_usb_c_at_top"
+    },
+    {
+      "kind": "back",
+      "original_path": null,
+      "annotated_path": null,
+      "sha256": null,
+      "orientation": "back_view_usb_c_at_top"
+    },
+    {
+      "kind": "bat_marking_closeup",
+      "original_path": null,
+      "annotated_path": null,
+      "sha256": null,
+      "orientation": "as_photographed"
+    },
+    {
+      "kind": "charger_ic_closeup",
+      "original_path": null,
+      "annotated_path": null,
+      "sha256": null,
+      "orientation": "as_photographed"
+    }
+  ],
+  "instruments": [],
+  "test_conditions": [],
+  "pad_inventory": [
+    {
+      "pad_id": "outer-left-01",
+      "view": "component_side_usb_c_at_top",
+      "position": "left_top_to_bottom[1]",
+      "inventory_label": "TX",
+      "inventory_gpio": 43,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-left-02",
+      "view": "component_side_usb_c_at_top",
+      "position": "left_top_to_bottom[2]",
+      "inventory_label": "RX",
+      "inventory_gpio": 44,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-left-03",
+      "view": "component_side_usb_c_at_top",
+      "position": "left_top_to_bottom[3]",
+      "inventory_label": "1",
+      "inventory_gpio": 1,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-left-04",
+      "view": "component_side_usb_c_at_top",
+      "position": "left_top_to_bottom[4]",
+      "inventory_label": "2",
+      "inventory_gpio": 2,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-left-05",
+      "view": "component_side_usb_c_at_top",
+      "position": "left_top_to_bottom[5]",
+      "inventory_label": "3",
+      "inventory_gpio": 3,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-left-06",
+      "view": "component_side_usb_c_at_top",
+      "position": "left_top_to_bottom[6]",
+      "inventory_label": "4",
+      "inventory_gpio": 4,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-left-07",
+      "view": "component_side_usb_c_at_top",
+      "position": "left_top_to_bottom[7]",
+      "inventory_label": "5",
+      "inventory_gpio": 5,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-left-08",
+      "view": "component_side_usb_c_at_top",
+      "position": "left_top_to_bottom[8]",
+      "inventory_label": "6",
+      "inventory_gpio": 6,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-left-09",
+      "view": "component_side_usb_c_at_top",
+      "position": "left_top_to_bottom[9]",
+      "inventory_label": "7",
+      "inventory_gpio": 7,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-right-01",
+      "view": "component_side_usb_c_at_top",
+      "position": "right_top_to_bottom[1]",
+      "inventory_label": "5V",
+      "inventory_gpio": null,
+      "inventory_kind": "power",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-right-02",
+      "view": "component_side_usb_c_at_top",
+      "position": "right_top_to_bottom[2]",
+      "inventory_label": "GND",
+      "inventory_gpio": null,
+      "inventory_kind": "ground",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-right-03",
+      "view": "component_side_usb_c_at_top",
+      "position": "right_top_to_bottom[3]",
+      "inventory_label": "3V3",
+      "inventory_gpio": null,
+      "inventory_kind": "power",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-right-04",
+      "view": "component_side_usb_c_at_top",
+      "position": "right_top_to_bottom[4]",
+      "inventory_label": "13",
+      "inventory_gpio": 13,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-right-05",
+      "view": "component_side_usb_c_at_top",
+      "position": "right_top_to_bottom[5]",
+      "inventory_label": "12",
+      "inventory_gpio": 12,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-right-06",
+      "view": "component_side_usb_c_at_top",
+      "position": "right_top_to_bottom[6]",
+      "inventory_label": "11",
+      "inventory_gpio": 11,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-right-07",
+      "view": "component_side_usb_c_at_top",
+      "position": "right_top_to_bottom[7]",
+      "inventory_label": "10",
+      "inventory_gpio": 10,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-right-08",
+      "view": "component_side_usb_c_at_top",
+      "position": "right_top_to_bottom[8]",
+      "inventory_label": "9",
+      "inventory_gpio": 9,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "outer-right-09",
+      "view": "component_side_usb_c_at_top",
+      "position": "right_top_to_bottom[9]",
+      "inventory_label": "8",
+      "inventory_gpio": 8,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-left_inner-01",
+      "view": "back_view_usb_c_at_top",
+      "position": "left_inner_top_to_bottom[1]",
+      "inventory_label": "GPIO34",
+      "inventory_gpio": 34,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-left_inner-02",
+      "view": "back_view_usb_c_at_top",
+      "position": "left_inner_top_to_bottom[2]",
+      "inventory_label": "GPIO33",
+      "inventory_gpio": 33,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-left_inner-03",
+      "view": "back_view_usb_c_at_top",
+      "position": "left_inner_top_to_bottom[3]",
+      "inventory_label": "GPIO21",
+      "inventory_gpio": 21,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-left_inner-04",
+      "view": "back_view_usb_c_at_top",
+      "position": "left_inner_top_to_bottom[4]",
+      "inventory_label": "GPIO18",
+      "inventory_gpio": 18,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-left_inner-05",
+      "view": "back_view_usb_c_at_top",
+      "position": "left_inner_top_to_bottom[5]",
+      "inventory_label": "GPIO17",
+      "inventory_gpio": 17,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-left_inner-06",
+      "view": "back_view_usb_c_at_top",
+      "position": "left_inner_top_to_bottom[6]",
+      "inventory_label": "GPIO16",
+      "inventory_gpio": 16,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-left_inner-07",
+      "view": "back_view_usb_c_at_top",
+      "position": "left_inner_top_to_bottom[7]",
+      "inventory_label": "GPIO15",
+      "inventory_gpio": 15,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-left_inner-08",
+      "view": "back_view_usb_c_at_top",
+      "position": "left_inner_top_to_bottom[8]",
+      "inventory_label": "GPIO14",
+      "inventory_gpio": 14,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-middle-01",
+      "view": "back_view_usb_c_at_top",
+      "position": "middle_top_to_bottom[1]",
+      "inventory_label": "GPIO38",
+      "inventory_gpio": 38,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-middle-02",
+      "view": "back_view_usb_c_at_top",
+      "position": "middle_top_to_bottom[2]",
+      "inventory_label": "GPIO37",
+      "inventory_gpio": 37,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-middle-03",
+      "view": "back_view_usb_c_at_top",
+      "position": "middle_top_to_bottom[3]",
+      "inventory_label": "GPIO36",
+      "inventory_gpio": 36,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-middle-04",
+      "view": "back_view_usb_c_at_top",
+      "position": "middle_top_to_bottom[4]",
+      "inventory_label": "GPIO35",
+      "inventory_gpio": 35,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-right_inner-01",
+      "view": "back_view_usb_c_at_top",
+      "position": "right_inner_top_to_bottom[1]",
+      "inventory_label": "GPIO48",
+      "inventory_gpio": 48,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-right_inner-02",
+      "view": "back_view_usb_c_at_top",
+      "position": "right_inner_top_to_bottom[2]",
+      "inventory_label": "GPIO47",
+      "inventory_gpio": 47,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-right_inner-03",
+      "view": "back_view_usb_c_at_top",
+      "position": "right_inner_top_to_bottom[3]",
+      "inventory_label": "GPIO46",
+      "inventory_gpio": 46,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-right_inner-04",
+      "view": "back_view_usb_c_at_top",
+      "position": "right_inner_top_to_bottom[4]",
+      "inventory_label": "GPIO45",
+      "inventory_gpio": 45,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-right_inner-05",
+      "view": "back_view_usb_c_at_top",
+      "position": "right_inner_top_to_bottom[5]",
+      "inventory_label": "GPIO42",
+      "inventory_gpio": 42,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-right_inner-06",
+      "view": "back_view_usb_c_at_top",
+      "position": "right_inner_top_to_bottom[6]",
+      "inventory_label": "GPIO41",
+      "inventory_gpio": 41,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-right_inner-07",
+      "view": "back_view_usb_c_at_top",
+      "position": "right_inner_top_to_bottom[7]",
+      "inventory_label": "GPIO40",
+      "inventory_gpio": 40,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    },
+    {
+      "pad_id": "underside-right_inner-08",
+      "view": "back_view_usb_c_at_top",
+      "position": "right_inner_top_to_bottom[8]",
+      "inventory_label": "GPIO39",
+      "inventory_gpio": 39,
+      "inventory_kind": "gpio",
+      "status": "not_tested",
+      "reason": null,
+      "notes": null,
+      "continuity_checks": []
+    }
+  ],
+  "bat_marking": {
+    "status": "not_tested",
+    "observed_marking": null,
+    "physical_location": null,
+    "continuity_checks": [],
+    "interpretation": null,
+    "reason": null,
+    "notes": null,
+    "no_bridging_authorized": true
+  },
+  "charger_ic": {
+    "status": "not_identified",
+    "package_description": null,
+    "raw_top_marking": null,
+    "manufacturer": null,
+    "exact_part_number": null,
+    "datasheet_url": null,
+    "datasheet_revision": null,
+    "marking_photo_ref": null,
+    "programming_network_observations": [],
+    "reason": null,
+    "notes": null
+  },
+  "power_tree": {
+    "status": "not_mapped",
+    "components": [],
+    "paths": [],
+    "diagram_path": null,
+    "reason": null,
+    "notes": null
+  },
+  "rail_measurements": {
+    "status": "not_started",
+    "required_domains": [
+      "5V",
+      "3V3",
+      "battery_domain"
+    ],
+    "entries": [],
+    "notes": null
+  },
+  "reset_straps": [
+    {
+      "gpio": 0,
+      "status": "not_tested",
+      "location": "BOOT button / GPIO0 reset strap",
+      "observations": [],
+      "reason": null
+    },
+    {
+      "gpio": 3,
+      "status": "not_tested",
+      "location": "outer left pad label 3",
+      "observations": [],
+      "reason": null
+    },
+    {
+      "gpio": 45,
+      "status": "not_tested",
+      "location": "underside pad GPIO45",
+      "observations": [],
+      "reason": null
+    },
+    {
+      "gpio": 46,
+      "status": "not_tested",
+      "location": "underside pad GPIO46",
+      "observations": [],
+      "reason": null
+    }
+  ],
+  "open_findings": [],
+  "review": {
+    "reviewer": null,
+    "reviewed_utc": null,
+    "disposition": "not_reviewed",
+    "comments": []
+  }
+}
