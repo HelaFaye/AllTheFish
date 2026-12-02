@@ -58,11 +58,7 @@ class CaptureReportContractTests(unittest.TestCase):
             self.source,
         )
 
-
-if __name__ == "__main__":
-    unittest.main()
-
-def test_capture_profile_does_not_emit_platform_qualification_pass(self) -> None:
+    def test_capture_profile_does_not_emit_platform_qualification_pass(self) -> None:
         app_source = (SOURCE.parent / "app_main.c").read_text(encoding="utf-8")
         status_block = app_source.rsplit(
             "#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT", 1
@@ -79,3 +75,5 @@ def test_capture_profile_does_not_emit_platform_qualification_pass(self) -> None
         )
         self.assertNotIn("clock exactly 128 bits after READY", capture_source)
 
+if __name__ == "__main__":
+    unittest.main()
