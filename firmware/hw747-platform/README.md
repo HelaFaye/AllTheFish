@@ -73,3 +73,10 @@ The Phase A procedure and unit-specific evidence record are maintained in [the h
 ## Merged-head qualification — 2026-12-02
 
 PR #2 merged the platform target and one-shot experiment into `main` at [`a68bf983bd7ab96f76351f82d16f35c907c8093d`](https://github.com/HelaFaye/AllTheFish/commit/a68bf983bd7ab96f76351f82d16f35c907c8093d). Exact merged PR-head platform run [46983383930](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930) passed both jobs, including the default-off and enabled-profile build/ELF assertions and normal-image QEMU startup/memory smoke. The opt-in image was not booted. Retained qualification artifact: [15658384691](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930/artifacts/15658384691). The separate board-validation run [46983383872](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383872) passed 22 Phase A schema tests and blank 38-pad record validation. None of these results are physical board qualification or SPI-slave runtime evidence.
+
+
+## One-shot result interpretation
+
+The opt-in experiment reports `SPI_CAPTURE_VECTOR_RESULT: MATCH` or `MISMATCH`, not a generic experiment-pass marker. A match means only that the returned fixed-size buffer matched the source vector and the driver-reported length equalled the descriptor length. It does **not** prove that the host generated exactly 128 clocks.
+
+ESP-IDF v6.1.1 for ESP32-S3 specifies that when the host clocks more data than the configured descriptor length, only the descriptor-length prefix is transferred and `trans_len` is set to that descriptor length rather than the actual wire length. The firmware therefore emits `SPI_CAPTURE_WIRE_LENGTH: LOGIC_ANALYZER_REQUIRED`. Verify CS framing and the exact SCLK count from a retained analyzer trace before treating a one-shot fixture transaction as valid. See the [ESP-IDF v6.1.1 ESP32-S3 SPI Slave length-mismatch documentation](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/api-reference/peripherals/spi_slave.html#transaction-data-and-master-slave-length-mismatches).
