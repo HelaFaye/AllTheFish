@@ -3,7 +3,8 @@
 **Date:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** Prototype platform and interface audit; no firmware, schematic, or PCB is yet validated  
+**Stage:** One-shot SPI2/SPI3 controlled-master harness implemented; separate enabled-profile compile/ELF checks and normal-profile QEMU smoke passed on the source-fix commit. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
+**Active review:** [Draft PR #2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2)  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
 This handoff is intended to let the next engineer continue without relying on chat history. Treat it as the current source of project direction. The initial supplied handoff is not authoritative where it conflicts with this document or cited sources.
@@ -31,26 +32,39 @@ Engineering rules:
 
 ## 2. Repository state and existing artifacts
 
-The repository was initially empty. It now contains the following engineering baseline on `main`:
+The initial board-inventory baseline was established on main at `499e2e6`. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`). The most recent documented status checkpoint began from `98f722cb89d032cba0b430d9a2e7aca3a9763444`; the SPI source correction is commit `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9` (`1ec9bb3`). Use [PR #2](https://github.com/HelaFaye/AllTheFish/pull/2) for the live branch tip and its current ahead/behind comparison. The branch was synchronized with `main` using the two-parent merge commit `a74ed294c1f9574520c0fff92a859aeff8d2dba7`, after verifying its tree hash was unchanged. PR #2 is open/draft, GitHub reports mergeable, and it changes 31 files. It remains draft because Issue #1's SP2/OOB/power and physical verification blockers are unresolved; no merge was performed. Issue #1 remains open.
+
+The current engineering workspace contains:
 
 | Path | Purpose |
 |---|---|
 | `README.md` | Project scope, current status, references and engineering principles |
 | `docs/engineering/initial-audit.md` | Audit of the original v1.0 handoff; records interface/protocol/power blockers |
 | `docs/engineering/prototype-platform.md` | HW-747 V0.0.2 platform facts, pad inventory, memory and GPIO caveats |
+| `docs/engineering/gpio-resource-assessment.md` | ESP32-S3 GPIO matrix/IO-MUX capabilities, board-level pin penalties, and SPI slave driver constraints |
+| `docs/engineering/spi-capture-architecture.md` | Proposed dual-direction capture: SPI2 RX records MOSI while SPI3 samples a passive tap of SPI2 MISO |
+| `docs/engineering/PLAN.md` | Sequenced engineering gates and conditions that block PCB work |
+| `docs/engineering/PROGRESS.md` | Timestamped repository checkpoint, evidence, changes and unresolved work |
+| `firmware/hw747-platform/` | Minimal ESP-IDF 6.1.1 platform smoke target; flash/PSRAM and internal DMA-capable heap allocation checks |
+| `firmware/hw747-platform/esp-idf.commit` | Exact ESP-IDF release commit pin |
+| `firmware/hw747-platform/qemu_esp32.commit` | Exact qemu_esp32 revision used by the platform boot test |
+| `firmware/hw747-platform/main/spi_slave_api_compile_probe.c` | Compile/link-only ESP-IDF SPI2/SPI3 slave API and candidate-structure guard; runtime is deliberately not executed |
+| `.github/workflows/platform-bringup.yml` | Separate firmware build + QEMU boot workflow; distinct from fast inventory validation |
 | `hardware/boards/hw-747-v0.0.2/pinout.json` | Canonical structured board pin inventory |
 | `tools/validate_hw747_pinout.py` | Validates the pin inventory and both underside viewing conventions |
 | `.github/workflows/validate-board.yml` | Runs the board pin inventory validator in CI |
 
-GitHub Actions has passed the board-inventory validator repeatedly. The latest run after adding UART logic-level assertions is:
+**Historical baseline CI on prior PR head `121fa8a` (superseded by the latest continuation below):**
 
-- Workflow: **Validate board definitions**
-- Run: [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058)
-- Job: `validate-hw-747`
-- Result: success
-- Assertions: HW-747 V0.0.2 identity, 4 MB flash / 2 MB PSRAM, 18 outer pads and their labels/order, 20 underside pads, 35 unique exposed GPIOs, mirrored underside view, strapping pins, native USB pins, GPIO48 WS2812, B+/B− pad labels, and 3.3 V UART TX / non-5V-tolerant GPIO assumptions.
+- [Board inventory run 46964901599](https://github.com/HelaFaye/AllTheFish/actions/runs/46964901599) passed `validate-hw-747`.
+- [Platform qualification run 46964902043](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043) passed both `build-qemu` and `hw747-platform` jobs. The existing workflow ran four UART marker unit tests; verified the immutable ESP-IDF v6.1.1 source pin; built/linked the firmware; found `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free` in the final ELF; validated the standalone UART marker; and booted the merged image on the pinned `esp32s3-supermini` QEMU model.
+- The retained [qualification artifact](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043/artifacts/15652745492) contains 12 regular files: final ELF, 4 MiB merged flash image, symbol listing, `idf.py`/GCC/NM versions, sdkconfig and serial/QEMU logs. UART reports 4 MiB flash image/physical capacity, 2 MiB PSRAM, passing 4/64/256 KiB PSRAM pattern tests, and a passing 16 KiB internal DMA-capable heap allocation/read/write smoke test. The exact marker is `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED`; no SPI controller is initialized or exercised.
+- The SPI API marker was verified as a complete UART line. The four tests accept exact LF/CRLF records and reject prefixed/suffixed substrings.
+- The QMP Unix socket left by pinned qemu_esp32 is removed by `check_qemu.py` cleanup. [Follow-up run 46963979287](https://github.com/HelaFaye/AllTheFish/actions/runs/46963979287) passed with 12 regular artifact files and no unsupported-entry warning.
+- GitHub Actions dependencies are pinned to Node 24-native action releases by full commit SHA. The migration was verified on the latest head in run `46964902043`; the job logs have no Node 20 deprecation warning.
+- The QEMU UART log still emits `rtcinit: o_code calibration fail`, then completes startup and memory qualification. Preserve this as a simulator warning; it is not physical-board evidence.
 
-An earlier baseline run is [46895875355](https://github.com/HelaFaye/AllTheFish/actions/runs/46895875355).
+Treat it as platform startup/memory evidence only.
 
 Run locally after any board inventory change:
 
@@ -62,9 +76,9 @@ The validator checks data consistency only. It does not prove copper connectivit
 
 ### GitHub tracking
 
-Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) is the P0 blocker tracker. Keep it open until the SP2 connector, OOB control, power domains and prototype validation plan have documented dispositions.
+Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) is the P0 blocker tracker. Keep it open until the SP2 connector, OOB control, power domains and prototype validation plan have documented dispositions. The plan and progress log are now separate maintained documents; update them whenever a gate changes.
 
-No firmware implementation or fabrication-ready schematic/PCB exists yet.
+A minimal platform-only ESP-IDF target now exists. There is still no SPI application/slave implementation, SD/OOB control firmware, schematic, PCB, physical continuity evidence, charger identification or power-rail measurement.
 
 ## 3. Prototype hardware facts
 
@@ -126,8 +140,8 @@ That is 18 outer pads (15 GPIO plus 5V/GND/3V3) and 20 underside GPIO pads, or 3
 - Reset: EN.
 - Native USB: GPIO19 D− and GPIO20 D+ directly to USB-C; not broken out to header pads.
 - UART0: GPIO43 TX / GPIO44 RX. GPIO43/UART0_TX is a **3.3 V CMOS logic output**, not 5 V logic. GPIO44/RX is also a 3.3 V-domain input and is **not 5 V tolerant**. The adjacent 5V header is a separate power connection and does not change UART logic levels. Use a 3.3 V UART adapter/receiver; level-shift any 5 V logic UART; never connect a 5 V TTL adapter directly to GPIO44/RX. Reusing GPIO43/44 loses or complicates UART console and serial-download access.
-- Onboard WS2812: GPIO48. Reserve it unless deliberately sharing/repurposing the LED pin.
-- Strapping pins: GPIO0, GPIO3, GPIO45, GPIO46. Preserve reset-time levels. GPIO46 is input-only; GPIO45 participates in VDD_SPI voltage selection.
+- Onboard WS2812: GPIO48. Treat it as a high-penalty candidate, not a hard exclusion; reclaim it only after LED operation is disabled, isolated, or intentionally shared and the board loading is understood.
+- Strapping pins: GPIO0, GPIO3, GPIO45, GPIO46. Preserve reset-time levels. GPIO46 is input/output-capable according to the ESP32-S3 datasheet; it is not input-only. GPIO45 participates in VDD_SPI voltage selection.
 - GPIO39–GPIO42 are the default external JTAG pins. Keep them available if external JTAG debug is required.
 - B+ and B− are the battery terminal pads on the underside.
 - The top-right BAT marking is **not to be treated as a standalone battery terminal**. Board reference material describes a charge-current selection/BOOST jumper (approx. 100 mA to 300 mA for cells above 500 mAh); the user reports a BAT marking in this location on the physical board. Verify continuity with a multimeter before soldering or bridging it. Confirm the exact charger IC marking and its datasheet before relying on its behavior.
@@ -224,7 +238,7 @@ References:
 
 ### 4.7 Fixed eight-byte snooper descriptor not qualified
 
-The handoff assumes an eight-byte SPI3 DMA descriptor can observe a transaction of any length. That assumption is unproven. Test short and long transactions, overrun while CS remains asserted, back-to-back transfers, clock pauses, queue starvation and reset. Capture CS, SCK, MOSI, MISO and software descriptors against a logic analyzer. Do not rely on a fixed-size DMA descriptor for arbitrary-length capture unless actual silicon tests prove its behavior.
+The handoff assumes an eight-byte SPI3 DMA descriptor can observe a transaction of any length. That assumption is unproven and unsafe as a length-detection strategy. ESP-IDF documents that if the host clocks beyond the configured descriptor length, `trans_len` is set to the descriptor's configured `length`, not the actual wire length. Use a descriptor larger than the maximum expected transaction and capture CS/SCK independently with a logic analyzer; software descriptor length alone cannot prove where an overrun ended. Test short and long transactions, exact-capacity and overrun cases while CS remains asserted, back-to-back transfers, clock pauses, queue starvation and reset. Also decide whether SPI3 must observe only host MOSI or both bus directions: a standard SPI slave RX path does not also capture the SPI2 slave's MISO output.
 
 ### 4.8 GameCube EXI / libogc / Swiss
 
@@ -258,14 +272,20 @@ Deliverables: measurement sheet, annotated board photos, charger datasheet and a
 
 ### Phase B — toolchain and memory qualification
 
-1. Select one ESP-IDF release and pin it explicitly in the repository. Do not float to `latest`.
-2. Build a minimal ESP32-S3FH4R2 firmware with 4 MB QSPI flash and 2 MB QSPI PSRAM enabled.
-3. Use native USB CDC for logs if it works reliably; retain BOOT-button recovery for ROM download mode.
-4. At startup log chip model/revision, flash size/mode, PSRAM size/mode, CPU frequency, reset reason and free internal DMA-capable memory.
-5. Allocate a test buffer in PSRAM, write/read patterns, test boundary sizes, and report the real usable PSRAM bytes.
-6. Confirm boot/recovery with no peripherals connected and no unexpected pull on GPIO0/3/45/46.
+1. Use the pinned ESP-IDF v6.1.1 release, target commit 051e4c4eb20346e043cdd47bc388fde75ff8af63, verified from Espressif's signed release tag. CI pins `espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91`, sources `$IDF_PATH/export.sh` and checks the source commit. The pinned v6.1.1 manifest names the Xtensa tools `xtensa-esp-elf-gcc` and `xtensa-esp-elf-nm`.
+2. The initial target is firmware/hw747-platform. It enables 4 MiB flash and Quad-SPI PSRAM (2 MiB expected, 40 MHz initial setting, auto-detected device type).
+3. Runtime output records chip revision, CPU count/frequency, reset reason, flash image/physical sizes, PSRAM size, internal DMA-capable free heap, minimum free heap and read/write test results for 4 KiB, 64 KiB and 256 KiB PSRAM allocations.
+4. Build it with:
+   ```sh
+   idf.py -C firmware/hw747-platform set-target esp32s3
+   idf.py -C firmware/hw747-platform build
+   ```
+5. The separate platform-bringup.yml workflow builds patched QEMU from the pinned qemu_esp32 commit and boots the real merged firmware image on its esp32s3-supermini model.
+6. QEMU limitation: at qemu_esp32 commit 47327463992ef6c4ba9dcc6154a21c6148a943ff, the ESP32-S3 GP-SPI2/3 model is master-only. In patch 0002-esp32s3-GP-SPI2-3-masters-with-GDMA-pin-link-to-wire.patch, the A_CMD handler checks the slave-mode bit, logs slave mode with LOG_UNIMP, and returns. QEMU therefore cannot qualify SPI slave DMA, CS timing, MISO behavior or the dual-controller receive tap.
+7. The QEMU SuperMini model checks the SoC/firmware/memory software path; it is not the exact HW-747 electrical netlist. The successful run reported 4,194,304-byte flash image and physical flash, 2,097,152-byte PSRAM, chip revision 0, two cores, 160 MHz CPU frequency, reset reason 1, 386,624 bytes free internal DMA heap and 2,210,840 bytes minimum free heap. The 4 KiB, 64 KiB and 256 KiB PSRAM pattern tests and 16 KiB internal DMA-heap allocation/read-write smoke test passed. The internal DMA-heap test is not an actual DMA transfer. QEMU emitted `rtcinit: o_code calibration fail` but continued to `PLATFORM_QUALIFICATION_PASS`; retain this as a simulator warning, not a hardware conclusion. Native USB ROM-download recovery, USB wiring, straps and all power/board measurements remain physical gates.
 
-Do not start the SPI tests until both memory detection and native USB recovery are repeatable.
+The QEMU software subgate passes, but the physical portion of Phase B remains open until the actual HW-747 demonstrates repeatable flash/PSRAM startup, USB Serial/JTAG connection, ROM-download recovery and reset/strap behavior. Do not begin SPI slave runtime implementation until that physical startup/recovery gate passes. Never use the master-only QEMU GP-SPI model as an SPI-slave test.
+
 
 ### Phase C — SPI2 and SPI3 proofs
 
@@ -275,29 +295,41 @@ Candidate first mapping for GP-SPI2 uses the IO-MUX pins already exposed on the 
 - MISO: GPIO13 / FSPIQ
 - CS: GPIO10 / FSPICS0
 
-This is a **candidate**, not a final electrical assignment. GPIO9/14 are additional FSPI IO-MUX choices. Confirm signal direction and host-side mapping with an isolated test harness.
+This is a baseline candidate, not a final electrical assignment. It follows ESP-IDF's documented default direct IO-MUX mapping for the SPI slave. GPIO9/14 are additional FSPI signals; GPIO33–GPIO38 remain alternate silicon candidates, not a driver-qualified replacement. Apply the board soft-penalty mask and measure continuity/loading before freezing pins.
 
-Test sequence:
+**Software/API compile-link gate now added:** `firmware/hw747-platform/main/spi_slave_api_compile_probe.c` compiles the ESP-IDF v6.1.1 `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free` signatures and links those symbols. It defines candidate SPI2 and SPI3 bus/interface structures:
+- SPI2 candidate: SCLK=12, MOSI=11, MISO=13, CS=10.
+- SPI3 receive tap candidate: MOSI/data-in=GPIO9, MISO output=-1, SCLK=12, CS=10.
+- DMA channel symbol: `SPI_DMA_CH_AUTO`; candidate mode field currently 0 only to type-check the struct.
+- SPI2 descriptor shape has one-word TX and RX placeholders; SPI3 descriptor shape has RX only and a null TX buffer. These static descriptors are not queued.
 
-1. SPI2 slave standalone: repeated full-duplex transfers, beginning at a conservative clock.
-2. SPI3 slave standalone: identical known-pattern tests.
-3. Enable SPI2 and SPI3 concurrently, each with an independent CS and no shared signals initially.
-4. Route the same SCK/MOSI input nets to both controllers using the GPIO matrix; verify exact simultaneous samples.
-5. Ensure SPI3 never drives MISO on the shared GameCube-facing net.
-6. Test transaction sizes: 1, 2, 3, 4, 7, 8, 9, 12, 16, 32, 64, 128, 512, 4096 bytes and long continuous-CS cases.
-7. Test back-to-back CS edges, gaps, clock pause, descriptor starvation, DMA errors, reset mid-transfer and malformed transactions.
-8. Record logic-analyzer captures and raw RX buffers. Compare both peripheral captures byte-for-byte against the analyzer.
-9. Only after standalone and shared-input tests pass, implement the application/snooper state machines.
+The app reports `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` when this code compiles/links and the candidate structure fields are present. The API reference table is volatile to retain the symbol references, and CI also inspects the final ELF for all four SPI-slave API definitions using `xtensa-esp-elf-nm`. The QEMU log checker now accepts the API marker only when it is an entire UART line. Four standard-library `unittest` cases cover exact LF/CRLF records and reject prefix/suffix substring matches; the existing `platform-bringup.yml` runs them before the QEMU build. The current-head workflow query for source/workflow commit `bd4405f` returned no run and its combined status had no checks, so the parser tests, SPI compile/link gate, ELF-symbol assertions and QEMU boot remain pending/unobserved on this branch. The earlier passing QEMU run predates the probe. **The probe never calls `spi_slave_initialize()`, starts a bus, enables output pins or queues a transaction.** This remains a compile/link/API guard only, not a runtime driver or electrical test. Do not treat mode 0 or GPIO9 as a frozen configuration.
+
+Required physical/firmware qualification remains:
+
+1. Identify actual GameCube EXI mode, clock, CS behavior and bit order from the target source and a logic-analyzer capture.
+2. Verify pad continuity and onboard loading on the actual HW-747, including GPIO9 as a possible temporary input tap.
+3. SPI2 slave standalone: compare RX against host MOSI and TX against expected response on a controlled external master.
+4. SPI3 receive-only standalone: drive a known pattern into its MOSI/data-in input while its MISO output is disabled.
+5. Connect the temporary GPIO13-to-GPIO9 MISO tap only after electrical checks; verify the tap does not degrade MISO edges/setup margin.
+6. Enable SPI2 and SPI3 concurrently with common SCLK/CS and the same measured SPI mode. Pre-arm paired descriptors and verify SPI2 RX=MOSI and SPI3 RX=MISO.
+7. Confirm SPI3 cannot drive the GameCube-facing MISO net, including reset/fault states.
+8. Test DMA-disabled short cases, DMA word-aligned cases, exact/oversized descriptors, continuous CS, back-to-back CS, clock pauses, independent queue starvation and reset.
+9. Compare both capture buffers with analyzer MOSI/MISO, retain raw logs and invalidate a paired transaction if either controller misses or reorders a descriptor.
+
+Use the detailed [dual-direction capture plan](spi-capture-architecture.md). The qemu_esp32 GP-SPI slave model is master-only; QEMU must never be used to claim any of the slave-mode tests above.
 
 DMA/real-time policy:
-- Use internal DMA-capable SRAM for the first transaction descriptors and latency-critical buffers.
+- Use internal DMA-capable SRAM for initial descriptors and latency-sensitive buffers.
 - Keep ISR callbacks bounded and ISR-safe.
-- Hand completed transaction metadata to a task using an ISR-safe notification/queue.
-- Perform I2C and protocol dispatch in task context.
-- Measure queue depth/latency and prove there is no dropped or shifted transaction.
-- Do not assume PSRAM DMA is necessary; evaluate it later.
+- Move completed transaction processing and protocol/I2C dispatch to task context.
+- Measure queue depth, re-arm latency, drops and transaction ordering.
+- Prefer queued descriptors over repeated blocking single-transaction calls.
+- Do not assume a readiness GPIO can be added to the GameCube interface.
+- Do not assume PSRAM DMA is suitable until separately measured.
 
-Deliverables: minimal firmware project, test harness source, test matrix, logic-analyzer captures, throughput/latency logs, and pass/fail report.
+Deliverables: compile/API CI result, minimal hardware slave harness, test matrix, logic-analyzer captures, raw buffers, timing/throughput logs and pass/fail report.
+
 
 ### Phase D — SD-safe out-of-band control feasibility
 
@@ -356,7 +388,7 @@ Do not silently make these decisions in a schematic or firmware patch:
 - Power budget and safe current limits for the console, board regulator and downstream chain.
 - Charge-current jumper behavior on the exact HW-747 V0.0.2 unit.
 - Final GPIO assignments for SPI3, I2C, control gates, status and power enables.
-- Exact ESP-IDF release and compiler/toolchain.
+- Actual-board USB Serial/JTAG versus UART0 console/recovery behavior; the IDF release and immutable image digest are pinned, but the exact compiler version is being captured as a CI artifact and physical console/recovery remains open.
 - Target libogc/libogc2 version and EXI API wrapper strategy.
 - Whether external JTAG is required or USB Serial/JTAG is sufficient.
 
@@ -383,18 +415,422 @@ Start here:
 ```sh
 git clone https://github.com/HelaFaye/AllTheFish.git
 cd AllTheFish
+git fetch origin bringup/gpio-resource-assessment
+git switch --track origin/bringup/gpio-resource-assessment
 git status -sb
 python tools/validate_hw747_pinout.py
-git switch -c bringup/hw747-board-identification
 ```
 
-Then complete **Phase A** and **Phase B** before implementing either SPI controller. Do not begin with the OOB preamble, do not power a downstream I2SPI chain through a switch that removes node-MCU VBUS, and do not create a PCB from the original handoff pin table.
+The software/API CI gate is now closed. The immediate next milestone is **physical Phase A on the exact HW-747 V0.0.2**; do not add SPI runtime code or infer board electrical behavior from QEMU. First gather front/back photos with orientation visible, verify every exposed pad against the canonical `pinout.json`, identify the BAT-marked connection and charger/regulator ICs without bridging anything, measure the 3V3/5V/input/battery domains and rail behavior with a documented setup, and record GPIO0/3/45/46 reset-time levels. Then run the pinned firmware on the actual board and record USB Serial/JTAG, ROM-download recovery, reset and flash/PSRAM startup. Read [gpio-resource-assessment.md](gpio-resource-assessment.md), [spi-capture-architecture.md](spi-capture-architecture.md), and [PLAN.md](PLAN.md) before bench work. Do not begin with the OOB preamble, do not power a downstream I2SPI chain through a switch that removes node-MCU VBUS, and do not create a PCB from the original handoff pin table.
 
-The next checkpoint should be a commit containing:
-1. Physical pin continuity results and any pinout corrections.
-2. BAT/charger continuity and IC identification notes.
+The next checkpoint should contain:
+1. Physical pin continuity results and any pinout corrections, with annotated photos.
+2. BAT/charger continuity and IC identification notes; no bridging before identification.
 3. Power-rail measurements and an updated source/load diagram.
-4. An ESP-IDF skeleton with logged FH4R2 memory configuration and repeatable USB recovery.
-5. CI passing against the corrected pinout inventory.
+4. The pinned firmware running on the actual HW-747 with flash/PSRAM startup, USB Serial/JTAG console/recovery and reset/strap behavior recorded; the QEMU smoke pass is not a substitute.
+5. Isolated SPI2 and SPI3 tests, then the MISO-tap experiment with raw buffers and logic-analyzer captures.
+6. CI passing for the inventory validator, platform QEMU smoke and SPI API compile/link + ELF-symbol guard; add host tests for protocol/driver logic before runtime SPI work.
 
-At that point, proceed to the isolated SPI2/SPI3 proof.
+Record each completed gate in [PROGRESS.md](PROGRESS.md), update [PLAN.md](PLAN.md), and keep this handoff synchronized.
+
+
+## Continuation closeout — strict UART marker validation — 2026-12-02
+
+- Read root `AGENTS.md` and `firmware/AGENTS.md` before making changes. Their current requirements remain satisfied; no instruction-file edit was warranted.
+- Updated `firmware/hw747-platform/check_qemu.py` so the SPI API marker must match a complete UART line. Added four unit cases: exact LF, exact CRLF, prefixed substring rejection and suffixed substring rejection.
+- Extended the existing `.github/workflows/platform-bringup.yml` job to run those tests before the pinned QEMU build. No standalone workflow or dependency was introduced.
+- Firmware/workflow source checkpoint: `bd4405fa9752b51246345431173ccbb585cefd8e`. Documentation was refreshed afterward; these later changes do not alter the firmware or workflow implementation.
+- Verification limitation: no Actions run or commit status was returned for `bd4405f`. The last known green platform run `46918498254` predates the compile/link probe, so it cannot close the current G4 software gate. Do not mark the new parser tests, firmware link, four-symbol ELF check or current QEMU boot as passed.
+- Current review state at latest inspection: PR #2 open/draft, not mergeable; latest PR head before this documentation clarification was `6244a72035a6e930af5e56067559b0187bb3b494`. The firmware/workflow source checkpoint is `bd4405fa9752b51246345431173ccbb585cefd8e`; later commits are documentation/PR-description updates only. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7`; live comparison showed the feature branch 41 commits ahead and two behind. Issue #1 remains open. No merge/rebase was performed.
+
+**Next engineer action:** manually run the existing [platform-bringup workflow](https://github.com/HelaFaye/AllTheFish/actions/workflows/platform-bringup.yml) on `bringup/gpio-resource-assessment` and inspect both job logs plus the retained `hw747-platform-qualification` artifact. If the run is green, update the CI evidence and then proceed to physical Phase A. Do not proceed to SPI-slave runtime or make hardware claims from QEMU.
+
+
+## Continuation closeout — PR review, CI qualification and next physical gate — 2026-12-02
+
+- Reviewed the only open PR (#2), all 23 changed paths, the full patch, root and firmware `AGENTS.md`, PR reviews/threads, and pinned ESP-IDF v6.1.1 SPI-slave declarations/definitions. No submitted reviews or unresolved review threads were present. The API/configuration/descriptor probe matches the pinned headers and remains compile/link-only.
+- Synchronized `bringup/gpio-resource-assessment` with current `main` using two-parent merge `a74ed294c1f9574520c0fff92a859aeff8d2dba7`; verified that the merge commit's tree is identical to the pre-merge feature tree. Current main is `d50fbfc`; branch is now 52 commits ahead and zero behind. No PR merge was performed. PR #2 remains draft/mergeable; Issue #1 remains open and its P0 blockers remain unresolved.
+- `86d55ccb` removes the QMP Unix socket path after QEMU stops, preventing the artifact uploader from encountering an unsupported socket. Run [46963979287](https://github.com/HelaFaye/AllTheFish/actions/runs/46963979287) passed; its 12-file artifact had no socket warning.
+- `044493a` and `5855877` upgraded the existing workflows to current Node 24-native actions, pinned by full SHA: checkout v7.0.1, cache v6.1.0, upload-artifact v7.0.2, download-artifact v8.0.2, and setup-python v7.1.0. Root `AGENTS.md` now requires immutable action SHA pins and checking major-version/runtime/runner compatibility. No new workflow was added.
+- `194699f` and `README`/plan/firmware documentation closeouts updated the operational guidance. Latest PR head is `121fa8a`; board run [46964901599](https://github.com/HelaFaye/AllTheFish/actions/runs/46964901599) and platform run [46964902043](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043) both passed. Latest firmware artifact: [15652745492](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043/artifacts/15652745492). It confirms the exact compile/link-only UART marker, all four linked symbols, 4 MiB flash, 2 MiB PSRAM and memory smoke results. The internal DMA heap test is allocation/read/write only, not a DMA transaction. The QEMU model is not evidence of actual HW-747 electrical behavior or SPI slave operation.
+- **Next:** complete physical Phase A and actual-board Phase B startup/USB recovery measurements. Only after candidate-pad continuity/loading and reset behavior are recorded should isolated SPI2/SPI3 bench tests begin. Keep PR #2 draft and issue #1 open; no PCB layout/fabrication until P0 interface and power dispositions exist.
+
+
+---
+
+## Continuation handoff — Phase A physical evidence package — 2026-12-02
+
+**Current source branch:** `bringup/gpio-resource-assessment`  
+**Phase A package commit:** `d3531b5514b16c452beb444f61df3798f4a87094`  
+**PR:** [#2](https://github.com/HelaFaye/AllTheFish/pull/2), open/draft.  
+**Blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1), open.
+
+### Read first
+
+- [Phase A procedure](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md)
+- [Phase A record template](../../hardware/qualification/hw-747-v0.0.2/phase-a/phase-a-record.template.json)
+- [Canonical physical pad inventory](../../hardware/boards/hw-747-v0.0.2/pinout.json)
+- [Engineering plan](PLAN.md) and [progress log](PROGRESS.md)
+- Root `AGENTS.md` and `firmware/AGENTS.md`
+
+### What changed
+
+A record template now enumerates 38 physical pad positions from the canonical inventory: all 18 outer pads (including 5V/GND/3V3) and all 20 underside GPIO pads (35 unique GPIOs). It has fields for raw/unmodified and annotated photographs, board identity, instrument models/serials/calibration, test conditions, physical continuity probe endpoints and raw meter readings, BAT-marking observations, charger IC top code/datasheet, regulator/source/load paths, 5V/3V3/battery rail measurements, and reset-time GPIO0/3/45/46 observations.
+
+The validator `tools/validate_hw747_phase_a.py` checks the template/record against `pinout.json`, rejects missing/duplicate or relabelled pads, and checks traceability of entered continuity readings. Nine unit tests are integrated into the existing `validate-board.yml` workflow. The validator does not interpret electrical results, confirm datasheet applicability, set pass/fail limits, or establish hardware correctness.
+
+### Immediate engineer actions
+
+1. On the exact physical HW-747 V0.0.2 unit, copy `phase-a-record.template.json` to a unit-specific file. Never overwrite the template.
+2. Capture front/back photographs with USB-C orientation explicit. Keep originals immutable; annotate copies; record SHA-256 hashes.
+3. With all power sources disconnected and the board safely discharged, work through every pad. Record the two physical probe points, expected relationship/source, raw DMM display (including OL), resistance when numeric, instrument and test-condition references, timestamp and supporting evidence. Mark inaccessible endpoints unresolved; do not infer connectivity from silkscreen.
+4. Investigate the BAT marking with continuity observations only; **do not bridge or solder it**. Identify the charger IC from the exact package marking and manufacturer datasheet, not a presumed LTH7/board-family description.
+5. Identify the regulator and source/load paths before powering or loading any unknown rail. Then capture 5V, 3V3 and battery-domain voltage/current/temperature with documented source limits, load and duration.
+6. Passively capture GPIO0/3/45/46 reset-time behavior with high-impedance probes; retain raw traces and exact reset/BOOT sequence.
+7. Run `python tools/validate_hw747_pinout.py`, `python tools/validate_hw747_phase_a.py --record <unit-record.json>`, and `python -m unittest discover -s tools -p 'test_validate_hw747_phase_a.py' -v`. These are record/inventory checks only; they do not replace bench review.
+8. Once Phase A is physically reviewed, continue with actual-board Phase B startup/flash/PSRAM/USB Serial/JTAG/ROM-recovery qualification. Keep SPI runtime and the MISO tap blocked until the relevant Phase A and Phase B gates pass.
+
+### Current verification and limits
+
+Package source commit: `d3531b5514b16c452beb444f61df3798f4a87094`. The new board-validation run [46971848535](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848535) and existing platform run [46971848520](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848520) were in progress at handoff preparation. Inspect their final results before accepting the tooling. Earlier run [46969114307](https://github.com/HelaFaye/AllTheFish/actions/runs/46969114307) passed both jobs but did not include the Phase A validator.
+
+No physical measurement has been taken in this continuation. The board remains **NOT QUALIFIED**. PR #2 remains draft, Issue #1 remains open, and no PCB layout/fabrication or SPI runtime work is authorized by these documentation/tooling changes.
+
+
+---
+
+## Latest handoff update — provenance hardening and Phase A CI — 2026-12-02
+
+**Current feature head:** `29ceb8a03f0939e45e62e739112cf509f6d0a2f9`  
+**Branch relationship:** `bringup/gpio-resource-assessment` is 61 commits ahead / 0 behind `main` (`d50fbfc4f052cade45425b4d451a995e668db9f7`).  
+**PR #2:** open, draft, mergeable. **Issue #1:** open. No merge or ready-for-review transition was performed.
+
+### Phase A package state
+
+The qualification package is complete as software scaffolding:
+- [Procedure](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md)
+- [Blank record template](../../hardware/qualification/hw-747-v0.0.2/phase-a/phase-a-record.template.json)
+- `tools/validate_hw747_phase_a.py`
+- `tools/test_validate_hw747_phase_a.py`
+- Existing [board-validation workflow](../../.github/workflows/validate-board.yml) extended; no separate workflow/action dependency added.
+
+The record carries all 38 physical pad positions: 18 outer castellated (including 5V, GND and 3V3) and 20 underside GPIO pads, plus board identity, image/hash references, instruments, test conditions, BAT marking, charger IC, regulator/power tree, power-rail observations and GPIO0/3/45/46 strap records.
+
+Follow-up provenance hardening requires instrument manufacturer/model/serial/calibration status and condition power-state/description. Every measured continuity row requires two physical probe points, an expected relationship and basis, raw reading, UTC-offset timestamp, and references to the instrument and conditions. An inaccessible endpoint must remain unresolved; it cannot be the only evidence behind a `measured` result.
+
+### CI
+
+- [Board validation 46972793082](https://github.com/HelaFaye/AllTheFish/actions/runs/46972793082): passed on current head. All nine Phase A tests passed; canonical inventory passed; blank record validated against all 38 pads with the explicit message that no physical result was inferred.
+- [Platform qualification 46972793114](https://github.com/HelaFaye/AllTheFish/actions/runs/46972793114): QEMU build/parser/payload job passed; the separate firmware/QEMU job was still running at last inspection.
+- [Earlier platform qualification 46971848520](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848520): both jobs passed on initial implementation commit `d3531b5`, including pinned ESP-IDF verification, firmware build/link, ELF symbol assertions, QEMU firmware startup/memory tests and artifact packaging/cleanup.
+
+### Immediate engineer instructions
+
+1. Obtain the exact HW-747 V0.0.2 and copy the blank record to a unit-specific filename. Do not edit the template.
+2. Capture unmodified front/back images with USB-C orientation, plus annotated copies and SHA-256 hashes.
+3. Unpower and discharge the board before resistance/continuity work. Record all 38 pads; two physical probe endpoints, expected relation/basis, raw DMM display, numeric resistance if available, meter identity/calibration status, test condition and timestamp. Do not infer net continuity from labels. Use unresolved when an endpoint is inaccessible.
+4. Trace BAT marking continuity only; never bridge or solder it. Identify the charger from exact package markings and an authoritative manufacturer datasheet; verify surrounding programming components.
+5. Identify regulator and input/output paths before powering unknown nodes. Build a source/load diagram. Only then make current-limited rail measurements with known input path, load, duration, voltage, current and temperature.
+6. Capture reset strap waveforms passively for GPIO0/3/45/46, including BOOT-button state and EN/reset sequence.
+7. Run:
+   ```sh
+   python tools/validate_hw747_pinout.py
+   python tools/validate_hw747_phase_a.py --record <unit-record.json>
+   python -m unittest discover -s tools -p 'test_validate_hw747_phase_a.py' -v
+   ```
+   These commands validate inventory and evidence structure only. Review the actual raw measurements separately.
+8. Once Phase A has been measured and reviewed, run physical Phase B on the actual board: flash/PSRAM startup, USB Serial/JTAG, ROM-download recovery and reset/strap behavior. Keep SPI-slave runtime, MISO tap and application snooper logic blocked until the relevant physical gates pass.
+
+**No physical measurements were taken in this work session.** The device remains NOT QUALIFIED. QEMU/SPI compile-link results cannot substitute for physical continuity, power, strap, USB recovery or SPI-slave evidence. Keep PR #2 draft and Issue #1 open; no PCB layout or fabrication.
+
+
+---
+
+## Continuation handoff — Phase A schema v2 and qualification guard — 2026-12-02
+
+**Current implementation checkpoint:** `d90f9d47cdc5e0b4f3eb864c860dde7a65cc38fd`  
+**Branch:** `bringup/gpio-resource-assessment`  
+**PR #2:** open/draft. **Issue #1:** open.  
+**CI:** board validation [46974060398](https://github.com/HelaFaye/AllTheFish/actions/runs/46974060398) passed all 20 tests on this checkpoint. Platform [46974060404](https://github.com/HelaFaye/AllTheFish/actions/runs/46974060404) passed QEMU build/parser/payload; firmware/QEMU job remained in progress at the last check. The preceding platform [46973119645](https://github.com/HelaFaye/AllTheFish/actions/runs/46973119645) completed both jobs successfully.
+
+### Schema v2 changes
+
+The record schema was bumped to v2 and now structurally covers all required Phase A evidence categories:
+- All 38 canonical pad positions and per-check physical probe points, expected relationship, basis, raw reading, instrument/test-condition references, timestamp and evidence reference.
+- Original/annotated photo path and SHA-256 validation.
+- Instrument model/serial/calibration status and named test conditions.
+- BAT observations and no-bridging invariant.
+- Charger IC literal top marking, manufacturer, exact part number and datasheet reference.
+- Power-tree components/path statuses/diagram.
+- 5V, 3V3 and battery-domain rail entries with source, load, voltage/current/temperature, instrument and test-condition context.
+- GPIO0/3/45/46 reset observations with BOOT-button state and probe-loading context.
+- Independent review metadata and qualification status.
+
+Continuity tests are rejected unless their referenced condition says `unpowered_disconnected`. Every performed continuity check requires an evidence path. For a record to claim `QUALIFIED`, every pad row must be measured and every valid pad/BAT continuity check assessed as matching its stated expectation; the charger must be identified from its marking and datasheet; power-tree paths must be verified; all three rail domains and all four strap pins must have complete observations; original front/back photos must be hashed; no open findings may remain; and an independent reviewer must approve the record.
+
+The validator does not prove that the entered expectations, part identification, or measurements are truthful/correct. A reviewer must compare evidence to the exact board, datasheets and raw captures.
+
+### Verification
+
+- [46974060398](https://github.com/HelaFaye/AllTheFish/actions/runs/46974060398): board inventory validation plus all **20 Phase A tests** passed. The schema-v2 blank template passed the 38-pad canonical-inventory check.
+- [46974060404](https://github.com/HelaFaye/AllTheFish/actions/runs/46974060404): QEMU build/parser/payload job passed; separate ESP-IDF firmware/QEMU job was still running at the last check.
+- [46973119645](https://github.com/HelaFaye/AllTheFish/actions/runs/46973119645): both platform jobs passed on the immediately preceding firmware/docs head `f024c9b`. Pinned ESP-IDF verification, firmware compile/link, QEMU firmware startup and memory smoke, artifact packaging/cleanup all passed. This does not qualify hardware or SPI-slave runtime.
+
+### Immediate engineer instructions
+
+1. Start from the [Phase A procedure and schema-v2 template](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md). Copy the template to a unit-specific JSON file; never edit the template directly.
+2. Capture raw/annotated front/back photos with orientation and SHA-256 hashes. Add BAT and charger closeups.
+3. Disconnect USB, external supplies and battery; safely discharge before continuity. Any continuity row must reference a `unpowered_disconnected` condition. Include two distinct physical probe points, expected relationship/basis, raw meter display, numeric resistance where available, instrument ID, test-condition ID, timestamp and evidence path.
+4. Investigate the BAT marking without bridging/soldering. Identify charger/regulator ICs from exact package markings and authoritative manufacturer datasheets.
+5. Map source/load paths before powering unknown nodes. Then measure 5V, 3V3 and battery domain with recorded source current limit, load, duration, measured voltage/current and component temperature.
+6. Capture GPIO0/3/45/46 passively during defined resets. Record BOOT-button state, probe configuration/loading, raw voltage and scope evidence.
+7. Run:
+   ```sh
+   python tools/validate_hw747_pinout.py
+   python tools/validate_hw747_phase_a.py --record <unit-record.json>
+   python -m unittest discover -s tools -p 'test_validate_hw747_phase_a.py' -v
+   ```
+8. Review every result against the physical unit and datasheets. Do not mark `QUALIFIED` merely because schema validation passes; the review disposition must be independently approved.
+9. After physical Phase A review, proceed to actual-board Phase B startup, flash/PSRAM, USB Serial/JTAG and ROM-download recovery. Keep SPI-slave runtime and MISO-tap work blocked until these gates pass.
+
+**No physical measurements were performed in this continuation.** The unit remains NOT QUALIFIED. Do not merge PR #2, close Issue #1, start application snooper state machines, or begin PCB layout/fabrication on the strength of schema/QEMU evidence.
+
+
+---
+
+# Next engineer handoff — default-off SPI capture bench harness
+
+> This continuation supersedes older historical handoff text that said not to begin SPI-slave runtime implementation. The user has since authorized software-only progress using the documented pin map as a provisional assumption. The one-shot test code described below is now present; all actual-board electrical and runtime claims remain unverified.
+
+**Date:** 2026-12-02  
+**Repository:** `HelaFaye/AllTheFish`  
+**Branch:** `bringup/gpio-resource-assessment`  
+**PR:** [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2), open/draft  
+**Blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1), open  
+**Base/main at last inspection:** `d50fbfc4f052cade45425b4d451a995e668db9f7`  
+**Latest software checkpoint:** See the live PR head; this handoff is committed with the documentation closeout.  
+**Design assumption:** At the user's direction, use the current HW-747 V0.0.2 documentation and candidate pad map as the provisional software configuration baseline. Do not describe assumed board connections, pad loading, voltage/current limits or reset behavior as bench verified.
+
+## 1. Mission and current stopping point
+
+Continue the software implementation of the SPI capture experiment without waiting for Phase A physical measurements. A separate Kconfig-gated, one-shot SPI test module now exists. It is a controlled-master fixture, not an application protocol implementation, sustained capture engine or GameCube-facing snooper.
+
+The normal firmware profile must remain safe for the existing startup/QEMU qualification path:
+
+- `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT` defaults to `n`.
+- The ordinary firmware image is the only image booted in QEMU.
+- CI builds the opt-in image in a separate build directory and inspects its configuration and ELF; it must not boot that image.
+- The compile/link marker `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` describes only the existing non-executing API sentinel. It does not say that the opt-in one-shot experiment was not compiled or executed.
+- Do not connect the GameCube host, SD2SP2 or any live EXI bus to the experiment.
+
+## 2. Relevant source and configuration
+
+Read these files before editing:
+
+- `AGENTS.md` and `firmware/AGENTS.md`
+- `firmware/hw747-platform/README.md`
+- `firmware/hw747-platform/main/Kconfig.projbuild`
+- `firmware/hw747-platform/sdkconfig.defaults`
+- `firmware/hw747-platform/sdkconfig.capture.defaults`
+- `firmware/hw747-platform/main/app_main.c`
+- `firmware/hw747-platform/main/spi_slave_api_compile_probe.c`
+- `firmware/hw747-platform/main/spi_capture_experiment.c` and `.h`
+- `docs/engineering/spi-capture-architecture.md`
+- `docs/engineering/PLAN.md`, `PROGRESS.md`, and this handoff
+- `hardware/boards/hw-747-v0.0.2/pinout.json` and `tools/validate_hw747_pinout.py`
+
+Pinned software:
+
+- ESP-IDF v6.1.1, exact commit `051e4c4eb20346e043cdd47bc388fde75ff8af63`.
+- Container image `espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91`.
+- qemu_esp32 commit `47327463992ef6c4ba9dcc6154a21c6148a943ff`.
+- The pinned qemu_esp32 ESP32-S3 GP-SPI2/3 model implements master mode, not slave mode.
+
+Do not update these pins as incidental cleanup. Review upstream changes and patch provenance before proposing an update.
+
+## 3. What the one-shot code does
+
+The test implementation is `firmware/hw747-platform/main/spi_capture_experiment.c`. It allocates internal, DMA-capable, 4-byte-aligned buffers and prepares fixed 16-byte transmit/receive vectors. It initializes only the selected controller(s), queues one 128-bit transaction per selected controller, prints `SPI_CAPTURE_READY`, waits for a controlled external master, prints captured buffers and vector comparisons, then frees the controller(s) and buffers.
+
+Build-time settings:
+
+- `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT=y` enables the runtime path.
+- `CONFIG_ALLTHEFISH_SPI_CAPTURE_TEST_PATH`: `0` = SPI2 full duplex; `1` = SPI3 receive-only; `2` = paired SPI2 plus SPI3 response tap.
+- `CONFIG_ALLTHEFISH_SPI_CAPTURE_SPI_MODE`: 0–3. Default 0 is only the controlled fixture's initial mode; it is not a determination of the GameCube EXI mode.
+
+Candidate signal map, still **unverified on the physical board**:
+
+| Signal | Pad | Function in the test |
+|---|---:|---|
+| SPI2 MOSI/data-in | GPIO11 | Receives the controlled master's MOSI pattern |
+| SPI2 MISO/data-out | GPIO13 | Drives the known SPI2 TX response |
+| Shared SCLK | GPIO12 | Clock into SPI2 and SPI3 |
+| Shared CS | GPIO10 | Select into SPI2 and SPI3 |
+| SPI3 MOSI/data-in | GPIO9 | Direct fixture input in path 1; passive GPIO13 MISO sense tap in path 2 |
+| SPI3 MISO/data-out | `-1` | Must remain unused; SPI3 must never drive the shared response net |
+
+Test paths:
+
+**Path 0 — SPI2 full duplex.** Use GPIO11 for host-to-device test data and GPIO13 for the preloaded device response. GPIO12 and GPIO10 supply SCLK/CS.
+
+**Path 1 — SPI3 receive-only.** Drive the known data pattern directly into GPIO9, with GPIO12 SCLK and GPIO10 CS. This isolates SPI3's RX path; it is not a duplicate of the path-0 GPIO11 signal.
+
+**Path 2 — paired response tap.** SPI2 receives MOSI on GPIO11 and drives its response on GPIO13. A short temporary GPIO13-to-GPIO9 jumper samples the response into SPI3 MOSI/data-in. Share GPIO12 SCLK and GPIO10 CS. SPI2 is the only permitted MISO driver; SPI3 MISO remains unused.
+
+The vectors are defined in the C source. Do not silently change them or test length without updating this handoff and analyzer expectations. The firmware expects exactly 16 bytes (128 SCLK pulses) after READY. The external analyzer, not descriptor metadata alone, must establish the actual clock count and CS framing.
+
+## 4. CI and build verification
+
+The platform workflow is `.github/workflows/platform-bringup.yml`. It uses the existing pinned image and workflow rather than adding another workflow.
+
+Run the normal profile first:
+
+```sh
+source "$IDF_PATH/export.sh"
+idf.py -C firmware/hw747-platform set-target esp32s3
+idf.py -C firmware/hw747-platform build
+```
+
+Then build the enabled profile in a clean, separate directory and sdkconfig:
+
+```sh
+CAPTURE_DEFAULTS="$PWD/firmware/hw747-platform/sdkconfig.defaults;$PWD/firmware/hw747-platform/sdkconfig.capture.defaults"
+
+idf.py -C firmware/hw747-platform -B /tmp/hw747-capture-build \
+  -D SDKCONFIG=/tmp/hw747-capture-sdkconfig \
+  -D "SDKCONFIG_DEFAULTS=$CAPTURE_DEFAULTS" set-target esp32s3
+
+idf.py -C firmware/hw747-platform -B /tmp/hw747-capture-build \
+  -D SDKCONFIG=/tmp/hw747-capture-sdkconfig \
+  -D "SDKCONFIG_DEFAULTS=$CAPTURE_DEFAULTS" build
+```
+
+Do not reuse the normal `build/` or `sdkconfig` for the enabled profile. Verify:
+
+1. The normal sdkconfig contains `# CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT is not set`.
+2. The capture sdkconfig contains `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT=y`.
+3. The final capture ELF defines `allthefish_spi_capture_experiment_run`.
+4. The capture ELF retains `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free`.
+5. The normal firmware image still boots successfully on the pinned QEMU target and prints the normal platform pass markers.
+6. The enabled image is never booted in QEMU.
+
+At the time this handoff was written, the board validator had passed 20 Phase A tests and the schema-v2 blank-record check. The previous default platform/QEMU run passed before the one-shot source was added. The new enabled-profile build had not yet produced a confirmed successful run. Treat that as the immediate CI gate; do not claim the new test harness is build-verified until the current PR head's platform job passes and its artifact is inspected.
+
+## 5. Controlled bench procedure — only after safe setup
+
+Do not perform a bench run simply because the code compiles. Confirm the board is the intended HW-747 V0.0.2, use a safe and known supply, and verify the test pads and logic levels before connection. If this cannot be established, keep work at compile-only stage. Never bridge the BAT marking. Do not inject 5 V onto any GPIO. Do not connect a GameCube, SD2SP2, EXI host or any other live bus.
+
+Use a controlled, 3.3 V logic-compatible SPI master and a logic analyzer. Capture CS, SCLK, MOSI and MISO. Identify instrument, firmware image/hash, sdkconfig, board revision, supply, SPI mode, frequency, test path and exact wiring.
+
+Run the tests in this order:
+
+1. **SPI2 only (path 0).** Build path 0. Connect the controlled master's MOSI to GPIO11, master MISO to GPIO13, SCLK to GPIO12 and CS to GPIO10. Start firmware, wait for `SPI_CAPTURE_READY`, then clock exactly 128 bits. Compare SPI2 RX with the source-defined MOSI vector and observed MISO with the preloaded TX vector.
+2. **SPI3 only (path 1).** Build path 1. Drive the known pattern directly onto GPIO9; connect SCLK/CS to GPIO12/GPIO10. Clock exactly 128 bits after READY. Compare SPI3 RX with the expected source vector. Confirm from wiring/pad configuration and analyzer observation that SPI3 MISO does not drive a line.
+3. **Paired capture (path 2).** Proceed only after the individual paths work. Add the GPIO13-to-GPIO9 temporary sense jumper. Keep SPI2 as the only MISO driver. Queue both descriptors before READY and run exactly 128 clocks. Compare SPI2 RX with analyzer MOSI and SPI3 RX with analyzer MISO. Retain both raw outputs and the analyzer capture.
+
+Save original analyzer data unchanged. Add plots/annotated views as separate files. Capture at least the first low-frequency test and one higher-frequency condition only after the initial result is clean; increase frequency conservatively. Do not infer a maximum clock from a single passing trace.
+
+A matching vector demonstrates only that one 16-byte transaction was captured under that test condition. It does not establish repeated transaction handling, throughput, queue latency, DMA robustness, CS boundary handling, MISO high impedance under reset/fault, board signal integrity, or GameCube timing.
+
+## 6. Failure handling and follow-up engineering
+
+- If the enabled build fails, first inspect Kconfig symbol visibility, the sdkconfig, CMake source list, pinned IDF headers and linker output. Keep the experiment default-off. Do not work around errors by changing the pinned toolchain without a review.
+- If initialization of SPI2 or SPI3 fails, retain the full error code and sdkconfig. Do not silently change a candidate pad.
+- If queueing the second controller fails after the first descriptor is queued, the current implementation resets to discard the outstanding driver-owned descriptor. Preserve the boot log and fix queue ownership/recovery before extending the code.
+- If one result is missing, out of order or has an unexpected `trans_len`, retain all output and analyzer data. Do not pair it with the next transaction. Verify actual clock count from the analyzer, especially for overrun.
+- If the test vector mismatches, first separate wrong mode, bit order, CS framing, GPIO route and signal integrity. Do not change the test vector to make the comparison pass without a documented reason.
+- After one-shot path 0/1/2 work, add repeated paired queues with explicit sequence IDs, completion counters, missed-pair/drop counters and well-defined descriptor lifetimes. Then add short non-DMA sizes, DMA-aligned lengths, exact/oversized descriptors, continuous/back-to-back CS, clock pauses, queue starvation and reset/fault recovery.
+- Only after the capture layer meets its documented acceptance criteria should application dispatch, protocol decoding or snooper state machines begin.
+
+Do not make the one-shot test a normal boot default. Do not remove the non-executing API sentinel. Do not use qemu_esp32 as a SPI-slave emulator.
+
+## 7. Still-open independent gates
+
+Proceeding with this software harness does not close:
+
+- Physical HW-747 Phase A: photos/orientation; all 38 pad positions; unpowered continuity; BAT topology; charger/regulator identification; power-tree; 5V/3V3/battery domain voltage/current/temperature; GPIO0/3/45/46 reset captures; independent review. The unit remains **NOT_QUALIFIED**.
+- Physical Phase B: actual board flash/PSRAM startup, USB Serial/JTAG and ROM-download recovery.
+- SP2 connector orientation/footprint against the SD2SP2 reference design.
+- SD-safe out-of-band transport. Keep `A5 5A 5C 03` rejected and do not use SP2 DAT2/INT as a new signal without proving protocol-safe isolation.
+- I2SPI v3 power model: node-controller VBUS must remain distinct from switched sensor rails; preserve normative command semantics.
+- GameCube EXI/Swiss coexistence, target libogc APIs, timing, cache/DMA and SD2SP2 storage regression.
+- Independent hardware review, schematic/PCB release and fabrication approval.
+
+Keep PR #2 draft and Issue #1 open until their blockers have evidence-backed dispositions. The software test harness is progress toward G4; it is not a release or hardware qualification milestone.
+
+
+### CI status update — 2026-12-02
+
+At the documentation checkpoint head `161f5cb4f941da21dbe947f16cd8d692a928b447`:
+
+- [Board validation 46977062148](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062148) passed all 20 Phase A regression tests and the canonical 38-pad blank-record check.
+- [Platform run 46977062045](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062045) passed `build-qemu` and its parser/payload checks. The separate `hw747-platform` job was still in container initialization, before the normal firmware build, opt-in profile build, ELF checks and default QEMU boot.
+- Earlier default-profile platform run [46974325307](https://github.com/HelaFaye/AllTheFish/actions/runs/46974325307) completed successfully on the pre-experiment code. Do not use it as evidence that this new one-shot source compiles.
+- The new source was checked against the pinned ESP-IDF v6.1.1 declarations, including `heap_caps_aligned_alloc`; this is source-level compatibility review only.
+
+The enabled-profile build remains unverified until run 46977062045 (or a later current-head run) completes and its logs/artifact show the enabled Kconfig, experiment symbol and four driver symbols. The normal QEMU profile must remain disabled.
+
+
+### Kconfig placement failure and correction — 2026-12-02
+
+The first enabled-profile workflow attempt is [46977062045](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062045). Its QEMU build/parser/payload job passed; pinned ESP-IDF verification passed; the normal firmware compiled, linked and retained all four SPI-slave API symbols. The job then failed at the explicit check for `# CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT is not set`. The uploaded artifact [15657899490](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062045/artifacts/15657899490) contains the default sdkconfig, which omits the new symbol entirely. Thus the root-level Kconfig file had not been discovered; the capture build had not begun.
+
+The pinned IDF source review identified the reason: `tools/cmake/kconfig.cmake` calls `__kconfig_component_init` on registered component directories, and that routine scans each component directory for `Kconfig` and `Kconfig.projbuild`. A file at `firmware/hw747-platform/Kconfig.projbuild` is outside a component and is not collected.
+
+**Correction:** the configuration file now lives at `firmware/hw747-platform/main/Kconfig.projbuild` (commit `afba012`); the unregistered root copy was deleted (commit `47e19ec`). `firmware/AGENTS.md` now records this ESP-IDF-specific placement rule. The next current-head workflow must verify both the default `n` and opt-in `y` sdkconfig values before the enabled-profile ELF checks can pass.
+
+
+### Follow-up CI after the Kconfig move
+
+- Current follow-up platform run: [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838). The `build-qemu` job passed; its separate firmware job passed container initialization, checkout, pinned ESP-IDF verification, runtime-library installation and QEMU artifact download, and is currently in the combined normal/opt-in firmware build step.
+- Board validation [46977872777](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872777) passed all 20 Phase A tests and the 38-pad blank-record check.
+- The follow-up run uses the corrected `main/Kconfig.projbuild`; its output still needs to prove default `n`, enabled `y`, capture ELF symbol, four SPI driver symbols, and default-image QEMU smoke. Until then, the enabled harness build remains unverified.
+
+
+### Final observation for this handoff revision
+
+At the time of this update, run [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838) has not completed. Its QEMU builder job is successful; its firmware job is actively running the build step. Do not treat the corrected Kconfig or opt-in firmware build as verified until that job completes and its sdkconfig/ELF checks are inspected.
+
+
+## Latest continuation checkpoint — 2026-12-02
+
+**Branch:** `bringup/gpio-resource-assessment`. This documentation status checkpoint was prepared from `98f722cb89d032cba0b430d9a2e7aca3a9763444`; the SPI source correction is [`1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9). Use [PR #2](https://github.com/HelaFaye/AllTheFish/pull/2) for the live branch head/base comparison. PR #2 remains open/draft/mergeable. Issue #1 remains open. No review submissions or inline review threads were present at the latest review check.
+
+### Source correction and CI evidence
+
+- The completed platform run [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838) passed the QEMU-builder job. In its firmware job the normal profile compiled/linked, the four SPI-slave symbols were found, and the default-off Kconfig assertion passed. The separate opt-in profile then failed compilation at three references to undefined `GPIO_SHARED_SCLK`; the source defines `GPIO_SPI_SHARED_SCLK`.
+- Commit [`1ec9bb3`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9) corrects those three references in `firmware/hw747-platform/main/spi_capture_experiment.c`. No candidate pin number, path selector, SPI mode, Kconfig default, buffer size or queueing behavior was changed.
+- Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950964) passed all 20 Phase A regression tests and the blank schema-v2 record check against 38 canonical pad positions. The validator's output says no physical result is inferred.
+- Corrected-head platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) completed successfully: both jobs passed. Logs verify the default-off sdkconfig, enabled capture sdkconfig, capture ELF entry point, all four SPI-slave API symbols and normal-image QEMU startup/memory smoke. The opt-in image was not booted. Qualification artifact [15660825279](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959/artifacts/15660825279) retains the outputs. This closes the G4 software-build/normal-QEMU gate, not physical SPI qualification.
+
+### Next engineer actions
+
+1. The corrected-head software gate is closed by run 46978950959. Preserve the profile separation: the normal sdkconfig must keep the experiment disabled; the separate sdkconfig enables it; only the normal image is booted in QEMU. Re-run the workflow after any firmware source/configuration changes and inspect both ELF outputs.
+2. On the exact HW-747 V0.0.2 unit, complete the Phase A procedure at `hardware/qualification/hw-747-v0.0.2/phase-a/README.md`. Preserve original front/back photos and hashes; complete the 38-pad continuity matrix only while unpowered and disconnected; identify BAT without bridging; identify charger/regulator ICs from exact markings and authoritative datasheets; map the source/load power tree; record instrumented 5V/3V3/battery-domain voltage, current and temperature; passively capture GPIO0/3/45/46 reset behavior; and obtain independent review. Keep the record `NOT_QUALIFIED` until the evidence and review actually meet the schema.
+3. Only after safe board power and candidate-pad/loading conditions are established, perform actual-board Phase B startup, PSRAM, USB Serial/JTAG and ROM-download recovery checks.
+4. Then use a controlled 3.3 V SPI master and logic analyzer—not the GameCube host—to run path 0 (SPI2), path 1 (SPI3 receive-only), and path 2 (paired GPIO13-to-GPIO9 tap), in that order. Retain exact 128-clock CS/SCLK/MOSI/MISO traces, firmware hash, sdkconfig, supply and setup metadata.
+5. After one-shot results are independently reviewed, extend repeated queues, sequence IDs, missed-pair/drop counters, DMA boundary cases, CS/clock stress and reset/error recovery. Do not start application/snooper state machines before the capture-layer acceptance criteria pass.
+
+### Explicit non-claims
+
+No physical board evidence, SPI transaction, analyzer trace, DMA transfer, MISO high-impedance measurement, tap-loading result, EXI mode/timing capture or Swiss coexistence test has been produced. Phase A remains `NOT_QUALIFIED`; Phase B and Issue #1's SP2/OOB/power/EXI blockers remain open. Keep PR #2 draft. No PCB release or fabrication is authorized.
+
+
+## Verified software-gate closeout — 2026-12-02
+
+**Current docs head:** `98f722cb89d032cba0b430d9a2e7aca3a9763444`; **SPI source-fix commit:** `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`; **main:** `d50fbfc4f052cade45425b4d451a995e668db9f7`; **compare:** 106 ahead / 0 behind. PR #2 stays open/draft/mergeable; Issue #1 stays open.
+
+The corrected-source platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) completed successfully. The default profile retained `# CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT is not set`; the isolated opt-in profile emitted `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT=y`; its ELF retained the capture entry point and four SPI driver symbols; and the default firmware image passed the QEMU startup/PSRAM/memory smoke. The opt-in image was not booted. Artifact: [15660825279](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959/artifacts/15660825279).
+
+Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950964) also passed all 20 schema tests and validated the blank record against 38 canonical physical pad positions. This does not represent physical board qualification. Documentation was refreshed in commit `98f722cb89d032cba0b430d9a2e7aca3a9763444`; board validation [46979955580](https://github.com/HelaFaye/AllTheFish/actions/runs/46979955580) passed on that head. The platform run [46979955574](https://github.com/HelaFaye/AllTheFish/actions/runs/46979955574) is a new README-triggered rerun; the already completed source-fix run 46978950959 remains the specific evidence for G4 software build closure.
+
+**Next engineer:** proceed with actual-board Phase A using the procedure/template. Keep every continuity test unpowered and disconnected; do not bridge BAT. Identify charger/regulator parts and establish the power tree before powered rail tests. Obtain independent review and retain `NOT_QUALIFIED` until complete. Only then proceed to actual-board Phase B and controlled 3.3 V SPI tests (paths 0, 1, then 2) using a logic analyzer. Do not connect the GameCube/EXI host. Subsequent work must measure SPI transactions, MISO loading/non-driving behavior, exact CS/SCLK framing, repeated queue behavior, DMA boundary behavior and fault recovery.
+
+**Non-claims:** no physical board photos/measurements, SPI transactions, logic-analyzer traces, DMA transactions, MISO high-impedance tests, EXI timing or Swiss compatibility have been produced. No PCB release or fabrication is authorized.
+
+
+## PR review correction — independent-review identity validation — 2026-12-02
+
+The Phase A validator now requires a named operator for every reviewed disposition and rejects a reviewer identity that matches the operator after trimming and case-folding. This closes the previous schema gap where the same recorded person could be both operator and reviewer while the record was marked approved. Two regression tests cover both cases. The procedure now documents that this validates recorded identities only; it cannot prove actual organizational independence. Require a genuinely separate human reviewer and preserve review comments/evidence.
+
+The Phase A regression suite is now 22 tests. Before merging PR #2, inspect the new current-head board validation result. The SPI build/QEMU gate remains separately verified by run 46978950959; the enabled capture firmware remains compile/ELF-only and must not be booted in QEMU.

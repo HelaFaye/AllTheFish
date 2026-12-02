@@ -114,7 +114,7 @@ Treat GPIO0, GPIO3, GPIO45 and GPIO46 as strapping pins. Their reset-time levels
 - GPIO0: BOOT button / download-mode selection.
 - GPIO3: JTAG signal-source strapping.
 - GPIO45: VDD_SPI voltage selection.
-- GPIO46: boot-mode / ROM-log strapping; input-only.
+- GPIO46: boot-mode / ROM-log strapping; input/output-capable according to the ESP32-S3 datasheet. Preserve its reset-time strap level; after reset it can be used as a normal GPIO.
 
 Avoid external pull networks or attached devices that force these pins to unintended levels while reset is asserted. GPIO0 is on the BOOT button, not in the exposed 35-GPIO header inventory.
 
@@ -152,14 +152,16 @@ GPIO9–GPIO14 are alternate IO-MUX pins for the **general-purpose SPI2 / FSPI**
 
 These six GPIOs are exposed on the outer right header. The FSPI labels do not mean that these GPIOs are automatically consumed by the FH4R2's in-package Quad-SPI memory. They are candidates for the application SPI2 interface and may be useful for IO-MUX routing. Check the board's actual traces and the chosen peripheral configuration before assigning them.
 
-The board inventory records the distinction so that a generic SuperMini pinout library does not incorrectly blacklist GPIO9–GPIO14 as flash/PSRAM lines.
+The ESP32-S3 GPIO matrix can route peripheral input signals from GPIOs and peripheral output signals to GPIO pads. GPIO9–GPIO14 are the documented default direct-IO-MUX SPI2 group, not the only pads that can carry SPI signals. The datasheet also lists FSPI-associated IO-MUX functions on GPIO33–GPIO38. The FH4R2 uses Quad-SPI memory, so GPIO33–GPIO37 are not automatically consumed by the Octal-SPI DQ4–DQ7/DQS arrangement found on some other variants. Treat GPIO33–GPIO38 as an alternate candidate group, but verify the exact ESP-IDF driver route before calling it a direct-IO-MUX configuration.
+
+The board pinout and existing components are a **soft resource/penalty mask**, not a binary exclusion list. A pad connected to an onboard function may still be usable after deliberate reassignment, isolation, or acceptance of a lost board feature. Apply penalties for reset straps, USB/UART/JTAG access, LED loading, physical pad access and unverified board traces; do not mark a pad unavailable solely because it has a secondary function.
 
 ### 4.5 Other GPIO cautions
 
-- GPIO48 is connected to the onboard WS2812; reserve it.
+- GPIO48 is connected to the onboard WS2812; treat it as a high-penalty candidate, not an automatic exclusion. Reclaim it only after LED operation is disabled or isolated and board loading is understood.
 - GPIO47 is not used by the FH4R2 Quad-SPI memory configuration; still validate startup levels and board routing before assigning it to a timing-critical bus.
-- GPIO39–GPIO42 are best left for JTAG if hardware debug is part of the bring-up plan.
-- GPIO45/46 should not be casually used as chip-select, enable, reset, or power-gate controls because their levels matter during boot.
+- GPIO39–GPIO42 carry default external JTAG functions. They can be reclaimed if external-pin JTAG is not required and the selected debug/recovery workflow remains available.
+- GPIO3, GPIO45 and GPIO46 are exposed strapping pads. They may be normal GPIOs after reset, but attached circuitry must preserve reset-time levels. GPIO46 is input/output-capable, not input-only.
 
 Sources:
 - [Espressif ESP32-S3 schematic checklist](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html)
@@ -174,20 +176,24 @@ Proposed logical assignment:
 | Controller | Intended role | Status |
 |---|---|---|
 | SPI2 | GameCube-facing application/RPC slave | Candidate; no hardware validation yet |
-| SPI3 | Independent observation of control framing | Candidate; no hardware validation yet |
+| SPI3 | Receive-only tap of SPI2's MISO response net | Proposed capture role; not built or measured |
 
-The two controllers can be allocated separately at the chip-peripheral level. This is not yet proof that the planned two-slave configuration, shared SCK/MOSI observation, CS framing, DMA descriptor lifecycle, or ISR timing will work as proposed.
+The proposed division of work is asymmetric: SPI2 is the application slave and its RX buffer already records host-to-device MOSI; SPI2 TX drives device-to-host MISO. SPI3 can potentially capture the response direction by using its own MOSI/data-in input as a receiver for a separate GPIO pad electrically tapped onto the SPI2 MISO net. SPI3 shares SCLK and CS with SPI2, uses the same SPI mode, and has its MISO output disabled. This is not a native second MISO receive lane: it is a GPIO-matrix-routed input tap that must be proved.
+
+SPI2's documented default IO-MUX mapping is GPIO10–GPIO14 and GPIO9. GPIO-matrix routing can place peripheral inputs on other available pads; if any signal of an SPI bus uses the matrix, ESP-IDF routes the entire bus through the matrix. The 80 MHz matrix statement in the SPI-slave guide is not the slave's operating limit; the guide separately specifies a 60 MHz maximum SPI-slave SCLK. Neither figure guarantees this dual-controller tap, the HW-747 traces, GameCube EXI timing, or signal integrity. See [the proposed SPI capture architecture](spi-capture-architecture.md).
 
 Test in this order:
 
-1. SPI2 slave alone, with known external master and exact byte captures.
-2. SPI3 slave alone, on a separate test harness.
-3. Both controllers active simultaneously, using separate CS inputs.
-4. Shared SCK/MOSI inputs routed through the GPIO matrix.
-5. SPI3 MISO confirmed physically disconnected/disabled so it cannot contend with the SPI2 response.
-6. Long/short transaction and queue-starvation stress, with a logic-analyzer reference.
+1. SPI2 slave alone, with known external master and exact MOSI/MISO captures.
+2. SPI3 receive-only alone, with a controlled signal applied to its proposed GPIO data-input tap.
+3. Verify the input-tap pad and short-jumper loading on the real board.
+4. Enable both controllers with common SCLK and CS; route SPI2 MOSI to SPI2 RX and the SPI2 MISO net to SPI3's MOSI/data-in input.
+5. Pre-arm paired descriptors and verify that SPI3 never drives MISO.
+6. Compare SPI2 RX to analyzer MOSI and SPI3 RX to analyzer MISO, including transaction-boundary and queue-starvation stress.
 
-Do not rely on a fixed 8-byte snoop descriptor to cover arbitrary-length SPI transactions until overrun behavior is measured.
+Do not rely on a fixed 8-byte snoop descriptor to cover arbitrary-length SPI transactions until overrun behavior is measured. ESP-IDF documents that `trans_len` saturates at the configured descriptor length if the host clocks more data than the buffer can hold; software cannot use it to recover the actual wire length. Use a descriptor larger than the maximum expected transaction and retain CS/SCK logic-analyzer evidence for overrun tests.
+
+With DMA enabled, RX buffers must be word-aligned and their lengths must be multiples of four bytes; the host transaction length must also be a multiple of four bytes. Run 1-, 2-, 3-, 7- and 9-byte cases in a separate DMA-disabled path (the driver supports CPU/FIFO transfers up to 64 bytes). Prefer queued descriptors over repeatedly calling the blocking single-transaction API, add a readiness GPIO where the host protocol allows it, and do not starve the core that owns the SPI ISR.
 
 Sources:
 - [ESP32-S3 Series Datasheet](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf)
@@ -230,4 +236,4 @@ It does **not** validate board trace routing, voltage/current limits, charger be
 - [ ] Verify native USB CDC/JTAG flashing and recovery.
 - [ ] Verify runtime flash and PSRAM detection after enabling QSPI PSRAM.
 
-The exact board pin inventory is now recorded; it is not yet an electrical schematic or fabrication package.
+The exact board pin inventory is now recorded; it is not yet an electrical schematic or fabrication package. No proposed MISO tap, shared-CS/SCLK routing, SPI3 receive-only mode or dual-controller capture has been physically verified.

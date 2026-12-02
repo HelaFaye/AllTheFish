@@ -1,0 +1,157 @@
+name: HW-747 platform qualification (QEMU)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/hw747-platform/**"
+      - "firmware/AGENTS.md"
+      - ".github/workflows/platform-bringup.yml"
+  pull_request:
+    paths:
+      - "firmware/hw747-platform/**"
+      - "firmware/AGENTS.md"
+      - ".github/workflows/platform-bringup.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-qemu:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test QEMU UART marker parsing
+        run: python3 -m unittest discover -s firmware/hw747-platform -p 'check_qemu.py' -v
+      - name: Restore pinned patched QEMU cache
+        id: qemu-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/qemu-dist
+          key: hw747-qemu-${{ runner.os }}-${{ hashFiles('firmware/hw747-platform/qemu_esp32.commit') }}
+      - name: Install QEMU build dependencies
+        if: steps.qemu-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libglib2.0-dev libpixman-1-dev libgcrypt20-dev libslirp-dev flex bison
+      - name: Fetch pinned qemu_esp32 and build patched Espressif QEMU
+        if: steps.qemu-cache.outputs.cache-hit != 'true'
+        run: |
+          QEMU_PIN="$(cat firmware/hw747-platform/qemu_esp32.commit)"
+          mkdir -p "$RUNNER_TEMP/qemu_esp32"
+          git -C "$RUNNER_TEMP/qemu_esp32" init -q
+          git -C "$RUNNER_TEMP/qemu_esp32" remote add origin https://github.com/HelaFaye/qemu_esp32.git
+          git -C "$RUNNER_TEMP/qemu_esp32" fetch --depth 1 origin "$QEMU_PIN"
+          git -C "$RUNNER_TEMP/qemu_esp32" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/qemu_esp32" rev-parse HEAD)" = "$QEMU_PIN"
+          "$RUNNER_TEMP/qemu_esp32/patches/espressif-qemu/build.sh" "$RUNNER_TEMP/esp-qemu"
+          mkdir -p "$RUNNER_TEMP/qemu-dist/bios"
+          cp "$RUNNER_TEMP/esp-qemu/build/qemu-system-xtensa" "$RUNNER_TEMP/qemu-dist/"
+          cp "$RUNNER_TEMP/esp-qemu"/pc-bios/esp32* "$RUNNER_TEMP/qemu-dist/bios/"
+          cp -R "$RUNNER_TEMP/qemu_esp32/firmware" "$RUNNER_TEMP/qemu-dist/"
+          git -C "$RUNNER_TEMP/qemu_esp32" rev-parse HEAD > "$RUNNER_TEMP/qemu-dist/qemu_esp32.commit"
+          cat "$RUNNER_TEMP/qemu_esp32/patches/espressif-qemu/BASE" > "$RUNNER_TEMP/qemu-dist/espressif-qemu.BASE"
+      - name: Verify emulator payload
+        run: |
+          EXPECTED_QEMU="$(cat firmware/hw747-platform/qemu_esp32.commit)"
+          test "$(cat "$RUNNER_TEMP/qemu-dist/qemu_esp32.commit")" = "$EXPECTED_QEMU"
+          test -s "$RUNNER_TEMP/qemu-dist/qemu-system-xtensa"
+          test -f "$RUNNER_TEMP/qemu-dist/firmware/boards.py"
+      - name: Upload patched QEMU
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hw747-qemu
+          path: ${{ runner.temp }}/qemu-dist
+
+  hw747-platform:
+    needs: build-qemu
+    runs-on: ubuntu-24.04
+    container:
+      image: espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify pinned ESP-IDF release
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          EXPECTED="$(cat firmware/hw747-platform/esp-idf.commit)"
+          ACTUAL="$(git -C "$IDF_PATH" rev-parse HEAD)"
+          idf.py --version
+          test "$ACTUAL" = "$EXPECTED"
+      - name: Install QEMU runtime libraries
+        run: |
+          apt-get update
+          apt-get install -y libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0
+      - name: Download patched QEMU
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: hw747-qemu
+          path: ${{ runner.temp }}/qemu
+      - name: Build the FH4R2 platform qualification firmware
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          mkdir -p "$RUNNER_TEMP/hw747-platform"
+          idf.py --version > "$RUNNER_TEMP/hw747-platform/idf-version.txt"
+          xtensa-esp-elf-gcc --version > "$RUNNER_TEMP/hw747-platform/compiler-version.txt"
+          xtensa-esp-elf-nm --version > "$RUNNER_TEMP/hw747-platform/nm-version.txt"
+          idf.py -C firmware/hw747-platform set-target esp32s3
+          idf.py -C firmware/hw747-platform build
+          # Verify the final ELF retained the pinned ESP-IDF SPI-slave symbols.
+          xtensa-esp-elf-nm --defined-only firmware/hw747-platform/build/hw747_platform.elf \
+            > "$RUNNER_TEMP/hw747-platform/defined-symbols.txt"
+          for symbol in spi_slave_initialize spi_slave_queue_trans spi_slave_get_trans_result spi_slave_free; do
+            if ! grep -E "[[:space:]]$symbol$" "$RUNNER_TEMP/hw747-platform/defined-symbols.txt"; then
+              echo "Missing linked SPI-slave symbol: $symbol" >&2
+              exit 1
+            fi
+          done
+          python -m esptool --chip esp32s3 merge-bin --flash-mode dio --flash-size 4MB --pad-to-size 4MB \
+            -o "$RUNNER_TEMP/hw747-platform/flash.bin" \
+            0x0 firmware/hw747-platform/build/bootloader/bootloader.bin \
+            0x8000 firmware/hw747-platform/build/partition_table/partition-table.bin \
+            0x10000 firmware/hw747-platform/build/hw747_platform.bin
+          cp firmware/hw747-platform/build/hw747_platform.elf "$RUNNER_TEMP/hw747-platform/"
+          cp firmware/hw747-platform/sdkconfig "$RUNNER_TEMP/hw747-platform/sdkconfig"
+          grep -F "# CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT is not set" firmware/hw747-platform/sdkconfig
+
+          # Compile the test-only SPI2/SPI3 runtime path in an isolated build directory.
+          # Do not boot this image: qemu_esp32 has no SPI-slave model.
+          CAPTURE_BUILD="$RUNNER_TEMP/hw747-capture-build"
+          CAPTURE_SDKCONFIG="$RUNNER_TEMP/hw747-capture-sdkconfig"
+          PROJECT_ROOT="$GITHUB_WORKSPACE"
+          CAPTURE_DEFAULTS="$PROJECT_ROOT/firmware/hw747-platform/sdkconfig.defaults;$PROJECT_ROOT/firmware/hw747-platform/sdkconfig.capture.defaults"
+          idf.py -C firmware/hw747-platform -B "$CAPTURE_BUILD" -D "SDKCONFIG=$CAPTURE_SDKCONFIG" -D "SDKCONFIG_DEFAULTS=$CAPTURE_DEFAULTS" set-target esp32s3
+          idf.py -C firmware/hw747-platform -B "$CAPTURE_BUILD" -D "SDKCONFIG=$CAPTURE_SDKCONFIG" -D "SDKCONFIG_DEFAULTS=$CAPTURE_DEFAULTS" build
+          grep -F "CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT=y" "$CAPTURE_SDKCONFIG"
+          xtensa-esp-elf-nm --defined-only "$CAPTURE_BUILD/hw747_platform.elf" > "$RUNNER_TEMP/hw747-platform/capture-defined-symbols.txt"
+          grep -E "[[:space:]]allthefish_spi_capture_experiment_run$" "$RUNNER_TEMP/hw747-platform/capture-defined-symbols.txt"
+          for symbol in spi_slave_initialize spi_slave_queue_trans spi_slave_get_trans_result spi_slave_free; do
+            if ! grep -E "[[:space:]]$symbol$" "$RUNNER_TEMP/hw747-platform/capture-defined-symbols.txt"; then
+              echo "Missing capture-build SPI-slave symbol: $symbol" >&2
+              exit 1
+            fi
+          done
+          cp "$CAPTURE_BUILD/hw747_platform.elf" "$RUNNER_TEMP/hw747-platform/hw747_platform_spi_capture.elf"
+          cp "$CAPTURE_SDKCONFIG" "$RUNNER_TEMP/hw747-platform/sdkconfig.spi-capture"
+      - name: Boot the real firmware image on the ESP32-S3 SuperMini model
+        shell: bash
+        env:
+          QEMU_XTENSA: ${{ runner.temp }}/qemu/qemu-system-xtensa
+          QEMU_BIOS: ${{ runner.temp }}/qemu/bios
+        run: |
+          chmod +x "$QEMU_XTENSA"
+          python3 firmware/hw747-platform/check_qemu.py \
+            "$RUNNER_TEMP/hw747-platform/flash.bin" \
+            "$RUNNER_TEMP/hw747-platform/qemu-run" \
+            --qemu-repo "$RUNNER_TEMP/qemu"
+      - name: Upload firmware and QEMU logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hw747-platform-qualification
+          path: ${{ runner.temp }}/hw747-platform
+          if-no-files-found: warn

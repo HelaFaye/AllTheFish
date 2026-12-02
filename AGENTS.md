@@ -32,6 +32,7 @@ These shared rules apply throughout this repository. More-specific nested AGENTS
 
 ## 5. Integrate CI into existing workflows
 - Before adding a workflow, inspect .github/workflows, triggers, jobs, matrices, permissions, and reusable workflows.
+- Pin third-party GitHub Actions in `uses:` to verified full commit SHAs and retain an inline upstream release tag comment. Before upgrading a major version, inspect release/migration notes, runtime (Node.js), minimum runner version, and input/artifact compatibility.
 - When an existing workflow has the right trigger and purpose, add the check as a step, job, matrix entry, or reusable-workflow call. Do not duplicate triggers or repeat setup/build/test work in a separate workflow.
 - Add a separate workflow only for a genuinely distinct trigger, permission boundary, schedule, runtime/isolation need, or lifecycle that materially benefits from separation; document why.
 - Add deterministic regression tests and CI for reproducible defects. Use fixtures/mocks for external services/hardware; routine CI must not depend on live endpoints or destructive device operations.
@@ -72,8 +73,23 @@ AllTheFish is an experimental GameCube SP2 storage/coprocessor design using an E
 - Keep silicon capability, board availability, peripheral routing, electrical compatibility, and verified usage as separate facts. Never infer 5 V tolerance, drive strength, current capacity, ADC accuracy, SPI suitability, or connector connectivity from a GPIO number or label.
 - Preserve the SD/SP2 protocol and I2SPI semantics. Verify every control-plane proposal cannot be mistaken for an SD command or disturb an active SD transaction. Keep continuously powered node MCUs distinct from individually switched sensor rails.
 - Host tests and `qemu_esp32` can validate software/protocol/firmware behavior for supported ESP32-S3 peripherals. They cannot prove board copper routing, UART voltage, signal integrity, SD timing, reset behavior, thermal limits, or safe power sequencing. Measure those on the actual board with appropriate instruments.
+- Record physical HW-747 Phase A work using `hardware/qualification/hw-747-v0.0.2/phase-a/README.md` and a unit-specific copy of `phase-a-record.template.json`. Run `python tools/validate_hw747_phase_a.py --record <record.json>`; schema v2 checks the 38-pad inventory, photo hashes/paths, unpowered continuity conditions, instrument/test-condition provenance, charger/power-tree/rail/strap record structure, and independent-review prerequisites. Continuity tests must use an `unpowered_disconnected` condition. A `QUALIFIED` label requires complete evidence and an approved human review, but the validator is not a hardware pass and cannot determine electrical correctness or safe limits. Preserve raw evidence and never promote unmeasured fields to verified.
 - Do not begin production PCB layout or order hardware while P0 connector, out-of-band control, power-domain, and interface blockers remain unresolved. Record source citations and measurements for every electrical decision; simulations and assumptions must be labeled.
 
 ## Upstream/dependency scope
 
 Relevant sources include SD2SP2 references, Espressif ESP32-S3 datasheets/ESP-IDF, qemu_esp32, and sibling I2SPI firmware/hardware specifications. Track each source revision and keep hardware evidence distinct from emulation.
+
+## Branch-specific work focus: HW-747 GPIO assessment and ESP32-S3 firmware bring-up
+
+This branch carries the HW-747 V0.0.2 source-backed GPIO assessment, platform startup/memory smoke target, a non-executing SPI-slave API compile/link guard, and a Kconfig-gated one-shot SPI capture bench experiment. The experiment is software scaffolding for the documented SPI2/SPI3 candidate topology; it does not establish physical pad mapping, safe power, GameCube EXI compatibility or sustained capture.
+
+- Read `docs/engineering/PLAN.md`, `PROGRESS.md`, `ENGINEER_HANDOFF.md`, `gpio-resource-assessment.md`, `spi-capture-architecture.md` and `firmware/hw747-platform/README.md` before platform changes.
+- Firmware under `firmware/hw747-platform/` is governed by `firmware/AGENTS.md`. Keep the ESP-IDF v6.1.1 source and immutable container image pins, qemu_esp32 commit pin, CI provenance and compile/link-only scope synchronized there.
+- The compile/link probe must remain non-executing: it may type-check SPI2/SPI3 configuration and retain driver symbols, but must not initialize controllers or queue transfers in CI/QEMU. Its marker must remain `runtime=NOT_EXECUTED`.
+- `firmware/hw747-platform/main/spi_capture_experiment.c` is a separate one-shot bench experiment. `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT` defaults off; path 0 tests SPI2 full-duplex, path 1 tests SPI3 receive-only on GPIO9, and path 2 pairs SPI2 with the GPIO13-to-GPIO9 response tap. The configured SPI mode is only for the controlled test master, not a GameCube EXI mode claim.
+- CI may compile an explicitly enabled capture configuration in a separate build directory, but must never boot it in QEMU or enable it in the default firmware image. QEMU's GP-SPI slave path is unimplemented.
+- Run the opt-in experiment only with a controlled 3.3 V external master after appropriate board safety checks; never connect the GameCube host, and do not treat a compile pass or test-vector match as board, signal-integrity, timing, DMA-stress or protocol qualification.
+- The pinned qemu_esp32 GP-SPI2/3 model is master-only; never use its boot result as SPI-slave, DMA, CS, MISO, or dual-direction capture evidence.
+- Extend `.github/workflows/platform-bringup.yml` and `.github/workflows/validate-board.yml` when they already cover the relevant checks; do not create redundant workflows or flash physical hardware in CI.
+- Keep the SP2/OOB, I2SPI power-domain and physical HW-747 blockers separate from firmware compile/link evidence. Do not approve PCB layout or claim throughput/stock-boot compatibility before the required physical measurements and EXI/Swiss checks pass.

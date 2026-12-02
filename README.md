@@ -14,18 +14,20 @@ This repository starts with an engineering audit, not a fabrication-ready design
 
 ## Current status
 
-**Stage: feasibility and interface validation.**
+**Stage: software-side one-shot SPI2/SPI3 capture harness implemented; separate enabled-profile build/ELF checks and normal-profile QEMU smoke passed. Physical qualification remains open.**
 
-The pickup instructions are in [docs/engineering/ENGINEER_HANDOFF.md](docs/engineering/ENGINEER_HANDOFF.md). The source-backed review is in [docs/engineering/initial-audit.md](docs/engineering/initial-audit.md). The primary blockers are:
+The active branch is [`bringup/gpio-resource-assessment`](https://github.com/HelaFaye/AllTheFish/tree/bringup/gpio-resource-assessment). The SPI source fix is commit [`1ec9bb3`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9); the engineering records include the subsequent CI closeout. Use [PR #2](https://github.com/HelaFaye/AllTheFish/pull/2) for the live branch tip and comparison with `main`. PR #2 remains open, draft and mergeable; [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1) remains open.
 
-1. Correctly establish the SP2 connector pinout and footprint from the SD2SP2 reference design.
-2. Design an out-of-band control mechanism that cannot be mistaken for an SD command or disturb an active SD transaction.
-3. Preserve I2SPI v3's distinction between continuously powered node MCUs and individually switched sensor rails.
-4. Keep the HW-747 V0.0.2 pin inventory authoritative and measure the board-specific power, charger, BAT jumper, and GPIO continuity before circuit design.
-5. Define a real-time-safe SPI capture and dispatch architecture, then test it in simulation and on a bench.
-6. Confirm the GameCube EXI software and speed/transfer constraints from the actual libogc and Swiss implementations.
+- Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950964) passed all 20 Phase A regression tests and the blank schema-v2 record check for all 38 canonical pad positions. The validator explicitly does not infer physical results.
+- Platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) completed successfully on the SPI source-fix commit. It verified the default profile remained disabled, the separate profile enabled the experiment, the capture ELF contained the experiment entry point and four SPI-slave API symbols, and the normal firmware passed QEMU startup/memory smoke. The opt-in image was not booted. Artifact [15660825279](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959/artifacts/15660825279) retains the firmware/qualification outputs.
+- The preceding platform run [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838) completed and exposed a compile error in the enabled profile: three references used `GPIO_SHARED_SCLK`, while the defined macro is `GPIO_SPI_SHARED_SCLK`. Commit [`1ec9bb3`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9) corrected those three references without changing any GPIO assignments. The corrected build passed in run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959).
+- The normal image remains experiment-disabled. The enabled profile is built separately and must never be booted in QEMU because the pinned emulator does not implement SPI-slave transactions.
 
-No PCB is approved for fabrication. No throughput, stock-boot compatibility, electrical safety, or hardware conformance claim should be treated as established until it has been measured.
+The one-shot harness supports SPI2 full duplex, SPI3 receive-only and paired SPI2/SPI3 MISO-tap test paths. Its enabled build is now CI-verified; it remains a controlled-master fixture, not sustained capture or a GameCube-facing snooper.
+
+A documentation-head workflow rerun [46979955574](https://github.com/HelaFaye/AllTheFish/actions/runs/46979955574) is also running because the platform README was updated; board validation [46979955580](https://github.com/HelaFaye/AllTheFish/actions/runs/46979955580) has passed. The source-fix firmware build gate is already verified by run 46978950959.
+
+Physical Phase A remains `NOT_QUALIFIED`. No board measurements, photos, continuity matrix, BAT/charger identification, power-tree/rail measurements or reset captures have been produced. Actual-board Phase B, SPI transactions, MISO electrical behavior, DMA, EXI timing and Swiss compatibility remain unverified. No PCB release or fabrication is authorized.
 
 ## Design principles
 
@@ -44,7 +46,11 @@ No PCB is approved for fabrication. No throughput, stock-boot compatibility, ele
 - [Swiss](https://github.com/Extrems/Swiss) — GameCube EXI implementation and storage integration reference.
 - [ESP32-S3 Series Datasheet](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf) and [ESP32-S3 hardware design guidelines](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html) — FH4R2 memory configuration, pin reservations, and peripheral use.
 - [Prototype platform notes](docs/engineering/prototype-platform.md) — pinout, memory configuration, and SPI2/SPI3 allocation.
+- [GPIO resource assessment](docs/engineering/gpio-resource-assessment.md) — silicon routing, board-level pin penalties, and SPI slave driver constraints.
+- [SPI capture architecture](docs/engineering/spi-capture-architecture.md) — proposed SPI2 MOSI + SPI3 MISO-tap capture topology and falsifiable bench tests.
+- [Engineering plan](docs/engineering/PLAN.md) and [progress log](docs/engineering/PROGRESS.md) — current gates, verified checkpoint and next actions.
 - [Pinout validator](tools/validate_hw747_pinout.py) — checks the exact pad inventory and mirrored underside views.
+- [HW-747 platform firmware](firmware/hw747-platform) — pinned ESP-IDF 6.1.1 startup, flash/PSRAM and internal DMA-heap smoke test; QEMU coverage does not include GP-SPI slave mode.
 
 ## Repository status labels
 
@@ -56,6 +62,9 @@ Documents and future implementation work should use these labels:
 - **Bench verified** — measured on identified hardware with test conditions and captures/logs retained.
 - **Open** — unresolved, ambiguous, or not yet independently checked.
 
-## First milestone
+## Immediate milestone
 
-Complete a source-grounded SP2 interface and control-path design review. Do not begin the PCB layout until the critical blockers in the initial audit have dispositions and executable tests.
+Continue the software-side SPI capture path using the documented GPIO map as a provisional configuration baseline: first confirm the separate enabled-profile CI build, then prepare a controlled 3.3 V master/analyzer procedure for SPI2-only, SPI3-only and paired MISO-tap tests. Do not connect the GameCube host or boot the enabled image in QEMU. Physical HW-747 Phase A/B remains a separate open qualification gate and must be completed before treating any candidate pad, power or reset assumption as measured. Keep SP2/OOB/power-domain and EXI/Swiss blockers open; do not begin PCB layout or fabrication until they have evidence-backed dispositions and executable tests.
+
+
+The Phase A record validator currently has 20 standard-library regression tests in the existing board-validation workflow. The validator requires unpowered conditions for resistance/continuity checks and rejects a `QUALIFIED` status unless all required evidence categories and an approved independent review are recorded. This only constrains the record; it does not validate the truth of entered measurements.

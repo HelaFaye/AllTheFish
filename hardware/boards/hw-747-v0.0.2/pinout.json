@@ -291,7 +291,7 @@
       45,
       46
     ],
-    "gpio46_input_only": true,
+    "gpio46_capability": "input/output",
     "gpio45_role": "VDD_SPI voltage strapping",
     "gpio46_role": "Boot-mode / ROM-log strapping with GPIO0",
     "gpio3_role": "JTAG-signal-source strapping",

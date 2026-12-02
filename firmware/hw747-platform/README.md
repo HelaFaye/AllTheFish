@@ -1,0 +1,70 @@
+# HW-747 V0.0.2 platform qualification
+
+This is the first ESP-IDF firmware target for the ESP32-S3FH4R2 used on the HW-747 V0.0.2 SuperMini.
+
+## What it checks
+
+- ESP32-S3 target, silicon revision, core count, configured CPU frequency and reset reason.
+- Flash image-header size and flash-driver reported physical capacity: both expected to be 4 MiB.
+- Quad-SPI PSRAM initialization and reported capacity: expected 2 MiB.
+- PSRAM write/read patterns at 4 KiB, 64 KiB and 256 KiB.
+- Allocation, write and read from a 16 KiB internal DMA-capable heap block.
+- Internal DMA-capable free heap and minimum free heap.
+- Compile/link-only references to the ESP-IDF 6.1.1 SPI-slave initialization, queue, result and free APIs.
+- Compile-time SPI2 full-duplex descriptor shape with TX and RX placeholders, and SPI3 receive-only descriptor shape with RX only and a null TX buffer.
+- SPI2 and SPI3 candidate configuration structures, including SPI3 MISO output set to `-1`.
+
+The internal DMA check is an allocator/read-write smoke test, not a DMA-engine or SPI DMA transaction test. The separate SPI-slave API probe verifies declarations, candidate configuration-structure fields and descriptor direction shapes at compile time; CI uses `xtensa-esp-elf-nm --defined-only` to inspect the default ELF for definitions of `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free`. The QEMU checker requires `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` as a complete UART line, not a substring. Four `unittest` cases cover exact LF/CRLF lines and reject prefixed/suffixed text. That marker describes the compile/link probe only.
+
+A separate one-shot bench experiment now exists in `main/spi_capture_experiment.c`. It is compiled into the project, but the runtime branch is gated by `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT`, declared in `main/Kconfig.projbuild` and defaulting to `n` in the normal profile. The existing `platform-bringup.yml` workflow builds the normal profile and a separately enabled profile in isolated build/sdkconfig locations; it checks the default-off and opt-in Kconfig values, the experiment function and four SPI-slave API symbols, and retains both ELF/configuration outputs. Only the normal image is booted in QEMU because the pinned GP-SPI model does not implement slave transactions. The first enabled-profile attempt [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838) exposed three misspelled shared-SCLK macro references; commit [`1ec9bb3`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9) corrected them. The corrected-head platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) completed successfully. Its logs verify the default-off config, separate enabled config, the capture function and four SPI-slave API symbols in the opt-in ELF, and a successful default-image QEMU boot. The opt-in image was not booted. Retained artifact: [15660825279](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959/artifacts/15660825279).
+
+The experiment is not a protocol driver or application snooper. It arms exactly one 16-byte transaction from a controlled external master and supports three build-time paths through `CONFIG_ALLTHEFISH_SPI_CAPTURE_TEST_PATH`: `0` SPI2 full-duplex (GPIO11 MOSI, GPIO13 MISO); `1` SPI3 receive-only (GPIO9 data-in driven directly by the test fixture); and `2` paired SPI2/SPI3 where a temporary GPIO13-to-GPIO9 jumper lets SPI3 RX sample the SPI2 MISO response. GPIO12 SCLK and GPIO10 CS are shared in the proposed topology; SPI3 MISO stays `-1`. Select fixture mode through `CONFIG_ALLTHEFISH_SPI_CAPTURE_SPI_MODE`; default mode 0 is only a controlled-test default, not a GameCube EXI determination. It prints READY before the fixture clocks exactly 128 bits and compares captured bytes against fixed vectors in the source. A queued descriptor is driver-owned until its result is returned; the one-shot path resets on an incomplete paired queue/result rather than returning with a live descriptor.
+
+No physical run has been performed. The candidate pads, board routing/loading, SCLK/CS fan-out, DMA behavior, MISO non-driving behavior and signal integrity remain unverified. Do not connect a GameCube host. Use only a controlled 3.3 V SPI master after the board's supply and candidate pin safety have been established. This experiment is not a substitute for Phase A/B qualification, a logic-analyzer record or later repeated-transaction/stress tests.
+
+## Pinned software
+
+- ESP-IDF v6.1.1, signed Espressif release tag targeting commit 051e4c4eb20346e043cdd47bc388fde75ff8af63.
+- CI image: espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91. The workflow sources IDF_PATH/export.sh and verifies the source checkout commit.
+- qemu_esp32 commit: 47327463992ef6c4ba9dcc6154a21c6148a943ff.
+- Espressif QEMU source baseline: 7411393a2f61e6f0b05af00276d30780769e0839, pinned in qemu_esp32's patches/espressif-qemu/BASE.
+
+## Build
+
+Run inside the pinned ESP-IDF v6.1.1 container after sourcing `$IDF_PATH/export.sh`:
+
+```sh
+idf.py -C firmware/hw747-platform set-target esp32s3
+idf.py -C firmware/hw747-platform build
+```
+
+The application binary is `firmware/hw747-platform/build/hw747_platform.bin`. The default profile leaves the experiment disabled.
+
+For a separate enabled build, use the normal defaults plus `sdkconfig.capture.defaults` in a fresh build directory. This is a compile-only CI configuration and is not booted:
+
+```sh
+CAPTURE_DEFAULTS="$PWD/firmware/hw747-platform/sdkconfig.defaults;$PWD/firmware/hw747-platform/sdkconfig.capture.defaults"
+idf.py -C firmware/hw747-platform -B /tmp/hw747-capture-build \
+  -D SDKCONFIG=/tmp/hw747-capture-sdkconfig \
+  -D "SDKCONFIG_DEFAULTS=$CAPTURE_DEFAULTS" set-target esp32s3
+idf.py -C firmware/hw747-platform -B /tmp/hw747-capture-build \
+  -D SDKCONFIG=/tmp/hw747-capture-sdkconfig \
+  -D "SDKCONFIG_DEFAULTS=$CAPTURE_DEFAULTS" build
+```
+
+Do not reuse the normal `build/` or `sdkconfig` for this opt-in build. Retain the enabled ELF and sdkconfig as separate artifacts.
+
+## QEMU scope and limitations
+
+CI boots the actual merged firmware image on qemu_esp32's esp32s3-supermini model. That model represents the ESP32-S3FH4R2 SoC/memory configuration with 4 MiB flash and 2 MiB PSRAM. It is useful for CPU startup, flash identification, PSRAM initialization and memory-allocation smoke tests.
+
+**GP-SPI slave mode is not implemented by the pinned emulator.** In the qemu_esp32 GP-SPI2/3 model patch 0002, the A_CMD path checks the slave-mode bit, emits LOG_UNIMP, and returns. Therefore a passing QEMU run cannot qualify SPI2/SPI3 slave mode, DMA transactions, CS timing, MISO high impedance, the MISO-tap topology or GameCube EXI. Those require a separate implementation/test rig and physical bench evidence.
+
+The SuperMini QEMU model is not an electrical model of the exact HW-747 board. It cannot validate board copper, UART voltage, BAT/charger/regulator circuitry, pad loading, signal integrity, reset straps, USB ROM-download recovery or power sequencing. The current firmware uses UART0 as its initial console; verify native USB Serial/JTAG and ROM recovery separately on the real board.
+
+CI uses the existing platform-bringup workflow and retains the merged image, ELF, sdkconfig, serial logs, QEMU output, linked-symbol listing and toolchain versions. Latest current-head qualification [46964902043](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043) passed the four UART-marker parser tests, immutable Node 24 action pins, pinned ESP-IDF v6.1.1 verification, firmware build/link, all four final-ELF SPI-slave symbol assertions, exact standalone UART marker validation and QEMU startup/memory smoke. The retained [QEMU platform artifact](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043/artifacts/15652745492) includes `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED`; it does not exercise either SPI controller. Its 12 files include the ELF, merged image, symbol list, UART/QEMU logs, sdkconfig and tool versions. QMP socket cleanup in `check_qemu.py` removed the artifact uploader's unsupported Unix-socket entry; the latest artifact upload has no such warning. The board validator also passed in [46964901599](https://github.com/HelaFaye/AllTheFish/actions/runs/46964901599).
+
+
+## Physical HW-747 qualification is separate
+
+The Phase A procedure and unit-specific evidence record are maintained in [the hardware qualification package](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md). The QEMU startup/memory result must not be copied into that record as physical evidence. Before any SPI-slave runtime work, qualify the actual board's pad continuity/loading, BAT and charger/regulator circuitry, power rails and reset straps, followed by actual-board flash/PSRAM and USB Serial/JTAG/ROM-download recovery. The default firmware's API compile/link probe remains `runtime=NOT_EXECUTED`; this marker does not describe the separately compiled, default-off experiment.
