@@ -121,6 +121,14 @@ def main() -> int:
         fail("native USB GPIOs must remain 19/20")
     if connections["onboard_ws2812_gpio"] != 48:
         fail("onboard WS2812 pin must remain GPIO48 in this board profile")
+    logic = connections["logic"]
+    uart_tx = logic["uart0_tx"]
+    if logic["gpio_logic_voltage"] != "3.3V" or logic["gpio_5v_tolerant"] is not False:
+        fail("ESP32-S3 GPIO logic must be recorded as 3.3V and not 5V tolerant")
+    if uart_tx["gpio"] != 43 or uart_tx["logic_voltage"] != "3.3V CMOS" or uart_tx["is_5v_logic"] is not False:
+        fail("TX/GPIO43 must be recorded as 3.3V CMOS, not 5V logic")
+    if logic["uart0_rx"]["gpio"] != 44 or logic["uart0_rx"]["is_5v_tolerant"] is not False:
+        fail("RX/GPIO44 must be recorded as a non-5V-tolerant 3.3V input")
     if battery["positive_pad"] != "B+" or battery["negative_pad"] != "B-":
         fail("battery terminal pad names must remain B+ and B-")
     if "possible charge-current selection jumper" not in battery["top_side_bat_marking"]:
