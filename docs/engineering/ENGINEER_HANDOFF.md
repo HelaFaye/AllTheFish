@@ -827,3 +827,10 @@ Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/ru
 **Next engineer:** proceed with actual-board Phase A using the procedure/template. Keep every continuity test unpowered and disconnected; do not bridge BAT. Identify charger/regulator parts and establish the power tree before powered rail tests. Obtain independent review and retain `NOT_QUALIFIED` until complete. Only then proceed to actual-board Phase B and controlled 3.3 V SPI tests (paths 0, 1, then 2) using a logic analyzer. Do not connect the GameCube/EXI host. Subsequent work must measure SPI transactions, MISO loading/non-driving behavior, exact CS/SCLK framing, repeated queue behavior, DMA boundary behavior and fault recovery.
 
 **Non-claims:** no physical board photos/measurements, SPI transactions, logic-analyzer traces, DMA transactions, MISO high-impedance tests, EXI timing or Swiss compatibility have been produced. No PCB release or fabrication is authorized.
+
+
+## PR review correction — independent-review identity validation — 2026-12-02
+
+The Phase A validator now requires a named operator for every reviewed disposition and rejects a reviewer identity that matches the operator after trimming and case-folding. This closes the previous schema gap where the same recorded person could be both operator and reviewer while the record was marked approved. Two regression tests cover both cases. The procedure now documents that this validates recorded identities only; it cannot prove actual organizational independence. Require a genuinely separate human reviewer and preserve review comments/evidence.
+
+The Phase A regression suite is now 22 tests. Before merging PR #2, inspect the new current-head board validation result. The SPI build/QEMU gate remains separately verified by run 46978950959; the enabled capture firmware remains compile/ELF-only and must not be booted in QEMU.

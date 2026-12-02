@@ -14,7 +14,7 @@ This repository starts with an engineering audit, not a fabrication-ready design
 
 ## Current status
 
-**Stage: software-side one-shot SPI2/SPI3 capture harness implemented; corrected enabled-profile build is being revalidated. Physical qualification remains open.**
+**Stage: software-side one-shot SPI2/SPI3 capture harness implemented; separate enabled-profile build/ELF checks and normal-profile QEMU smoke passed. Physical qualification remains open.**
 
 The active branch is [`bringup/gpio-resource-assessment`](https://github.com/HelaFaye/AllTheFish/tree/bringup/gpio-resource-assessment). The SPI source fix is commit [`1ec9bb3`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9); the engineering records include the subsequent CI closeout. Use [PR #2](https://github.com/HelaFaye/AllTheFish/pull/2) for the live branch tip and comparison with `main`. PR #2 remains open, draft and mergeable; [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1) remains open.
 

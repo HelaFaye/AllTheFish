@@ -666,8 +666,14 @@ def validate_record(record: dict[str, Any], pinout: dict[str, Any]) -> list[str]
     }:
         errors.append("review.disposition is invalid")
     if disposition != "not_reviewed":
-        if not _text(review.get("reviewer")) or not _is_timestamp(review.get("reviewed_utc")):
+        reviewer = review.get("reviewer")
+        operator = record.get("operator")
+        if not _text(reviewer) or not _is_timestamp(review.get("reviewed_utc")):
             errors.append("reviewed disposition requires reviewer and timezone-qualified reviewed_utc")
+        if not _text(operator):
+            errors.append("reviewed disposition requires a named operator to establish independent review")
+        elif _text(reviewer) and operator.strip().casefold() == reviewer.strip().casefold():
+            errors.append("reviewer must be different from operator; self-review is not independent")
     if record_status == "reviewed" and disposition == "not_reviewed":
         errors.append("record_status reviewed requires a non-not_reviewed disposition")
 

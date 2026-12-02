@@ -204,6 +204,32 @@ class PhaseARecordValidatorTests(unittest.TestCase):
         self.assertTrue(any("QUALIFIED requires record_status=reviewed" in error for error in errors))
         self.assertTrue(any("QUALIFIED requires measured GPIO0/3/45/46" in error for error in errors))
 
+    def test_reviewed_record_requires_operator_identity(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["record_status"] = "reviewed"
+        record["review"] = {
+            "reviewer": "Independent Reviewer",
+            "reviewed_utc": "2026-12-02T21:00:00Z",
+            "disposition": "approved",
+            "comments": []
+        }
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("requires a named operator" in error for error in errors))
+
+    def test_operator_cannot_self_approve_phase_a_record(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["operator"] = "Engineer A"
+        record["record_status"] = "reviewed"
+        record["review"] = {
+            "reviewer": " engineer a ",
+            "reviewed_utc": "2026-12-02T21:00:00Z",
+            "disposition": "approved",
+            "comments": []
+        }
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("reviewer must be different from operator" in error for error in errors))
+
+
     def test_absolute_and_parent_traversal_evidence_paths_are_rejected(self) -> None:
         record = copy.deepcopy(self.template)
         record["photo_evidence"][0]["original_path"] = "../outside/front.jpg"

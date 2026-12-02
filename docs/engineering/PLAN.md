@@ -158,3 +158,10 @@ PCB layout remains blocked until G2–G7 have documented pass/fail dispositions 
 - Documentation closeout head: `98f722cb89d032cba0b430d9a2e7aca3a9763444` (106 ahead / 0 behind main). Board validation [46979955580](https://github.com/HelaFaye/AllTheFish/actions/runs/46979955580) passed on that documentation head. Platform run [46979955574](https://github.com/HelaFaye/AllTheFish/actions/runs/46979955574) is a documentation-triggered rerun and was still initializing at the time of this update; the source-fix firmware gate is already closed by 46978950959.
 
 **Remaining G4 work is physical:** safe exact-board setup, controlled-master SPI2-only, SPI3 receive-only and paired MISO-tap captures, then repeated queue/clock/CS/DMA and error-recovery qualification. Phase A remains `NOT_QUALIFIED`, and all other G2/G5–G8 blockers remain open.
+
+
+## PR review hardening — Phase A independent-review provenance — 2026-12-02
+
+The PR review found that schema v2 required a reviewer name/time for a reviewed disposition but did not reject the same identity as both operator and reviewer. The validator now requires an operator identity for any reviewed disposition and rejects reviewer/operator strings that match after trimming and case-folding. Two regression cases cover missing operator identity and self-review. This is a record-integrity check, not proof that two named people are genuinely independent; preserve human review and organizational controls.
+
+The corrected Phase A suite is now **22 tests**. The board-validation workflow must pass on the updated PR head before merge. The SPI capture software gate remains passed by [platform run 46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959); its separate opt-in profile is compile/ELF-tested only and never booted in QEMU.

@@ -436,3 +436,15 @@ The software correction does not qualify any board pad or circuit. Phase A remai
 **Physical status remains unchanged:** Phase A is `NOT_QUALIFIED`; actual-board Phase B, SPI transaction/analyzer testing, DMA behavior, MISO electrical behavior, EXI timing and Swiss compatibility are unverified. No physical tests were performed in this continuation. No PCB release or fabrication is authorized.
 
 **Next:** complete Phase A on the exact HW-747 unit and obtain independent review; proceed to actual-board Phase B only when safe; then test SPI2, SPI3 receive-only and paired MISO tap with a controlled 3.3 V master and analyzer. Do not connect the GameCube host. Only after one-shot validation should repeated capture/queue stress and application state machines proceed.
+
+
+## PR review finding — require separate operator and reviewer identities — 2026-12-02
+
+The PR review identified a Phase A schema-v2 gap: a record could set `record_status=reviewed` and `review.disposition=approved` while leaving `operator` empty or setting it to the same identity as `review.reviewer`. That was inconsistent with the procedure's independent-review requirement.
+
+- Updated `tools/validate_hw747_phase_a.py` so any reviewed disposition requires a non-empty operator identity and a reviewer identity that differs after trimming/case-folding.
+- Added two regression tests in `tools/test_validate_hw747_phase_a.py` for missing operator identity and case/whitespace-insensitive self-review rejection.
+- Updated the Phase A procedure to describe the identity requirement and its limitation: this structural check cannot prove actual organizational independence.
+- Corrected the README stage line to report the already-passed opt-in build/ELF and normal QEMU smoke instead of saying the build is still being revalidated.
+
+The board workflow should now report **22 tests**. Do not merge until the updated PR head passes. The earlier one-shot enabled-profile build and normal-profile QEMU evidence remain [platform run 46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959). No physical board work was done; Phase A remains NOT_QUALIFIED.
