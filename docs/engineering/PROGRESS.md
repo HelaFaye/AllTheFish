@@ -1,0 +1,63 @@
+# AllTheFish engineering progress
+
+**Last updated:** 2026-12-02  
+**Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
+**Main baseline:** `499e2e6` (unchanged by draft PR #2)  
+**Active branch:** `bringup/gpio-resource-assessment`  
+**Active PR:** [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) — open, draft  
+**Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
+
+## Verified repository checkpoint
+
+The live repository was inspected on 2026-12-02. At the start of this documentation update, PR #2 was open/draft, based on `main` at `499e2e6`, and its inspected head was `39e02ae`. It contained 10 commits and seven changed files. GitHub reported it mergeable, with no review submissions, inline review threads or PR comments.
+
+The most recent completed PR validation before this documentation-only change was [run 46902400445](https://github.com/HelaFaye/AllTheFish/actions/runs/46902400445): job `validate-hw-747` passed. The workflow validates the board inventory using `python tools/validate_hw747_pinout.py`; it does not build firmware or prove hardware behavior. The main baseline run [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058) also passed.
+
+The validator/workflow path filters cover `hardware/boards/**`, `tools/validate_*_pinout.py`, and the workflow file. This update changes engineering documentation only; no additional validation claim is inferred from that earlier run.
+
+## Completed evidence-backed work
+
+- Canonical HW-747 V0.0.2 outer/underside pad inventory and mirrored-view consistency validator are present.
+- Board identity and the ESP32-S3FH4R2's 4 MB in-package flash + 2 MB in-package Quad-SPI PSRAM are recorded.
+- UART0 TX GPIO43 is recorded as 3.3 V CMOS, not 5 V logic; GPIO44 is recorded as a non-5 V-tolerant input.
+- GPIO46 is recorded as input/output-capable while retaining its reset-strapping role; validator asserts the capability field.
+- GPIO9–GPIO14 are retained as the documented default direct SPI2 IO-MUX group; GPIO33–GPIO38 remain alternate source-backed candidates subject to driver qualification.
+- Onboard functions are treated as a soft GPIO resource/penalty mask rather than automatic exclusions.
+- SPI-slave DMA alignment/length requirements, `trans_len` saturation on overrun, queueing/readiness, ISR-core ownership and callback constraints are documented.
+- The original OOB preamble remains rejected; no safe SP2 sideband has been selected.
+- I2SPI node-controller VBUS remains distinct from switched sensor rails in the audit.
+- Issue #1 remains open for SP2/OOB/power, physical measurements and integration blockers.
+
+## This continuation — 2026-12-02
+
+A closer review of the SPI direction requirement identified a specific architecture to test rather than leaving the MISO capture question only as an open-ended design item:
+
+- SPI2 RX already records host-to-device MOSI while SPI2 TX drives the device response.
+- SPI3 can potentially capture the response direction by receiving the SPI2 MISO net through SPI3's MOSI/data-in input, using a separate GPIO pad temporarily jumpered to the MISO output.
+- SPI2 and SPI3 would share SCLK and CS and use the same measured SPI mode. SPI3's MISO output stays disabled.
+- GPIO9 is a first bench candidate for the receive tap because it is exposed and unused as QUADHD in the one-bit SPI2 candidate mapping. It is not assigned or electrically verified.
+
+The proposal, configuration intent, queue-pairing rules, staged test procedure and acceptance criteria are in [spi-capture-architecture.md](spi-capture-architecture.md). Supporting summaries are reflected in [gpio-resource-assessment.md](gpio-resource-assessment.md), [prototype-platform.md](prototype-platform.md) and [ENGINEER_HANDOFF.md](ENGINEER_HANDOFF.md).
+
+## Not completed / not claimed
+
+- No firmware project or SPI test harness exists in this repository.
+- No ESP-IDF release or compiler/toolchain is pinned for implementation.
+- No physical board photos, pad continuity, BAT jumper, charger IC or regulator identity are verified.
+- No board power rail/current/thermal limits are measured.
+- No MISO tap, GPIO9 loading, shared SCLK/CS fan-out, SPI2/SPI3 concurrency, DMA behavior or MISO high-impedance behavior is bench tested.
+- No GameCube EXI mode/clock capture or Swiss compatibility test is retained.
+- No SP2/OOB control architecture, schematic or PCB is approved.
+
+## Next actions
+
+1. Complete Phase A physical HW-747 identification and measurements if the target board is available.
+2. Pin the exact ESP-IDF/toolchain and complete Phase B QSPI memory and USB recovery proof.
+3. Build isolated SPI2 and SPI3 receive-only prototypes.
+4. Run the temporary GPIO13→GPIO9 MISO-tap experiment and compare both directions against a logic analyzer.
+5. Update the plan only from measured outcomes; preserve failed tests and raw evidence.
+6. Continue the independent SP2/OOB and power-domain work tracked in Issue #1; do not let the SPI prototype close those separate blockers.
+
+## Per-turn update rule
+
+At the end of each engineering continuation, append a dated entry describing: repository refs inspected, files changed, exact tests actually run, results, limitations and the next concrete action. Never describe source review or CI as physical verification.

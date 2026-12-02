@@ -1,0 +1,95 @@
+# AllTheFish engineering plan
+
+**Last updated:** 2026-12-02  
+**Stage:** Source-backed feasibility and interface qualification  
+**Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)  
+**Active review:** [Draft PR #2](https://github.com/HelaFaye/AllTheFish/pull/2)
+
+This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains implementation detail; [PROGRESS.md](PROGRESS.md) records verified changes and current evidence. A checked box means the stated engineering deliverable exists, not that hardware is validated unless the gate explicitly says so.
+
+## Project gates
+
+| Gate | Status | Exit condition |
+|---|---|---|
+| G0 — Correct the source handoff and board inventory | **Source/documentation baseline complete** | Canonical pin inventory and validator pass; SP2/OOB/power contradictions remain tracked rather than silently accepted |
+| G1 — ESP32-S3 GPIO resource assessment | **Documented; PR #2 open** | Source-backed silicon capabilities, board penalties and reset caveats documented; exact hardware pad use still measured separately |
+| G2 — Physical HW-747 identification | **Open / blocking** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
+| G3 — Toolchain and memory bring-up | **Open / blocking before firmware SPI work** | Exact ESP-IDF release pinned; clean reproducible build; FH4R2 QSPI flash/PSRAM verified at runtime; native USB/ROM recovery repeatable |
+| G4 — SPI2/SPI3 dual-direction capture | **Architecture proposed; no implementation or bench proof** | SPI2 RX matches MOSI, SPI3 receive tap matches MISO, neither drops/reorders transactions, SPI3 never drives MISO, timing/queue margins measured |
+| G5 — SP2 and SD-safe control transport | **Open / P0** | Physical connector orientation/footprint verified; control sideband/gating demonstrated not to corrupt SD traffic; all parser/reset/truncation cases pass |
+| G6 — I2SPI v3 bridge and power domains | **Open** | Normative command semantics retained; node-controller VBUS independent of switched sensor rail; discovery and fault recovery demonstrated |
+| G7 — GameCube EXI and Swiss compatibility | **Open** | Pinned libogc/libogc2 APIs, EXI timing/DMA/cache behavior measured; SD2SP2/Swiss read path remains functional |
+| G8 — Schematic and PCB release | **Blocked** | G2–G7 have documented dispositions; ERC/DRC, netlist, power, mechanical and independent design reviews pass |
+
+## Ordered execution
+
+### Phase A — identify and measure the prototype
+
+1. Photograph the exact HW-747 V0.0.2 front and back with orientation visible.
+2. Verify continuity for every exposed pad against `hardware/boards/hw-747-v0.0.2/pinout.json`.
+3. Identify what the BAT marking connects to; do not bridge it.
+4. Read the charger IC marking and verify its datasheet and programming network.
+5. Identify regulator, input paths and 3V3/5V/battery power domains.
+6. Measure safe no-load and known-load rail behavior, current and temperature.
+7. Record reset-time levels for GPIO0/3/45/46 and verify native USB recovery.
+
+**No inferred measurement values.** Keep raw photos, meter readings, scope captures and instrument details.
+
+### Phase B — pin and qualify the firmware platform
+
+1. Select and pin one exact ESP-IDF release/commit and toolchain.
+2. Build a minimal ESP32-S3FH4R2 application with QSPI PSRAM enabled.
+3. Log chip/revision, flash/PSRAM modes and sizes, reset reason, CPU clock and internal DMA-capable heap.
+4. Test memory integrity and repeatable native USB/ROM-download recovery.
+5. Record reproducible build commands and CI setup before adding SPI code.
+
+### Phase C — prove SPI capture
+
+1. Use the proposed topology in [spi-capture-architecture.md](spi-capture-architecture.md).
+2. Confirm the actual GameCube EXI mode, clock and transaction cadence from source plus a physical capture.
+3. Prove SPI2 alone (MOSI RX and MISO TX) and SPI3 receive-only alone.
+4. Verify the temporary MISO tap pad and its electrical loading.
+5. Prove concurrent SPI2/SPI3 capture with shared SCLK/CS and paired queued descriptors.
+6. Compare SPI2 RX with analyzer MOSI and SPI3 RX with analyzer MISO.
+7. Stress DMA/non-DMA lengths, exact/oversize descriptors, continuous CS, queue starvation and reset.
+8. Retain raw buffers, analyzer captures, counters and test conditions. Implement application logic only after the capture layer passes.
+
+### Phase D — resolve SP2 and SD-safe control
+
+1. Reconstruct the SD2SP2 reference footprint from source project files and verify connector orientation against the physical connector.
+2. Keep the `A5 5A 5C 03` preamble rejected.
+3. Treat SP2 INT/DAT2 as occupied until card and host behavior prove a safe independent use.
+4. Evaluate a physically independent sideband or hardware isolation/gating architecture first.
+5. Model all SD parser states, partial frames, deselection, reset, timeout, truncation and retry cases.
+6. Test multiple real cards and an instrumented GameCube host only after the model and electrical isolation review passes.
+
+### Phase E — preserve I2SPI v3 semantics and power model
+
+1. Keep node-controller VBUS independently powered for I2C discovery.
+2. Switch sensor rails separately using the normative I2SPI operations.
+3. Preserve `0x20 IDENTIFY` semantics and the separate four-byte identify read.
+4. Keep any GameCube-facing adapter framing separate from I2SPI v3.
+5. Test missing nodes, reset, timeouts, power faults and readiness semantics.
+
+### Phase F — prove GameCube EXI and storage coexistence
+
+1. Pin the exact libogc/libogc2 revision.
+2. Verify Channel 2 selection/locking, immediate and DMA transfer APIs, alignment/cache behavior and clock divider.
+3. Build a minimal homebrew EXI test.
+4. Capture actual EXI bus transactions.
+5. Verify Swiss and SD2SP2 reads before/after AllTheFish activity.
+6. Prove deselection and return-to-SD recovery.
+
+### Phase G — schematic, review and fabrication
+
+PCB layout remains blocked until G2–G7 have documented pass/fail dispositions or explicit redesign decisions. Complete ERC/DRC, netlist comparison, power/thermal/current budget, test points, reset safety, mechanical review, BOM review and independent engineering sign-off before ordering.
+
+## Non-negotiable engineering rules
+
+- Read the complete relevant source/documentation and current implementation before editing.
+- Keep source facts, calculations, proposals, simulated results and bench measurements distinct.
+- Never invent pin continuity, voltage/current ratings, charger behavior, timing or test results.
+- A green inventory CI job validates the JSON/validator contract, not physical hardware.
+- QEMU/host tests validate only their model boundary, not electrical or GameCube compatibility.
+- Do not close Issue #1 or release a PCB while its P0 blockers remain unresolved.
+- Update [PROGRESS.md](PROGRESS.md) and [ENGINEER_HANDOFF.md](ENGINEER_HANDOFF.md) whenever a material checkpoint changes.
