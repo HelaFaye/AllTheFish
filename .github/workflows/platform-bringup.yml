@@ -1,0 +1,108 @@
+name: HW-747 platform qualification (QEMU)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/hw747-platform/**"
+      - "firmware/AGENTS.md"
+      - ".github/workflows/platform-bringup.yml"
+  pull_request:
+    paths:
+      - "firmware/hw747-platform/**"
+      - "firmware/AGENTS.md"
+      - ".github/workflows/platform-bringup.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-qemu:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@v4
+      - name: Install QEMU build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libglib2.0-dev libpixman-1-dev libgcrypt20-dev libslirp-dev flex bison
+      - name: Fetch pinned qemu_esp32 and build patched Espressif QEMU
+        run: |
+          QEMU_PIN="$(cat firmware/hw747-platform/qemu_esp32.commit)"
+          mkdir -p "$RUNNER_TEMP/qemu_esp32"
+          git -C "$RUNNER_TEMP/qemu_esp32" init -q
+          git -C "$RUNNER_TEMP/qemu_esp32" remote add origin https://github.com/HelaFaye/qemu_esp32.git
+          git -C "$RUNNER_TEMP/qemu_esp32" fetch --depth 1 origin "$QEMU_PIN"
+          git -C "$RUNNER_TEMP/qemu_esp32" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/qemu_esp32" rev-parse HEAD)" = "$QEMU_PIN"
+          "$RUNNER_TEMP/qemu_esp32/patches/espressif-qemu/build.sh" "$RUNNER_TEMP/esp-qemu"
+          mkdir -p "$RUNNER_TEMP/qemu-dist/bios"
+          cp "$RUNNER_TEMP/esp-qemu/build/qemu-system-xtensa" "$RUNNER_TEMP/qemu-dist/"
+          cp "$RUNNER_TEMP/esp-qemu"/pc-bios/esp32* "$RUNNER_TEMP/qemu-dist/bios/"
+          test -s "$RUNNER_TEMP/qemu-dist/qemu-system-xtensa"
+      - name: Retain emulator provenance
+        run: |
+          git -C "$RUNNER_TEMP/qemu_esp32" rev-parse HEAD > "$RUNNER_TEMP/qemu-dist/qemu_esp32.commit"
+          cat "$RUNNER_TEMP/qemu_esp32/patches/espressif-qemu/BASE" > "$RUNNER_TEMP/qemu-dist/espressif-qemu.BASE"
+      - name: Upload patched QEMU
+        uses: actions/upload-artifact@v4
+        with:
+          name: hw747-qemu
+          path: ${{ runner.temp }}/qemu-dist
+
+  hw747-platform:
+    needs: build-qemu
+    runs-on: ubuntu-24.04
+    container:
+      image: espressif/idf:v6.1.1
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@v4
+      - name: Verify pinned ESP-IDF release
+        shell: bash
+        run: |
+          EXPECTED="$(cat firmware/hw747-platform/esp-idf.commit)"
+          ACTUAL="$(git -C "$IDF_PATH" rev-parse HEAD)"
+          idf.py --version
+          test "$ACTUAL" = "$EXPECTED"
+      - name: Install QEMU runtime libraries
+        run: |
+          apt-get update
+          apt-get install -y libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0
+      - name: Download patched QEMU
+        uses: actions/download-artifact@v4
+        with:
+          name: hw747-qemu
+          path: ${{ runner.temp }}/qemu
+      - name: Build the FH4R2 platform qualification firmware
+        shell: bash
+        run: |
+          idf.py -C firmware/hw747-platform set-target esp32s3
+          idf.py -C firmware/hw747-platform build
+          mkdir -p "$RUNNER_TEMP/hw747-platform"
+          python -m esptool --chip esp32s3 merge-bin --flash-mode dio --flash-size 4MB --pad-to-size 4MB \
+            -o "$RUNNER_TEMP/hw747-platform/flash.bin" \
+            0x0 firmware/hw747-platform/build/bootloader/bootloader.bin \
+            0x8000 firmware/hw747-platform/build/partition_table/partition-table.bin \
+            0x10000 firmware/hw747-platform/build/hw747_platform.bin
+          cp firmware/hw747-platform/build/hw747_platform.elf "$RUNNER_TEMP/hw747-platform/"
+          cp firmware/hw747-platform/sdkconfig "$RUNNER_TEMP/hw747-platform/sdkconfig"
+      - name: Boot the real firmware image on the ESP32-S3 SuperMini model
+        shell: bash
+        env:
+          QEMU_XTENSA: ${{ runner.temp }}/qemu/qemu-system-xtensa
+          QEMU_BIOS: ${{ runner.temp }}/qemu/bios
+        run: |
+          chmod +x "$QEMU_XTENSA"
+          python3 firmware/hw747-platform/check_qemu.py \
+            "$RUNNER_TEMP/hw747-platform/flash.bin" \
+            "$RUNNER_TEMP/hw747-platform/qemu-run" \
+            --qemu-repo "$RUNNER_TEMP/qemu_esp32"
+      - name: Upload firmware and QEMU logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hw747-platform-qualification
+          path: ${{ runner.temp }}/hw747-platform
+          if-no-files-found: warn
