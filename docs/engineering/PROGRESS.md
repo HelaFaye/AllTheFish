@@ -320,7 +320,7 @@ The documentation work and current-base synchronization are complete on the PR b
 
 A one-shot test module was added separately from the compile/link sentinel:
 
-- `firmware/hw747-platform/Kconfig.projbuild` defines the runtime option, path selector and controlled-test SPI mode. The runtime option defaults to disabled.
+- `firmware/hw747-platform/main/Kconfig.projbuild` defines the runtime option, path selector and controlled-test SPI mode. It is stored in the `main` component because ESP-IDF discovers Kconfig files per component; the runtime option defaults to disabled.
 - `firmware/hw747-platform/sdkconfig.capture.defaults` enables the experiment only for a separate build configuration.
 - `firmware/hw747-platform/main/spi_capture_experiment.h` and `spi_capture_experiment.c` implement one 16-byte transaction using fixed test vectors and internal, DMA-capable, 4-byte-aligned buffers.
 - `firmware/hw747-platform/main/CMakeLists.txt` includes the module. `app_main.c` calls it only when `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT` is enabled; the default QEMU profile reports it disabled.
