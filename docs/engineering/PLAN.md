@@ -23,6 +23,9 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 ## Ordered execution
 
+**Parallel-software authorization:** Software-only SPI capture development may proceed before physical Phase A/B by using the documented HW-747 pad map as a provisional configuration assumption. This authorizes source implementation, pinned-IDF compile/link checks, host-side tests and QEMU checks of the normal default-off profile. It does **not** qualify the board, waive any safety check for physical experiments, or authorize connecting the GameCube/EXI host. Actual pin/voltage/loading/timing behavior remains open until measured. The one-shot bench test must use a controlled external master only after its supply and candidate-pad wiring are safe; Phase A/B remain separate physical qualification gates.
+
+
 ### Phase A — identify and measure the prototype
 
 1. Photograph the exact HW-747 V0.0.2 front and back with orientation visible.
