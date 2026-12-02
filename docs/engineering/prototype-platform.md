@@ -1,140 +1,219 @@
-# Prototype platform: ESP32-S3 SuperMini
+# Prototype platform: ESP32-S3 SuperMini HW-747 V0.0.2
 
-**Target selection:** ESP32-S3 SuperMini development board  
+**Board:** ESP32-S3 SuperMini  
+**PCB marking / revision:** HW-747 V0.0.2  
+**SoC:** ESP32-S3FH4R2  
 **Integrated memory:** 4 MB Quad-SPI flash + 2 MB Quad-SPI PSRAM  
-**Chip:** ESP32-S3FH4R2 (user-confirmed)  
-**Exact SuperMini board revision:** Not yet independently identified  
-**Status:** Prototype target selected; pinout and memory configuration remain to be verified
+**Breakout:** 18 outer castellated header pins + 20 underside solder pads  
+**Status:** Board identity and user-supplied physical pin inventory recorded; pin map is machine-checked; charger jumper and board-level electrical details still require measurement.
 
-## 1. Architectural impact
+The canonical machine-readable pin inventory is [hardware/boards/hw-747-v0.0.2/pinout.json](../../hardware/boards/hw-747-v0.0.2/pinout.json). Validate it with:
 
-The prototype will use an ESP32-S3 SuperMini instead of the ESP32-S3-WROOM-1-N16R8 module described in the original handoff.
+```sh
+python tools/validate_hw747_pinout.py
+```
 
-This is a board/module substitution, not a change to the AllTheFish system goal. The firmware plan should therefore use ESP32-S3 chip peripherals and GPIO names internally, with a separate board-specific GPIO assignment for the exact SuperMini revision.
+Do not maintain a second hand-copied GPIO table in firmware. Firmware and future pin-allocation documents should refer back to the canonical inventory.
 
-Do not copy WROOM-1 module-pad numbers into the SuperMini schematic or wiring diagram.
+## 1. Confirmed chip and memory
 
-## 2. The SPI controller distinction
+The prototype uses an **ESP32-S3FH4R2**. Espressif identifies this part as containing:
 
-The ESP32-S3 has four SPI controllers:
+- 4 MB in-package Quad-SPI flash.
+- 2 MB in-package Quad-SPI PSRAM.
 
-| Controller | Role | AllTheFish use |
-|---|---|---|
-| SPI0 | Memory-system SPI controller | Reserved for in-package flash/PSRAM access |
-| SPI1 | Memory-system SPI controller sharing the flash/PSRAM bus | Reserved for memory subsystem |
-| SPI2 | General-purpose SPI controller | Candidate: GameCube-facing coprocessor slave |
-| SPI3 | General-purpose SPI controller | Candidate: independent OOB/control snooper |
-
-Espressif documents SPI2 and SPI3 as independent general-purpose SPI controllers, each usable as master or slave. They are not consumed merely by having PSRAM fitted; flash/PSRAM use the SPI0/1 memory interface.
-
-Therefore, the SuperMini does not create an additional general-purpose SPI controller compared with another ESP32-S3. The important architecture is that both GP-SPI2 and GP-SPI3 are available on the ESP32-S3, so they can be assigned separate roles.
-
-The proposed dual-controller architecture remains a feasibility target:
-
-- SPI2: receive/transmit the application RPC stream.
-- SPI3: observe the raw control framing independently.
-- GPIO matrix: route the shared SCK and MOSI inputs to both peripherals, if supported by the selected driver configuration.
-- SPI3 MISO output: leave unconnected/disabled.
-- Both SPI controllers: use distinct CS inputs where the hardware framing requires them.
-
-Do not assume this dual-slave configuration is already validated. Verify simultaneous initialization, shared input routing, CS behavior, DMA allocation, and callback/ISR timing in the selected ESP-IDF release and on the actual board.
+Do not configure this part as having 4 MB PSRAM or as using Octal/OPI PSRAM. Enable the correct Quad-SPI PSRAM mode in the chosen toolchain and verify detected memory at runtime.
 
 Sources:
-- [ESP32-S3 Series Datasheet, Table 1-1 and §2.7](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf)
-- [ESP32-S3 hardware design guidelines, in-package Flash/PSRAM mapping](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html)
-- [ESP-IDF SPI Slave Driver, ESP32-S3](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_slave.html)
-- [ESP-IDF SPI peripheral overview](https://docs.espressif.com/projects/esp-idf/en/v5.1/esp32s3/api-reference/peripherals/spi_master.html)
+- [Espressif ESP32-S3 Series Datasheet](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf)
+- [Espressif ESP32-S3 schematic checklist — in-package Flash and PSRAM](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html)
+- [ESP32-S3 Super Mini board reference](https://www.espboards.dev/esp32/esp32-s3-super-mini/)
 
-## 3. PSRAM and GPIO implications
+## 2. Physical header inventory
 
-The user has identified the chip marking as ESP32-S3FH4R2. Per Espressif's current datasheet and hardware-design guidelines, this part integrates 4 MB Quad-SPI flash and 2 MB Quad-SPI PSRAM. Therefore the earlier 4 MB PSRAM assumption is not correct for the integrated memory in this chip. If a particular SuperMini board has additional external PSRAM, that would be a separate part and must be identified from the board schematic/BOM; no such external device is assumed here. The exact SuperMini board revision and pin breakout remain to be inspected.
+### 2.1 Outer castellated headers
 
-The memory interface matters to GPIO availability:
+View: **component side, USB-C at the top**.
 
-- ESP32-S3FH4R2's in-package Quad-SPI flash and PSRAM use the dedicated flash/PSRAM pin group (SPICLK, SPICS0, SPICS1, SPID, SPIQ, SPIWP and SPIHD). Espressif says those pins must not be repurposed.
-- Its in-package Quad-SPI PSRAM does **not** consume GPIO33–GPIO37; those pins are consumed by the Octal-SPI PSRAM variants instead.
-- The board schematic and exact chip marking determine any additional reservations. Do not infer the pin map from the RAM capacity advertised by a shop.
-
-Espressif's hardware-design guidelines explicitly identify ESP32-S3FH4R2 as 4 MB in-package Quad-SPI flash plus 2 MB in-package Quad-SPI PSRAM. This is the exact part the user has identified. The guidance also states that its in-package Quad-SPI PSRAM does not consume GPIO33–GPIO37.
-
-Source: [Espressif ESP32-S3 schematic checklist](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html).
-
-### Prototype identification gate
-
-Before freezing GPIO assignments, record:
-
-- Exact chip/module marking printed on the board.
-- Board manufacturer and hardware revision, if marked.
-- Flash size and interface mode.
-- PSRAM size and interface mode (quad or octal).
-- Whether GPIO33–GPIO37 are exposed and connected to memory.
-- Onboard LED/button/USB wiring.
-- Which GPIOs are physically available on headers and underside pads.
-
-An ESP-IDF startup diagnostic should log the detected chip revision, flash size, and PSRAM size. Firmware runtime detection is useful but does not replace inspection of the board schematic and memory wiring.
-
-## 4. Candidate peripheral assignment
-
-This is a logical allocation only; GPIO numbers are intentionally not frozen here.
-
-| Signal | Peripheral/resource | Direction at ESP32-S3 | Notes |
+| Left column, top → bottom | Signal | Right column, top → bottom | Signal |
 |---|---|---|---|
-| SPI_SCK | GP-SPI2 CLK + GP-SPI3 CLK input | Input | Shared input via GPIO matrix |
-| SPI_MOSI | GP-SPI2 D + GP-SPI3 D input | Input | Shared input via GPIO matrix |
-| ESP_CS | GP-SPI2 CS input | Input | Gated local coprocessor select |
-| CS_STROBE raw | GP-SPI3 CS input + GPIO edge monitor as needed | Input | Raw host strobe |
-| SPI_MISO_RAW | GP-SPI2 Q output | Output/Hi-Z | Must not be driven outside selected SPI2 transaction |
-| SPI_READY_DBG | GPIO output | Output | Scope/debug mirror; not a substitute for normative identity status |
-| SD_ARMED_N | GPIO output | Output | Gate control |
-| ESP_ARMED_N | GPIO output | Output | Gate control |
-| EXT_PWR_G | GPIO output, if retained | Output | Only for a separately specified power domain |
-| CHAIN_SDA | I2C_NUM_1 SDA | Bidirectional/open drain | Downstream I2SPI control |
-| CHAIN_SCL | I2C_NUM_1 SCL | Output/open drain | Downstream I2SPI control |
-| USB | Native USB D-/D+ | Peripheral | Prefer USB CDC/JTAG for debug if board routing supports it |
+| TX | GPIO43 / UART0 TX | 5V | 5V VBUS / board power input |
+| RX | GPIO44 / UART0 RX | GND | Ground |
+| 1 | GPIO1 | 3V3 | Regulated 3.3 V output |
+| 2 | GPIO2 | 13 | GPIO13 |
+| 3 | GPIO3 | 12 | GPIO12 |
+| 4 | GPIO4 | 11 | GPIO11 |
+| 5 | GPIO5 | 10 | GPIO10 |
+| 6 | GPIO6 | 9 | GPIO9 |
+| 7 | GPIO7 | 8 | GPIO8 |
 
-The exact GPIO selection must account for boot strapping, USB, PSRAM/flash, board LEDs/buttons, and physical accessibility. Keep a machine-readable board pin map in the repository and validate it against the chosen schematic.
+There are 18 outer castellated pads: 15 GPIO and three power/ground pads.
 
-## 5. DMA memory policy
+### 2.2 Underside solder pads
 
-The 4 MB PSRAM is useful for larger application buffers, network payloads, virtual-storage caches, and non-real-time data.
+View: **back of board, USB-C at the top**.
 
-For the first deterministic SPI prototype, allocate the SPI2/SPI3 descriptors and latency-sensitive RX/TX buffers in internal DMA-capable SRAM. This avoids adding PSRAM/MSPI contention, cache effects, and PSRAM DMA alignment behavior to the first bring-up.
+| Column, left → right | Top → bottom |
+|---|---|
+| Left inner | GPIO34, GPIO33, GPIO21, GPIO18, GPIO17, GPIO16, GPIO15, GPIO14 |
+| Middle | GPIO38, GPIO37, GPIO36, GPIO35 |
+| Right inner | GPIO48, GPIO47, GPIO46, GPIO45, GPIO42, GPIO41, GPIO40, GPIO39 |
 
-PSRAM-backed DMA may be evaluated later, but it should be a measured optimization rather than an assumption. ESP-IDF's current SPI slave documentation permits PSRAM DMA in supported configurations and explicitly notes shared MSPI bandwidth; internal DMA SRAM remains the simpler first qualification target.
+There are 20 underside pads, all GPIO.
 
-Source: [ESP-IDF SPI Slave Driver — ESP32-S3](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_slave.html).
+### 2.3 Underside orientation warning
 
-## 6. Prototype validation gates
+The table above is explicitly a **back-view** table. If the board is viewed from the component side looking down through it, the underside columns mirror horizontally:
 
-### Gate A — identify the actual board
+| Top-down through-board view, left → right | Top → bottom |
+|---|---|
+| Left inner | GPIO48, GPIO47, GPIO46, GPIO45, GPIO42, GPIO41, GPIO40, GPIO39 |
+| Middle | GPIO38, GPIO37, GPIO36, GPIO35 |
+| Right inner | GPIO34, GPIO33, GPIO21, GPIO18, GPIO17, GPIO16, GPIO15, GPIO14 |
 
-- [ ] Capture the chip/module marking and board revision.
-- [x] Identify the chip as ESP32-S3FH4R2.
-- [x] Resolve the in-package memory configuration from Espressif documentation: 4 MB Quad-SPI flash + 2 MB Quad-SPI PSRAM.
-- [ ] Verify the runtime-detected flash/PSRAM capacities and ESP-IDF memory mode on the actual board.
-- [ ] Map the accessible GPIO pads against the exact board revision.
-- [ ] Record onboard LED, buttons and USB connections.
+Do not mirror the middle column or reverse the top-to-bottom ordering. The orientation distinction is encoded in the JSON inventory and checked by the validator.
 
-### Gate B — prove both GP-SPI peripherals independently
+## 3. Board-level connections and cautions
 
-- [ ] Initialize SPI2 as a slave and perform repeated transactions from an external master.
-- [ ] Initialize SPI3 as a slave on separate pins and verify its transaction framing.
-- [ ] Confirm both controllers can be active concurrently with separate CS signals.
-- [ ] Confirm the selected ESP-IDF version and DMA channel allocation permit both.
-- [ ] Confirm the intended ISR core/task placement.
+| Function | Board connection | Engineering treatment |
+|---|---|---|
+| Native USB D− / D+ | GPIO19 / GPIO20 directly to USB-C | Not exposed on the outer/underside GPIO headers; preserve for native USB |
+| UART0 | GPIO43 TX / GPIO44 RX | Keep available for UART logging/download unless native USB workflow is proven sufficient |
+| BOOT button | GPIO0 | Not listed among the 38 header pads; preserve reset/boot behavior |
+| RST button | EN | Chip reset |
+| Onboard WS2812 RGB LED | GPIO48 | Reserve GPIO48 unless the prototype intentionally shares/repurposes the LED signal |
+| Battery terminal | B+ / B− pads on underside | These are the battery connection points identified for this board |
+| Top-side BAT marking | Near 5V at top right | Treat as a possible charge-current selection jumper, not a battery lead terminal; continuity-test before bridging or soldering |
 
-### Gate C — prove shared-input observation
+The board reference describes a BOOST solder jumper that changes charge current from approximately 100 mA to 300 mA, intended for cells larger than 500 mAh. The user's board has a top-side marking reported as **BAT** in this location. Because board revisions and silkscreen variants exist, do not assume the marking's net or jumper function from the label. Verify the exact copper connection with a multimeter and inspect the actual board before touching it. Use B+ and B− for battery leads.
 
-- [ ] Route SCK and MOSI into both peripherals through the GPIO matrix.
-- [ ] Verify SPI2 and SPI3 capture identical input bits under separate CS control.
-- [ ] Verify SPI3 never drives the shared MISO net.
-- [ ] Stress short and long transactions, CS edges, queue starvation, and back-to-back frames.
-- [ ] Measure missed/shifted bytes against a logic-analyzer reference.
+The onboard LTH7 charger identification and the battery-jumper function are recorded as reported board facts, not independently schematic-verified facts. Do not design the product's battery charging or protection path around them until the physical board and charger datasheet have been checked.
 
-### Gate D — integrate the AllTheFish protocol
+Reference: [ESP32-S3 Super Mini — backside pads and charge-current jumper](https://www.espboards.dev/esp32/esp32-s3-super-mini/).
 
-Only after Gates A–C pass should firmware combine the SPI2 application path, SPI3 snooper, bus arbitrator, and downstream I2C bridge.
+## 4. GPIO constraints specific to ESP32-S3FH4R2
 
-## 7. Open item
+### 4.1 Strapping and boot
 
-The precise GPIO map cannot responsibly be frozen from the phrase "ESP32-S3 SuperMini with 4 MB PSRAM." Board variants and memory interfaces differ. Keep this as an explicit platform identification gate rather than copying the original WROOM-1-N16R8 pin numbers.
+Treat GPIO0, GPIO3, GPIO45 and GPIO46 as strapping pins. Their reset-time levels must remain compatible with the board's boot configuration:
+
+- GPIO0: BOOT button / download-mode selection.
+- GPIO3: JTAG signal-source strapping.
+- GPIO45: VDD_SPI voltage selection.
+- GPIO46: boot-mode / ROM-log strapping; input-only.
+
+Avoid external pull networks or attached devices that force these pins to unintended levels while reset is asserted. GPIO0 is on the BOOT button, not in the exposed 35-GPIO header inventory.
+
+### 4.2 UART, USB and JTAG
+
+- GPIO43 / GPIO44 are the default UART0 TX/RX signals. Reusing them removes or complicates UART0 console and serial-download access.
+- GPIO19 / GPIO20 are native USB D− / D+ and route directly to USB-C. They are not exposed on this board's headers.
+- GPIO39–GPIO42 have default external JTAG functions. They can be considered for GPIO use only after deciding whether external-pin JTAG is needed. Native USB Serial/JTAG is a separate path; test the intended debug configuration before assigning these pins.
+
+### 4.3 Quad-SPI memory versus general-purpose SPI pins
+
+Be careful not to confuse **GPIO numbers**, **package pin numbers**, and **IO-MUX function names**.
+
+The FH4R2's in-package Quad-SPI flash and Quad-SPI PSRAM use the dedicated memory signals SPICLK, SPICS0, SPICS1, SPID, SPIQ, SPIWP and SPIHD. Espressif explicitly says the memory-connected chip pins must not be repurposed.
+
+For this exact Quad-SPI memory configuration:
+
+- GPIO33–GPIO37 are **not** consumed by the in-package Quad-SPI PSRAM. Espressif says they remain available, provided they are not used by off-package Octal-SPI flash/PSRAM.
+- In-package Octal-SPI PSRAM variants such as ESP32-S3R8/R16V use GPIO33–GPIO37 for DQ4–DQ7 and DQS; that restriction does not apply to this FH4R2 configuration.
+- The board exposes GPIO33–GPIO38 on underside solder pads.
+- GPIO26–GPIO32 are memory-interface GPIOs and are not exposed on this board's pinout.
+
+### 4.4 GPIO9–GPIO14 are FSPI mux options, not FH4R2 in-package memory pins
+
+GPIO9–GPIO14 are alternate IO-MUX pins for the **general-purpose SPI2 / FSPI** signal group:
+
+| GPIO | Relevant IO-MUX function |
+|---:|---|
+| 9 | FSPIHD |
+| 10 | FSPICS0 |
+| 11 | FSPID |
+| 12 | FSPICLK |
+| 13 | FSPIQ |
+| 14 | FSPIWP |
+
+These six GPIOs are exposed on the outer right header. The FSPI labels do not mean that these GPIOs are automatically consumed by the FH4R2's in-package Quad-SPI memory. They are candidates for the application SPI2 interface and may be useful for IO-MUX routing. Check the board's actual traces and the chosen peripheral configuration before assigning them.
+
+The board inventory records the distinction so that a generic SuperMini pinout library does not incorrectly blacklist GPIO9–GPIO14 as flash/PSRAM lines.
+
+### 4.5 Other GPIO cautions
+
+- GPIO48 is connected to the onboard WS2812; reserve it.
+- GPIO47 is not used by the FH4R2 Quad-SPI memory configuration; still validate startup levels and board routing before assigning it to a timing-critical bus.
+- GPIO39–GPIO42 are best left for JTAG if hardware debug is part of the bring-up plan.
+- GPIO45/46 should not be casually used as chip-select, enable, reset, or power-gate controls because their levels matter during boot.
+
+Sources:
+- [Espressif ESP32-S3 schematic checklist](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html)
+- [Espressif ESP32-S3 Series Datasheet, GPIO and IO-MUX definitions](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf)
+
+## 5. General-purpose SPI controller allocation
+
+The ESP32-S3 provides two general-purpose SPI controllers, SPI2 and SPI3, in addition to the memory subsystem controllers. The FH4R2's in-package flash/PSRAM does not consume either GP-SPI2 or GP-SPI3.
+
+Proposed logical assignment:
+
+| Controller | Intended role | Status |
+|---|---|---|
+| SPI2 | GameCube-facing application/RPC slave | Candidate; no hardware validation yet |
+| SPI3 | Independent observation of control framing | Candidate; no hardware validation yet |
+
+The two controllers can be allocated separately at the chip-peripheral level. This is not yet proof that the planned two-slave configuration, shared SCK/MOSI observation, CS framing, DMA descriptor lifecycle, or ISR timing will work as proposed.
+
+Test in this order:
+
+1. SPI2 slave alone, with known external master and exact byte captures.
+2. SPI3 slave alone, on a separate test harness.
+3. Both controllers active simultaneously, using separate CS inputs.
+4. Shared SCK/MOSI inputs routed through the GPIO matrix.
+5. SPI3 MISO confirmed physically disconnected/disabled so it cannot contend with the SPI2 response.
+6. Long/short transaction and queue-starvation stress, with a logic-analyzer reference.
+
+Do not rely on a fixed 8-byte snoop descriptor to cover arbitrary-length SPI transactions until overrun behavior is measured.
+
+Sources:
+- [ESP32-S3 Series Datasheet](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf)
+- [ESP-IDF SPI Slave Driver, ESP32-S3](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_slave.html)
+
+## 6. DMA memory policy
+
+For first deterministic SPI tests, allocate descriptors and latency-sensitive RX/TX buffers in internal DMA-capable SRAM. Use the 2 MB PSRAM for larger application buffers, non-real-time network payloads, storage caches and later experiments.
+
+PSRAM-backed DMA should be a measured optimization, not the starting assumption. Keep the initial DMA and latency path independent of PSRAM/MSPI traffic.
+
+## 7. Board inventory validation
+
+Run:
+
+```sh
+python tools/validate_hw747_pinout.py
+```
+
+The validator checks:
+- HW-747 V0.0.2 and ESP32-S3FH4R2 identity.
+- 4 MB flash / 2 MB PSRAM memory facts.
+- 18 outer pads and exact ordering.
+- 20 underside pads and exact ordering.
+- Back-view and top-down-through-board mirroring.
+- 35 unique exposed GPIOs.
+- Strapping GPIO list, GPIO48 WS2812, and B+/B− battery pad names.
+
+It does **not** validate board trace routing, voltage/current limits, charger behavior, battery protection, or the BAT jumper. Those require schematic review and bench measurements.
+
+## 8. Remaining board-specific verification
+
+- [ ] Inspect physical silkscreen and pad layout against this inventory.
+- [ ] Verify top-side BAT marking and its relationship to B+ with a multimeter; do not bridge first.
+- [ ] Confirm charger part marking and inspect its datasheet.
+- [ ] Identify board 5V and 3V3 paths and regulator limits.
+- [ ] Verify the battery charger configuration and battery protection path.
+- [ ] Confirm exact GPIO-to-header continuity on at least one HW-747 V0.0.2 board.
+- [ ] Record measured reset-state levels for GPIO0, GPIO3, GPIO45 and GPIO46.
+- [ ] Verify native USB CDC/JTAG flashing and recovery.
+- [ ] Verify runtime flash and PSRAM detection after enabling QSPI PSRAM.
+
+The exact board pin inventory is now recorded; it is not yet an electrical schematic or fabrication package.
