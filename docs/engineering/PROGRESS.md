@@ -204,3 +204,31 @@ The documentation work and current-base synchronization are complete on the PR b
 3. Continue physical Phase A only with the actual HW-747 V0.0.2 in hand: pad continuity, BAT marking, charger/regulator identity, rails/load/current/temperature and reset straps. QEMU cannot close these gates.
 4. Keep PR #2 draft and issue #1 open. Reconcile the two-commit main divergence deliberately before merge; do not merge/rebase simply to clear the mergeability flag.
 
+
+
+## PR review, current-head software qualification and next physical gate — 2026-12-02
+
+**Repository / PR review**
+- Enumerated open PRs: only PR #2 is open. Reviewed all 23 changed paths and the full patch, active root/firmware `AGENTS.md`, pinned ESP-IDF v6.1.1 SPI-slave API declarations/definitions, PR review submissions and inline review threads. No submitted reviews or unresolved review threads were present.
+- PR #2 remains open and draft. GitHub reports mergeable; branch `bringup/gpio-resource-assessment` is at `121fa8a40b7d8b4344e16e6eecfa1486d72b3c94`, based on main `d50fbfc4f052cade45425b4d451a995e668db9f7`, 52 commits ahead and zero behind. Do not mark ready or merge while the project handoff's P0 readiness restriction and issue #1 blockers remain.
+- Synchronized main using two-parent merge `a74ed294c1f9574520c0fff92a859aeff8d2dba7`. The feature tree hash was verified unchanged before updating the ref. This was branch ancestry reconciliation, not PR merge.
+
+**Changes in this continuation**
+- `86d55ccb952d48c6bf93bc1f1750783575d4f6fd` — remove the qemu_esp32 QMP Unix socket path after `Node.stop()` so artifact upload sees only regular files. [Run 46963979287](https://github.com/HelaFaye/AllTheFish/actions/runs/46963979287) passed with no `ENTRYNOTSUPPORTED` warning; artifact included 12 regular files.
+- `044493aac78b9cf8ac084083cf08815665335d48` — pin platform workflow dependencies to checkout v7.0.1, cache v6.1.0, upload-artifact v7.0.2 and download-artifact v8.0.2 by full commit SHA.
+- `5855877ecca8338923c4c54adf9516b837a0f2d6` — pin board workflow checkout v7.0.1 and setup-python v7.1.0 by full commit SHA.
+- `194699f74f6f5b1b887dbc8de87101e14eebbdd5` — add root AGENTS guidance requiring immutable action pins and upstream runtime/runner compatibility review. These releases use Node 24; current PR-head CI showed no Node 20 runtime deprecation warning. No additional workflow was introduced.
+- Updated README, PLAN, firmware platform README, PR metadata and this handoff/progress record to reflect the current state.
+
+**Latest current-head verification**
+- [Board validation run 46964901599](https://github.com/HelaFaye/AllTheFish/actions/runs/46964901599) passed on PR head `121fa8a`.
+- [Platform qualification run 46964902043](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043) passed both jobs on the same PR head. The QEMU job passed all four UART-marker tests and pinned payload verification. The platform job passed ESP-IDF v6.1.1 source verification, firmware compile/link, all four final-ELF symbol assertions, standalone marker validation, QEMU startup/memory smoke, artifact upload and cleanup.
+- [Retained artifact 15652745492](https://github.com/HelaFaye/AllTheFish/actions/runs/46964902043/artifacts/15652745492) was downloaded and inspected. It contains 12 regular files: ELF, 4 MiB merged flash image, symbol list, tool versions, sdkconfig, UART and QEMU logs. UART contains `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED`, followed by `PLATFORM_QUALIFICATION_PASS`. Four linked symbols were confirmed: `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result`, `spi_slave_free`.
+- QEMU UART reports 4,194,304-byte flash image/physical capacity, 2,097,152-byte PSRAM, passing 4/64/256 KiB PSRAM pattern tests, and passing 16 KiB internal DMA-capable heap allocation/read/write. This is not a DMA transfer. The API marker is compile/link evidence only; no SPI controller is initialized and no SPI transaction is run.
+- The QEMU log continues to emit the non-fatal `rtcinit: o_code calibration fail` warning and then reaches `PLATFORM_QUALIFICATION_PASS`. This remains a simulator note, not physical-board evidence.
+
+**Remaining gates and next action**
+- The software/API CI gate is closed. The physical HW-747 V0.0.2 remains unmeasured: pad continuity/loading; BAT-marked feature and charger IC; regulator and power rails; safe load/current/thermal behavior; GPIO0/3/45/46 reset levels; USB Serial/JTAG and ROM-download recovery.
+- Do Phase A first with annotated front/back photos, multimeter continuity matrix, readable IC markings/datasheets, rail measurements and reset/recovery observations. Run the pinned platform firmware on the actual board after basic power/strap checks. Keep raw measurements and instrument/configuration details; do not infer missing values.
+- Only after physical pad/loading and startup/recovery evidence, begin isolated SPI2 slave tests and SPI3 receive-only tests using a controlled external master and logic analyzer. Verify the MISO tap separately before enabling both controllers. Do not use QEMU for SPI slave claims.
+- Issue #1 remains open: SP2 connector orientation/footprint, SD-safe OOB control, I2SPI node-controller vs sensor-rail power, and GameCube EXI/Swiss coexistence remain unresolved. Keep PR #2 draft and do not start PCB layout/fabrication.
