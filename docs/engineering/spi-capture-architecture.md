@@ -1,7 +1,7 @@
 # Dual-direction SPI capture architecture — HW-747 V0.0.2
 
 **Target:** ESP32-S3FH4R2 on ESP32-S3 SuperMini HW-747 V0.0.2  
-**Status:** Software harness and separate enabled-profile compile/ELF checks are merged in PR #2; merged-head platform run [46983383930](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930) passed, including normal-profile QEMU startup/memory smoke. The opt-in image was not booted. The one-shot experiment has not been run on a board; there are no continuity measurements, logic-analyzer captures or electrical validation.  
+**Status:** Software harness and separate enabled-profile compile/ELF checks merged in PR #2; PR #3 made the one-shot UART result explicitly vector-only. Platform run [46985551306](https://github.com/HelaFaye/AllTheFish/actions/runs/46985551306) passed both jobs on the PR #3 head, including normal-profile QEMU startup/memory smoke. The opt-in image was not booted. The one-shot experiment has not been run on a board; there are no continuity measurements, logic-analyzer captures or electrical validation.  
 **Driver documentation baseline:** ESP-IDF v6.1.1 ESP32-S3 SPI Slave and GPIO documentation; exact commit `051e4c4eb20346e043cdd47bc388fde75ff8af63`.
 
 ## 1. Problem statement
@@ -170,7 +170,7 @@ Do not claim full-duplex capture until all of the following are recorded:
 - This topology is source-informed but not yet demonstrated on silicon.
 - GPIO9 is a temporary candidate, not an allocated or continuity-verified pad.
 - Shared SCLK/CS fan-out to both SPI controllers is not yet measured.
-- The one-shot harness and its enabled-profile build/ELF checks are merged in PR #2. Merged-head platform run [46983383930](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930) passed both jobs. The normal profile passed QEMU smoke; the opt-in image was not booted. No hardware execution or analyzer trace is available.
+- The one-shot harness and its enabled-profile build/ELF checks are merged in PR #2; PR #3 hardens the result vocabulary to fixed-buffer vector matching and makes wire-length verification analyzer-dependent. Platform run [46985551306](https://github.com/HelaFaye/AllTheFish/actions/runs/46985551306) passed both jobs, including four report-contract tests. The normal profile passed QEMU smoke; the opt-in image was not booted. No hardware execution or analyzer trace is available.
 - GPIO9, GPIO10, GPIO11, GPIO12 and GPIO13 are candidate mappings only; physical continuity, onboard loading and shared SCLK/CS fan-out are not measured.
 - The host's actual EXI mode, clock and transaction timing have not yet been captured; test mode 0 is not an EXI claim.
 - No SPI-slave hardware pass, DMA stress, repeated capture, throughput result, EXI compatibility or PCB readiness is claimed.

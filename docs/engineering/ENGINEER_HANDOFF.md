@@ -3,8 +3,8 @@
 **Date:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** PR #2 merged into `main`; the one-shot SPI2/SPI3 harness and Phase A evidence tooling are integrated. Merged-head board validation (22 tests) and platform/QEMU qualification passed. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
-**Integrated PR:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) — merged  
+**Stage:** PRs #2 and #3 merged into `main`; Phase A evidence tooling and the default-off one-shot SPI2/SPI3 harness are integrated. PR #3 makes the firmware's vector-only result scope explicit and requires analyzer evidence for exact wire length. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
+**Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) and [#3 — one-shot SPI capture result scope](https://github.com/HelaFaye/AllTheFish/pull/3) — merged  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
 This handoff is intended to let the next engineer continue without relying on chat history. Treat it as the current source of project direction. The initial supplied handoff is not authoritative where it conflicts with this document or cited sources.
@@ -859,3 +859,45 @@ The Phase A regression suite is now 22 tests. Before merging PR #2, inspect the 
 5. Extend repeated queues, sequence/drop counters, DMA boundary cases, CS/clock stress and fault recovery only after one-shot behavior is independently reviewed. Do not start application snooper state machines, PCB layout or fabrication while Issue #1 blockers remain.
 
 **Non-claims:** no photos/continuity measurements, BAT/charger/power-tree/rail/reset evidence, actual-board Phase B, physical SPI transaction, DMA transfer, MISO electrical/load result, analyzer capture, GameCube EXI timing or Swiss compatibility is part of this merge. Issue #1 remains open; no PCB release or fabrication is authorized.
+
+
+## Firmware continuation handoff — PR #3 merged — 2026-12-02
+
+**Current branch:** `main`  
+**Current main at this section:** `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`  
+**PR #3:** [merged](https://github.com/HelaFaye/AllTheFish/pull/3)  
+**Feature commit:** `d568044ba81602ae994af6226d5d3a50b79ab75f`  
+**CI:** [46985551306](https://github.com/HelaFaye/AllTheFish/actions/runs/46985551306), both jobs passed  
+**Artifact:** [15663290201](https://github.com/HelaFaye/AllTheFish/actions/runs/46985551306/artifacts/15663290201)  
+**Issue #1:** open / P0 blocker tracker
+
+### Latest firmware contract
+
+The opt-in one-shot harness no longer reports a generic experiment PASS/FAIL. It emits:
+- `SPI_CAPTURE_RESULT_SCOPE: fixed_buffer_vector_match_only`
+- `SPI_CAPTURE_WIRE_LENGTH: LOGIC_ANALYZER_REQUIRED`
+- `SPI_CAPTURE_VECTOR_RESULT: MATCH|MISMATCH`
+- Per-path `driver_reported_trans_len_bits` and vector-match fields
+
+This is necessary because the version-pinned ESP-IDF v6.1.1 ESP32-S3 SPI-slave driver sets `trans_len` to the descriptor's configured length when the host clocks more data than the buffer can hold. A reported 128-bit descriptor length therefore does not prove the host clocked exactly 128 bits. Verify the CS/SCLK edges and full frame with an external logic analyzer.
+
+### Verified software gate
+
+- Run 46985551306 passed the four UART parser tests and four report-contract tests.
+- It verified the ESP-IDF v6.1.1 commit and immutable build-container digest.
+- The regular/default image built with capture disabled and retained all four SPI-slave API symbols.
+- The isolated capture image built with the experiment enabled and retained the experiment entry point and all four SPI-slave API symbols.
+- Only the default profile booted in qemu_esp32; QEMU startup/memory smoke passed, including 4 MiB flash, 2 MiB PSRAM, the three PSRAM patterns and internal DMA-capable heap smoke.
+- The capture-enabled image was never booted in QEMU. The internal DMA heap smoke is not a DMA transfer test. No SPI-slave runtime, MISO, board-electrical or GameCube compatibility result is established.
+
+The initial run 46985380227 failed only because the new test's negative substring assertion also matched the renamed longer field. The exact old SPI2/SPI3 format strings are now rejected instead; the replacement tests passed in final run 46985551306.
+
+### Next engineer sequence
+
+1. Complete the exact HW-747 V0.0.2 physical Phase A evidence package using the procedure and template under `hardware/qualification/hw-747-v0.0.2/phase-a/`. Keep continuity unpowered/disconnected, do not bridge BAT, identify the charger/regulator from exact markings/datasheets, map power domains, capture the specified rails and straps, and obtain independent human review. Keep `NOT_QUALIFIED` until the record actually satisfies the requirements.
+2. After safe Phase A disposition, qualify actual-board Phase B: flash/PSRAM startup, native USB Serial/JTAG and ROM-download recovery.
+3. Only after pad/power/loading safety is established, run SPI2-only, SPI3 receive-only and paired GPIO13-to-GPIO9 tap paths with a controlled 3.3 V master. Use an analyzer and preserve exact CS/SCLK clock counts, raw MOSI/MISO, firmware hash, sdkconfig, supply and instrument setup.
+4. After the one-shot baseline passes and is independently reviewed, add repeated transaction queues, pairing/sequence/drop reporting, DMA alignment/size boundary tests, oversize-clock detection, starvation, CS framing and reset/error recovery.
+5. Do not connect the GameCube/EXI host. Do not begin application snooper behavior, PCB release or fabrication while Issue #1 blockers remain open.
+
+**Non-claims:** no physical board measurements or SPI transactions, DMA-engine transfer, logic-analyzer trace, MISO high-impedance/load result, EXI capture, Swiss coexistence test, schematic sign-off or PCB release was produced by PR #3.

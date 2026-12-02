@@ -14,17 +14,23 @@ This repository starts with an engineering audit, not a fabrication-ready design
 
 ## Current status
 
-**Stage: PR #2 merged; software-only GPIO assessment, Phase A evidence tooling and one-shot SPI2/SPI3 firmware harness are integrated into `main`. Physical qualification remains open.**
+**Stage: PRs #2 and #3 merged; one-shot SPI2/SPI3 firmware now reports vector-match scope explicitly. Physical qualification remains open.**
 
-PR [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) was merged on 2026-12-02 with merge commit [`a68bf983bd7ab96f76351f82d16f35c907c8093d`](https://github.com/HelaFaye/AllTheFish/commit/a68bf983bd7ab96f76351f82d16f35c907c8093d). It integrated the `bringup/gpio-resource-assessment` work. [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1) remains open for the unresolved SP2, SD-safe control, power-domain, physical-board and EXI/Swiss blockers.
+PR [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) was merged on 2026-12-02 with merge commit [`a68bf983bd7ab96f76351f82d16f35c907c8093d`](https://github.com/HelaFaye/AllTheFish/commit/a68bf983bd7ab96f76351f82d16f35c907c8093d). PR [#3 — Scope one-shot SPI capture results to vector matching](https://github.com/HelaFaye/AllTheFish/pull/3) followed with merge commit [`2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`](https://github.com/HelaFaye/AllTheFish/commit/2c2f251c81fa5d43cc438e094c34dd70eb4fbb94). It replaces the one-shot generic PASS marker with `SPI_CAPTURE_VECTOR_RESULT: MATCH|MISMATCH`, explicitly marks exact wire length as requiring a logic-analyzer trace, and adds a regression test to the existing platform workflow. [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1) remains open for unresolved SP2, SD-safe control, power-domain, physical-board and EXI/Swiss blockers.
 
-**Current software evidence on the merged PR head `fd895cb3918f92329ffea314a2b449d9a924dbb9`:**
+**PR #2 merge-head software evidence (`fd895cb3918f92329ffea314a2b449d9a924dbb9`):**
 
 - Board validation [46983383872](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383872) passed **22 Phase A regression tests** and verified the blank schema-v2 record against all 38 canonical pad positions. This validates record structure/provenance, not the physical board.
 - Platform qualification [46983383930](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930) passed both jobs. The normal profile kept `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT` disabled; the separate opt-in profile enabled it and its ELF contained the experiment entry point and all four SPI-slave API symbols. The normal firmware image passed QEMU startup/memory smoke. The opt-in image was compile/ELF-inspected only and was not booted. Qualification artifact: [15658384691](https://github.com/HelaFaye/AllTheFish/actions/runs/46983383930/artifacts/15658384691).
 - The Phase A validator now requires recorded operator/reviewer identities to differ for a reviewed disposition (case/whitespace insensitive). It cannot prove actual human independence; that remains a process/review requirement.
 
 The harness has three selectable paths: SPI2 full duplex; SPI3 receive-only; and paired SPI2/SPI3 with the temporary GPIO13-to-GPIO9 MISO tap. It queues one 16-byte transaction and is only a controlled-master bench fixture, not a sustained capture engine or GameCube-facing snooper. Candidate pins remain provisional.
+
+
+
+**Latest firmware software gate — PR #3:** [platform workflow 46985551306](https://github.com/HelaFaye/AllTheFish/actions/runs/46985551306) passed both jobs on PR head `d568044ba81602ae994af6226d5d3a50b79ab75f`, subsequently merged to `main` at `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`. It passed four existing UART parser tests, four new result-contract tests, the pinned ESP-IDF v6.1.1 build, the normal/default-off profile, the isolated enabled capture build and ELF checks, and the normal-image QEMU startup/memory smoke. The enabled capture image was not booted. Artifact: [15663290201](https://github.com/HelaFaye/AllTheFish/actions/runs/46985551306/artifacts/15663290201).
+
+The opt-in firmware's vector result is explicitly limited to a fixed-buffer comparison. Per ESP-IDF v6.1.1, `trans_len` saturates at the configured descriptor length on an overlong master transfer; a result showing 128 bits therefore does not prove exactly 128 clocks. The firmware emits `SPI_CAPTURE_WIRE_LENGTH: LOGIC_ANALYZER_REQUIRED`; a retained CS/SCLK trace is required.
 
 **Physical status remains `NOT_QUALIFIED`.** No board photographs, continuity values, BAT/charger/regulator identification, rail/power-tree measurements, reset captures, actual-board flash/PSRAM/USB recovery, SPI transaction, DMA transaction, logic-analyzer trace, MISO electrical result, EXI timing capture or Swiss compatibility result have been produced. No PCB release, fabrication or GameCube-host connection is authorized.
 
