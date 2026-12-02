@@ -3,8 +3,8 @@
  *
  * AllTheFish HW-747 V0.0.2 platform qualification firmware.
  *
- * This target verifies ESP-IDF startup configuration and memory allocations.
- * It does not configure either general-purpose SPI controller.
+ * The default profile verifies ESP-IDF startup configuration and memory.
+ * A separate Kconfig opt-in runs a one-shot controlled-master SPI experiment.
  */
 
 #include <stdbool.h>
