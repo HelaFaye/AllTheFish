@@ -10,8 +10,10 @@ This is the first ESP-IDF firmware target for the ESP32-S3FH4R2 used on the HW-7
 - PSRAM write/read patterns at 4 KiB, 64 KiB and 256 KiB.
 - Allocation, write and read from a 16 KiB internal DMA-capable heap block.
 - Internal DMA-capable free heap and minimum free heap.
+- Compile/link-only references to the ESP-IDF 6.1.1 SPI-slave initialization, queue, result and free APIs.
+- Compile-time SPI2 application-slave and SPI3 receive-only configuration structures, including SPI3 MISO output set to `-1`.
 
-The internal DMA check is an allocator/read-write smoke test, not a DMA-engine or SPI DMA transaction test. This firmware does not configure SPI2 or SPI3 and does not exercise the proposed MISO tap.
+The internal DMA check is an allocator/read-write smoke test, not a DMA-engine or SPI DMA transaction test. The SPI-slave API probe verifies declarations, configuration-structure fields and final link symbols only. It deliberately does not call `spi_slave_initialize()`, queue descriptors, or configure either controller at runtime; it cannot prove a physical SPI route or driver operation. The mode-0 field is a compile-time placeholder, not a chosen GameCube EXI mode. The GPIO13-to-GPIO9 MISO tap remains untested.
 
 ## Pinned software
 

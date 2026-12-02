@@ -15,7 +15,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 | G1 — ESP32-S3 GPIO resource assessment | **Documented; PR #2 open** | Source-backed silicon capabilities, board penalties and reset caveats documented; exact hardware pad use still measured separately |
 | G2 — Physical HW-747 identification | **Open / blocking** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
 | G3 — Toolchain and memory bring-up | **Pinned firmware build + QEMU smoke pass; physical gate open** | CI builds ESP-IDF 6.1.1 and boots the image on qemu_esp32; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
-| G4 — SPI2/SPI3 dual-direction capture | **Architecture proposed; no implementation or bench proof** | SPI2 RX matches MOSI, SPI3 receive tap matches MISO, neither drops/reorders transactions, SPI3 never drives MISO, timing/queue margins measured |
+| G4 — SPI2/SPI3 dual-direction capture | **Architecture + compile/link API probe; no runtime or bench proof** | API/build guard passes; then SPI2 RX matches MOSI, SPI3 receive tap matches MISO, neither drops/reorders transactions, SPI3 never drives MISO, timing/queue margins measured |
 | G5 — SP2 and SD-safe control transport | **Open / P0** | Physical connector orientation/footprint verified; control sideband/gating demonstrated not to corrupt SD traffic; all parser/reset/truncation cases pass |
 | G6 — I2SPI v3 bridge and power domains | **Open** | Normative command semantics retained; node-controller VBUS independent of switched sensor rail; discovery and fault recovery demonstrated |
 | G7 — GameCube EXI and Swiss compatibility | **Open** | Pinned libogc/libogc2 APIs, EXI timing/DMA/cache behavior measured; SD2SP2/Swiss read path remains functional |
@@ -49,14 +49,17 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 ### Phase C — prove SPI capture
 
-1. Use the proposed topology in [spi-capture-architecture.md](spi-capture-architecture.md).
-2. Confirm the actual GameCube EXI mode, clock and transaction cadence from source plus a physical capture.
-3. Prove SPI2 alone (MOSI RX and MISO TX) and SPI3 receive-only alone.
-4. Verify the temporary MISO tap pad and its electrical loading.
-5. Prove concurrent SPI2/SPI3 capture with shared SCLK/CS and paired queued descriptors.
-6. Compare SPI2 RX with analyzer MOSI and SPI3 RX with analyzer MISO.
-7. Stress DMA/non-DMA lengths, exact/oversize descriptors, continuous CS, queue starvation and reset.
-8. Retain raw buffers, analyzer captures, counters and test conditions. Implement application logic only after the capture layer passes.
+1. Keep the compile/link-only API probe in `firmware/hw747-platform`: it checks pinned v6.1.1 SPI-slave declarations, function symbols and candidate configuration structures. It must remain non-executing; a QEMU boot must not initialize either slave controller.
+2. Confirm the actual GameCube EXI mode, clock, CS timing and bit order from source plus a physical capture. Mode 0 in the compile probe is only a placeholder.
+3. Verify candidate pad continuity/loading on the actual HW-747 before runtime allocation; GPIO9 is a temporary MISO-tap candidate, not a reserved pin.
+4. Prove SPI2 alone on a controlled external master (MOSI RX and MISO TX).
+5. Prove SPI3 receive-only alone, with its MOSI/data-in pin driven from a known signal and MISO output disabled.
+6. Prove the temporary GPIO13-to-GPIO9 response tap and compare SPI3 RX to analyzer MISO.
+7. Prove concurrent SPI2/SPI3 capture with shared SCLK/CS, measured mode and paired queued descriptors.
+8. Stress DMA/non-DMA lengths, exact/oversized descriptors, continuous CS, queue starvation and reset. Retain analyzer captures, raw buffers and counters.
+9. Implement application/snooper state machines only after capture-layer acceptance criteria pass.
+
+The pinned qemu_esp32 SPI2/3 model is master-only. QEMU and the API compile/link marker cannot validate SPI slave transactions, DMA behavior, CS framing, MISO drive/tri-state or the MISO tap. Those remain physical-bench gates.
 
 ### Phase D — resolve SP2 and SD-safe control
 

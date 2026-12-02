@@ -296,38 +296,40 @@ Candidate first mapping for GP-SPI2 uses the IO-MUX pins already exposed on the 
 - MISO: GPIO13 / FSPIQ
 - CS: GPIO10 / FSPICS0
 
-This is a **baseline candidate**, not a final electrical assignment. It follows ESP-IDF's documented default direct IO-MUX mapping for the SPI slave. GPIO9/14 are additional FSPI signals; the chip datasheet lists FSPI-associated IO-MUX functions on GPIO33–GPIO38 as an alternate candidate group, but the selected ESP-IDF driver's route must be tested before calling it direct IO-MUX. The GPIO matrix can route SPI through other exposed, direction-capable pads. The board inventory and onboard components form a soft penalty mask, not a hard exclusion list: account for straps, UART, USB, JTAG, WS2812 loading, underside access and unknown board traces. See [GPIO resource assessment](gpio-resource-assessment.md) and [dual-direction SPI capture architecture](spi-capture-architecture.md).
+This is a baseline candidate, not a final electrical assignment. It follows ESP-IDF's documented default direct IO-MUX mapping for the SPI slave. GPIO9/14 are additional FSPI signals; GPIO33–GPIO38 remain alternate silicon candidates, not a driver-qualified replacement. Apply the board soft-penalty mask and measure continuity/loading before freezing pins.
 
-The revised capture hypothesis is documented in [spi-capture-architecture.md](spi-capture-architecture.md). It avoids asking one SPI RX lane to observe both directions: SPI2's RX buffer records host MOSI while SPI3's MOSI/data-in input is routed to a separate GPIO pad temporarily tapped onto SPI2's MISO output net. SPI3 uses the same SCLK, CS and SPI mode as SPI2, with its MISO output disabled. GPIO9 is the first bench candidate for the tap because it is exposed and unused as QUADHD in the proposed one-bit SPI2 mapping; it is not a frozen pin assignment.
+**Software/API compile-link gate now added:** `firmware/hw747-platform/main/spi_slave_api_compile_probe.c` compiles the ESP-IDF v6.1.1 `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free` signatures and links those symbols. It defines candidate SPI2 and SPI3 bus/interface structures:
+- SPI2 candidate: SCLK=12, MOSI=11, MISO=13, CS=10.
+- SPI3 receive tap candidate: MOSI/data-in=GPIO9, MISO output=-1, SCLK=12, CS=10.
+- DMA channel symbol: `SPI_DMA_CH_AUTO`; candidate mode field currently 0 only to type-check the struct.
 
-Test sequence:
+The app reports `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` when this code compiles/links and the candidate structure fields are present. **It never calls `spi_slave_initialize()`, starts a bus, enables output pins or queues a transaction.** This is not a runtime driver or electrical test. Keep the test in CI as a build/API guard only. Do not treat mode 0 or GPIO9 as a frozen configuration.
 
-1. Identify the actual GameCube EXI SPI mode, clock, CS behavior and bit ordering from source plus a physical capture. Do not assume mode or clock.
-2. SPI2 slave standalone: compare its RX buffer against host MOSI and its TX output against the expected host response.
-3. SPI3 receive-only standalone: drive a known pattern onto the proposed input-tap pad; verify SPI3 RX while its MISO output is disabled.
-4. Verify pad continuity/loading, then connect the proposed MISO tap (initially GPIO13 MISO to GPIO9 input via a short jumper). Keep SPI2's unused QUADWP/QUADHD signals at `-1`.
-5. Enable SPI2 and SPI3 together with common SCLK and CS, identical mode, and pre-armed/paired descriptor queues. SPI2 RX records MOSI; SPI3 RX records the MISO tap. The GPIO matrix must fan out SCLK/CS without corrupting either receiver.
-6. Confirm SPI3 cannot drive the GameCube-facing MISO net. Check its configuration (MISO output pin unused / `-1`, no SPI3 TX buffer) and physical high-impedance behavior.
-7. Test transaction sizes: 1, 2, 3, 4, 7, 8, 9, 12, 16, 32, 64, 128, 512, 4096 bytes and long continuous-CS cases. Use a DMA-disabled CPU/FIFO path for short non-word-aligned cases (up to 64 bytes); with DMA, use word-aligned RX buffers and transfer lengths divisible by four, and clock host lengths divisible by four.
-8. Test back-to-back CS edges, gaps, clock pauses, descriptor starvation on either controller, DMA errors, reset mid-transfer and malformed transactions.
-9. Compare SPI2 RX byte-for-byte with analyzer MOSI and SPI3 RX byte-for-byte with analyzer MISO. Track paired transaction sequence IDs; if either controller misses/reorders a transaction, invalidate the pair rather than silently shifting alignment. Use analyzer CS/SCLK traces for actual boundaries and overruns because `trans_len` saturates at the configured descriptor length.
-10. Repeat at the actual host clock and across every SPI mode used by the target. Measure MISO edge quality and setup margin with the tap attached.
-11. Only after standalone and concurrent capture pass should application/snooper state machines be implemented.
+Required physical/firmware qualification remains:
 
-This is a proposed receive-tap topology, not a claim that the existing board or driver configuration has already demonstrated it. The selected ESP-IDF release must be pinned before coding; validate the RX-only SPI3 configuration and shared input routing against that exact release.
+1. Identify actual GameCube EXI mode, clock, CS behavior and bit order from the target source and a logic-analyzer capture.
+2. Verify pad continuity and onboard loading on the actual HW-747, including GPIO9 as a possible temporary input tap.
+3. SPI2 slave standalone: compare RX against host MOSI and TX against expected response on a controlled external master.
+4. SPI3 receive-only standalone: drive a known pattern into its MOSI/data-in input while its MISO output is disabled.
+5. Connect the temporary GPIO13-to-GPIO9 MISO tap only after electrical checks; verify the tap does not degrade MISO edges/setup margin.
+6. Enable SPI2 and SPI3 concurrently with common SCLK/CS and the same measured SPI mode. Pre-arm paired descriptors and verify SPI2 RX=MOSI and SPI3 RX=MISO.
+7. Confirm SPI3 cannot drive the GameCube-facing MISO net, including reset/fault states.
+8. Test DMA-disabled short cases, DMA word-aligned cases, exact/oversized descriptors, continuous CS, back-to-back CS, clock pauses, independent queue starvation and reset.
+9. Compare both capture buffers with analyzer MOSI/MISO, retain raw logs and invalidate a paired transaction if either controller misses or reorders a descriptor.
+
+Use the detailed [dual-direction capture plan](spi-capture-architecture.md). The qemu_esp32 GP-SPI slave model is master-only; QEMU must never be used to claim any of the slave-mode tests above.
 
 DMA/real-time policy:
-- Use internal DMA-capable SRAM for the first transaction descriptors and latency-critical buffers.
+- Use internal DMA-capable SRAM for initial descriptors and latency-sensitive buffers.
 - Keep ISR callbacks bounded and ISR-safe.
-- Hand completed transaction metadata to a task using an ISR-safe notification/queue.
-- Perform I2C and protocol dispatch in task context.
-- Measure queue depth/latency and prove there is no dropped or shifted transaction.
-- Prefer queued descriptors (`spi_slave_queue_trans()` / `spi_slave_get_trans_result()`) over repeated blocking `spi_slave_transmit()` calls.
-- Add a readiness/handshake GPIO so the host does not start until a descriptor is armed, if the host protocol can support it.
-- Ensure the core that owns the SPI ISR is not starved; the ISR executes on the core that called `spi_slave_initialize()`.
-- Do not assume PSRAM DMA is necessary; evaluate it later.
+- Move completed transaction processing and protocol/I2C dispatch to task context.
+- Measure queue depth, re-arm latency, drops and transaction ordering.
+- Prefer queued descriptors over repeated blocking single-transaction calls.
+- Do not assume a readiness GPIO can be added to the GameCube interface.
+- Do not assume PSRAM DMA is suitable until separately measured.
 
-Deliverables: minimal firmware project, test harness source, test matrix, logic-analyzer captures, throughput/latency logs, and pass/fail report.
+Deliverables: compile/API CI result, minimal hardware slave harness, test matrix, logic-analyzer captures, raw buffers, timing/throughput logs and pass/fail report.
+
 
 ### Phase D — SD-safe out-of-band control feasibility
 
