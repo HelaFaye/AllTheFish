@@ -142,6 +142,61 @@ class PhaseARecordValidatorTests(unittest.TestCase):
         self.assertTrue(any("requires a safe relative diagram_path" in error for error in errors))
         self.assertTrue(any("requires components and paths" in error for error in errors))
 
+
+    def test_continuity_requires_evidence_reference(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["instruments"] = [{
+            "id":"DMM1","type":"multimeter","manufacturer":"Example","model":"DMM",
+            "serial_number":"EXAMPLE-001","calibration_status":"unknown"
+        }]
+        record["test_conditions"] = [{
+            "id":"UNPOWERED","board_power_state":"unpowered_disconnected",
+            "description":"USB, external supply and battery disconnected"
+        }]
+        record["pad_inventory"][0]["status"] = "measured"
+        record["pad_inventory"][0]["continuity_checks"] = [{
+            "outcome":"continuity",
+            "expected_relationship":"direct continuity to the identified ground plane",
+            "basis":"board trace observation documented in the unit evidence",
+            "probe_points":["outer-left-01 copper","identified ground test point"],
+            "raw_reading":"0.2 ohm",
+            "resistance_ohms":0.2,
+            "instrument_ref":"DMM1",
+            "condition_ref":"UNPOWERED",
+            "measured_utc":"2026-12-02T20:00:00Z",
+            "evidence_refs":[]
+        }]
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("at least one evidence reference" in error for error in errors))
+
+    def test_malformed_required_domains_do_not_crash(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["rail_measurements"]["required_domains"] = [[]]
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("required_domains must be exactly" in error for error in errors))
+
+    def test_invalid_boot_button_state_is_rejected(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["reset_straps"][0]["status"] = "measured"
+        record["reset_straps"][0]["observations"] = [{
+            "reset_event":"power_on_reset","boot_button_state":[],
+            "voltage_raw":"0.1 V","voltage_v":0.1,"logic_level":"low",
+            "probe_configuration":"10x passive probe",
+            "probe_loading_note":"high impedance",
+            "instrument_ref":"SCOPE1","condition_ref":"USB_BOOT",
+            "measured_utc":"2026-12-02T20:00:00Z",
+            "evidence_refs":["evidence/unit-001/gpio0.csv"]
+        }]
+        record["instruments"] = [{
+            "id":"SCOPE1","type":"oscilloscope","manufacturer":"Example","model":"Scope",
+            "serial_number":"SCOPE-001","calibration_status":"unknown"
+        }]
+        record["test_conditions"] = [{
+            "id":"USB_BOOT","board_power_state":"usb_powered","description":"USB powered reset"
+        }]
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("boot_button_state is invalid" in error for error in errors))
+
     def test_blank_record_cannot_claim_physical_qualification(self) -> None:
         record = copy.deepcopy(self.template)
         record["physical_qualification_status"] = "QUALIFIED"

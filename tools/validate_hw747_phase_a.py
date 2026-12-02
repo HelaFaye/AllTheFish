@@ -36,6 +36,8 @@ INSTRUMENT_CALIBRATION = {
 PHOTO_KINDS = {"front", "back", "bat_marking_closeup", "charger_ic_closeup"}
 RAIL_DOMAINS = {"5V", "3V3", "battery_domain"}
 LOGIC_LEVELS = {"low", "high", "transitioning", "unknown"}
+BOOT_BUTTON_STATES = {"pressed", "released", "unknown", "not_applicable"}
+CHECK_ASSESSMENTS = {"matches_expectation", "deviates_from_expectation", "inconclusive"}
 STRAP_STATUSES = PAD_STATUSES
 HEX40 = re.compile(r"^[0-9a-fA-F]{40}$")
 HEX64 = re.compile(r"^[0-9a-fA-F]{64}$")
@@ -182,7 +184,14 @@ def _validate_continuity_check(
     resistance = check.get("resistance_ohms")
     if resistance is not None and not _finite_number(resistance, minimum=0):
         errors.append(f"{context}: resistance_ohms must be a finite non-negative number or null")
-    errors.extend(_validate_refs(check.get("evidence_refs", []), context))
+    errors.extend(_validate_refs(check.get("evidence_refs", []), context, require_one=True))
+    assessment = check.get("assessment")
+    if assessment is not None and (
+        not isinstance(assessment, str) or assessment not in CHECK_ASSESSMENTS
+    ):
+        errors.append(f"{context}: assessment is invalid")
+    if outcome == "ambiguous" and assessment == "matches_expectation":
+        errors.append(f"{context}: ambiguous outcome cannot be assessed as matching expectation")
     return errors
 
 
@@ -381,7 +390,11 @@ def _validate_rail_measurements(
     if not isinstance(status, str) or status not in {"not_started", "in_progress", "complete"}:
         errors.append("rail_measurements.status is invalid")
     required = rails.get("required_domains")
-    if not isinstance(required, list) or set(required) != RAIL_DOMAINS:
+    if (
+        not isinstance(required, list)
+        or any(not isinstance(domain, str) for domain in required)
+        or set(required) != RAIL_DOMAINS
+    ):
         errors.append("rail_measurements.required_domains must be exactly 5V, 3V3 and battery_domain")
     entries = rails.get("entries", [])
     if not isinstance(entries, list):
@@ -466,9 +479,12 @@ def _validate_reset_straps(
             if not isinstance(observation, dict):
                 errors.append(f"{context} must be an object")
                 continue
-            for field in ("reset_event", "boot_button_state", "voltage_raw", "probe_configuration", "probe_loading_note"):
+            for field in ("reset_event", "voltage_raw", "probe_configuration", "probe_loading_note"):
                 if not _text(observation.get(field)):
                     errors.append(f"{context}.{field} is required")
+            boot_state = observation.get("boot_button_state")
+            if not isinstance(boot_state, str) or boot_state not in BOOT_BUTTON_STATES:
+                errors.append(f"{context}.boot_button_state is invalid")
             if not _finite_number(observation.get("voltage_v")):
                 errors.append(f"{context}.voltage_v must be a finite number")
             logic_level = observation.get("logic_level")
@@ -668,8 +684,30 @@ def validate_record(record: dict[str, Any], pinout: dict[str, Any]) -> list[str]
             errors.append("QUALIFIED requires hashed original front and back photographs")
         if any(pad.get("status") != "measured" for pad in actual_by_id.values()):
             errors.append("QUALIFIED requires every canonical physical pad to be measured")
+        for pad_id, pad in actual_by_id.items():
+            checks = pad.get("continuity_checks", [])
+            valid_checks = [
+                check for check in checks
+                if isinstance(check, dict) and check.get("outcome") != "not_accessible"
+            ] if isinstance(checks, list) else []
+            if not valid_checks or any(
+                check.get("assessment") != "matches_expectation"
+                for check in valid_checks
+            ):
+                errors.append(
+                    f"QUALIFIED requires every measured pad check to be assessed as matching expectation: {pad_id}"
+                )
         if bat_status != "measured":
             errors.append("QUALIFIED requires measured BAT marking observations")
+        elif not isinstance(bat_checks, list) or not [
+            check for check in bat_checks
+            if isinstance(check, dict) and check.get("outcome") != "not_accessible"
+        ] or any(
+            check.get("assessment") != "matches_expectation"
+            for check in bat_checks
+            if isinstance(check, dict) and check.get("outcome") != "not_accessible"
+        ):
+            errors.append("QUALIFIED requires BAT continuity checks assessed as matching their stated expectations")
         if not isinstance(charger, dict) or charger.get("status") != "identified":
             errors.append("QUALIFIED requires identified charger IC and datasheet")
         if not isinstance(power_tree, dict) or power_tree.get("status") != "mapped":
