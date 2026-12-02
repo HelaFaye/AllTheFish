@@ -43,13 +43,32 @@ class PhaseARecordValidatorTests(unittest.TestCase):
         record["pad_inventory"][0]["status"] = "measured"
         self.assertTrue(any("measured status requires" in error for error in validate_record(record, self.pinout)))
 
+
+    def test_instrument_serial_and_calibration_status_are_required(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["instruments"] = [{
+            "id":"DMM1","type":"multimeter","manufacturer":"Example","model":"DMM",
+            "calibration_status":"unknown"
+        }]
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("serial_number is required" in error for error in errors))
+
     def test_measured_continuity_requires_traceable_provenance(self) -> None:
         record = copy.deepcopy(self.template)
-        record["instruments"] = [{"id":"DMM1","manufacturer":"Example","model":"DMM"}]
-        record["test_conditions"] = [{"id":"UNPOWERED","board_power_state":"disconnected"}]
+        record["instruments"] = [{
+            "id":"DMM1","type":"multimeter","manufacturer":"Example","model":"DMM",
+            "serial_number":"EXAMPLE-001","calibration_status":"unknown"
+        }]
+        record["test_conditions"] = [{
+            "id":"UNPOWERED","board_power_state":"unpowered_disconnected",
+            "description":"USB, external supply and battery disconnected; board discharged",
+            "ambient_temperature_c":23.0
+        }]
         record["pad_inventory"][0]["status"] = "measured"
         record["pad_inventory"][0]["continuity_checks"] = [{
             "outcome":"continuity",
+            "expected_relationship":"direct continuity to the identified U1.3 net",
+            "basis":"source/board inspection reference to be cited in the completed unit record",
             "probe_points":["outer-left-01 exposed copper","identified component pin U1.3"],
             "raw_reading":"0.4 ohm",
             "resistance_ohms":0.4,

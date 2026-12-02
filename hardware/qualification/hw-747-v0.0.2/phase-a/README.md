@@ -40,8 +40,9 @@ The validator checks record structure, pad coverage/identity and provenance on e
 ## Record conventions
 
 - All timestamps are ISO-8601 with a UTC offset; use UTC where possible.
-- `instruments[].id` and `test_conditions[].id` are stable local identifiers referenced by measurement rows.
-- `continuity_checks[].probe_points` must describe two actual physical probe locations. `raw_reading` is the meter display; `resistance_ohms` is numeric only when the meter gives a valid numeric resistance. `outcome` is an observation, not a pass/fail judgement.
+- Each instrument record includes a stable `id`, type, manufacturer, model, serial number and calibration status. Record a calibration due date when applicable; use `unknown` rather than implying calibration status.
+- Each test-condition record includes a stable `id`, board power state, concise setup description and ambient temperature where available.
+- `continuity_checks[].probe_points` must describe two actual physical probe locations. Record the expected relationship and its source/physical basis. `raw_reading` is the meter display; `resistance_ohms` is numeric only when the meter gives a valid numeric resistance. `outcome` is an observation, not a pass/fail judgement.
 - Use `unresolved` plus a reason rather than guessing. Preserve `open`, `ambiguous` and `not_accessible` results.
 - For charger ICs, distinguish the literal package marking from the inferred manufacturer part number. Attach the authoritative datasheet reference.
 - For rail readings, describe source and load state. Current and temperature must not be omitted when those are part of the test.

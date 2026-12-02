@@ -96,7 +96,7 @@ def _validate_continuity_check(
 ) -> list[str]:
     errors: list[str] = []
     outcome = check.get("outcome")
-    if outcome not in CHECK_OUTCOMES:
+    if not isinstance(outcome, str) or outcome not in CHECK_OUTCOMES:
         errors.append(f"{context}: invalid outcome {outcome!r}")
         return errors
     if outcome == "not_accessible":
@@ -104,6 +104,10 @@ def _validate_continuity_check(
             errors.append(f"{context}: not_accessible requires a reason")
         return errors
 
+    if not isinstance(check.get("expected_relationship"), str) or not check["expected_relationship"].strip():
+        errors.append(f"{context}: expected_relationship must state the expected connection/open condition")
+    if not isinstance(check.get("basis"), str) or not check["basis"].strip():
+        errors.append(f"{context}: basis must identify the source or physical observation for the expectation")
     points = check.get("probe_points")
     if (
         not isinstance(points, list)
@@ -111,9 +115,11 @@ def _validate_continuity_check(
         or any(not isinstance(point, str) or not point.strip() for point in points)
     ):
         errors.append(f"{context}: two named physical probe_points are required")
-    if check.get("instrument_ref") not in instrument_ids:
+    instrument_ref = check.get("instrument_ref")
+    if not isinstance(instrument_ref, str) or instrument_ref not in instrument_ids:
         errors.append(f"{context}: instrument_ref does not resolve to instruments[].id")
-    if check.get("condition_ref") not in condition_ids:
+    condition_ref = check.get("condition_ref")
+    if not isinstance(condition_ref, str) or condition_ref not in condition_ids:
         errors.append(f"{context}: condition_ref does not resolve to test_conditions[].id")
     if not isinstance(check.get("raw_reading"), str) or not check["raw_reading"].strip():
         errors.append(f"{context}: raw_reading must preserve the instrument display")
@@ -134,14 +140,16 @@ def _validate_continuity_check(
 
 
 def validate_record(record: dict[str, Any], pinout: dict[str, Any]) -> list[str]:
+    if not isinstance(record, dict):
+        return ["record root must be an object"]
     errors: list[str] = []
     if record.get("record_schema_version") != 1:
         errors.append("record_schema_version must be 1")
     board = record.get("board", {})
-    if board.get("profile") != "HW-747 V0.0.2 / ESP32-S3FH4R2":
+    if not isinstance(board, dict) or board.get("profile") != "HW-747 V0.0.2 / ESP32-S3FH4R2":
         errors.append("board.profile does not match the HW-747 V0.0.2 profile")
     source = record.get("source_inventory", {})
-    if source.get("path") != "hardware/boards/hw-747-v0.0.2/pinout.json":
+    if not isinstance(source, dict) or source.get("path") != "hardware/boards/hw-747-v0.0.2/pinout.json":
         errors.append("source_inventory.path must reference the canonical pinout.json")
 
     expected = expected_pad_inventory(pinout)
@@ -149,8 +157,11 @@ def validate_record(record: dict[str, Any], pinout: dict[str, Any]) -> list[str]
     if not isinstance(actual, list):
         return errors + ["pad_inventory must be an array"]
     actual_ids = [pad.get("pad_id") if isinstance(pad, dict) else None for pad in actual]
-    if len(actual_ids) != len(set(actual_ids)):
-        errors.append("pad_inventory contains duplicate or invalid pad_id values")
+    valid_actual_ids = [pad_id for pad_id in actual_ids if isinstance(pad_id, str) and pad_id.strip()]
+    if len(valid_actual_ids) != len(actual_ids):
+        errors.append("pad_inventory contains a missing or invalid pad_id")
+    if len(valid_actual_ids) != len(set(valid_actual_ids)):
+        errors.append("pad_inventory contains duplicate pad_id values")
     expected_by_id = {pad["pad_id"]: pad for pad in expected}
     actual_by_id = {
         pad["pad_id"]: pad
@@ -169,14 +180,53 @@ def validate_record(record: dict[str, Any], pinout: dict[str, Any]) -> list[str]
     if not isinstance(instruments, list) or not isinstance(conditions, list):
         errors.append("instruments and test_conditions must be arrays")
         instruments, conditions = [], []
-    instrument_ids = {
-        item.get("id") for item in instruments
-        if isinstance(item, dict) and isinstance(item.get("id"), str)
-    }
-    condition_ids = {
-        item.get("id") for item in conditions
-        if isinstance(item, dict) and isinstance(item.get("id"), str)
-    }
+    instrument_ids: set[str] = set()
+    for index, instrument in enumerate(instruments):
+        if not isinstance(instrument, dict):
+            errors.append(f"instruments[{index}] must be an object")
+            continue
+        instrument_id = instrument.get("id")
+        if not isinstance(instrument_id, str) or not instrument_id.strip():
+            errors.append(f"instruments[{index}].id must be a non-empty string")
+            continue
+        if instrument_id in instrument_ids:
+            errors.append(f"duplicate instrument id: {instrument_id}")
+        instrument_ids.add(instrument_id)
+        for field in ("type", "manufacturer", "model", "serial_number", "calibration_status"):
+            if not isinstance(instrument.get(field), str) or not instrument[field].strip():
+                errors.append(f"instrument {instrument_id}: {field} is required")
+        if instrument.get("calibration_status") not in {
+            "in_calibration", "out_of_calibration", "not_calibrated", "unknown", "not_applicable"
+        }:
+            errors.append(f"instrument {instrument_id}: invalid calibration_status")
+        due = instrument.get("calibration_due_utc")
+        if due is not None and not _is_utc_timestamp(due):
+            errors.append(f"instrument {instrument_id}: calibration_due_utc must include a timezone")
+
+    condition_ids: set[str] = set()
+    for index, condition in enumerate(conditions):
+        if not isinstance(condition, dict):
+            errors.append(f"test_conditions[{index}] must be an object")
+            continue
+        condition_id = condition.get("id")
+        if not isinstance(condition_id, str) or not condition_id.strip():
+            errors.append(f"test_conditions[{index}].id must be a non-empty string")
+            continue
+        if condition_id in condition_ids:
+            errors.append(f"duplicate test condition id: {condition_id}")
+        condition_ids.add(condition_id)
+        if not isinstance(condition.get("description"), str) or not condition["description"].strip():
+            errors.append(f"test condition {condition_id}: description is required")
+        if condition.get("board_power_state") not in {
+            "unpowered_disconnected", "usb_powered", "battery_powered", "bench_supply_powered", "other"
+        }:
+            errors.append(f"test condition {condition_id}: invalid board_power_state")
+        ambient = condition.get("ambient_temperature_c")
+        if ambient is not None and (
+            isinstance(ambient, bool) or not isinstance(ambient, (int, float))
+            or not math.isfinite(float(ambient))
+        ):
+            errors.append(f"test condition {condition_id}: ambient_temperature_c must be numeric or null")
 
     for pad_id, expected_pad in expected_by_id.items():
         pad = actual_by_id.get(pad_id)
@@ -189,7 +239,7 @@ def validate_record(record: dict[str, Any], pinout: dict[str, Any]) -> list[str]
                     f"({expected_value!r})"
                 )
         status = pad.get("status")
-        if status not in PAD_STATUSES:
+        if not isinstance(status, str) or status not in PAD_STATUSES:
             errors.append(f"{pad_id}: status must be one of {sorted(PAD_STATUSES)}")
         checks = pad.get("continuity_checks", [])
         if not isinstance(checks, list):
@@ -218,7 +268,10 @@ def validate_record(record: dict[str, Any], pinout: dict[str, Any]) -> list[str]
         errors.append("reset_straps must cover GPIO0, GPIO3, GPIO45 and GPIO46 in order")
 
     bat = record.get("bat_marking", {})
-    if bat.get("status") not in PAD_STATUSES:
+    if not isinstance(bat, dict):
+        errors.append("bat_marking must be an object")
+        bat = {}
+    if not isinstance(bat.get("status"), str) or bat.get("status") not in PAD_STATUSES:
         errors.append("bat_marking.status is invalid")
     if bat.get("no_bridging_authorized") is not True:
         errors.append("bat_marking.no_bridging_authorized must remain true")
