@@ -14,18 +14,18 @@ This is the first ESP-IDF firmware target for the ESP32-S3FH4R2 used on the HW-7
 - Compile-time SPI2 full-duplex descriptor shape with TX and RX placeholders, and SPI3 receive-only descriptor shape with RX only and a null TX buffer.
 - SPI2 and SPI3 candidate configuration structures, including SPI3 MISO output set to `-1`.
 
-The internal DMA check is an allocator/read-write smoke test, not a DMA-engine or SPI DMA transaction test. The SPI-slave API probe verifies declarations, candidate configuration-structure fields and descriptor direction shapes at compile time; CI separately inspects the final ELF for definitions of `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free`. It deliberately does not call `spi_slave_initialize()`, queue descriptors, or configure either controller at runtime; it cannot prove a physical SPI route or driver operation. The mode-0 field is a compile-time placeholder, not a chosen GameCube EXI mode. The GPIO13-to-GPIO9 MISO tap remains untested.
+The internal DMA check is an allocator/read-write smoke test, not a DMA-engine or SPI DMA transaction test. The SPI-slave API probe verifies declarations, candidate configuration-structure fields and descriptor direction shapes at compile time; CI uses `xtensa-esp-elf-nm --defined-only` to inspect the final ELF for definitions of `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free`. CI retains the `idf.py`, GCC and NM version strings with the firmware artifact. It deliberately does not call `spi_slave_initialize()`, queue descriptors, or configure either controller at runtime; it cannot prove a physical SPI route or driver operation. The mode-0 field is a compile-time placeholder, not a chosen GameCube EXI mode. The GPIO13-to-GPIO9 MISO tap remains untested.
 
 ## Pinned software
 
 - ESP-IDF v6.1.1, signed Espressif release tag targeting commit 051e4c4eb20346e043cdd47bc388fde75ff8af63.
-- CI image: espressif/idf:v6.1.1. The workflow sources IDF_PATH/export.sh and verifies the source checkout commit.
+- CI image: espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91. The workflow sources IDF_PATH/export.sh and verifies the source checkout commit.
 - qemu_esp32 commit: 47327463992ef6c4ba9dcc6154a21c6148a943ff.
 - Espressif QEMU source baseline: 7411393a2f61e6f0b05af00276d30780769e0839, pinned in qemu_esp32's patches/espressif-qemu/BASE.
 
 ## Build
 
-Run inside the pinned ESP-IDF v6.1.1 environment:
+Run inside the pinned ESP-IDF v6.1.1 container after sourcing `$IDF_PATH/export.sh`:
 
 ```sh
 idf.py -C firmware/hw747-platform set-target esp32s3
@@ -42,4 +42,4 @@ CI boots the actual merged firmware image on qemu_esp32's esp32s3-supermini mode
 
 The SuperMini QEMU model is not an electrical model of the exact HW-747 board. It cannot validate board copper, UART voltage, BAT/charger/regulator circuitry, pad loading, signal integrity, reset straps, USB ROM-download recovery or power sequencing. The current firmware uses UART0 as its initial console; verify native USB Serial/JTAG and ROM recovery separately on the real board.
 
-CI uses the platform-bringup workflow and retains the merged image, ELF, sdkconfig, serial logs and QEMU output.
+CI uses the existing platform-bringup workflow and retains the merged image, ELF, sdkconfig, serial logs, QEMU output, linked-symbol listing and toolchain versions. The SPI API compile/link and ELF-symbol checks are pending a workflow run on the current PR head.

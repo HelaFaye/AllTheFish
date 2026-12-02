@@ -37,7 +37,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 ### Phase B — pin and qualify the firmware platform
 
-1. Pin ESP-IDF v6.1.1 at commit 051e4c4eb20346e043cdd47bc388fde75ff8af63; CI uses the matching espressif/idf:v6.1.1 image and verifies the IDF commit.
+1. Pin ESP-IDF v6.1.1 at commit 051e4c4eb20346e043cdd47bc388fde75ff8af63; CI pins `espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91` and verifies the IDF commit.
 2. Build firmware/hw747-platform with 4 MiB flash and Quad-SPI PSRAM enabled (2 MiB expected; initial 40 MHz setting).
 3. Record chip revision, CPU frequency, reset reason, flash image and physical sizes, PSRAM size, internal DMA-capable free heap and minimum free heap.
 4. Run PSRAM write/read tests at 4 KiB, 64 KiB and 256 KiB, plus an internal DMA-capable allocation/read/write smoke test. This is not a DMA transaction test.
@@ -49,7 +49,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 ### Phase C — prove SPI capture
 
-1. Keep the compile/link-only API probe in `firmware/hw747-platform`: it checks pinned v6.1.1 SPI-slave declarations, function symbols and candidate configuration structures. CI also inspects final ELF definitions for the four SPI-slave functions. It must remain non-executing; a QEMU boot must not initialize either slave controller.
+1. Keep the compile/link-only API probe in `firmware/hw747-platform`: it checks pinned v6.1.1 SPI-slave declarations, function symbols and candidate configuration structures. CI checks final ELF definitions using `xtensa-esp-elf-nm` for the four SPI-slave functions. The current code uses one-word 32-bit descriptor shapes but never queues them. It must remain non-executing; a QEMU boot must not initialize either slave controller. The compile/link CI result is pending on the current branch head.
 2. Confirm the actual GameCube EXI mode, clock, CS timing and bit order from source plus a physical capture. Mode 0 in the compile probe is only a placeholder.
 3. Verify candidate pad continuity/loading on the actual HW-747 before runtime allocation; GPIO9 is a temporary MISO-tap candidate, not a reserved pin.
 4. Prove SPI2 alone on a controlled external master (MOSI RX and MISO TX).

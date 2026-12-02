@@ -3,7 +3,7 @@
 **Date:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** Source-backed interface review plus ESP-IDF v6.1.1 platform smoke target; pinned QEMU startup/flash/PSRAM checks pass. No SPI firmware, electrical validation, schematic or PCB is validated  
+**Stage:** Pinned ESP-IDF v6.1.1 QEMU platform smoke passes; SPI2/SPI3 slave API compile/link probe and final-ELF symbol guard are added but await CI. No SPI runtime, electrical validation, schematic or PCB is validated  
 **Active review:** [Draft PR #2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2)  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
@@ -32,7 +32,7 @@ Engineering rules:
 
 ## 2. Repository state and existing artifacts
 
-The repository was initially empty. The initial board-inventory baseline and validator were established on main at 499e2e6. Main then advanced through ba91f3e and most recently to 7089a59 (Audit project rules and add living AGENTS maintenance). The active PR branch includes ba91f3e through merge commit e728fed, but was one commit behind current main at the last comparison. I did not merge/rebase the latest AGENTS update: the current root guidance says fetching is not permission to merge or rebase. Reconcile that base commit deliberately before merge; keep PR #2 in draft pending review and hardware gates.
+The initial board-inventory baseline was established on main at 499e2e6. PR #2 is based on `ba91f3ef72d4b3e2649fde2cb0fa838cab1bee66` (`ba91f3e`). Current main is `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`); it is two commits ahead of this branch at the latest comparison. The branch-specific root `AGENTS.md` has been refreshed from current main's generic rules while preserving a concise HW-747 branch addendum. I have not merged/rebased the newer main commits: current guidance explicitly says fetching is not permission to merge or rebase. Reconcile the base deliberately before merge. PR #2 remains open/draft; issue #1 remains open.
 
 The current engineering workspace contains:
 
@@ -48,6 +48,7 @@ The current engineering workspace contains:
 | `firmware/hw747-platform/` | Minimal ESP-IDF 6.1.1 platform smoke target; flash/PSRAM and internal DMA-capable heap allocation checks |
 | `firmware/hw747-platform/esp-idf.commit` | Exact ESP-IDF release commit pin |
 | `firmware/hw747-platform/qemu_esp32.commit` | Exact qemu_esp32 revision used by the platform boot test |
+| `firmware/hw747-platform/main/spi_slave_api_compile_probe.c` | Compile/link-only ESP-IDF SPI2/SPI3 slave API and candidate-structure guard; runtime is deliberately not executed |
 | `.github/workflows/platform-bringup.yml` | Separate firmware build + QEMU boot workflow; distinct from fast inventory validation |
 | `hardware/boards/hw-747-v0.0.2/pinout.json` | Canonical structured board pin inventory |
 | `tools/validate_hw747_pinout.py` | Validates the pin inventory and both underside viewing conventions |
@@ -65,7 +66,7 @@ The preceding documentation-sync run [46906619648](https://github.com/HelaFaye/A
 
 The first platform run [46914388572](https://github.com/HelaFaye/AllTheFish/actions/runs/46914388572) built and packaged QEMU successfully, then stopped because the ESP-IDF export environment was not sourced (idf.py was not on PATH). Commit c6614f7 fixed environment activation. Run [46916032825](https://github.com/HelaFaye/AllTheFish/actions/runs/46916032825) then verified the ESP-IDF pin, built the firmware and merged the 4 MiB image, but boot testing found that the artifact omitted qemu_esp32/firmware/boards.py. Commit b4fb8b4 added the pinned helper directory, a cache keyed by the exact qemu_esp32 commit, reset-reason reporting and precise DMA-heap test naming.
 
-The current-head platform run [46916885131](https://github.com/HelaFaye/AllTheFish/actions/runs/46916885131) passed both jobs. The QEMU build/payload job passed, and the ESP-IDF job verified the release, built the firmware, booted it and passed the runtime assertions. The UART log is retained in artifact [hw747-platform-qualification](https://github.com/HelaFaye/AllTheFish/actions/runs/46916885131/artifacts/15626565541). The successful QEMU run is software-level startup and memory evidence only.
+The latest successful platform run before the SPI-slave API probe was [46918498254](https://github.com/HelaFaye/AllTheFish/actions/runs/46918498254), on the PR's synthetic merge head `288f950699628353debca934d64994e6310f2b88`. It passed the pinned QEMU build/payload and ESP-IDF firmware/boot jobs, but its merge commit predates compile-probe commit `887dace`; it therefore does **not** verify the new compile/link probe or ELF symbol guard. The retained pre-probe smoke-test UART artifact is [15625098259](https://github.com/HelaFaye/AllTheFish/actions/runs/46918498254/artifacts/15625098259). Treat it as platform startup/memory evidence only.
 
 Run locally after any board inventory change:
 
@@ -273,7 +274,7 @@ Deliverables: measurement sheet, annotated board photos, charger datasheet and a
 
 ### Phase B — toolchain and memory qualification
 
-1. Use the pinned ESP-IDF v6.1.1 release, target commit 051e4c4eb20346e043cdd47bc388fde75ff8af63, verified from Espressif's signed release tag. CI uses the matching espressif/idf:v6.1.1 container and checks its IDF commit.
+1. Use the pinned ESP-IDF v6.1.1 release, target commit 051e4c4eb20346e043cdd47bc388fde75ff8af63, verified from Espressif's signed release tag. CI pins `espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91`, sources `$IDF_PATH/export.sh` and checks the source commit. The pinned v6.1.1 manifest names the Xtensa tools `xtensa-esp-elf-gcc` and `xtensa-esp-elf-nm`.
 2. The initial target is firmware/hw747-platform. It enables 4 MiB flash and Quad-SPI PSRAM (2 MiB expected, 40 MHz initial setting, auto-detected device type).
 3. Runtime output records chip revision, CPU count/frequency, reset reason, flash image/physical sizes, PSRAM size, internal DMA-capable free heap, minimum free heap and read/write test results for 4 KiB, 64 KiB and 256 KiB PSRAM allocations.
 4. Build it with:
@@ -285,7 +286,7 @@ Deliverables: measurement sheet, annotated board photos, charger datasheet and a
 6. QEMU limitation: at qemu_esp32 commit 47327463992ef6c4ba9dcc6154a21c6148a943ff, the ESP32-S3 GP-SPI2/3 model is master-only. In patch 0002-esp32s3-GP-SPI2-3-masters-with-GDMA-pin-link-to-wire.patch, the A_CMD handler checks the slave-mode bit, logs slave mode with LOG_UNIMP, and returns. QEMU therefore cannot qualify SPI slave DMA, CS timing, MISO behavior or the dual-controller receive tap.
 7. The QEMU SuperMini model checks the SoC/firmware/memory software path; it is not the exact HW-747 electrical netlist. The successful run reported 4,194,304-byte flash image and physical flash, 2,097,152-byte PSRAM, chip revision 0, two cores, 160 MHz CPU frequency, reset reason 1, 386,624 bytes free internal DMA heap and 2,210,840 bytes minimum free heap. The 4 KiB, 64 KiB and 256 KiB PSRAM pattern tests and 16 KiB internal DMA-heap allocation/read-write smoke test passed. The internal DMA-heap test is not an actual DMA transfer. QEMU emitted `rtcinit: o_code calibration fail` but continued to `PLATFORM_QUALIFICATION_PASS`; retain this as a simulator warning, not a hardware conclusion. Native USB ROM-download recovery, USB wiring, straps and all power/board measurements remain physical gates.
 
-The QEMU workflow now passes. Do not call Phase B complete until the actual HW-747 has repeatable flash/PSRAM startup and native USB/ROM recovery recorded. Do not begin SPI slave implementation until the pinned toolchain and memory startup are stable; do not use QEMU's master-only GP-SPI model as an SPI slave test.
+The QEMU software subgate passes, but the physical portion of Phase B remains open until the actual HW-747 demonstrates repeatable flash/PSRAM startup, USB Serial/JTAG connection, ROM-download recovery and reset/strap behavior. Do not begin SPI slave runtime implementation until that physical startup/recovery gate passes. Never use the master-only QEMU GP-SPI model as an SPI-slave test.
 
 
 ### Phase C — SPI2 and SPI3 proofs
@@ -304,7 +305,7 @@ This is a baseline candidate, not a final electrical assignment. It follows ESP-
 - DMA channel symbol: `SPI_DMA_CH_AUTO`; candidate mode field currently 0 only to type-check the struct.
 - SPI2 descriptor shape has one-word TX and RX placeholders; SPI3 descriptor shape has RX only and a null TX buffer. These static descriptors are not queued.
 
-The app reports `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` when this code compiles/links and the candidate structure fields are present. The API reference table is volatile to retain the symbol references, and CI also inspects the final ELF for all four SPI-slave API definitions. **It never calls `spi_slave_initialize()`, starts a bus, enables output pins or queues a transaction.** This is not a runtime driver or electrical test. Keep the test in CI as a build/API guard only. Do not treat mode 0 or GPIO9 as a frozen configuration.
+The app reports `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` when this code compiles/links and the candidate structure fields are present. The API reference table is volatile to retain the symbol references, and CI also inspects the final ELF for all four SPI-slave API definitions using `xtensa-esp-elf-nm`. The SPI-slave compile/link CI has not yet passed on the current PR head; the previous passing QEMU run predates this probe. **It never calls `spi_slave_initialize()`, starts a bus, enables output pins or queues a transaction.** This is not a runtime driver or electrical test. Keep the test in CI as a build/API guard only. Do not treat mode 0 or GPIO9 as a frozen configuration.
 
 Required physical/firmware qualification remains:
 
@@ -389,7 +390,7 @@ Do not silently make these decisions in a schematic or firmware patch:
 - Power budget and safe current limits for the console, board regulator and downstream chain.
 - Charge-current jumper behavior on the exact HW-747 V0.0.2 unit.
 - Final GPIO assignments for SPI3, I2C, control gates, status and power enables.
-- Exact ESP-IDF release and compiler/toolchain.
+- Actual-board USB Serial/JTAG versus UART0 console/recovery behavior; the IDF release and immutable image digest are pinned, but the exact compiler version is being captured as a CI artifact and physical console/recovery remains open.
 - Target libogc/libogc2 version and EXI API wrapper strategy.
 - Whether external JTAG is required or USB Serial/JTAG is sufficient.
 
@@ -422,14 +423,14 @@ git status -sb
 python tools/validate_hw747_pinout.py
 ```
 
-Then follow [PLAN.md](PLAN.md), beginning with **Phase A** physical board identification and **Phase B** pinned toolchain/memory qualification. Build and inspect run [46914388572](https://github.com/HelaFaye/AllTheFish/actions/runs/46914388572) for the firmware target before progressing. Read [spi-capture-architecture.md](spi-capture-architecture.md) before implementing the SPI test harness. Do not begin with the OOB preamble, do not power a downstream I2SPI chain through a switch that removes node-MCU VBUS, and do not create a PCB from the original handoff pin table.
+Then follow [PLAN.md](PLAN.md). First inspect the new platform-bringup CI result for the compile/link guard and final-ELF symbol assertions; the most recent successful run [46918498254](https://github.com/HelaFaye/AllTheFish/actions/runs/46918498254) predates the probe. If that gate passes, complete physical Phase A and the physical portion of Phase B on the actual HW-747 before implementing SPI2/SPI3 runtime tests. Read [spi-capture-architecture.md](spi-capture-architecture.md) before the bench harness. Do not begin with the OOB preamble, do not power a downstream I2SPI chain through a switch that removes node-MCU VBUS, and do not create a PCB from the original handoff pin table.
 
 The next checkpoint should contain:
 1. Physical pin continuity results and any pinout corrections, with annotated photos.
 2. BAT/charger continuity and IC identification notes; no bridging before identification.
 3. Power-rail measurements and an updated source/load diagram.
-4. A pinned ESP-IDF project with logged FH4R2 memory configuration and repeatable USB recovery.
+4. The pinned firmware running on the actual HW-747 with flash/PSRAM startup, USB Serial/JTAG console/recovery and reset/strap behavior recorded; the QEMU smoke pass is not a substitute.
 5. Isolated SPI2 and SPI3 tests, then the MISO-tap experiment with raw buffers and logic-analyzer captures.
-6. CI passing for the inventory/validator and host-side tests added with firmware.
+6. CI passing for the inventory validator, platform QEMU smoke and SPI API compile/link + ELF-symbol guard; add host tests for protocol/driver logic before runtime SPI work.
 
 Record each completed gate in [PROGRESS.md](PROGRESS.md), update [PLAN.md](PLAN.md), and keep this handoff synchronized.

@@ -167,3 +167,16 @@ The documentation work and current-base synchronization are complete on the PR b
 - These are static compile-time shapes only. Neither descriptor is passed to the SPI driver; there is no call to spi_slave_initialize(), spi_slave_queue_trans(), or a bus transaction.
 - Verified the descriptor fields against the ESP-IDF v6.1.1 spi_slave_transaction_t declaration: length is in bits, tx_buffer is const void*, and rx_buffer is void*. This makes the 32-bit / four-byte placeholders type- and size-consistent.
 - Current Actions history still has no workflow run for the compile/link probe commits; the latest platform pass predates the probe. The platform CI trigger remains blocked/unobserved while PR #2 is one commit behind current main and GitHub reports mergeable=false.
+
+
+## ESP-IDF toolchain guard and CI trigger — 2026-12-02
+
+- Inspected Espressif ESP-IDF v6.1.1 `tools/tools.json` at the pinned release. Its Xtensa GCC/binutils package is `xtensa-esp-elf`, not `xtensa-esp32s3-elf`.
+- Corrected the final-ELF symbol check in `platform-bringup.yml` to use `xtensa-esp-elf-nm --defined-only`. The firmware job now records `idf.py --version`, `xtensa-esp-elf-gcc --version` and `xtensa-esp-elf-nm --version` with the artifacts so compiler/binutils provenance is explicit.
+- The workflow image is immutable-pinned to `espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91`; the checked source commit remains `051e4c4eb20346e043cdd47bc388fde75ff8af63`.
+- Refreshed root `AGENTS.md` from current main's generic rules and retained a branch-specific HW-747/SPI-probe addendum. No base history merge/rebase was done.
+- Branch before this closeout: `416232c78a17b07d77a32d63ffde29f0a9e03c20`; current main `d50fbfc4f052cade45425b4d451a995e668db9f7`; branch was two commits behind. PR #2 remained open/draft, reported mergeable=false. Issue #1 remains open.
+- Latest passing platform run [46918498254](https://github.com/HelaFaye/AllTheFish/actions/runs/46918498254) is pre-probe (synthetic merge head `288f950`) and does not validate the SPI API probe or final-ELF symbol assertion. No current-head Actions run has yet been observed.
+- The next watched workflow run must prove: pinned IDF check; compile/link-only probe marker; all four driver function definitions in the final ELF; QEMU platform smoke. A QEMU pass remains non-evidence for SPI slave runtime.
+
+**Remaining:** physical Phase A and Phase B; actual-board USB Serial/JTAG and ROM recovery; controlled SPI2/SPI3 runtime tests; MISO tap; EXI/Swiss; SD-safe control; I2SPI power domains; P0 disposition; no PCB.
