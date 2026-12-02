@@ -9,6 +9,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include "driver/spi_common.h"
 #include "driver/spi_slave.h"
@@ -65,18 +66,22 @@ static const spi_slave_interface_config_t s_spi3_observer = {
     .mode = 0,
 };
 
-/* Descriptor shapes only: no buffers are allocated or handed to the driver. */
+/* Static one-word placeholders: shapes only; neither descriptor is queued. */
+static const uint32_t s_spi2_tx_shape_buffer = UINT32_C(0xA5C35A3C);
+static uint32_t s_spi2_rx_shape_buffer;
+static uint32_t s_spi3_rx_shape_buffer;
+
 static const spi_slave_transaction_t s_spi2_full_duplex_shape = {
-    .length = 0,
-    .tx_buffer = NULL,
-    .rx_buffer = NULL,
+    .length = 32,
+    .tx_buffer = &s_spi2_tx_shape_buffer,
+    .rx_buffer = &s_spi2_rx_shape_buffer,
     .user = NULL,
 };
 
 static const spi_slave_transaction_t s_spi3_receive_only_shape = {
-    .length = 0,
+    .length = 32,
     .tx_buffer = NULL,
-    .rx_buffer = NULL,
+    .rx_buffer = &s_spi3_rx_shape_buffer,
     .user = NULL,
 };
 
@@ -114,6 +119,10 @@ bool allthefish_spi_slave_api_compile_link_check(void)
         s_spi3_observer_bus.mosi_io_num == 9 &&
         s_spi3_observer_bus.miso_io_num == -1 &&
         s_spi3_observer.spics_io_num == 10 &&
-        s_spi2_full_duplex_shape.tx_buffer == NULL &&
-        s_spi3_receive_only_shape.tx_buffer == NULL;
+        s_spi2_full_duplex_shape.length == 32 &&
+        s_spi2_full_duplex_shape.tx_buffer == &s_spi2_tx_shape_buffer &&
+        s_spi2_full_duplex_shape.rx_buffer == &s_spi2_rx_shape_buffer &&
+        s_spi3_receive_only_shape.length == 32 &&
+        s_spi3_receive_only_shape.tx_buffer == NULL &&
+        s_spi3_receive_only_shape.rx_buffer == &s_spi3_rx_shape_buffer;
 }

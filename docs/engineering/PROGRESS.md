@@ -159,3 +159,11 @@ The documentation work and current-base synchronization are complete on the PR b
 - This remains compile/link-only evidence. The firmware marker explicitly says `runtime=NOT_EXECUTED`; no SPI initialization or transaction call is made, and QEMU is not used to simulate slave mode.
 - The existing workflow file and firmware README are within the existing path filters. No second workflow was added.
 - No new CI result is claimed at this point; the next PR-head Actions run must validate the compiler, final link and QEMU smoke test.
+
+
+## Descriptor-shape correction — 2026-12-02
+
+- Replaced the zero-length/null-buffer SPI2 descriptor example with a 32-bit shape containing a one-word static TX placeholder and RX placeholder. The SPI3 receive-only shape now has a one-word RX placeholder and a null TX buffer, matching the intended directions.
+- These are static compile-time shapes only. Neither descriptor is passed to the SPI driver; there is no call to spi_slave_initialize(), spi_slave_queue_trans(), or a bus transaction.
+- Verified the descriptor fields against the ESP-IDF v6.1.1 spi_slave_transaction_t declaration: length is in bits, tx_buffer is const void*, and rx_buffer is void*. This makes the 32-bit / four-byte placeholders type- and size-consistent.
+- Current Actions history still has no workflow run for the compile/link probe commits; the latest platform pass predates the probe. The platform CI trigger remains blocked/unobserved while PR #2 is one commit behind current main and GitHub reports mergeable=false.
