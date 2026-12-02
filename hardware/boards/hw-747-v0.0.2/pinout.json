@@ -1,0 +1,369 @@
+{
+  "schema_version": 1,
+  "board": {
+    "name": "ESP32-S3 SuperMini",
+    "pcb_marking": "HW-747",
+    "pcb_revision": "V0.0.2",
+    "soc": "ESP32-S3FH4R2",
+    "integrated_memory": {
+      "flash": {
+        "capacity_mb": 4,
+        "interface": "Quad-SPI"
+      },
+      "psram": {
+        "capacity_mb": 2,
+        "interface": "Quad-SPI"
+      }
+    }
+  },
+  "views": {
+    "outer_castellated": {
+      "orientation": "component_side_top_view_usb_c_at_top",
+      "left_top_to_bottom": [
+        {
+          "label": "TX",
+          "gpio": 43,
+          "functions": [
+            "UART0_TX"
+          ],
+          "cautions": [
+            "UART0 console and UART download path"
+          ]
+        },
+        {
+          "label": "RX",
+          "gpio": 44,
+          "functions": [
+            "UART0_RX"
+          ],
+          "cautions": [
+            "UART0 console and UART download path"
+          ]
+        },
+        {
+          "label": "1",
+          "gpio": 1,
+          "functions": [
+            "GPIO",
+            "ADC1_CH0",
+            "TOUCH1"
+          ]
+        },
+        {
+          "label": "2",
+          "gpio": 2,
+          "functions": [
+            "GPIO",
+            "ADC1_CH1",
+            "TOUCH2"
+          ]
+        },
+        {
+          "label": "3",
+          "gpio": 3,
+          "functions": [
+            "GPIO",
+            "ADC1_CH2"
+          ],
+          "cautions": [
+            "strapping pin; preserve reset-time level"
+          ]
+        },
+        {
+          "label": "4",
+          "gpio": 4,
+          "functions": [
+            "GPIO",
+            "ADC1_CH3",
+            "TOUCH4"
+          ]
+        },
+        {
+          "label": "5",
+          "gpio": 5,
+          "functions": [
+            "GPIO",
+            "ADC1_CH4",
+            "TOUCH5"
+          ]
+        },
+        {
+          "label": "6",
+          "gpio": 6,
+          "functions": [
+            "GPIO",
+            "ADC1_CH5",
+            "TOUCH6"
+          ]
+        },
+        {
+          "label": "7",
+          "gpio": 7,
+          "functions": [
+            "GPIO",
+            "ADC1_CH6",
+            "TOUCH7"
+          ]
+        }
+      ],
+      "right_top_to_bottom": [
+        {
+          "label": "5V",
+          "kind": "power",
+          "role": "5V VBUS / board power input"
+        },
+        {
+          "label": "GND",
+          "kind": "ground",
+          "role": "Ground"
+        },
+        {
+          "label": "3V3",
+          "kind": "power",
+          "role": "Regulated 3.3V output"
+        },
+        {
+          "label": "13",
+          "gpio": 13,
+          "functions": [
+            "GPIO",
+            "ADC2_CH2",
+            "FSPIQ"
+          ]
+        },
+        {
+          "label": "12",
+          "gpio": 12,
+          "functions": [
+            "GPIO",
+            "ADC2_CH1",
+            "FSPICLK"
+          ]
+        },
+        {
+          "label": "11",
+          "gpio": 11,
+          "functions": [
+            "GPIO",
+            "ADC2_CH0",
+            "FSPID"
+          ]
+        },
+        {
+          "label": "10",
+          "gpio": 10,
+          "functions": [
+            "GPIO",
+            "ADC1_CH9",
+            "FSPICS0"
+          ]
+        },
+        {
+          "label": "9",
+          "gpio": 9,
+          "functions": [
+            "GPIO",
+            "ADC1_CH8",
+            "TOUCH9",
+            "FSPIHD"
+          ]
+        },
+        {
+          "label": "8",
+          "gpio": 8,
+          "functions": [
+            "GPIO",
+            "ADC1_CH7",
+            "TOUCH8"
+          ]
+        }
+      ]
+    },
+    "underside_solder_pads": {
+      "orientation": "back_view_usb_c_at_top",
+      "columns_left_to_right": {
+        "left_inner_top_to_bottom": [
+          34,
+          33,
+          21,
+          18,
+          17,
+          16,
+          15,
+          14
+        ],
+        "middle_top_to_bottom": [
+          38,
+          37,
+          36,
+          35
+        ],
+        "right_inner_top_to_bottom": [
+          48,
+          47,
+          46,
+          45,
+          42,
+          41,
+          40,
+          39
+        ]
+      },
+      "alternate_orientation": {
+        "orientation": "component_side_top_down_through_board_usb_c_at_top",
+        "mirror_horizontal": true,
+        "columns_left_to_right": {
+          "left_inner_top_to_bottom": [
+            48,
+            47,
+            46,
+            45,
+            42,
+            41,
+            40,
+            39
+          ],
+          "middle_top_to_bottom": [
+            38,
+            37,
+            36,
+            35
+          ],
+          "right_inner_top_to_bottom": [
+            34,
+            33,
+            21,
+            18,
+            17,
+            16,
+            15,
+            14
+          ]
+        }
+      }
+    }
+  },
+  "board_connections": {
+    "boot_button_gpio": 0,
+    "reset": "EN",
+    "native_usb": {
+      "d_minus_gpio": 19,
+      "d_plus_gpio": 20,
+      "exposed_on_outer_or_underside_headers": false
+    },
+    "onboard_ws2812_gpio": 48,
+    "onboard_rgb_led_note": "GPIO48 is shared with the onboard WS2812; reserve it unless LED behavior is intentionally shared.",
+    "battery": {
+      "positive_pad": "B+",
+      "negative_pad": "B-",
+      "charger": "Reported onboard LTH7 charger circuit",
+      "top_side_bat_marking": "Treat as a possible charge-current selection jumper, not as a battery lead terminal.",
+      "charge_current_jumper_note": "ESPboards documents a BOOST solder jumper that changes charge current from about 100 mA to about 300 mA; user reports the corresponding top-side marking as BAT. Verify the exact copper connection on this physical board with a multimeter before soldering or bridging it."
+    }
+  },
+  "electrical_constraints": {
+    "strapping_gpios": [
+      0,
+      3,
+      45,
+      46
+    ],
+    "gpio46_input_only": true,
+    "gpio45_role": "VDD_SPI voltage strapping",
+    "gpio46_role": "Boot-mode / ROM-log strapping with GPIO0",
+    "gpio3_role": "JTAG-signal-source strapping",
+    "default_uart_gpios": [
+      43,
+      44
+    ],
+    "native_usb_gpios": [
+      19,
+      20
+    ],
+    "jtag_default_gpios": [
+      39,
+      40,
+      41,
+      42
+    ],
+    "memory": {
+      "chip_memory_gpio_reservations": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "gpio33_to_37": "Available on ESP32-S3FH4R2 with in-package Quad-SPI flash/PSRAM; reserved by in-package Octal-SPI PSRAM variants instead.",
+      "gpio9_to_14": "General-purpose SPI2 (FSPI) IO-MUX alternatives, not automatically occupied by the FH4R2 in-package Quad-SPI memory. They are exposed on this board and are candidates for high-speed SPI routing, subject to board traces and selected mux configuration."
+    },
+    "power_notes": [
+      "5V and 3V3 are not interchangeable; verify the board input/output direction and supply limits before attaching external loads.",
+      "Do not infer the allowable current from the presence of a 5V or 3V3 header.",
+      "Use B+ and B- as the documented battery terminals; do not use the ambiguous BAT marking until continuity is checked."
+    ]
+  },
+  "exposed_gpio": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    21,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48
+  ],
+  "references": [
+    {
+      "title": "ESP32-S3 Super Mini Pinout, Specs & Features",
+      "url": "https://www.espboards.dev/esp32/esp32-s3-super-mini/",
+      "notes": "Board pinout, underside pads, PSRAM, USB, LED, and charge-current jumper notes. Board-family guidance; verify against this physical PCB."
+    },
+    {
+      "title": "Espressif ESP32-S3 schematic checklist",
+      "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html",
+      "notes": "FH4R2 in-package Quad-SPI memory mapping; GPIO33-GPIO37 remain available with in-package Quad-SPI PSRAM."
+    },
+    {
+      "title": "Espressif ESP32-S3 Series Datasheet",
+      "url": "https://documentation.espressif.com/esp32-s3_datasheet_en.pdf",
+      "notes": "GPIO, IO-MUX, strapping and SPI peripheral definitions."
+    }
+  ],
+  "verification_status": {
+    "user_supplied_board_identity": "HW-747 V0.0.2 / ESP32-S3FH4R2",
+    "pin_inventory": "Transcribed from user-provided board description",
+    "visual_pad_verification": "User reports silkscreen/pad positions match photo",
+    "multimeter_verification": "Not yet performed",
+    "schematic_verification": "Not yet located"
+  }
+}
