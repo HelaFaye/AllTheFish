@@ -32,6 +32,7 @@ These shared rules apply throughout this repository. More-specific nested AGENTS
 
 ## 5. Integrate CI into existing workflows
 - Before adding a workflow, inspect .github/workflows, triggers, jobs, matrices, permissions, and reusable workflows.
+- Pin third-party GitHub Actions in `uses:` to verified full commit SHAs and retain an inline upstream release tag comment. Before upgrading a major version, inspect release/migration notes, runtime (Node.js), minimum runner version, and input/artifact compatibility.
 - When an existing workflow has the right trigger and purpose, add the check as a step, job, matrix entry, or reusable-workflow call. Do not duplicate triggers or repeat setup/build/test work in a separate workflow.
 - Add a separate workflow only for a genuinely distinct trigger, permission boundary, schedule, runtime/isolation need, or lifecycle that materially benefits from separation; document why.
 - Add deterministic regression tests and CI for reproducible defects. Use fixtures/mocks for external services/hardware; routine CI must not depend on live endpoints or destructive device operations.
