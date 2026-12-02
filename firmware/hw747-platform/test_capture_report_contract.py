@@ -62,9 +62,13 @@ class CaptureReportContractTests(unittest.TestCase):
         app_source = (SOURCE.parent / "app_main.c").read_text(encoding="utf-8")
         status_block = app_source.rsplit(
             "#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT", 1
-        )[-1].split("#endif", 1)[0]
+        )[-1].split("#else", 1)[0]
+        normal_profile = app_source.rsplit(
+            "#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT", 1
+        )[-1].split("#else", 1)[1].split("#endif", 1)[0]
         self.assertIn("PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS", status_block)
         self.assertNotIn("PLATFORM_QUALIFICATION_PASS", status_block)
+        self.assertIn("PLATFORM_QUALIFICATION_PASS", normal_profile)
         self.assertIn("PLATFORM_PROFILE: CAPTURE_BENCH_OPT_IN", app_source)
 
     def test_fixture_prompt_requires_analyzer_clock_verification(self) -> None:
