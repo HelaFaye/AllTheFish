@@ -115,7 +115,6 @@ jobs:
             0x8000 firmware/hw747-platform/build/partition_table/partition-table.bin \
             0x10000 firmware/hw747-platform/build/hw747_platform.bin
           cp firmware/hw747-platform/build/hw747_platform.elf "$RUNNER_TEMP/hw747-platform/"
-          cp firmware/hw747-platform/build/hw747_platform.elf "$RUNNER_TEMP/hw747-platform/"
           cp firmware/hw747-platform/sdkconfig "$RUNNER_TEMP/hw747-platform/sdkconfig"
           grep -F "# CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT is not set" firmware/hw747-platform/sdkconfig
 
