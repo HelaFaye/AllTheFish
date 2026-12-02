@@ -393,7 +393,7 @@ Inspect the current-head platform run. If the enabled build passes, move to a co
 ## Continuation — opt-in SPI build failure diagnosis and correction — 2026-12-02
 
 **Repository:** `HelaFaye/AllTheFish`  
-**Branch/head:** `bringup/gpio-resource-assessment` at `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`  
+**Branch/head at source-fix checkpoint:** `bringup/gpio-resource-assessment` at `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`; the current documentation closeout head is `98f722cb89d032cba0b430d9a2e7aca3a9763444`  
 **Main:** `d50fbfc4f052cade45425b4d451a995e668db9f7`  
 **Compare:** 105 ahead / 0 behind  
 **PR #2:** open, draft, mergeable  
@@ -410,7 +410,7 @@ Commit [`1ec9bb3`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f8
 ### Current-head validation
 
 - Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950964) passed. Logs show `Ran 20 tests` and `PASS: Phase A record structure matches 38 canonical physical pads (35 GPIO pads); no physical result is inferred`.
-- Platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) passed the `build-qemu` job, including UART parser tests and pinned emulator payload verification. The `hw747-platform` job passed container initialization, checkout, exact ESP-IDF v6.1.1 verification, runtime-library installation and QEMU artifact download. At this log checkpoint, the combined normal/opt-in firmware build step is still running. Do not claim the enabled profile or default-image QEMU boot passed until the run's final job result and artifact have been inspected.
+- Platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) completed successfully. Both jobs passed. The logs confirmed default profile disabled, separate opt-in sdkconfig enabled, capture entry point and four SPI driver symbols in the opt-in ELF, and successful default-image QEMU startup/memory smoke. The opt-in image was not booted. Artifact [15660825279](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959/artifacts/15660825279) retains firmware outputs.
 
 ### Physical and integration boundary
 
@@ -418,8 +418,21 @@ The software correction does not qualify any board pad or circuit. Phase A remai
 
 ### Next work
 
-1. Inspect final run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) and its artifact. Require default-off configuration, enabled configuration, capture-function symbol, four SPI driver symbols and normal-image QEMU pass; opt-in image must not be booted.
+1. The G4 software build gate is closed by run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959). Maintain the normal-default-off / opt-in-enabled split; only boot the normal image in QEMU. Re-run these checks after further firmware or config changes.
 2. Complete the exact-board Phase A evidence package and independent review before any powered bench setup.
 3. Complete actual-board Phase B startup/USB/ROM-recovery tests after Phase A.
 4. Run isolated SPI2, isolated SPI3 receive-only and paired MISO tap tests with a controlled 3.3 V master and logic analyzer, retaining exact 128-clock raw traces.
 5. Extend repeated queues, sequence/error counters and DMA/CS/clock stress only after one-shot behavior is verified.
+
+
+## Software capture build gate passed; handoff refreshed — 2026-12-02
+
+- Current branch documentation head: `98f722cb89d032cba0b430d9a2e7aca3a9763444`; source correction: `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`; main: `d50fbfc4f052cade45425b4d451a995e668db9f7`; compare: 106 ahead / 0 behind. PR #2 remains open/draft/mergeable; Issue #1 remains open.
+- The opt-in build defect diagnosed in run 46977872838 was a shared-SCLK macro typo. Commit `1ec9bb3` corrected all three references to the defined `GPIO_SPI_SHARED_SCLK` macro without changing GPIO assignments, Kconfig defaults, test paths or transaction behavior.
+- Platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) passed both jobs: ESP-IDF v6.1.1 pin verification, default firmware build/link, default-off Kconfig assertion, separate enabled-profile build, enabled Kconfig assertion, capture function and four SPI-driver ELF symbol assertions, and normal-image QEMU startup/memory smoke. The opt-in image was not booted. Artifact [15660825279](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959/artifacts/15660825279) retains the build evidence.
+- Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950964) passed 20 regression tests and the blank 38-pad record check; this is structural/schema evidence only.
+- Documentation closeout is at `98f722cb89d032cba0b430d9a2e7aca3a9763444`. Board validation [46979955580](https://github.com/HelaFaye/AllTheFish/actions/runs/46979955580) passed on this head. Platform run [46979955574](https://github.com/HelaFaye/AllTheFish/actions/runs/46979955574) is a new README-triggered rerun and was still running at this record update; the code-identical firmware source and enabled-build gate already passed on 1ec9bb3.
+
+**Physical status remains unchanged:** Phase A is `NOT_QUALIFIED`; actual-board Phase B, SPI transaction/analyzer testing, DMA behavior, MISO electrical behavior, EXI timing and Swiss compatibility are unverified. No physical tests were performed in this continuation. No PCB release or fabrication is authorized.
+
+**Next:** complete Phase A on the exact HW-747 unit and obtain independent review; proceed to actual-board Phase B only when safe; then test SPI2, SPI3 receive-only and paired MISO tap with a controlled 3.3 V master and analyzer. Do not connect the GameCube host. Only after one-shot validation should repeated capture/queue stress and application state machines proceed.

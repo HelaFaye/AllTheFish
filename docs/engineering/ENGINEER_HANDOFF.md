@@ -3,7 +3,7 @@
 **Date:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** One-shot SPI2/SPI3 controlled-master harness implemented. The first enabled-profile build exposed a shared-SCLK macro typo, corrected at the current branch head; corrected-head platform CI is in progress. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
+**Stage:** One-shot SPI2/SPI3 controlled-master harness implemented; separate enabled-profile compile/ELF checks and normal-profile QEMU smoke passed on the source-fix commit. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
 **Active review:** [Draft PR #2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2)  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
@@ -32,7 +32,7 @@ Engineering rules:
 
 ## 2. Repository state and existing artifacts
 
-The initial board-inventory baseline was established on main at `499e2e6`. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`). Current feature head is `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9` (`1ec9bb3`) on `bringup/gpio-resource-assessment`; compare reports **105 commits ahead and zero behind**. The branch was synchronized with `main` using the two-parent merge commit `a74ed294c1f9574520c0fff92a859aeff8d2dba7`, after verifying its tree hash was unchanged. PR #2 is open/draft, GitHub reports mergeable, and it changes 31 files. It remains draft because Issue #1's SP2/OOB/power and physical verification blockers are unresolved; no merge was performed. Issue #1 remains open.
+The initial board-inventory baseline was established on main at `499e2e6`. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7` (`d50fbfc`). Current documentation head is `98f722cb89d032cba0b430d9a2e7aca3a9763444` (`98f722c`) on `bringup/gpio-resource-assessment`; compare reports **106 commits ahead and zero behind**. The SPI source correction is commit `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9` (`1ec9bb3`). The branch was synchronized with `main` using the two-parent merge commit `a74ed294c1f9574520c0fff92a859aeff8d2dba7`, after verifying its tree hash was unchanged. PR #2 is open/draft, GitHub reports mergeable, and it changes 31 files. It remains draft because Issue #1's SP2/OOB/power and physical verification blockers are unresolved; no merge was performed. Issue #1 remains open.
 
 The current engineering workspace contains:
 
@@ -794,18 +794,18 @@ At the time of this update, run [46977872838](https://github.com/HelaFaye/AllThe
 
 ## Latest continuation checkpoint — 2026-12-02
 
-**Current branch/head:** `bringup/gpio-resource-assessment` at [`1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9); `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7`. Compare is 105 ahead / 0 behind. PR #2 remains open/draft/mergeable. Issue #1 remains open. No review submissions or inline review threads were present at the latest review check.
+**Current branch/head:** `bringup/gpio-resource-assessment` at [`98f722cb89d032cba0b430d9a2e7aca3a9763444`](https://github.com/HelaFaye/AllTheFish/commit/98f722cb89d032cba0b430d9a2e7aca3a9763444); `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7`. Compare is 106 ahead / 0 behind. The SPI source correction is [`1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9). PR #2 remains open/draft/mergeable. Issue #1 remains open. No review submissions or inline review threads were present at the latest review check.
 
 ### Source correction and CI evidence
 
 - The completed platform run [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838) passed the QEMU-builder job. In its firmware job the normal profile compiled/linked, the four SPI-slave symbols were found, and the default-off Kconfig assertion passed. The separate opt-in profile then failed compilation at three references to undefined `GPIO_SHARED_SCLK`; the source defines `GPIO_SPI_SHARED_SCLK`.
 - Commit [`1ec9bb3`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9) corrects those three references in `firmware/hw747-platform/main/spi_capture_experiment.c`. No candidate pin number, path selector, SPI mode, Kconfig default, buffer size or queueing behavior was changed.
 - Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950964) passed all 20 Phase A regression tests and the blank schema-v2 record check against 38 canonical pad positions. The validator's output says no physical result is inferred.
-- Corrected-head platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) passed its QEMU-builder/parser/payload job and exact ESP-IDF v6.1.1 source-pin verification. At the time of this handoff checkpoint, the firmware job is still in the combined normal/opt-in build step. Its default-off/opt-in assertions, enabled ELF symbols and default-image QEMU boot remain pending. Inspect the final run and uploaded artifact before promoting G4's software status.
+- Corrected-head platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) completed successfully: both jobs passed. Logs verify the default-off sdkconfig, enabled capture sdkconfig, capture ELF entry point, all four SPI-slave API symbols and normal-image QEMU startup/memory smoke. The opt-in image was not booted. Qualification artifact [15660825279](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959/artifacts/15660825279) retains the outputs. This closes the G4 software-build/normal-QEMU gate, not physical SPI qualification.
 
 ### Next engineer actions
 
-1. Close the corrected-head platform CI gate. Require the normal sdkconfig to keep the experiment disabled; the separate sdkconfig to set it to `y`; the capture ELF to define `allthefish_spi_capture_experiment_run` and all four SPI-slave APIs; and the normal image to pass QEMU. Never boot the opt-in image in QEMU.
+1. The corrected-head software gate is closed by run 46978950959. Preserve the profile separation: the normal sdkconfig must keep the experiment disabled; the separate sdkconfig enables it; only the normal image is booted in QEMU. Re-run the workflow after any firmware source/configuration changes and inspect both ELF outputs.
 2. On the exact HW-747 V0.0.2 unit, complete the Phase A procedure at `hardware/qualification/hw-747-v0.0.2/phase-a/README.md`. Preserve original front/back photos and hashes; complete the 38-pad continuity matrix only while unpowered and disconnected; identify BAT without bridging; identify charger/regulator ICs from exact markings and authoritative datasheets; map the source/load power tree; record instrumented 5V/3V3/battery-domain voltage, current and temperature; passively capture GPIO0/3/45/46 reset behavior; and obtain independent review. Keep the record `NOT_QUALIFIED` until the evidence and review actually meet the schema.
 3. Only after safe board power and candidate-pad/loading conditions are established, perform actual-board Phase B startup, PSRAM, USB Serial/JTAG and ROM-download recovery checks.
 4. Then use a controlled 3.3 V SPI master and logic analyzer—not the GameCube host—to run path 0 (SPI2), path 1 (SPI3 receive-only), and path 2 (paired GPIO13-to-GPIO9 tap), in that order. Retain exact 128-clock CS/SCLK/MOSI/MISO traces, firmware hash, sdkconfig, supply and setup metadata.
@@ -814,3 +814,16 @@ At the time of this update, run [46977872838](https://github.com/HelaFaye/AllThe
 ### Explicit non-claims
 
 No physical board evidence, SPI transaction, analyzer trace, DMA transfer, MISO high-impedance measurement, tap-loading result, EXI mode/timing capture or Swiss coexistence test has been produced. Phase A remains `NOT_QUALIFIED`; Phase B and Issue #1's SP2/OOB/power/EXI blockers remain open. Keep PR #2 draft. No PCB release or fabrication is authorized.
+
+
+## Verified software-gate closeout — 2026-12-02
+
+**Current docs head:** `98f722cb89d032cba0b430d9a2e7aca3a9763444`; **SPI source-fix commit:** `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`; **main:** `d50fbfc4f052cade45425b4d451a995e668db9f7`; **compare:** 106 ahead / 0 behind. PR #2 stays open/draft/mergeable; Issue #1 stays open.
+
+The corrected-source platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) completed successfully. The default profile retained `# CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT is not set`; the isolated opt-in profile emitted `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT=y`; its ELF retained the capture entry point and four SPI driver symbols; and the default firmware image passed the QEMU startup/PSRAM/memory smoke. The opt-in image was not booted. Artifact: [15660825279](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959/artifacts/15660825279).
+
+Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950964) also passed all 20 schema tests and validated the blank record against 38 canonical physical pad positions. This does not represent physical board qualification. Documentation was refreshed in commit `98f722cb89d032cba0b430d9a2e7aca3a9763444`; board validation [46979955580](https://github.com/HelaFaye/AllTheFish/actions/runs/46979955580) passed on that head. The platform run [46979955574](https://github.com/HelaFaye/AllTheFish/actions/runs/46979955574) is a new README-triggered rerun; the already completed source-fix run 46978950959 remains the specific evidence for G4 software build closure.
+
+**Next engineer:** proceed with actual-board Phase A using the procedure/template. Keep every continuity test unpowered and disconnected; do not bridge BAT. Identify charger/regulator parts and establish the power tree before powered rail tests. Obtain independent review and retain `NOT_QUALIFIED` until complete. Only then proceed to actual-board Phase B and controlled 3.3 V SPI tests (paths 0, 1, then 2) using a logic analyzer. Do not connect the GameCube/EXI host. Subsequent work must measure SPI transactions, MISO loading/non-driving behavior, exact CS/SCLK framing, repeated queue behavior, DMA boundary behavior and fault recovery.
+
+**Non-claims:** no physical board photos/measurements, SPI transactions, logic-analyzer traces, DMA transactions, MISO high-impedance tests, EXI timing or Swiss compatibility have been produced. No PCB release or fabrication is authorized.
