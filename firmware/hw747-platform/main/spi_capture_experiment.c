@@ -263,7 +263,7 @@ bool allthefish_spi_capture_experiment_run(void)
     } else {
         printf("SPI_CAPTURE_WIRING: drive the known MOSI test pattern on GPIO11\n");
     }
-    printf("SPI_CAPTURE_WAITING_FOR_CONTROLLED_MASTER: clock exactly 128 bits after READY\n");
+    printf("SPI_CAPTURE_WAITING_FOR_CONTROLLED_MASTER: send fixed 16-byte vector after READY; analyzer must verify 128 SCLK clocks and CS framing\n");
     fflush(stdout);
 
     /*

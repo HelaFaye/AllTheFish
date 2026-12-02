@@ -183,3 +183,11 @@ PCB layout remains blocked until G2–G7 have documented pass/fail dispositions 
 The PR review found that schema v2 required a reviewer name/time for a reviewed disposition but did not reject the same identity as both operator and reviewer. The validator now requires an operator identity for any reviewed disposition and rejects reviewer/operator strings that match after trimming and case-folding. Two regression cases cover missing operator identity and self-review. This is a record-integrity check, not proof that two named people are genuinely independent; preserve human review and organizational controls.
 
 The corrected Phase A suite is now **22 tests**. The updated board-validation workflow passed on the merged PR head in run 46983383872. The SPI capture software gate remains passed by [platform run 46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959); its separate opt-in profile is compile/ELF-tested only and never booted in QEMU.
+
+## Firmware follow-up — scope capture-profile status — 2026-12-02
+
+- The opt-in capture profile previously shared the generic `PLATFORM_QUALIFICATION_PASS/FAIL` output with the default platform smoke path. That allowed a bench-image vector match to be mistaken for platform qualification even though the vector result is only a fixed-buffer comparison.
+- Split the opt-in profile's base flash/PSRAM/heap/API outcome into `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS/FAIL`, identify the profile as `CAPTURE_BENCH_OPT_IN`, and reserve the existing generic qualification marker for the normal QEMU profile.
+- Change the fixture prompt to require a logic-analyzer check of 128 SCLK clocks and CS framing rather than wording that sounds like firmware itself can guarantee the clock count.
+- Add host-side source-contract regression tests and extend the existing platform workflow; do not create a new workflow and do not boot the enabled profile in QEMU.
+- This does not open repeated-queue runtime work. Physical Phase A/B and controlled one-shot results remain prerequisites.

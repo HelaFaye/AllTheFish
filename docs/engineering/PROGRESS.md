@@ -513,3 +513,13 @@ The first CI attempt, [46985380227](https://github.com/HelaFaye/AllTheFish/actio
 This is a result-interpretation correction, not a physical SPI fix. No GPIO, mode, descriptor, queue or runtime behavior changed. No hardware was flashed. No Phase A photos/continuity/BAT/charger/power/rail/reset evidence, actual-board Phase B, SPI transaction, DMA transfer, logic-analyzer trace, MISO electrical/non-driving result, EXI capture or Swiss test was produced. Phase A remains `NOT_QUALIFIED`; Issue #1 remains open; no PCB release/fabrication is authorized.
 
 **Next:** complete exact-unit physical Phase A and independent review; after safe disposition, qualify actual-board Phase B. Then use a controlled 3.3 V master and analyzer for SPI2-only, SPI3 receive-only and paired MISO-tap one-shot tests. Record exact CS/SCLK counts and raw traces. Only after the one-shot baseline is independently reviewed should repeated queues, DMA boundaries, sequence/drop reporting, overrun and reset recovery be added.
+
+## Firmware follow-up — capture-profile status separation — 2026-12-02
+
+- Inspected current `main` at `1d086dc447db978b8a671439976dcd552563dc87`, root and firmware `AGENTS.md`, the platform application, one-shot experiment, report-contract tests, pinned ESP-IDF workflow, platform README, capture architecture, plan and handoff.
+- Found that the opt-in capture image still participated in the generic `PLATFORM_QUALIFICATION_PASS/FAIL` condition, even though its SPI result is only a fixed-buffer vector match. This risked conflating a bench comparison with platform qualification.
+- Changed the opt-in app path to identify itself as `CAPTURE_BENCH_OPT_IN`, report base flash/PSRAM/heap/API checks under a separate `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS/FAIL` marker, and keep `PLATFORM_QUALIFICATION_PASS/FAIL` exclusively on the default profile.
+- Reworded the controlled-master prompt to ask for the 16-byte vector and require independent analyzer verification of 128 SCLK clocks and CS framing.
+- Added source-contract regression coverage for the profile-specific status marker and analyzer requirement; integrated it into the existing platform workflow (no new workflow or CI duplication).
+- Validation on this branch is pending CI. The opt-in image remains compile/ELF-only and must not be booted in QEMU; no physical test has been performed.
+- Next: verify the new host tests, both ESP-IDF builds and default-image QEMU smoke on the exact PR head; inspect artifact and update this entry with final results.

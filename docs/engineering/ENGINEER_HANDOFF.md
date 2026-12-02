@@ -901,3 +901,25 @@ The initial run 46985380227 failed only because the new test's negative substrin
 5. Do not connect the GameCube/EXI host. Do not begin application snooper behavior, PCB release or fabrication while Issue #1 blockers remain open.
 
 **Non-claims:** no physical board measurements or SPI transactions, DMA-engine transfer, logic-analyzer trace, MISO high-impedance/load result, EXI capture, Swiss coexistence test, schematic sign-off or PCB release was produced by PR #3.
+
+## Firmware continuation handoff — capture-profile status separation — 2026-12-02
+
+**Work branch:** `firmware/scope-capture-profile-status`  
+**Base:** `main` at `1d086dc447db978b8a671439976dcd552563dc87`  
+**PR/commit:** pending CI and PR creation  
+**Issue #1:** open / P0 blocker tracker
+
+The next firmware change separates the opt-in bench profile's status from the normal platform qualification marker. The normal profile retains `PLATFORM_QUALIFICATION_PASS/FAIL` for the existing default-image QEMU startup/memory check. The capture-enabled profile identifies itself as `CAPTURE_BENCH_OPT_IN` and reports only its independent base flash/PSRAM/heap/API smoke as `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS/FAIL`. The fixed-buffer SPI result remains `SPI_CAPTURE_VECTOR_RESULT`; it does not participate in the platform smoke result.
+
+The READY prompt now says to send the fixed 16-byte vector and verify 128 SCLK clocks plus CS framing with the logic analyzer. This makes the external measurement requirement operationally explicit.
+
+### Validation boundary
+
+The host-side source-contract tests must pass. The platform workflow must build the default image with capture disabled, build the enabled profile in its isolated build/sdkconfig directory, inspect required ELF symbols, and boot only the default image in qemu_esp32. Do not boot the enabled image. This change does not establish physical Phase A/B, SPI slave runtime, DMA transfer behavior, MISO electrical behavior, EXI timing or SD/Swiss coexistence.
+
+### Next steps
+
+1. Review exact PR-head host-test and pinned ESP-IDF workflow results, including full firmware job logs and artifacts.
+2. Correct any test/compile/ELF regression without changing candidate GPIO assignments or test mode.
+3. Once merged, update the current mainline progress/handoff header and record merge/CI identifiers.
+4. Continue to hold repeated-queue runtime until the physical one-shot baseline and independent review are complete. Complete physical Phase A and Phase B before controlled-master runtime.

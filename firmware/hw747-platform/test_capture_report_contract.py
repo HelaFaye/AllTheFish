@@ -61,3 +61,21 @@ class CaptureReportContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+def test_capture_profile_does_not_emit_platform_qualification_pass(self) -> None:
+        app_source = (SOURCE.parent / "app_main.c").read_text(encoding="utf-8")
+        status_block = app_source.rsplit(
+            "#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT", 1
+        )[-1].split("#endif", 1)[0]
+        self.assertIn("PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS", status_block)
+        self.assertNotIn("PLATFORM_QUALIFICATION_PASS", status_block)
+        self.assertIn("PLATFORM_PROFILE: CAPTURE_BENCH_OPT_IN", app_source)
+
+    def test_fixture_prompt_requires_analyzer_clock_verification(self) -> None:
+        capture_source = SOURCE.read_text(encoding="utf-8")
+        self.assertIn(
+            "analyzer must verify 128 SCLK clocks and CS framing",
+            capture_source,
+        )
+        self.assertNotIn("clock exactly 128 bits after READY", capture_source)
+

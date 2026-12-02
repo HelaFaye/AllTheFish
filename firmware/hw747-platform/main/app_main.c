@@ -118,9 +118,9 @@ void app_main(void)
     const bool dma_test = test_internal_dma_heap();
     const bool spi_slave_api_ok = allthefish_spi_slave_api_compile_link_check();
 #if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT
-    const bool spi_capture_experiment_ok = allthefish_spi_capture_experiment_run();
+    printf("PLATFORM_PROFILE: CAPTURE_BENCH_OPT_IN\n");
+    (void)allthefish_spi_capture_experiment_run();
 #else
-    const bool spi_capture_experiment_ok = true;
     printf("SPI_CAPTURE_EXPERIMENT: DISABLED\n");
     fflush(stdout);
 #endif
@@ -169,7 +169,21 @@ void app_main(void)
     );
     fflush(stdout);
 
-    if (flash_ok && psram_ok && dma_test && spi_slave_api_ok && spi_capture_experiment_ok) {
+    const bool platform_smoke_ok = flash_ok && psram_ok && dma_test && spi_slave_api_ok;
+#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT
+    if (platform_smoke_ok) {
+        printf("PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS\n");
+    } else {
+        printf(
+            "PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_FAIL: flash_image_err=%s "
+            "flash_physical_err=%s psram_initialized=%s\n",
+            esp_err_to_name(flash_image_result),
+            esp_err_to_name(flash_physical_result),
+            psram_initialized ? "true" : "false"
+        );
+    }
+#else
+    if (platform_smoke_ok) {
         printf("PLATFORM_QUALIFICATION_PASS\n");
     } else {
         printf(
@@ -180,6 +194,7 @@ void app_main(void)
             psram_initialized ? "true" : "false"
         );
     }
+#endif
     fflush(stdout);
 
     for (;;) {
