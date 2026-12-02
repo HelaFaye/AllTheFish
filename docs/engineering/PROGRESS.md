@@ -381,3 +381,10 @@ Inspect the current-head platform run. If the enabled build passes, move to a co
 - No source compilation error was observed in the normal profile; however, the enabled profile has not yet been attempted successfully. The new platform run after the Kconfig move is pending/unobserved at this note.
 
 **Next:** verify that a fresh run now emits `# CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT is not set` for the default profile and `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT=y` in the separate capture profile. Then require the experiment function and four driver symbols in the capture ELF. Do not mark G4's enabled build complete until all of those checks and the default QEMU boot pass.
+
+
+### Latest status before session close — 2026-12-02
+
+- Board run [46977872777](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872777) logs explicitly confirm `Ran 20 tests` and `PASS: Phase A record structure matches 38 canonical physical pads (35 GPIO pads); no physical result is inferred`.
+- Follow-up platform run [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838): `build-qemu` is successful. The `hw747-platform` job has passed container initialization, checkout, pinned ESP-IDF verification, runtime-library installation and QEMU artifact download. Its combined normal/opt-in firmware build step is currently in progress; the build result and default QEMU boot are not yet available.
+- The branch's current PR is open/draft/mergeable; it is 101 commits ahead and zero behind main at the last comparison. Issue #1 remains open.
