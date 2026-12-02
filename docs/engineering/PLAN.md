@@ -13,7 +13,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 |---|---|---|
 | G0 — Correct the source handoff and board inventory | **Source/documentation baseline complete** | Canonical pin inventory and validator pass; SP2/OOB/power contradictions remain tracked rather than silently accepted |
 | G1 — ESP32-S3 GPIO resource assessment | **Documented; PR #2 open** | Source-backed silicon capabilities, board penalties and reset caveats documented; exact hardware pad use still measured separately |
-| G2 — Physical HW-747 identification | **Open / blocking** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
+| G2 — Physical HW-747 identification | **Open / blocking — procedure and record scaffold added; no physical measurements** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
 | G3 — Toolchain and memory bring-up | **Pinned firmware build + QEMU smoke pass; physical gate open** | CI builds ESP-IDF 6.1.1 and boots the image on qemu_esp32; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
 | G4 — SPI2/SPI3 dual-direction capture | **Compile/link API probe, four parser tests, four ELF-symbol checks, QEMU smoke, artifact cleanup and immutable Node 24 action pins passed on current PR head; no SPI runtime or bench proof** | API/build/ELF-symbol guard passes; then SPI2 RX matches MOSI, SPI3 receive tap matches MISO, neither drops/reorders transactions, SPI3 never drives MISO, timing/queue margins measured |
 | G5 — SP2 and SD-safe control transport | **Open / P0** | Physical connector orientation/footprint verified; control sideband/gating demonstrated not to corrupt SD traffic; all parser/reset/truncation cases pass |
@@ -34,6 +34,8 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 7. Record reset-time levels for GPIO0/3/45/46 and verify native USB recovery.
 
 **No inferred measurement values.** Keep raw photos, meter readings, scope captures and instrument details.
+
+**Controlled record package:** [Phase A procedure and record template](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md). Copy `phase-a-record.template.json` to a unit-specific filename; do not edit the template in place. The inventory contains 38 physical pads (18 outer, including 5V/GND/3V3, plus 20 underside GPIO pads) and the four strap observations. Run `python tools/validate_hw747_phase_a.py --record <record.json>` and `python -m unittest discover -s tools -p 'test_validate_hw747_phase_a.py' -v`. These checks validate record shape, pad identity and traceability fields only; they do not validate measurements or electrical limits.
 
 ### Phase B — pin and qualify the firmware platform
 
@@ -101,3 +103,11 @@ PCB layout remains blocked until G2–G7 have documented pass/fail dispositions 
 - QEMU/host tests validate only their model boundary, not electrical or GameCube compatibility.
 - Do not close Issue #1 or release a PCB while its P0 blockers remain unresolved.
 - Update [PROGRESS.md](PROGRESS.md) and [ENGINEER_HANDOFF.md](ENGINEER_HANDOFF.md) whenever a material checkpoint changes.
+
+
+## Phase A record-tooling checkpoint — 2026-12-02
+
+- Added a unit-specific physical evidence record template and a procedure covering photographs/orientation, continuity endpoints, BAT marking (no bridging), charger/regulator identification, source/load mapping, 5V/3V3/battery-domain readings, and GPIO0/3/45/46 reset observations.
+- Added a validator and regression tests to the existing board-validation workflow. It derives the 38-pad list from the canonical `pinout.json`; it does not synthesize readings or decide whether an observed connection is correct.
+- Implementation commit: `d3531b5514b16c452beb444f61df3798f4a87094`. CI runs [46971848535](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848535) (board record/inventory validation) and [46971848520](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848520) (existing QEMU/platform workflow); their final conclusions must be taken from GitHub, not assumed from dispatch.
+- **Physical status remains unchanged:** no board photographs, continuity measurements, BAT/charger identification, power measurements, or reset-strap captures have been supplied or performed in this work session. G2 remains open and G3 physical qualification remains open.

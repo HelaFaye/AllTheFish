@@ -232,3 +232,28 @@ The documentation work and current-base synchronization are complete on the PR b
 - Do Phase A first with annotated front/back photos, multimeter continuity matrix, readable IC markings/datasheets, rail measurements and reset/recovery observations. Run the pinned platform firmware on the actual board after basic power/strap checks. Keep raw measurements and instrument/configuration details; do not infer missing values.
 - Only after physical pad/loading and startup/recovery evidence, begin isolated SPI2 slave tests and SPI3 receive-only tests using a controlled external master and logic analyzer. Verify the MISO tap separately before enabling both controllers. Do not use QEMU for SPI slave claims.
 - Issue #1 remains open: SP2 connector orientation/footprint, SD-safe OOB control, I2SPI node-controller vs sensor-rail power, and GameCube EXI/Swiss coexistence remain unresolved. Keep PR #2 draft and do not start PCB layout/fabrication.
+
+
+## Physical Phase A evidence package — 2026-12-02
+
+**Repository checkpoint:** branch `bringup/gpio-resource-assessment`, implementation parent `bec7a618a5ecb9fb473d96068d7bbdd9dd542dea`, package commit `d3531b5514b16c452beb444f61df3798f4a87094`. PR #2 remains open/draft; Issue #1 remains open. The branch had 57 commits ahead / zero behind `main` before the package commit. No PR merge or readiness transition was performed.
+
+**Instructions reviewed:** root `AGENTS.md`, nested `firmware/AGENTS.md`, current PLAN/PROGRESS/HANDOFF, canonical `pinout.json`, its validator, platform README, and current PR review/CI state. The nested firmware guidance confirms that QEMU does not validate HW-747 electrical behavior or GP-SPI slave runtime.
+
+**Implementation commit `d3531b5`:**
+- Added `hardware/qualification/hw-747-v0.0.2/phase-a/README.md` with a controlled order of operations and safety boundaries.
+- Added `phase-a-record.template.json`, derived from canonical `pinout.json`, with 38 physical pad entries (35 GPIO and 3 outer power/ground entries), photographic provenance, instruments, test conditions, BAT marking, charger IC, power tree, rail measurements and reset strap observations.
+- Added `tools/validate_hw747_phase_a.py` and six regression cases in `tools/test_validate_hw747_phase_a.py`. The validator checks canonical identity, completeness/uniqueness of pad rows, valid measurement result fields, instrument/condition references and BAT no-bridging policy.
+- Extended the existing `.github/workflows/validate-board.yml`; no separate workflow or additional action dependency was introduced.
+- Added the Phase A record pointer to root operational guidance and README/plan references in this documentation checkpoint.
+
+**CI at documentation checkpoint:** board validation run [46971848535](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848535) and existing platform run [46971848520](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848520) were in progress when this update was prepared. Run [46969114307](https://github.com/HelaFaye/AllTheFish/actions/runs/46969114307) had passed both jobs, but preceded this new record validator. The 469718 runs are the relevant validation for commit `d3531b5`; update this record from their observed final job results.
+
+**Evidence boundary:** this is documentation/schema/tooling only. No actual board was accessed. No continuity values, BAT interpretation, charger/regulator part number, rail limit/current/temperature, strap level, or board pass has been invented. The new template remains `NOT_QUALIFIED`.
+
+**Next actions:**
+1. On the exact HW-747 V0.0.2 unit, copy the template to a unit-specific record; capture raw front/back photos with USB-C orientation and SHA-256 hashes.
+2. Perform the unpowered continuity work, record both physical probe endpoints for each measurement, identify BAT contacts without bridging, and record exact IC top markings plus authoritative datasheets.
+3. Map regulator/source/load paths, then measure 5V, 3V3 and battery domain only after input path/device limits are established; capture current and temperature under documented load.
+4. Capture reset-time GPIO0/3/45/46 behavior passively with probe/scope conditions.
+5. Review the physical evidence and keep unresolved pads/domains unresolved. Then begin actual-board Phase B. No SPI slave runtime or MISO-tap test before these gates.

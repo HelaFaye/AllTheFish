@@ -25,6 +25,8 @@ The current handoff is in [docs/engineering/ENGINEER_HANDOFF.md](docs/engineerin
 5. Define a real-time-safe SPI capture and dispatch architecture, then test it in simulation and on a bench.
 6. Confirm the GameCube EXI software and speed/transfer constraints from the actual libogc and Swiss implementations.
 
+The immediate next step is physical Phase A on the actual board. The [Phase A procedure and unit-specific record template](hardware/qualification/hw-747-v0.0.2/phase-a/README.md) covers all 38 exposed pad positions, BAT/charger identification, regulator and rail mapping, and reset-strap evidence. Its validator checks record structure only; no physical measurements are included yet.
+
 No PCB is approved for fabrication. The firmware target and QEMU workflow are software qualification only; neither validates HW-747 copper, voltage/current, reset-strapping, native USB ROM recovery, GameCube timing or SPI slave behavior. No throughput, stock-boot compatibility, electrical safety, or hardware conformance claim should be treated as established until it has been measured.
 
 ## Design principles
@@ -60,6 +62,6 @@ Documents and future implementation work should use these labels:
 - **Bench verified** — measured on identified hardware with test conditions and captures/logs retained.
 - **Open** — unresolved, ambiguous, or not yet independently checked.
 
-## First milestone
+## Immediate milestone
 
-Complete a source-grounded SP2 interface and control-path design review. Do not begin the PCB layout until the critical blockers in the initial audit have dispositions and executable tests.
+Complete physical Phase A using the exact HW-747 V0.0.2 unit and the [controlled qualification procedure](hardware/qualification/hw-747-v0.0.2/phase-a/README.md). Then perform actual-board Phase B startup/recovery checks. Keep SP2/OOB/power-domain and EXI/Swiss blockers open until separately resolved. Do not begin PCB layout until the critical blockers in the initial audit have evidence-backed dispositions and executable tests.
