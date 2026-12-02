@@ -123,7 +123,7 @@ That is 18 outer pads (15 GPIO plus 5V/GND/3V3) and 20 underside GPIO pads, or 3
 - BOOT button: GPIO0 (not an external header pin).
 - Reset: EN.
 - Native USB: GPIO19 D− and GPIO20 D+ directly to USB-C; not broken out to header pads.
-- UART0: GPIO43 TX / GPIO44 RX. Reusing them loses or complicates UART console and serial-download access.
+- UART0: GPIO43 TX / GPIO44 RX. Both are 3.3 V-domain signals; TX is not 5 V logic. The adjacent 5V header is a separate power connection. Use a 3.3 V UART adapter/receiver and level-shift when interfacing with 5 V logic. Never connect a 5 V TTL adapter directly to GPIO44/RX. Reusing GPIO43/44 loses or complicates UART console and serial-download access.
 - Onboard WS2812: GPIO48. Reserve it unless deliberately sharing/repurposing the LED pin.
 - Strapping pins: GPIO0, GPIO3, GPIO45, GPIO46. Preserve reset-time levels. GPIO46 is input-only; GPIO45 participates in VDD_SPI voltage selection.
 - GPIO39–GPIO42 are the default external JTAG pins. Keep them available if external JTAG debug is required.
