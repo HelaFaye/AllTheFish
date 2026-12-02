@@ -53,6 +53,38 @@ class PhaseARecordValidatorTests(unittest.TestCase):
         errors = validate_record(record, self.pinout)
         self.assertTrue(any("serial_number is required" in error for error in errors))
 
+
+    def test_invalid_metadata_types_are_rejected_without_crashing(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["instruments"] = [{
+            "id":"DMM1","type":"multimeter","manufacturer":"Example","model":"DMM",
+            "serial_number":"EXAMPLE-001","calibration_status":[]
+        }]
+        record["test_conditions"] = [{
+            "id":"UNPOWERED","board_power_state":[],
+            "description":"Board unpowered and disconnected"
+        }]
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("invalid calibration_status" in error for error in errors))
+        self.assertTrue(any("invalid board_power_state" in error for error in errors))
+
+    def test_not_accessible_is_not_a_measured_continuity_result(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["instruments"] = [{
+            "id":"DMM1","type":"multimeter","manufacturer":"Example","model":"DMM",
+            "serial_number":"EXAMPLE-001","calibration_status":"unknown"
+        }]
+        record["test_conditions"] = [{
+            "id":"UNPOWERED","board_power_state":"unpowered_disconnected",
+            "description":"USB, external supply and battery disconnected"
+        }]
+        record["pad_inventory"][0]["status"] = "measured"
+        record["pad_inventory"][0]["continuity_checks"] = [{
+            "outcome":"not_accessible","reason":"The SoC endpoint is not accessible"
+        }]
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("cannot contain only not_accessible" in error for error in errors))
+
     def test_measured_continuity_requires_traceable_provenance(self) -> None:
         record = copy.deepcopy(self.template)
         record["instruments"] = [{

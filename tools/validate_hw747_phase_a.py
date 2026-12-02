@@ -195,7 +195,8 @@ def validate_record(record: dict[str, Any], pinout: dict[str, Any]) -> list[str]
         for field in ("type", "manufacturer", "model", "serial_number", "calibration_status"):
             if not isinstance(instrument.get(field), str) or not instrument[field].strip():
                 errors.append(f"instrument {instrument_id}: {field} is required")
-        if instrument.get("calibration_status") not in {
+        calibration_status = instrument.get("calibration_status")
+        if not isinstance(calibration_status, str) or calibration_status not in {
             "in_calibration", "out_of_calibration", "not_calibrated", "unknown", "not_applicable"
         }:
             errors.append(f"instrument {instrument_id}: invalid calibration_status")
@@ -217,7 +218,8 @@ def validate_record(record: dict[str, Any], pinout: dict[str, Any]) -> list[str]
         condition_ids.add(condition_id)
         if not isinstance(condition.get("description"), str) or not condition["description"].strip():
             errors.append(f"test condition {condition_id}: description is required")
-        if condition.get("board_power_state") not in {
+        board_power_state = condition.get("board_power_state")
+        if not isinstance(board_power_state, str) or board_power_state not in {
             "unpowered_disconnected", "usb_powered", "battery_powered", "bench_supply_powered", "other"
         }:
             errors.append(f"test condition {condition_id}: invalid board_power_state")
@@ -247,6 +249,11 @@ def validate_record(record: dict[str, Any], pinout: dict[str, Any]) -> list[str]
             continue
         if status == "measured" and not checks:
             errors.append(f"{pad_id}: measured status requires at least one continuity check")
+        if status == "measured" and checks and all(
+            isinstance(check, dict) and check.get("outcome") == "not_accessible"
+            for check in checks
+        ):
+            errors.append(f"{pad_id}: measured status cannot contain only not_accessible checks")
         if status == "not_tested" and checks:
             errors.append(f"{pad_id}: not_tested status cannot contain recorded checks")
         if status == "unresolved" and not (
@@ -285,6 +292,11 @@ def validate_record(record: dict[str, Any], pinout: dict[str, Any]) -> list[str]
     else:
         if bat.get("status") == "measured" and not bat_checks:
             errors.append("measured BAT marking requires continuity checks")
+        if bat.get("status") == "measured" and bat_checks and all(
+            isinstance(check, dict) and check.get("outcome") == "not_accessible"
+            for check in bat_checks
+        ):
+            errors.append("measured BAT marking cannot contain only not_accessible checks")
         for index, check in enumerate(bat_checks):
             if isinstance(check, dict):
                 errors.extend(
