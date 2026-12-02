@@ -82,11 +82,14 @@ Relevant sources include SD2SP2 references, Espressif ESP32-S3 datasheets/ESP-ID
 
 ## Branch-specific work focus: HW-747 GPIO assessment and ESP32-S3 firmware bring-up
 
-This branch carries the HW-747 V0.0.2 source-backed GPIO assessment, platform startup/memory smoke target and an SPI-slave API compile/link guard. It does not implement or validate the proposed dual-direction GameCube SPI capture topology.
+This branch carries the HW-747 V0.0.2 source-backed GPIO assessment, platform startup/memory smoke target, a non-executing SPI-slave API compile/link guard, and a Kconfig-gated one-shot SPI capture bench experiment. The experiment is software scaffolding for the documented SPI2/SPI3 candidate topology; it does not establish physical pad mapping, safe power, GameCube EXI compatibility or sustained capture.
 
 - Read `docs/engineering/PLAN.md`, `PROGRESS.md`, `ENGINEER_HANDOFF.md`, `gpio-resource-assessment.md`, `spi-capture-architecture.md` and `firmware/hw747-platform/README.md` before platform changes.
 - Firmware under `firmware/hw747-platform/` is governed by `firmware/AGENTS.md`. Keep the ESP-IDF v6.1.1 source and immutable container image pins, qemu_esp32 commit pin, CI provenance and compile/link-only scope synchronized there.
 - The compile/link probe must remain non-executing: it may type-check SPI2/SPI3 configuration and retain driver symbols, but must not initialize controllers or queue transfers in CI/QEMU. Its marker must remain `runtime=NOT_EXECUTED`.
+- `firmware/hw747-platform/main/spi_capture_experiment.c` is a separate one-shot bench experiment. `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT` defaults off; path 0 tests SPI2 full-duplex, path 1 tests SPI3 receive-only on GPIO9, and path 2 pairs SPI2 with the GPIO13-to-GPIO9 response tap. The configured SPI mode is only for the controlled test master, not a GameCube EXI mode claim.
+- CI may compile an explicitly enabled capture configuration in a separate build directory, but must never boot it in QEMU or enable it in the default firmware image. QEMU's GP-SPI slave path is unimplemented.
+- Run the opt-in experiment only with a controlled 3.3 V external master after appropriate board safety checks; never connect the GameCube host, and do not treat a compile pass or test-vector match as board, signal-integrity, timing, DMA-stress or protocol qualification.
 - The pinned qemu_esp32 GP-SPI2/3 model is master-only; never use its boot result as SPI-slave, DMA, CS, MISO, or dual-direction capture evidence.
 - Extend `.github/workflows/platform-bringup.yml` and `.github/workflows/validate-board.yml` when they already cover the relevant checks; do not create redundant workflows or flash physical hardware in CI.
 - Keep the SP2/OOB, I2SPI power-domain and physical HW-747 blockers separate from firmware compile/link evidence. Do not approve PCB layout or claim throughput/stock-boot compatibility before the required physical measurements and EXI/Swiss checks pass.
