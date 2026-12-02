@@ -11,6 +11,28 @@ import os
 from pathlib import Path
 import re
 import sys
+import unittest
+
+SPI_API_MARKER = "SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED"
+
+
+def has_exact_uart_line(log_text: str, expected_line: str) -> bool:
+    """Return true only when the complete expected UART line is present."""
+    return expected_line in log_text.splitlines()
+
+
+class ExactUartLineTests(unittest.TestCase):
+    def test_exact_line_is_accepted(self) -> None:
+        self.assertTrue(has_exact_uart_line(f"boot\\n{SPI_API_MARKER}\\nready\\n", SPI_API_MARKER))
+
+    def test_crlf_line_endings_are_accepted(self) -> None:
+        self.assertTrue(has_exact_uart_line(f"boot\\r\\n{SPI_API_MARKER}\\r\\n", SPI_API_MARKER))
+
+    def test_prefixed_substring_is_rejected(self) -> None:
+        self.assertFalse(has_exact_uart_line(f"UART: {SPI_API_MARKER}\\n", SPI_API_MARKER))
+
+    def test_suffixed_substring_is_rejected(self) -> None:
+        self.assertFalse(has_exact_uart_line(f"{SPI_API_MARKER} extra\\n", SPI_API_MARKER))
 
 
 def parse_args() -> argparse.Namespace:
@@ -66,7 +88,7 @@ def main() -> int:
             return 1
 
         # The SPI API marker is a separate UART line, not part of the platform summary.
-        if re.search(r"SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED", log_text) is None:
+        if not has_exact_uart_line(log_text, SPI_API_MARKER):
             print("Missing compile/link-only SPI-slave API marker", file=sys.stderr)
             print("\n".join(log_text.splitlines()[-100:]), file=sys.stderr)
             return 1
