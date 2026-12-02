@@ -25,6 +25,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test QEMU UART marker parsing
         run: python3 -m unittest discover -s firmware/hw747-platform -p 'check_qemu.py' -v
+      - name: Test one-shot capture result-reporting contract
+        run: python3 -m unittest discover -s firmware/hw747-platform -p 'test_capture_report_contract.py' -v
       - name: Restore pinned patched QEMU cache
         id: qemu-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

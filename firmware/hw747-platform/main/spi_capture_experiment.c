@@ -306,7 +306,7 @@ bool allthefish_spi_capture_experiment_run(void)
             spi2_transaction.trans_len == SPI_CAPTURE_TEST_BITS &&
             memcmp(spi2_rx, s_expected_host_mosi, SPI_CAPTURE_TEST_BYTES) == 0;
         print_bytes("SPI_CAPTURE_SPI2_RX", spi2_rx, SPI_CAPTURE_TEST_BYTES);
-        printf("SPI_CAPTURE_SPI2: trans_len_bits=%u mosi_match=%s\n",
+        printf("SPI_CAPTURE_SPI2: driver_reported_trans_len_bits=%u mosi_vector_match=%s\n",
                (unsigned)spi2_transaction.trans_len,
                spi2_match ? "true" : "false");
     }
@@ -320,14 +320,16 @@ bool allthefish_spi_capture_experiment_run(void)
             spi3_transaction.trans_len == SPI_CAPTURE_TEST_BITS &&
             memcmp(spi3_rx, expected, SPI_CAPTURE_TEST_BYTES) == 0;
         print_bytes("SPI_CAPTURE_SPI3_RX", spi3_rx, SPI_CAPTURE_TEST_BYTES);
-        printf("SPI_CAPTURE_SPI3: trans_len_bits=%u expected=%s match=%s\n",
+        printf("SPI_CAPTURE_SPI3: driver_reported_trans_len_bits=%u expected=%s vector_match=%s\n",
                (unsigned)spi3_transaction.trans_len,
                path == SPI_CAPTURE_PATH_DUAL_TAP ? "MISO" : "external-data",
                spi3_match ? "true" : "false");
     }
 
     success = spi2_match && spi3_match;
-    printf("SPI_CAPTURE_EXPERIMENT_%s\n", success ? "PASS" : "FAIL");
+    printf("SPI_CAPTURE_RESULT_SCOPE: fixed_buffer_vector_match_only; trans_len_may_saturate_at_descriptor_capacity; exact_wire_clock_count=NOT_VERIFIED\n");
+    printf("SPI_CAPTURE_WIRE_LENGTH: LOGIC_ANALYZER_REQUIRED\n");
+    printf("SPI_CAPTURE_VECTOR_RESULT: %s\n", success ? "MATCH" : "MISMATCH");
     fflush(stdout);
 
 cleanup:
