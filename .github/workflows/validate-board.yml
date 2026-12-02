@@ -1,0 +1,30 @@
+name: Validate board definitions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "hardware/boards/**"
+      - "tools/validate_*_pinout.py"
+      - ".github/workflows/validate-board.yml"
+  pull_request:
+    paths:
+      - "hardware/boards/**"
+      - "tools/validate_*_pinout.py"
+      - ".github/workflows/validate-board.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-hw-747:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate HW-747 V0.0.2 pin inventory
+        run: python tools/validate_hw747_pinout.py
