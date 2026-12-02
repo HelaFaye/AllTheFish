@@ -25,7 +25,6 @@
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 
-#define TAG                         "spi_capture"
 #define SPI_CAPTURE_TEST_BYTES      16U
 #define SPI_CAPTURE_TEST_BITS       (SPI_CAPTURE_TEST_BYTES * 8U)
 #define SPI_CAPTURE_DMA_ALIGNMENT   4U
