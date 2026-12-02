@@ -127,7 +127,7 @@ That is 18 outer pads (15 GPIO plus 5V/GND/3V3) and 20 underside GPIO pads, or 3
 - Reset: EN.
 - Native USB: GPIO19 D− and GPIO20 D+ directly to USB-C; not broken out to header pads.
 - UART0: GPIO43 TX / GPIO44 RX. GPIO43/UART0_TX is a **3.3 V CMOS logic output**, not 5 V logic. GPIO44/RX is also a 3.3 V-domain input and is **not 5 V tolerant**. The adjacent 5V header is a separate power connection and does not change UART logic levels. Use a 3.3 V UART adapter/receiver; level-shift any 5 V logic UART; never connect a 5 V TTL adapter directly to GPIO44/RX. Reusing GPIO43/44 loses or complicates UART console and serial-download access.
-- Onboard WS2812: GPIO48. Reserve it unless deliberately sharing/repurposing the LED pin.
+- Onboard WS2812: GPIO48. Treat it as a high-penalty candidate, not a hard exclusion; reclaim it only after LED operation is disabled, isolated, or intentionally shared and the board loading is understood.
 - Strapping pins: GPIO0, GPIO3, GPIO45, GPIO46. Preserve reset-time levels. GPIO46 is input/output-capable according to the ESP32-S3 datasheet; it is not input-only. GPIO45 participates in VDD_SPI voltage selection.
 - GPIO39–GPIO42 are the default external JTAG pins. Keep them available if external JTAG debug is required.
 - B+ and B− are the battery terminal pads on the underside.
