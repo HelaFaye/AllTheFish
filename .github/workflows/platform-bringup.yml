@@ -92,11 +92,14 @@ jobs:
         shell: bash
         run: |
           source "$IDF_PATH/export.sh"
+          mkdir -p "$RUNNER_TEMP/hw747-platform"
+          idf.py --version > "$RUNNER_TEMP/hw747-platform/idf-version.txt"
+          xtensa-esp-elf-gcc --version > "$RUNNER_TEMP/hw747-platform/compiler-version.txt"
+          xtensa-esp-elf-nm --version > "$RUNNER_TEMP/hw747-platform/nm-version.txt"
           idf.py -C firmware/hw747-platform set-target esp32s3
           idf.py -C firmware/hw747-platform build
-          mkdir -p "$RUNNER_TEMP/hw747-platform"
           # Verify the final ELF retained the pinned ESP-IDF SPI-slave symbols.
-          xtensa-esp32s3-elf-nm --defined-only firmware/hw747-platform/build/hw747_platform.elf \
+          xtensa-esp-elf-nm --defined-only firmware/hw747-platform/build/hw747_platform.elf \
             > "$RUNNER_TEMP/hw747-platform/defined-symbols.txt"
           for symbol in spi_slave_initialize spi_slave_queue_trans spi_slave_get_trans_result spi_slave_free; do
             if ! grep -E "[[:space:]]$symbol$" "$RUNNER_TEMP/hw747-platform/defined-symbols.txt"; then
