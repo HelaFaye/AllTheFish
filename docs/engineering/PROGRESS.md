@@ -184,7 +184,7 @@ The documentation work and current-base synchronization are complete on the PR b
 
 ## Strict UART marker parsing and platform-workflow coverage — 2026-12-02
 
-**Repository refs inspected:** `bringup/gpio-resource-assessment`; firmware/workflow source checkpoint `bd4405fa9752b51246345431173ccbb585cefd8e`. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7`; the feature branch is 36 commits ahead and two commits behind its merge base comparison. PR #2 remains open/draft and GitHub reports `mergeable=false`. Issue #1 remains open.
+**Repository refs inspected:** `bringup/gpio-resource-assessment`; firmware/workflow source checkpoint `bd4405fa9752b51246345431173ccbb585cefd8e`. Current `main` is `d50fbfc4f052cade45425b4d451a995e668db9f7`. At the source/workflow checkpoint the feature branch was 36 commits ahead and two commits behind; after the documentation-only closeout the live comparison is 41 commits ahead and two commits behind. The latest inspected PR head is `6244a72035a6e930af5e56067559b0187bb3b494` (before this count clarification). PR #2 remains open/draft and GitHub reports `mergeable=false`. Issue #1 remains open.
 
 **Instructions reviewed first:** root `AGENTS.md` and `firmware/AGENTS.md`. They require the SPI API probe to stay compile/link-only, prohibit treating the pinned QEMU master-only GP-SPI model as slave-mode evidence, and require use of the existing platform workflow rather than adding a duplicate workflow. No durable instruction change was needed, so neither AGENTS file was edited.
 
