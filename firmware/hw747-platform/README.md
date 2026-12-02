@@ -14,7 +14,13 @@ This is the first ESP-IDF firmware target for the ESP32-S3FH4R2 used on the HW-7
 - Compile-time SPI2 full-duplex descriptor shape with TX and RX placeholders, and SPI3 receive-only descriptor shape with RX only and a null TX buffer.
 - SPI2 and SPI3 candidate configuration structures, including SPI3 MISO output set to `-1`.
 
-The internal DMA check is an allocator/read-write smoke test, not a DMA-engine or SPI DMA transaction test. The SPI-slave API probe verifies declarations, candidate configuration-structure fields and descriptor direction shapes at compile time; CI uses `xtensa-esp-elf-nm --defined-only` to inspect the final ELF for definitions of `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free`. The QEMU checker requires `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` as a complete UART line, not a substring. Four `unittest` cases cover exact LF/CRLF lines and reject prefixed/suffixed text; the existing platform workflow runs them before the QEMU build. CI retains the `idf.py`, GCC and NM version strings with the firmware artifact. It deliberately does not call `spi_slave_initialize()`, queue descriptors, or configure either controller at runtime; it cannot prove a physical SPI route or driver operation. The mode-0 field is a compile-time placeholder, not a chosen GameCube EXI mode. The GPIO13-to-GPIO9 MISO tap remains untested.
+The internal DMA check is an allocator/read-write smoke test, not a DMA-engine or SPI DMA transaction test. The separate SPI-slave API probe verifies declarations, candidate configuration-structure fields and descriptor direction shapes at compile time; CI uses `xtensa-esp-elf-nm --defined-only` to inspect the default ELF for definitions of `spi_slave_initialize`, `spi_slave_queue_trans`, `spi_slave_get_trans_result` and `spi_slave_free`. The QEMU checker requires `SPI_SLAVE_API_COMPILE_LINK: PASS runtime=NOT_EXECUTED` as a complete UART line, not a substring. Four `unittest` cases cover exact LF/CRLF lines and reject prefixed/suffixed text. That marker describes the compile/link probe only.
+
+A separate one-shot bench experiment now exists in `main/spi_capture_experiment.c`. It is compiled into the project, but the runtime branch is gated by `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT`, which defaults to `n` in the normal profile. The CI workflow is being extended to build an explicitly enabled image in a separate build directory, inspect the ELF, and retain it as an artifact; that image must never be booted in QEMU because the pinned GP-SPI model does not implement slave transactions. The normal firmware/QEMU image remains default-off.
+
+The experiment is not a protocol driver or application snooper. It arms exactly one 16-byte transaction from a controlled external master and supports three build-time paths through `CONFIG_ALLTHEFISH_SPI_CAPTURE_TEST_PATH`: `0` SPI2 full-duplex (GPIO11 MOSI, GPIO13 MISO); `1` SPI3 receive-only (GPIO9 data-in driven directly by the test fixture); and `2` paired SPI2/SPI3 where a temporary GPIO13-to-GPIO9 jumper lets SPI3 RX sample the SPI2 MISO response. GPIO12 SCLK and GPIO10 CS are shared in the proposed topology; SPI3 MISO stays `-1`. Select fixture mode through `CONFIG_ALLTHEFISH_SPI_CAPTURE_SPI_MODE`; default mode 0 is only a controlled-test default, not a GameCube EXI determination. It prints READY before the fixture clocks exactly 128 bits and compares captured bytes against fixed vectors in the source. A queued descriptor is driver-owned until its result is returned; the one-shot path resets on an incomplete paired queue/result rather than returning with a live descriptor.
+
+No physical run has been performed. The candidate pads, board routing/loading, SCLK/CS fan-out, DMA behavior, MISO non-driving behavior and signal integrity remain unverified. Do not connect a GameCube host. Use only a controlled 3.3 V SPI master after the board's supply and candidate pin safety have been established. This experiment is not a substitute for Phase A/B qualification, a logic-analyzer record or later repeated-transaction/stress tests.
 
 ## Pinned software
 
@@ -32,7 +38,21 @@ idf.py -C firmware/hw747-platform set-target esp32s3
 idf.py -C firmware/hw747-platform build
 ```
 
-The application binary is firmware/hw747-platform/build/hw747_platform.bin.
+The application binary is `firmware/hw747-platform/build/hw747_platform.bin`. The default profile leaves the experiment disabled.
+
+For a separate enabled build, use the normal defaults plus `sdkconfig.capture.defaults` in a fresh build directory. This is a compile-only CI configuration and is not booted:
+
+```sh
+CAPTURE_DEFAULTS="$PWD/firmware/hw747-platform/sdkconfig.defaults;$PWD/firmware/hw747-platform/sdkconfig.capture.defaults"
+idf.py -C firmware/hw747-platform -B /tmp/hw747-capture-build \
+  -D SDKCONFIG=/tmp/hw747-capture-sdkconfig \
+  -D "SDKCONFIG_DEFAULTS=$CAPTURE_DEFAULTS" set-target esp32s3
+idf.py -C firmware/hw747-platform -B /tmp/hw747-capture-build \
+  -D SDKCONFIG=/tmp/hw747-capture-sdkconfig \
+  -D "SDKCONFIG_DEFAULTS=$CAPTURE_DEFAULTS" build
+```
+
+Do not reuse the normal `build/` or `sdkconfig` for this opt-in build. Retain the enabled ELF and sdkconfig as separate artifacts.
 
 ## QEMU scope and limitations
 
@@ -47,4 +67,4 @@ CI uses the existing platform-bringup workflow and retains the merged image, ELF
 
 ## Physical HW-747 qualification is separate
 
-The Phase A procedure and unit-specific evidence record are maintained in [the hardware qualification package](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md). The QEMU startup/memory result must not be copied into that record as physical evidence. Before any SPI-slave runtime work, qualify the actual board's pad continuity/loading, BAT and charger/regulator circuitry, power rails and reset straps, followed by actual-board flash/PSRAM and USB Serial/JTAG/ROM-download recovery. The current API probe remains `runtime=NOT_EXECUTED`.
+The Phase A procedure and unit-specific evidence record are maintained in [the hardware qualification package](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md). The QEMU startup/memory result must not be copied into that record as physical evidence. Before any SPI-slave runtime work, qualify the actual board's pad continuity/loading, BAT and charger/regulator circuitry, power rails and reset straps, followed by actual-board flash/PSRAM and USB Serial/JTAG/ROM-download recovery. The default firmware's API compile/link probe remains `runtime=NOT_EXECUTED`; this marker does not describe the separately compiled, default-off experiment.
