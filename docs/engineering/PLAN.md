@@ -3,9 +3,19 @@
 **Last updated:** 2026-12-02  
 **Stage:** Source-backed feasibility and interface qualification  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)  
-**Integrated PR:** [#2 — merged](https://github.com/HelaFaye/AllTheFish/pull/2) — merge commit `a68bf983bd7ab96f76351f82d16f35c907c8093d`
+**Integrated PRs:** [#2 — merged](https://github.com/HelaFaye/AllTheFish/pull/2) and [#3 — merged](https://github.com/HelaFaye/AllTheFish/pull/3); latest merge commit `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`
 
 This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains implementation detail; [PROGRESS.md](PROGRESS.md) records verified changes and current evidence. A checked box means the stated engineering deliverable exists, not that hardware is validated unless the gate explicitly says so.
+
+
+
+## Firmware report-scope hardening — 2026-12-02
+
+- PR [#3](https://github.com/HelaFaye/AllTheFish/pull/3) merged at [`2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`](https://github.com/HelaFaye/AllTheFish/commit/2c2f251c81fa5d43cc438e094c34dd70eb4fbb94), from PR head `d568044ba81602ae994af6226d5d3a50b79ab75f`.
+- The one-shot SPI2/SPI3 output no longer emits a generic `SPI_CAPTURE_EXPERIMENT_PASS`. It emits `SPI_CAPTURE_VECTOR_RESULT: MATCH|MISMATCH`, explicitly labels the result as fixed-buffer vector matching, renames the length field to `driver_reported_trans_len_bits`, and emits `SPI_CAPTURE_WIRE_LENGTH: LOGIC_ANALYZER_REQUIRED`.
+- This corrects an important driver-reporting ambiguity: ESP-IDF v6.1.1 for ESP32-S3 specifies that an overlong master transfer is truncated at the descriptor capacity and `trans_len` reports that capacity, not actual wire length. A 128-bit reported length cannot establish exactly 128 SCLK cycles; retain an analyzer trace for CS/SCLK framing.
+- The existing platform workflow gained four source-contract regression tests. On exact PR head, [run 46985551306](https://github.com/HelaFaye/AllTheFish/actions/runs/46985551306) passed both jobs: four UART parser tests, four report-contract tests, pinned IDF 6.1.1 verification, normal default-off build, capture-enabled isolated build/ELF symbol assertions, and normal-image QEMU startup/memory smoke. The opt-in image was not booted. Artifact [15663290201](https://github.com/HelaFaye/AllTheFish/actions/runs/46985551306/artifacts/15663290201).
+- No GPIO mapping, mode, descriptor size, queue lifetime or runtime scheduling changed. No board was flashed and no physical SPI/DMA transaction was run.
 
 ## Merge and final verification closeout — 2026-12-02
 
@@ -32,7 +42,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 | G1 — ESP32-S3 GPIO resource assessment | **Documented and merged in PR #2** | Source-backed silicon capabilities, board penalties and reset caveats documented; exact hardware pad use still measured separately |
 | G2 — Physical HW-747 identification | **Open / blocking — procedure and record scaffold added; no physical measurements** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
 | G3 — Toolchain and memory bring-up | **Pinned firmware build + QEMU smoke pass; physical gate open** | CI builds ESP-IDF 6.1.1 and boots the image on qemu_esp32; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
-| G4 — SPI2/SPI3 dual-direction capture | **Default-off one-shot harness; enabled-profile build/ELF and normal-profile QEMU smoke passed; no board runtime or bench proof** | Default firmware remains QEMU-safe; enabled test build links; then controlled-master SPI2/SPI3 tests and analyzer captures prove both directions, correct pairing, non-driving SPI3 MISO and timing/queue margins |
+| G4 — SPI2/SPI3 dual-direction capture | **Default-off one-shot harness; enabled-profile build/ELF and normal-profile QEMU smoke passed; firmware result explicitly vector-only; no board runtime or bench proof** | Default firmware remains QEMU-safe; enabled test build links; then controlled-master SPI2/SPI3 tests and analyzer captures prove both directions, correct pairing, non-driving SPI3 MISO and timing/queue margins |
 | G5 — SP2 and SD-safe control transport | **Open / P0** | Physical connector orientation/footprint verified; control sideband/gating demonstrated not to corrupt SD traffic; all parser/reset/truncation cases pass |
 | G6 — I2SPI v3 bridge and power domains | **Open** | Normative command semantics retained; node-controller VBUS independent of switched sensor rail; discovery and fault recovery demonstrated |
 | G7 — GameCube EXI and Swiss compatibility | **Open** | Pinned libogc/libogc2 APIs, EXI timing/DMA/cache behavior measured; SD2SP2/Swiss read path remains functional |

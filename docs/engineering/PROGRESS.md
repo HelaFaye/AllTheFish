@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
-**Mainline integration:** PR #2 merged at `a68bf983bd7ab96f76351f82d16f35c907c8093d`; post-merge documentation closeout committed at `e10950264f7ccb2a14837f2e8969648ab1e85895`  
+**Mainline integration:** PR #2 merged at `a68bf983bd7ab96f76351f82d16f35c907c8093d`; PR #3 firmware reporting hardening merged at `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`  
 **Active branch:** `main`  
 **Integrated PR:** [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) — merged  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
@@ -474,3 +474,42 @@ The board workflow should now report **22 tests**. Do not merge until the update
 Phase A remains `NOT_QUALIFIED`. No exact-unit photographs, unpowered continuity matrix, BAT topology, charger/regulator identification, observed power tree, instrumented rail readings or reset captures have been produced. No actual-board Phase B startup/USB/ROM recovery, SPI slave transaction, DMA transfer, MISO electrical/loading/high-impedance test, logic-analyzer trace, repeated queue/stress test, EXI mode/timing capture or Swiss compatibility test has been performed.
 
 **Next:** complete the unit-specific Phase A procedure and obtain a separate human engineering review; only after safe exact-board power and pad conditions are established, complete actual-board Phase B; then perform SPI2-only, SPI3 receive-only and paired MISO-tap tests using a controlled 3.3 V master and logic analyzer. Do not connect the GameCube/EXI host. Do not start application snooper state machines or PCB layout/fabrication until their hardware/interface gates have evidence-backed dispositions. Keep Issue #1 open.
+
+
+## Firmware continuation — one-shot result-scope correction and PR #3 merge — 2026-12-02
+
+**Repository:** `HelaFaye/AllTheFish`  
+**Base before work:** `main` at `1ac35f2297cd9437f90b8838b83355518d08525e`  
+**PR:** [#3 — Scope one-shot SPI capture results to vector matching](https://github.com/HelaFaye/AllTheFish/pull/3) — merged  
+**Feature head:** `d568044ba81602ae994af6226d5d3a50b79ab75f`  
+**Merge commit / verified main:** `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`  
+**Issue #1:** open
+
+### Finding and implementation
+
+ESP-IDF v6.1.1 for ESP32-S3 states that if a master clocks more bits than a slave descriptor's configured length, only the descriptor-length prefix is transferred and `trans_len` is set to the descriptor length, not the actual wire length. The prior one-shot harness emitted `SPI_CAPTURE_EXPERIMENT_PASS` after a fixed-vector match and `trans_len == 128`; that token could overstate what firmware alone had proven.
+
+PR #3 now:
+- Emits `SPI_CAPTURE_RESULT_SCOPE: fixed_buffer_vector_match_only` and `SPI_CAPTURE_WIRE_LENGTH: LOGIC_ANALYZER_REQUIRED`.
+- Replaces the generic result with `SPI_CAPTURE_VECTOR_RESULT: MATCH|MISMATCH`.
+- Names the reported field `driver_reported_trans_len_bits` and calls the data check a vector match.
+- Adds four regression tests to the existing `platform-bringup.yml` workflow, without adding a new CI workflow.
+- Updates firmware guidance, platform README and capture architecture docs.
+
+The first CI attempt, [46985380227](https://github.com/HelaFaye/AllTheFish/actions/runs/46985380227), caught a defect in the new negative assertion: searching for `trans_len_bits=%u` also matched the new longer `driver_reported_trans_len_bits=%u` field. The assertion was corrected to reject the exact old SPI2/SPI3 format strings in commit `d568044`.
+
+### Verification
+
+[Platform workflow 46985551306](https://github.com/HelaFaye/AllTheFish/actions/runs/46985551306) passed both jobs on the exact feature head:
+- Four existing UART marker parser tests and all four new report-contract tests passed.
+- Exact ESP-IDF v6.1.1 source commit and immutable container digest verification passed.
+- Normal profile built with `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT` unset; the four SPI-slave API definitions were present in its ELF.
+- Isolated opt-in profile built with `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT=y`; its ELF retained `allthefish_spi_capture_experiment_run` and all four SPI-slave API definitions.
+- Default firmware image passed qemu_esp32 startup/memory smoke, reporting 4 MiB flash image/physical capacity, 2 MiB PSRAM, passing 4/64/256 KiB PSRAM patterns, and passing internal DMA-capable heap allocation/read/write smoke.
+- Qualification artifact: [15663290201](https://github.com/HelaFaye/AllTheFish/actions/runs/46985551306/artifacts/15663290201). Only the default image was booted in QEMU; the capture-enabled image was compile/ELF-inspected only.
+
+### Boundaries and next work
+
+This is a result-interpretation correction, not a physical SPI fix. No GPIO, mode, descriptor, queue or runtime behavior changed. No hardware was flashed. No Phase A photos/continuity/BAT/charger/power/rail/reset evidence, actual-board Phase B, SPI transaction, DMA transfer, logic-analyzer trace, MISO electrical/non-driving result, EXI capture or Swiss test was produced. Phase A remains `NOT_QUALIFIED`; Issue #1 remains open; no PCB release/fabrication is authorized.
+
+**Next:** complete exact-unit physical Phase A and independent review; after safe disposition, qualify actual-board Phase B. Then use a controlled 3.3 V master and analyzer for SPI2-only, SPI3 receive-only and paired MISO-tap one-shot tests. Record exact CS/SCLK counts and raw traces. Only after the one-shot baseline is independently reviewed should repeated queues, DMA boundaries, sequence/drop reporting, overrun and reset recovery be added.
