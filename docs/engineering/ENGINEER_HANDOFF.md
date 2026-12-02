@@ -225,7 +225,7 @@ References:
 
 ### 4.7 Fixed eight-byte snooper descriptor not qualified
 
-The handoff assumes an eight-byte SPI3 DMA descriptor can observe a transaction of any length. That assumption is unproven. Test short and long transactions, overrun while CS remains asserted, back-to-back transfers, clock pauses, queue starvation and reset. Capture CS, SCK, MOSI, MISO and software descriptors against a logic analyzer. Do not rely on a fixed-size DMA descriptor for arbitrary-length capture unless actual silicon tests prove its behavior.
+The handoff assumes an eight-byte SPI3 DMA descriptor can observe a transaction of any length. That assumption is unproven and unsafe as a length-detection strategy. ESP-IDF documents that if the host clocks beyond the configured descriptor length, `trans_len` is set to the descriptor's configured `length`, not the actual wire length. Use a descriptor larger than the maximum expected transaction and capture CS/SCK independently with a logic analyzer; software descriptor length alone cannot prove where an overrun ended. Test short and long transactions, exact-capacity and overrun cases while CS remains asserted, back-to-back transfers, clock pauses, queue starvation and reset. Also decide whether SPI3 must observe only host MOSI or both bus directions: a standard SPI slave RX path does not also capture the SPI2 slave's MISO output.
 
 ### 4.8 GameCube EXI / libogc / Swiss
 
