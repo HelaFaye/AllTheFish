@@ -1,8 +1,8 @@
 # Prototype platform: ESP32-S3 SuperMini
 
 **Target selection:** ESP32-S3 SuperMini development board  
-**User-specified memory:** 4 MB PSRAM  
-**Chip:** ESP32-S3FH4R2 (user-confirmed)
+**Integrated memory:** 4 MB Quad-SPI flash + 2 MB Quad-SPI PSRAM  
+**Chip:** ESP32-S3FH4R2 (user-confirmed)  
 **Exact SuperMini board revision:** Not yet independently identified  
 **Status:** Prototype target selected; pinout and memory configuration remain to be verified
 
