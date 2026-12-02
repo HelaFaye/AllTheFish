@@ -117,6 +117,8 @@ def main() -> int:
 
     if electrical["strapping_gpios"] != [0, 3, 45, 46]:
         fail("strapping GPIO list changed unexpectedly")
+    if electrical.get("gpio46_capability") != "input/output":
+        fail("GPIO46 must be recorded as input/output-capable; it remains a reset strapping pin")
     if electrical["native_usb_gpios"] != [19, 20]:
         fail("native USB GPIOs must remain 19/20")
     if connections["onboard_ws2812_gpio"] != 48:
@@ -140,6 +142,7 @@ def main() -> int:
     print("PASS: 35 unique exposed GPIOs")
     print("PASS: underside view and through-board mirror mapping")
     print("PASS: boot, USB, WS2812 and battery-pad metadata")
+    print("PASS: GPIO46 input/output capability with reset-strap caution")
     print("NOTE: BAT/charge-current jumper and power limits still require hardware verification")
     return 0
 
