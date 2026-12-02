@@ -23,7 +23,7 @@
 ## Project-specific guidance
 AllTheFish is an experimental GameCube SP2 storage/coprocessor design using an ESP32-S3 HW-747 V0.0.2 prototype and a possible downstream I2SPI chain. The current stage is feasibility/interface validation, not a fabrication-ready design.
 
-- Start with `docs/engineering/ENGINEER_HANDOFF.md`, `initial-audit.md`, `prototype-platform.md`, and issue #1. The handoff and source-backed audit define current blockers; update the handoff and progress record at the end of each work session.
+- Start with `docs/engineering/ENGINEER_HANDOFF.md`, `docs/engineering/initial-audit.md`, `docs/engineering/prototype-platform.md`, and issue #1. The handoff and source-backed audit define current blockers; update the handoff and progress record at the end of each work session.
 - `hardware/boards/hw-747-v0.0.2/pinout.json` is the canonical board-level pin inventory. Run `python tools/validate_hw747_pinout.py` after any pin inventory change. Read the ESP32-S3 datasheet and Espressif GPIO/IO-MUX documentation, then apply the HW-747 onboard-connection/exclusion mask; silkscreen labels alone do not define all legal peripheral routing.
 - Keep silicon capability, board availability, peripheral routing, electrical compatibility, and verified usage as separate facts. Never infer 5 V tolerance, drive strength, current capacity, ADC accuracy, SPI suitability, or connector connectivity from a GPIO number or label.
 - Preserve the SD/SP2 protocol and I2SPI semantics. Verify every control-plane proposal cannot be mistaken for an SD command or disturb an active SD transaction. Keep continuously powered node MCUs distinct from individually switched sensor rails.
