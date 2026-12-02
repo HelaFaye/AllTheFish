@@ -41,8 +41,22 @@ class CaptureReportContractTests(unittest.TestCase):
         self.assertNotIn('SPI_CAPTURE_EXPERIMENT_%s', self.source)
 
     def test_length_log_names_the_driver_reported_value(self) -> None:
-        self.assertIn("driver_reported_trans_len_bits=", self.source)
-        self.assertNotIn("trans_len_bits=%u", self.source)
+        self.assertIn(
+            "SPI_CAPTURE_SPI2: driver_reported_trans_len_bits=%u",
+            self.source,
+        )
+        self.assertIn(
+            "SPI_CAPTURE_SPI3: driver_reported_trans_len_bits=%u",
+            self.source,
+        )
+        self.assertNotIn(
+            "SPI_CAPTURE_SPI2: trans_len_bits=%u mosi_match=%s",
+            self.source,
+        )
+        self.assertNotIn(
+            "SPI_CAPTURE_SPI3: trans_len_bits=%u expected=%s match=%s",
+            self.source,
+        )
 
 
 if __name__ == "__main__":
