@@ -778,3 +778,10 @@ The first enabled-profile workflow attempt is [46977062045](https://github.com/H
 The pinned IDF source review identified the reason: `tools/cmake/kconfig.cmake` calls `__kconfig_component_init` on registered component directories, and that routine scans each component directory for `Kconfig` and `Kconfig.projbuild`. A file at `firmware/hw747-platform/Kconfig.projbuild` is outside a component and is not collected.
 
 **Correction:** the configuration file now lives at `firmware/hw747-platform/main/Kconfig.projbuild` (commit `afba012`); the unregistered root copy was deleted (commit `47e19ec`). `firmware/AGENTS.md` now records this ESP-IDF-specific placement rule. The next current-head workflow must verify both the default `n` and opt-in `y` sdkconfig values before the enabled-profile ELF checks can pass.
+
+
+### Follow-up CI after the Kconfig move
+
+- Current follow-up platform run: [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838). The `build-qemu` job passed; its separate firmware job was still initializing at the latest check.
+- Board validation [46977872777](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872777) passed all 20 Phase A tests and the 38-pad blank-record check.
+- The follow-up run uses the corrected `main/Kconfig.projbuild`; its output still needs to prove default `n`, enabled `y`, capture ELF symbol, four SPI driver symbols, and default-image QEMU smoke. Until then, the enabled harness build remains unverified.
