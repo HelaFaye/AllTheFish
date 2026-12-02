@@ -127,19 +127,52 @@ The actual node-power budget, inrush, connector current, cable drop and fault be
 
 ---
 
-## 4. ESP32-S3-WROOM-1 physical module pin numbers
+## 4. ESP32-S3 prototype target, memory configuration and physical GPIO map
 
-The handoff's GPIO names and physical module pin numbers diverge from the Espressif module datasheet beginning at GPIO9.
+The user has identified the prototype chip as **ESP32-S3FH4R2**, mounted on an ESP32-S3 SuperMini development board.
 
-The following mappings are from Espressif's ESP32-S3-WROOM-1 / WROOM-1U Datasheet v1.8, Table 3-1:
+Espressif's current ESP32-S3 Series Datasheet (Table 1-1) specifies:
 
-| GPIO | Correct module pin | Handoff module pin |
+- 4 MB in-package Quad-SPI flash.
+- 2 MB in-package Quad-SPI PSRAM.
+- 3.3 V VDD_SPI.
+- −40 °C to 85 °C recommended ambient operating range for this part.
+
+Therefore the earlier description of this chip as having 4 MB PSRAM is incorrect. Unless the board contains an additional external PSRAM component (not yet evidenced), use 2 MB as the integrated PSRAM capacity and 4 MB as the integrated flash capacity. Runtime detection and the exact SuperMini schematic/BOM remain to be checked.
+
+Sources: [ESP32-S3 Series Datasheet, Table 1-1](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf) and [ESP32-S3 hardware design guidelines](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html).
+
+### SPI controller availability
+
+The ESP32-S3 has four SPI controllers. SPI0 and SPI1 serve the memory subsystem and share the flash/PSRAM bus; SPI2 and SPI3 are the two independent general-purpose SPI controllers available to application firmware. In-package memory does not consume SPI2 or SPI3.
+
+The desired logical assignment remains feasible at the controller-allocation level:
+
+- GP-SPI2: candidate application/RPC slave.
+- GP-SPI3: candidate independent OOB/control snooper.
+
+Espressif's ESP-IDF documentation describes SPI2 and SPI3 as general-purpose controllers with independent signal buses, usable by applications. This does **not** yet establish that the proposed dual-slave, shared-SCK/MOSI, simultaneous-capture arrangement will work as designed. Shared GPIO-matrix input routing, separate CS handling, DMA allocation, transaction-length behavior and callback timing still need a dedicated test on the actual chip and selected ESP-IDF release.
+
+Sources: [ESP-IDF SPI Master Driver, ESP32-S3 peripheral overview](https://docs.espressif.com/projects/esp-idf/en/v5.1/esp32s3/api-reference/peripherals/spi_master.html) and [ESP-IDF SPI Slave Driver, ESP32-S3](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_slave.html).
+
+### GPIO reservations due to integrated memory
+
+The ESP32-S3FH4R2 uses in-package Quad-SPI flash and Quad-SPI PSRAM. Espressif maps these memories to the dedicated flash/PSRAM signals SPICLK, SPICS0, SPICS1, SPID, SPIQ, SPIWP and SPIHD and explicitly advises not repurposing these pins.
+
+The in-package Quad-SPI PSRAM on ESP32-S3FH4R2 does **not** consume GPIO33–GPIO37. Those five GPIOs are used for the additional data/DQS signals by Octal-SPI PSRAM variants such as ESP32-S3R8/R16V. Do not apply an octal-PSRAM GPIO blacklist to this Quad-SPI part.
+
+The board-level SuperMini routing still decides which chip GPIOs are physically exposed or already used by USB, buttons, LEDs, UART, antenna/board features or other components. We cannot freeze GPIO-to-header assignments from the chip part number alone.
+
+Source: [Espressif ESP32-S3 schematic checklist, in-package Flash/PSRAM tables](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html).
+
+### WROOM-1 table in supplied handoff
+
+The supplied handoff names an ESP32-S3-WROOM-1-N16R8 module and assigns physical module pin numbers. That module is not the prototype target. The WROOM-1 physical module-pin table is therefore superseded for this prototype; it must not be copied into the SuperMini wiring diagram.
+
+Even if that WROOM table is retained as a historical note, several mappings were wrong when interpreted as physical WROOM-1 module-pad numbers:
+
+| GPIO | Correct WROOM-1 module pin | Handoff module pin |
 |---:|---:|---:|
-| GPIO4 | 4 | 4 |
-| GPIO5 | 5 | 5 |
-| GPIO6 | 6 | 6 |
-| GPIO7 | 7 | 7 |
-| GPIO8 | 12 | 12 |
 | GPIO9 | 17 | 13 |
 | GPIO10 | 18 | 15 |
 | GPIO11 | 19 | 16 |
@@ -149,11 +182,9 @@ The following mappings are from Espressif's ESP32-S3-WROOM-1 / WROOM-1U Datashee
 | GPIO19 / USB_D- | 13 | 13 |
 | GPIO20 / USB_D+ | 14 | 14 |
 
-The `GPIO9 (Pin 13)` assignment is especially problematic: physical module pin 13 is GPIO19 / USB_D-, not GPIO9. The corrected assignments must be used when reviewing the schematic symbol, footprint, and PCB nets.
+The prototype must use GPIO names in firmware and a separate, board-verified table mapping each signal to the physical SuperMini header/pad.
 
-Source: [Espressif ESP32-S3-WROOM-1 datasheet, pin definitions](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf).
-
-**Disposition:** P0 blocker for schematic/PCB pin mapping. Generate the mapping from one checked-in machine-readable pin map and verify it against the exact module symbol/footprint.
+**Disposition:** the memory/controller architecture can be based on ESP32-S3FH4R2: 4 MB flash, 2 MB PSRAM, GP-SPI2 and GP-SPI3 available. Exact board header mapping and simultaneous SPI2/SPI3 behavior remain open bench/board checks.
 
 ---
 
