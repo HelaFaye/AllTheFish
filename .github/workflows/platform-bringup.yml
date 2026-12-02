@@ -22,12 +22,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out AllTheFish
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test QEMU UART marker parsing
         run: python3 -m unittest discover -s firmware/hw747-platform -p 'check_qemu.py' -v
       - name: Restore pinned patched QEMU cache
         id: qemu-cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/qemu-dist
           key: hw747-qemu-${{ runner.os }}-${{ hashFiles('firmware/hw747-platform/qemu_esp32.commit') }}
@@ -60,7 +60,7 @@ jobs:
           test -s "$RUNNER_TEMP/qemu-dist/qemu-system-xtensa"
           test -f "$RUNNER_TEMP/qemu-dist/firmware/boards.py"
       - name: Upload patched QEMU
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hw747-qemu
           path: ${{ runner.temp }}/qemu-dist
@@ -72,7 +72,7 @@ jobs:
       image: espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91
     steps:
       - name: Check out AllTheFish
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Verify pinned ESP-IDF release
         shell: bash
         run: |
@@ -86,7 +86,7 @@ jobs:
           apt-get update
           apt-get install -y libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0
       - name: Download patched QEMU
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: hw747-qemu
           path: ${{ runner.temp }}/qemu
@@ -129,7 +129,7 @@ jobs:
             --qemu-repo "$RUNNER_TEMP/qemu"
       - name: Upload firmware and QEMU logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hw747-platform-qualification
           path: ${{ runner.temp }}/hw747-platform
