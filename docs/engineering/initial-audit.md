@@ -242,21 +242,23 @@ The test must assert exact RX bytes, transaction lengths, callback count, CS bou
 
 ## 9. GameCube EXI and Swiss integration
 
-The Swiss source reviewed at `cube/swiss/source/exi.c` uses EXI selection/deselection and immediate transfers in chunks of up to four bytes. This is useful evidence for transaction framing and register-level implementation, but it does not prove the handoff's statement that the intended EXI Channel 2 path supports the proposed `EXIDma` transfer sequence.
+The current public devkitPro libogc source confirms that its EXI implementation exposes `EXI_Imm`, `EXI_ImmEx`, `EXI_Dma` and `EXI_Transfer`. The `EXI_Dma` implementation indexes the EXI state/registers by channel and has no channel-2 rejection path. `EXI_Transfer` selects DMA for sufficiently large transfers, aligns the DMA middle section to 32-byte boundaries, and performs cache maintenance. This is source-level evidence that the API is designed to use DMA generically on EXI channels; actual SP2 hardware behavior and the exact target library must still be tested.
 
-Before the GameCube driver is designed, verify against the actual libogc headers and implementation:
+The libogc API names use underscores (for example, `EXI_Dma`, `EXI_Lock`, `EXI_Select`). The handoff's illustrative names `EXIDma`, `EXILock`, and `EXISelect` do not match the current public devkitPro libogc spelling unless AllTheFish deliberately wraps them or targets a different libogc2 API. Resolve the library/version choice before treating those snippets as compilable code.
 
-- Whether channel 2/device 0 is represented and supported by the APIs to be used.
-- Which channel/device combinations permit immediate versus DMA transfers.
+Swiss's current `cube/swiss/source/exi.c` contains its own EXI helper using immediate transactions in chunks of up to four bytes. It is useful for understanding Swiss behavior, but it is not evidence of the proposed AllTheFish DMA call path. Swiss's driver path and libogc's generic API should be assessed separately.
+
+Before the GameCube driver is designed, verify against the exact libogc/libogc2 version and hardware:
+
+- Channel 2/device 0 selection, locking and interrupt behavior.
+- DMA alignment, transfer-length, cache flush/invalidate and callback rules.
 - EXI clock divider values and actual resulting frequencies.
-- The exact lock ownership and callback behavior.
 - Whether a transaction can be paused while chip select remains asserted.
-- Cache alignment/flush/invalidate rules for any DMA buffer.
-- Interaction with Swiss's SD2SP2-backed `sd2:` path.
+- Interaction with Swiss's SD2SP2-backed `sd2:` path and concurrent callers.
 
-Swiss source reference: [cube/swiss/source/exi.c](https://github.com/Extrems/Swiss/blob/master/cube/swiss/source/exi.c).
+References: [devkitPro libogc exi.c](https://github.com/devkitPro/libogc/blob/master/libogc/exi.c), [devkitPro libogc exi.h](https://github.com/devkitPro/libogc/blob/master/gc/ogc/exi.h), and [Swiss exi.c](https://github.com/Extrems/Swiss/blob/master/cube/swiss/source/exi.c).
 
-**Disposition:** P1 software/API investigation. Do not claim DMA or retail-game coexistence until these are proven from libogc and on hardware.
+**Disposition:** P1 integration investigation. The generic libogc DMA API exists, but exact AllTheFish channel-2 behavior, target API compatibility, timing and retail-game coexistence still require proof.
 
 ---
 
