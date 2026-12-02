@@ -42,13 +42,15 @@ The repository was initially empty. It now contains the following engineering ba
 | `tools/validate_hw747_pinout.py` | Validates the pin inventory and both underside viewing conventions |
 | `.github/workflows/validate-board.yml` | Runs the board pin inventory validator in CI |
 
-The initial GitHub Actions run passed:
+GitHub Actions has passed the board-inventory validator repeatedly. The latest run after adding UART logic-level assertions is:
 
 - Workflow: **Validate board definitions**
-- Run: [46895875355](https://github.com/HelaFaye/AllTheFish/actions/runs/46895875355)
+- Run: [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058)
 - Job: `validate-hw-747`
 - Result: success
-- Assertions: 18 outer pads, 20 underside GPIO pads, 35 unique exposed GPIOs, mirrored underside view, board and memory identity.
+- Assertions: HW-747 V0.0.2 identity, 4 MB flash / 2 MB PSRAM, 18 outer pads and their labels/order, 20 underside pads, 35 unique exposed GPIOs, mirrored underside view, strapping pins, native USB pins, GPIO48 WS2812, B+/B− pad labels, and 3.3 V UART TX / non-5V-tolerant GPIO assumptions.
+
+An earlier baseline run is [46895875355](https://github.com/HelaFaye/AllTheFish/actions/runs/46895875355).
 
 Run locally after any board inventory change:
 
@@ -123,7 +125,7 @@ That is 18 outer pads (15 GPIO plus 5V/GND/3V3) and 20 underside GPIO pads, or 3
 - BOOT button: GPIO0 (not an external header pin).
 - Reset: EN.
 - Native USB: GPIO19 D− and GPIO20 D+ directly to USB-C; not broken out to header pads.
-- UART0: GPIO43 TX / GPIO44 RX. Both are 3.3 V-domain signals; TX is not 5 V logic. The adjacent 5V header is a separate power connection. Use a 3.3 V UART adapter/receiver and level-shift when interfacing with 5 V logic. Never connect a 5 V TTL adapter directly to GPIO44/RX. Reusing GPIO43/44 loses or complicates UART console and serial-download access.
+- UART0: GPIO43 TX / GPIO44 RX. GPIO43/UART0_TX is a **3.3 V CMOS logic output**, not 5 V logic. GPIO44/RX is also a 3.3 V-domain input and is **not 5 V tolerant**. The adjacent 5V header is a separate power connection and does not change UART logic levels. Use a 3.3 V UART adapter/receiver; level-shift any 5 V logic UART; never connect a 5 V TTL adapter directly to GPIO44/RX. Reusing GPIO43/44 loses or complicates UART console and serial-download access.
 - Onboard WS2812: GPIO48. Reserve it unless deliberately sharing/repurposing the LED pin.
 - Strapping pins: GPIO0, GPIO3, GPIO45, GPIO46. Preserve reset-time levels. GPIO46 is input-only; GPIO45 participates in VDD_SPI voltage selection.
 - GPIO39–GPIO42 are the default external JTAG pins. Keep them available if external JTAG debug is required.
@@ -368,6 +370,8 @@ Do not silently make these decisions in a schematic or firmware patch:
 - [I2SPI shared protocol header](https://github.com/HelaFaye/SlimeVR-Tracker-ESP/blob/wip/fan-hub-selector-ready/src/sensorinterface/ATTinyCSProtocol.h)
 - [ESP32-S3FH4R2 schematic checklist](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html)
 - [ESP32-S3 Super Mini board reference](https://www.espboards.dev/esp32/esp32-s3-super-mini/)
+- [Espressif ESP32-S3 UART0 hardware setup](https://docs.espressif.com/projects/esp-techpedia/en/latest/esp-friends/get-started/try-firmware/try-firmware-hardware/esp32s3.html)
+- [Espressif esptool serial connection guidance](https://docs.espressif.com/projects/esptool/en/release-v4/esp32s3/esptool/serial-connection.html)
 - [devkitPro libogc EXI implementation](https://github.com/devkitPro/libogc/blob/master/libogc/exi.c)
 
 ---
