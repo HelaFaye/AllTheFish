@@ -3,7 +3,7 @@
 **Date:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** Source-backed interface review plus initial ESP-IDF platform smoke target; QEMU run pending. No SPI firmware, schematic or PCB is validated  
+**Stage:** Source-backed interface review plus ESP-IDF v6.1.1 platform smoke target; pinned QEMU startup/flash/PSRAM checks pass. No SPI firmware, electrical validation, schematic or PCB is validated  
 **Active review:** [Draft PR #2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2)  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
@@ -63,7 +63,9 @@ GitHub Actions has passed the board-inventory validator on the current PR branch
 
 The preceding documentation-sync run [46906619648](https://github.com/HelaFaye/AllTheFish/actions/runs/46906619648) also passed. The main-branch baseline run is [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058). This job validates the structured HW-747 pad inventory and validator assertions; it does not build firmware, exercise the SPI drivers, or verify physical continuity, loading or timing.
 
-The first platform run [46914388572](https://github.com/HelaFaye/AllTheFish/actions/runs/46914388572) built and packaged QEMU successfully, then stopped because the ESP-IDF export environment was not sourced (idf.py was not on PATH). Commit c6614f7 sources IDF_PATH/export.sh in the firmware steps. The corrected run [46916032825](https://github.com/HelaFaye/AllTheFish/actions/runs/46916032825) is in progress. The following workflow revision also packages the pinned qemu_esp32 firmware helper directory required by check_qemu.py.
+The first platform run [46914388572](https://github.com/HelaFaye/AllTheFish/actions/runs/46914388572) built and packaged QEMU successfully, then stopped because the ESP-IDF export environment was not sourced (idf.py was not on PATH). Commit c6614f7 fixed environment activation. Run [46916032825](https://github.com/HelaFaye/AllTheFish/actions/runs/46916032825) then verified the ESP-IDF pin, built the firmware and merged the 4 MiB image, but boot testing found that the artifact omitted qemu_esp32/firmware/boards.py. Commit b4fb8b4 added the pinned helper directory, a cache keyed by the exact qemu_esp32 commit, reset-reason reporting and precise DMA-heap test naming.
+
+The current-head platform run [46916885131](https://github.com/HelaFaye/AllTheFish/actions/runs/46916885131) passed both jobs. The QEMU build/payload job passed, and the ESP-IDF job verified the release, built the firmware, booted it and passed the runtime assertions. The UART log is retained in artifact [hw747-platform-qualification](https://github.com/HelaFaye/AllTheFish/actions/runs/46916885131/artifacts/15626565541). The successful QEMU run is software-level startup and memory evidence only.
 
 Run locally after any board inventory change:
 
@@ -281,9 +283,9 @@ Deliverables: measurement sheet, annotated board photos, charger datasheet and a
    ```
 5. The separate platform-bringup.yml workflow builds patched QEMU from the pinned qemu_esp32 commit and boots the real merged firmware image on its esp32s3-supermini model.
 6. QEMU limitation: at qemu_esp32 commit 47327463992ef6c4ba9dcc6154a21c6148a943ff, the ESP32-S3 GP-SPI2/3 model is master-only. In patch 0002-esp32s3-GP-SPI2-3-masters-with-GDMA-pin-link-to-wire.patch, the A_CMD handler checks the slave-mode bit, logs slave mode with LOG_UNIMP, and returns. QEMU therefore cannot qualify SPI slave DMA, CS timing, MISO behavior or the dual-controller receive tap.
-7. The QEMU SuperMini model checks the SoC/firmware/memory software path; it is not the exact HW-747 electrical netlist. UART0 is the initial console. The internal DMA-heap test is allocation/read-write only, not a DMA transfer. Native USB ROM-download recovery, USB wiring, straps and all power/board measurements remain physical gates.
+7. The QEMU SuperMini model checks the SoC/firmware/memory software path; it is not the exact HW-747 electrical netlist. The successful run reported 4,194,304-byte flash image and physical flash, 2,097,152-byte PSRAM, chip revision 0, two cores, 160 MHz CPU frequency, reset reason 1, 386,624 bytes free internal DMA heap and 2,210,840 bytes minimum free heap. The 4 KiB, 64 KiB and 256 KiB PSRAM pattern tests and 16 KiB internal DMA-heap allocation/read-write smoke test passed. The internal DMA-heap test is not an actual DMA transfer. QEMU emitted `rtcinit: o_code calibration fail` but continued to `PLATFORM_QUALIFICATION_PASS`; retain this as a simulator warning, not a hardware conclusion. Native USB ROM-download recovery, USB wiring, straps and all power/board measurements remain physical gates.
 
-Do not call Phase B complete until the QEMU workflow passes and the actual HW-747 has repeatable flash/PSRAM startup and native USB/ROM recovery recorded. Do not begin SPI slave implementation until the pinned toolchain and memory startup are stable; do not use QEMU's master-only GP-SPI model as an SPI slave test.
+The QEMU workflow now passes. Do not call Phase B complete until the actual HW-747 has repeatable flash/PSRAM startup and native USB/ROM recovery recorded. Do not begin SPI slave implementation until the pinned toolchain and memory startup are stable; do not use QEMU's master-only GP-SPI model as an SPI slave test.
 
 
 ### Phase C — SPI2 and SPI3 proofs

@@ -14,7 +14,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 | G0 — Correct the source handoff and board inventory | **Source/documentation baseline complete** | Canonical pin inventory and validator pass; SP2/OOB/power contradictions remain tracked rather than silently accepted |
 | G1 — ESP32-S3 GPIO resource assessment | **Documented; PR #2 open** | Source-backed silicon capabilities, board penalties and reset caveats documented; exact hardware pad use still measured separately |
 | G2 — Physical HW-747 identification | **Open / blocking** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
-| G3 — Toolchain and memory bring-up | **Platform smoke target added; CI pending; hardware gate open** | Pinned ESP-IDF 6.1.1 build + QEMU boot pass; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
+| G3 — Toolchain and memory bring-up | **Pinned firmware build + QEMU smoke pass; physical gate open** | CI builds ESP-IDF 6.1.1 and boots the image on qemu_esp32; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
 | G4 — SPI2/SPI3 dual-direction capture | **Architecture proposed; no implementation or bench proof** | SPI2 RX matches MOSI, SPI3 receive tap matches MISO, neither drops/reorders transactions, SPI3 never drives MISO, timing/queue margins measured |
 | G5 — SP2 and SD-safe control transport | **Open / P0** | Physical connector orientation/footprint verified; control sideband/gating demonstrated not to corrupt SD traffic; all parser/reset/truncation cases pass |
 | G6 — I2SPI v3 bridge and power domains | **Open** | Normative command semantics retained; node-controller VBUS independent of switched sensor rail; discovery and fault recovery demonstrated |
@@ -44,6 +44,8 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 5. Build pinned qemu_esp32 revision 47327463992ef6c4ba9dcc6154a21c6148a943ff from the Espressif QEMU base in its patches/espressif-qemu/BASE; boot the actual firmware image with the SuperMini board model.
 6. Treat that QEMU run as CPU/flash/PSRAM/startup coverage only. The pinned model does not implement GP-SPI2/3 slave mode; see the firmware platform README.
 7. Repeat flash/PSRAM boot, USB Serial/JTAG connection, ROM-download recovery and reset-strap checks on the actual HW-747. These cannot be closed by QEMU.
+
+**Current QEMU CI result:** [46916885131](https://github.com/HelaFaye/AllTheFish/actions/runs/46916885131) passed both the pinned QEMU build/payload job and the ESP-IDF build/boot job. Runtime checks confirmed 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM pattern tests and internal DMA-heap allocation/read/write. This is not physical HW-747 qualification, not an actual DMA transfer test, and not SPI slave validation.
 
 ### Phase C — prove SPI capture
 

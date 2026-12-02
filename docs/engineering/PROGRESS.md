@@ -111,3 +111,30 @@ The documentation work and current-base synchronization are complete on the PR b
 - Commit c6614f7 sources IDF_PATH/export.sh in both the pin-verification and firmware-build steps. The corrected workflow run is [46916032825](https://github.com/HelaFaye/AllTheFish/actions/runs/46916032825).
 - A separate source/API review found check_qemu.py imports qemu_esp32/firmware/boards.py, but the first artifact only contained the QEMU executable and BIOS. The workflow is being corrected to package the pinned firmware helper directory too, and to cache the patched QEMU payload by exact qemu_esp32 commit.
 - The platform firmware output now records reset reason and distinguishes internal DMA-heap allocation/read-write from actual DMA transfer testing. No DMA engine or GP-SPI slave transaction is claimed.
+
+
+## Platform qualification closeout — 2026-12-02
+
+**Repository rules and refs:** I read the active branch `AGENTS.md` before editing and compared it with current `main` at `7089a59`. PR #2 remains based on `ba91f3e`; its branch is one commit behind current `main` because of the subsequent root AGENTS update. I did not merge or rebase: the latest root guidance explicitly says fetching is not permission to merge/rebase. PR #2 is open, draft and mergeable; issue #1 remains open.
+
+**Commits in this continuation:**
+- `63bf300` — added the ESP-IDF v6.1.1 HW-747 platform smoke project and pins for ESP-IDF/qemu_esp32.
+- `823de8d` — added the separate firmware build + QEMU boot workflow.
+- `f850a47` — integrated the platform target and pinned model limits into README, plan, progress and handoff.
+- `c6614f7` — fixed CI environment activation by sourcing `$IDF_PATH/export.sh`.
+- `b4fb8b4` — added qemu_esp32's pinned `firmware/boards.py` helper to the QEMU artifact, verified the payload and cached it by exact revision; added reset-reason reporting, clarified the internal DMA-heap test name and updated firmware/agent documentation.
+
+**Validation details:**
+- Board inventory on current platform branch: [46916885134](https://github.com/HelaFaye/AllTheFish/actions/runs/46916885134) — `validate-hw-747` passed.
+- Platform qualification: [46916885131](https://github.com/HelaFaye/AllTheFish/actions/runs/46916885131) — both `build-qemu` and `hw747-platform` passed. The first job built the patched QEMU from pinned qemu_esp32 `47327463992ef6c4ba9dcc6154a21c6148a943ff`, checked that the helper `firmware/boards.py` was in the payload and cached the result by that exact commit. The second verified ESP-IDF v6.1.1 commit `051e4c4eb20346e043cdd47bc388fde75ff8af63`, built the ESP32-S3 firmware, merged a 4 MiB flash image, and booted it on qemu_esp32's `esp32s3-supermini` model.
+- Runtime values in the retained UART artifact: target `esp32s3`, silicon revision 0, 2 cores, 160 MHz CPU, reset reason 1, flash image 4,194,304 bytes, flash physical size 4,194,304 bytes, PSRAM 2,097,152 bytes, internal DMA-capable free heap 386,624 bytes, minimum free heap 2,210,840 bytes. PSRAM read/write tests at 4 KiB, 64 KiB and 256 KiB passed; the 16 KiB internal DMA-heap allocation/read/write smoke test passed. Artifact: [hw747-platform-qualification](https://github.com/HelaFaye/AllTheFish/actions/runs/46916885131/artifacts/15626565541).
+- The QEMU log includes `W ... rtcinit: o_code calibration fail`, then continues through PSRAM initialization and `PLATFORM_QUALIFICATION_PASS`. The warning is retained as a QEMU-model note; it did not cause the smoke test to fail.
+
+**Earlier failures retained rather than hidden:**
+- Run [46914388572](https://github.com/HelaFaye/AllTheFish/actions/runs/46914388572): QEMU build passed; firmware job stopped because the container entrypoint had not sourced ESP-IDF's export script, so `idf.py` was absent.
+- Run [46916032825](https://github.com/HelaFaye/AllTheFish/actions/runs/46916032825): ESP-IDF pin check, firmware compile and image merge passed; QEMU launch then failed because `firmware/boards.py` was not included in the downloaded QEMU artifact.
+- Both causes were fixed by `c6614f7` and `b4fb8b4`; the current-head run above passed.
+
+**Strict limits:** this is ESP32-S3/QEMU software-startup evidence, not a HW-747 board measurement. The internal DMA test checks allocation/read/write only, not DMA-engine traffic. The qemu_esp32 GP-SPI2/3 implementation is master-only; slave mode emits `LOG_UNIMP` and returns. No SPI2/SPI3 slave, MISO-tap, GameCube EXI, native USB/ROM-download recovery on the physical board, voltage/current, charger, BAT jumper, power rail, continuity, signal integrity, schematic or PCB claim is made.
+
+**Next actionable work:** because the physical HW-747 is not accessible in this workflow, the next software step is a compile-only SPI2/SPI3 slave-driver skeleton/test profile against the pinned ESP-IDF 6.1.1, clearly marked as compile/API validation only. In parallel, obtain the actual board for Phase A continuity, power and USB recovery tests. Keep the MISO-tap and dual-controller capture as physical bench acceptance gates, not QEMU tests.
