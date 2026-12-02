@@ -370,3 +370,14 @@ Inspect the current-head platform run. If the enabled build passes, move to a co
 - The intermediate malformed-workflow attempt `46975826159` had no jobs and was repaired. The final workflow parses and its `build-qemu` job now passes; the current firmware-container job is the remaining CI check.
 
 **Next:** inspect the completion/logs/artifacts for run `46977062045`. The key checks are that the normal sdkconfig leaves the option disabled, the separate config enables it, the experiment function and four SPI driver symbols appear in its ELF, the normal image passes QEMU, and the opt-in image is not booted. Update this section with the actual result; do not infer success from the build starting.
+
+
+### Kconfig discovery correction — 2026-12-02
+
+- The first current-head platform attempt [46977062045](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062045) passed the QEMU build/parser/payload job, ESP-IDF v6.1.1 pin verification, and the normal firmware compile/link. It found all four SPI-slave driver symbols and generated the normal 4 MiB merged image.
+- It then failed at the explicit normal-profile Kconfig assertion, before starting the separate enabled-profile build or QEMU boot. Artifact [15657899490](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062045/artifacts/15657899490) confirms the generated normal `sdkconfig` did not contain the `ALLTHEFISH_SPI_CAPTURE` option.
+- Inspected pinned ESP-IDF source `tools/cmake/kconfig.cmake` and `tools/cmake/component.cmake` at `051e4c4eb20346e043cdd47bc388fde75ff8af63`. ESP-IDF scans component directories and adds each component's `Kconfig.projbuild`; the firmware project root is not a registered component directory.
+- Corrected the location to `firmware/hw747-platform/main/Kconfig.projbuild` (commit `afba012`) and removed the unused root-level copy (commit `47e19ec`). Updated README, handoff, progress and `firmware/AGENTS.md` to make the component-local rule explicit.
+- No source compilation error was observed in the normal profile; however, the enabled profile has not yet been attempted successfully. The new platform run after the Kconfig move is pending/unobserved at this note.
+
+**Next:** verify that a fresh run now emits `# CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT is not set` for the default profile and `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT=y` in the separate capture profile. Then require the experiment function and four driver symbols in the capture ELF. Do not mark G4's enabled build complete until all of those checks and the default QEMU boot pass.
