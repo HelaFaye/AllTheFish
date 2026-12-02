@@ -16,7 +16,7 @@ This repository starts with an engineering audit, not a fabrication-ready design
 
 **Stage: feasibility and interface validation.**
 
-The initial audit is in [docs/engineering/initial-audit.md](docs/engineering/initial-audit.md). The primary blockers are:
+The pickup instructions are in [docs/engineering/ENGINEER_HANDOFF.md](docs/engineering/ENGINEER_HANDOFF.md). The source-backed review is in [docs/engineering/initial-audit.md](docs/engineering/initial-audit.md). The primary blockers are:
 
 1. Correctly establish the SP2 connector pinout and footprint from the SD2SP2 reference design.
 2. Design an out-of-band control mechanism that cannot be mistaken for an SD command or disturb an active SD transaction.
