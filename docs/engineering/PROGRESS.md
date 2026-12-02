@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-02  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
-**Main baseline:** `499e2e6` (unchanged by draft PR #2)  
+**Current main:** `ba91f3e` (adds repository-specific `AGENTS.md` guidance)  
 **Active branch:** `bringup/gpio-resource-assessment`  
 **Active PR:** [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) — open, draft  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
@@ -65,15 +65,17 @@ At the end of each engineering continuation, append a dated entry describing: re
 
 ## Session closeout — 2026-12-02
 
-The documentation synchronization was completed on the PR branch:
+The documentation work and current-base synchronization are complete on the PR branch:
 
 - `0615127` — added `spi-capture-architecture.md`, `PLAN.md` and this progress log.
-- `d153132` — aligned `README.md`, `ENGINEER_HANDOFF.md`, `prototype-platform.md` and `gpio-resource-assessment.md` with the same proposed receive-tap topology and clarified that the GPIO work is in the draft PR, not on `main`.
-- Current PR review state at closeout: open, draft, 12 commits, 10 changed files; `main` remains at `499e2e6`.
-- Latest observed PR validation: [run 46906301431](https://github.com/HelaFaye/AllTheFish/actions/runs/46906301431), job `validate-hw-747`, success. Its steps completed; it validates the pin inventory only.
+- `d153132` — aligned `README.md`, `ENGINEER_HANDOFF.md`, `prototype-platform.md` and `gpio-resource-assessment.md` with the proposed receive-tap topology.
+- `c86b5c1` — refreshed the handoff's CI record and appended the first session closeout.
+- `e728fed` — merged current `main` into the PR branch. Main had advanced via `ba91f3e`, adding only `AGENTS.md`. The branch now compares as 14 commits ahead and zero behind current main.
+- Current PR state: open, draft, mergeable; 14 commits and 10 changed files. Issue #1 remains open.
+- Latest current-head validation: [run 46906937259](https://github.com/HelaFaye/AllTheFish/actions/runs/46906937259), job `validate-hw-747`, success. The preceding documentation-sync run [46906619648](https://github.com/HelaFaye/AllTheFish/actions/runs/46906619648) also passed.
 
-**Tests actually run in this continuation:** no local firmware build, static-analysis command, simulator test or physical test was run. The GitHub Actions inventory job above is the only new observed automated validation. The documentation updates do not establish firmware or electrical correctness.
+**Tests actually run in this continuation:** the GitHub Actions `validate-hw-747` job passed at current synchronized head `e728fed`. No local firmware build, static-analysis command, simulator test or physical test was run. This workflow validates the structured board inventory only; it does not establish firmware or electrical correctness.
 
-**Remaining blockers:** no ESP-IDF application or version pin; no board continuity/photos or power measurements; no MISO tap or dual-SPI test; no EXI capture; no SD-safe OOB selection; no schematic/PCB approval. Issue #1 remains open.
+**Remaining blockers:** no ESP-IDF application or version pin; no board continuity/photos or power measurements; no MISO tap or dual-SPI test; no EXI capture; no SD-safe OOB selection; no schematic/PCB approval.
 
-**Next concrete action:** complete the physical HW-747 board identification/continuity and power-rail measurements (Phase A). In parallel, pin the ESP-IDF toolchain and produce a minimal FH4R2 QSPI flash/PSRAM + USB recovery build (Phase B). Only then implement isolated SPI2 and SPI3 receive-only harnesses and run the MISO-tap experiment.
+**Next concrete action:** complete physical HW-747 identification/continuity and power-rail measurements (Phase A). In parallel, pin the ESP-IDF toolchain and produce a minimal FH4R2 QSPI flash/PSRAM + USB recovery build (Phase B). Only then implement isolated SPI2 and SPI3 receive-only harnesses and run the MISO-tap experiment.

@@ -32,7 +32,7 @@ Engineering rules:
 
 ## 2. Repository state and existing artifacts
 
-The repository was initially empty. The initial board-inventory baseline is on `main`; the GPIO assessment and capture-architecture refinements are being reviewed on draft PR #2 (`bringup/gpio-resource-assessment`). `main` remains at `499e2e6`. The live PR checkpoint inspected before this documentation update was `39e02ae`; keep the PR in draft until review and hardware-dependent gates are addressed.
+The repository was initially empty. The initial board-inventory baseline and validator were established on `main` at `499e2e6`. During this continuation, `main` advanced independently to `ba91f3e` in commit [Add repository-specific agent workflow guidance](https://github.com/HelaFaye/AllTheFish/commit/ba91f3ef72d4b3e2649fde2cb0fa838cab1bee66), which adds only `AGENTS.md`. That commit was incorporated into the PR branch with merge commit `e728fed`. The current PR branch now has `main` as its merge base (14 commits ahead, zero behind at the last comparison); keep the PR in draft pending review and hardware-dependent gates.
 
 The current engineering workspace contains:
 
@@ -49,15 +49,15 @@ The current engineering workspace contains:
 | `tools/validate_hw747_pinout.py` | Validates the pin inventory and both underside viewing conventions |
 | `.github/workflows/validate-board.yml` | Runs the board pin inventory validator in CI |
 
-GitHub Actions has passed the board-inventory validator on both the main baseline and the current PR branch. The latest verified run associated with the synchronized PR head `d153132` is:
+GitHub Actions has passed the board-inventory validator on the current PR branch after synchronizing with the latest `main`. The latest run is:
 
 - Workflow: **Validate board definitions**
-- Run: [46906301431](https://github.com/HelaFaye/AllTheFish/actions/runs/46906301431)
+- Run: [46906937259](https://github.com/HelaFaye/AllTheFish/actions/runs/46906937259)
 - Job: `validate-hw-747`
 - Result: success
 - Steps: checkout, Python setup, and `python tools/validate_hw747_pinout.py` all completed successfully.
 
-The main-branch baseline run is [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058). This job validates the structured HW-747 pad inventory and validator assertions; it does not build firmware, exercise the SPI drivers, or verify physical continuity, loading or timing.
+The preceding documentation-sync run [46906619648](https://github.com/HelaFaye/AllTheFish/actions/runs/46906619648) also passed. The main-branch baseline run is [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058). This job validates the structured HW-747 pad inventory and validator assertions; it does not build firmware, exercise the SPI drivers, or verify physical continuity, loading or timing.
 
 Run locally after any board inventory change:
 
