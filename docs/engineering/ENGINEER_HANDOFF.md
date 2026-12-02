@@ -769,3 +769,12 @@ At the documentation checkpoint head `161f5cb4f941da21dbe947f16cd8d692a928b447`:
 - The new source was checked against the pinned ESP-IDF v6.1.1 declarations, including `heap_caps_aligned_alloc`; this is source-level compatibility review only.
 
 The enabled-profile build remains unverified until run 46977062045 (or a later current-head run) completes and its logs/artifact show the enabled Kconfig, experiment symbol and four driver symbols. The normal QEMU profile must remain disabled.
+
+
+### Kconfig placement failure and correction — 2026-12-02
+
+The first enabled-profile workflow attempt is [46977062045](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062045). Its QEMU build/parser/payload job passed; pinned ESP-IDF verification passed; the normal firmware compiled, linked and retained all four SPI-slave API symbols. The job then failed at the explicit check for `# CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT is not set`. The uploaded artifact [15657899490](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062045/artifacts/15657899490) contains the default sdkconfig, which omits the new symbol entirely. Thus the root-level Kconfig file had not been discovered; the capture build had not begun.
+
+The pinned IDF source review identified the reason: `tools/cmake/kconfig.cmake` calls `__kconfig_component_init` on registered component directories, and that routine scans each component directory for `Kconfig` and `Kconfig.projbuild`. A file at `firmware/hw747-platform/Kconfig.projbuild` is outside a component and is not collected.
+
+**Correction:** the configuration file now lives at `firmware/hw747-platform/main/Kconfig.projbuild` (commit `afba012`); the unregistered root copy was deleted (commit `47e19ec`). `firmware/AGENTS.md` now records this ESP-IDF-specific placement rule. The next current-head workflow must verify both the default `n` and opt-in `y` sdkconfig values before the enabled-profile ELF checks can pass.
