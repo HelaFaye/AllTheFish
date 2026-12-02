@@ -257,3 +257,22 @@ The documentation work and current-base synchronization are complete on the PR b
 3. Map regulator/source/load paths, then measure 5V, 3V3 and battery domain only after input path/device limits are established; capture current and temperature under documented load.
 4. Capture reset-time GPIO0/3/45/46 behavior passively with probe/scope conditions.
 5. Review the physical evidence and keep unresolved pads/domains unresolved. Then begin actual-board Phase B. No SPI slave runtime or MISO-tap test before these gates.
+
+
+## Phase A evidence validator hardening — 2026-12-02
+
+**Current source checkpoint:** `29ceb8a03f0939e45e62e739112cf509f6d0a2f9` on `bringup/gpio-resource-assessment`; current main `d50fbfc4f052cade45425b4d451a995e668db9f7`; comparison 61 commits ahead / 0 behind. PR #2 remains open, draft and mergeable. Issue #1 remains open. No PR merge or ready-for-review transition was performed.
+
+**Changes since the initial package commit:**
+- `5e1b3fd`: continuity records require an explicit expected relationship and basis; instruments require manufacturer/model/serial/calibration status; test conditions require a description, power state and optional ambient temperature. The guide explains the required provenance fields.
+- `29ceb8a`: validator handles malformed metadata types without crashing and rejects a pad/BAT row marked measured when all related continuity attempts say the endpoint was not accessible.
+- The suite now contains **nine** standard-library regression tests, all integrated into the existing `.github/workflows/validate-board.yml`; no new workflow or third-party dependency was introduced.
+
+**Latest CI:**
+- [Board validation 46972793082](https://github.com/HelaFaye/AllTheFish/actions/runs/46972793082) passed on `29ceb8a`. The job passed canonical inventory validation, all nine Phase A record tests, and the blank-record check: `PASS: Phase A record structure matches 38 canonical physical pads (35 GPIO pads); no physical result is inferred`.
+- [Platform qualification 46972793114](https://github.com/HelaFaye/AllTheFish/actions/runs/46972793114): the QEMU build/parser/payload job passed. Its separate `hw747-platform` job had entered container initialization and was still running at the latest inspection; do not mark that particular run fully complete yet.
+- [Earlier full platform run 46971848520](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848520) passed both jobs on `d3531b5`, including IDF verification, firmware compile/link, ELF checks, QEMU firmware startup/memory tests, artifact packaging and cleanup. That confirms the firmware/workflow path at the original package commit; the newer changes are to record validator, guide and engineering documentation.
+
+**Physical evidence boundary:** no HW-747 unit was available to probe in this continuation. No photos, continuity values, BAT topology, charger/regulator part numbers, rail values/current/temperatures, or GPIO strap waveforms were captured. The blank template remains `NOT_QUALIFIED`; G2 and actual-board G3 remain open. Neither green validator CI nor QEMU closes any physical gate.
+
+**Next engineer action:** use the [Phase A procedure](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md) and a unit-specific copy of the [record template](../../hardware/qualification/hw-747-v0.0.2/phase-a/phase-a-record.template.json) on the exact HW-747 V0.0.2. Photograph both sides with orientation; complete the unpowered pad continuity matrix; investigate BAT without bridging; identify charger/regulator parts from exact markings and manufacturer datasheets; map source/load paths; then measure 5V/3V3/battery domains with documented input/load/current/temperature conditions; passively capture GPIO0/3/45/46 reset behavior. Preserve raw data and leave unknowns unresolved. Only after Phase A review should actual-board Phase B startup/USB/ROM recovery begin. SPI runtime and MISO-tap work remain blocked.

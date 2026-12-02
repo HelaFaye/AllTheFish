@@ -477,7 +477,7 @@ Record each completed gate in [PROGRESS.md](PROGRESS.md), update [PLAN.md](PLAN.
 
 A record template now enumerates 38 physical pad positions from the canonical inventory: all 18 outer pads (including 5V/GND/3V3) and all 20 underside GPIO pads (35 unique GPIOs). It has fields for raw/unmodified and annotated photographs, board identity, instrument models/serials/calibration, test conditions, physical continuity probe endpoints and raw meter readings, BAT-marking observations, charger IC top code/datasheet, regulator/source/load paths, 5V/3V3/battery rail measurements, and reset-time GPIO0/3/45/46 observations.
 
-The validator `tools/validate_hw747_phase_a.py` checks the template/record against `pinout.json`, rejects missing/duplicate or relabelled pads, and checks traceability of entered continuity readings. Six unit tests are integrated into the existing `validate-board.yml` workflow. The validator does not interpret electrical results, confirm datasheet applicability, set pass/fail limits, or establish hardware correctness.
+The validator `tools/validate_hw747_phase_a.py` checks the template/record against `pinout.json`, rejects missing/duplicate or relabelled pads, and checks traceability of entered continuity readings. Nine unit tests are integrated into the existing `validate-board.yml` workflow. The validator does not interpret electrical results, confirm datasheet applicability, set pass/fail limits, or establish hardware correctness.
 
 ### Immediate engineer actions
 
@@ -495,3 +495,50 @@ The validator `tools/validate_hw747_phase_a.py` checks the template/record again
 Package source commit: `d3531b5514b16c452beb444f61df3798f4a87094`. The new board-validation run [46971848535](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848535) and existing platform run [46971848520](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848520) were in progress at handoff preparation. Inspect their final results before accepting the tooling. Earlier run [46969114307](https://github.com/HelaFaye/AllTheFish/actions/runs/46969114307) passed both jobs but did not include the Phase A validator.
 
 No physical measurement has been taken in this continuation. The board remains **NOT QUALIFIED**. PR #2 remains draft, Issue #1 remains open, and no PCB layout/fabrication or SPI runtime work is authorized by these documentation/tooling changes.
+
+
+---
+
+## Latest handoff update — provenance hardening and Phase A CI — 2026-12-02
+
+**Current feature head:** `29ceb8a03f0939e45e62e739112cf509f6d0a2f9`  
+**Branch relationship:** `bringup/gpio-resource-assessment` is 61 commits ahead / 0 behind `main` (`d50fbfc4f052cade45425b4d451a995e668db9f7`).  
+**PR #2:** open, draft, mergeable. **Issue #1:** open. No merge or ready-for-review transition was performed.
+
+### Phase A package state
+
+The qualification package is complete as software scaffolding:
+- [Procedure](../../hardware/qualification/hw-747-v0.0.2/phase-a/README.md)
+- [Blank record template](../../hardware/qualification/hw-747-v0.0.2/phase-a/phase-a-record.template.json)
+- `tools/validate_hw747_phase_a.py`
+- `tools/test_validate_hw747_phase_a.py`
+- Existing [board-validation workflow](../../.github/workflows/validate-board.yml) extended; no separate workflow/action dependency added.
+
+The record carries all 38 physical pad positions: 18 outer castellated (including 5V, GND and 3V3) and 20 underside GPIO pads, plus board identity, image/hash references, instruments, test conditions, BAT marking, charger IC, regulator/power tree, power-rail observations and GPIO0/3/45/46 strap records.
+
+Follow-up provenance hardening requires instrument manufacturer/model/serial/calibration status and condition power-state/description. Every measured continuity row requires two physical probe points, an expected relationship and basis, raw reading, UTC-offset timestamp, and references to the instrument and conditions. An inaccessible endpoint must remain unresolved; it cannot be the only evidence behind a `measured` result.
+
+### CI
+
+- [Board validation 46972793082](https://github.com/HelaFaye/AllTheFish/actions/runs/46972793082): passed on current head. All nine Phase A tests passed; canonical inventory passed; blank record validated against all 38 pads with the explicit message that no physical result was inferred.
+- [Platform qualification 46972793114](https://github.com/HelaFaye/AllTheFish/actions/runs/46972793114): QEMU build/parser/payload job passed; the separate firmware/QEMU job was still running at last inspection.
+- [Earlier platform qualification 46971848520](https://github.com/HelaFaye/AllTheFish/actions/runs/46971848520): both jobs passed on initial implementation commit `d3531b5`, including pinned ESP-IDF verification, firmware build/link, ELF symbol assertions, QEMU firmware startup/memory tests and artifact packaging/cleanup.
+
+### Immediate engineer instructions
+
+1. Obtain the exact HW-747 V0.0.2 and copy the blank record to a unit-specific filename. Do not edit the template.
+2. Capture unmodified front/back images with USB-C orientation, plus annotated copies and SHA-256 hashes.
+3. Unpower and discharge the board before resistance/continuity work. Record all 38 pads; two physical probe endpoints, expected relation/basis, raw DMM display, numeric resistance if available, meter identity/calibration status, test condition and timestamp. Do not infer net continuity from labels. Use unresolved when an endpoint is inaccessible.
+4. Trace BAT marking continuity only; never bridge or solder it. Identify the charger from exact package markings and an authoritative manufacturer datasheet; verify surrounding programming components.
+5. Identify regulator and input/output paths before powering unknown nodes. Build a source/load diagram. Only then make current-limited rail measurements with known input path, load, duration, voltage, current and temperature.
+6. Capture reset strap waveforms passively for GPIO0/3/45/46, including BOOT-button state and EN/reset sequence.
+7. Run:
+   ```sh
+   python tools/validate_hw747_pinout.py
+   python tools/validate_hw747_phase_a.py --record <unit-record.json>
+   python -m unittest discover -s tools -p 'test_validate_hw747_phase_a.py' -v
+   ```
+   These commands validate inventory and evidence structure only. Review the actual raw measurements separately.
+8. Once Phase A has been measured and reviewed, run physical Phase B on the actual board: flash/PSRAM startup, USB Serial/JTAG, ROM-download recovery and reset/strap behavior. Keep SPI-slave runtime, MISO tap and application snooper logic blocked until the relevant physical gates pass.
+
+**No physical measurements were taken in this work session.** The device remains NOT QUALIFIED. QEMU/SPI compile-link results cannot substitute for physical continuity, power, strap, USB recovery or SPI-slave evidence. Keep PR #2 draft and Issue #1 open; no PCB layout or fabrication.
