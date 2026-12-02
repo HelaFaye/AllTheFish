@@ -600,6 +600,8 @@ The validator does not prove that the entered expectations, part identification,
 
 # Next engineer handoff — default-off SPI capture bench harness
 
+> This continuation supersedes older historical handoff text that said not to begin SPI-slave runtime implementation. The user has since authorized software-only progress using the documented pin map as a provisional assumption. The one-shot test code described below is now present; all actual-board electrical and runtime claims remain unverified.
+
 **Date:** 2026-12-02  
 **Repository:** `HelaFaye/AllTheFish`  
 **Branch:** `bringup/gpio-resource-assessment`  
@@ -755,3 +757,15 @@ Proceeding with this software harness does not close:
 - Independent hardware review, schematic/PCB release and fabrication approval.
 
 Keep PR #2 draft and Issue #1 open until their blockers have evidence-backed dispositions. The software test harness is progress toward G4; it is not a release or hardware qualification milestone.
+
+
+### CI status update — 2026-12-02
+
+At the documentation checkpoint head `161f5cb4f941da21dbe947f16cd8d692a928b447`:
+
+- [Board validation 46977062148](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062148) passed all 20 Phase A regression tests and the canonical 38-pad blank-record check.
+- [Platform run 46977062045](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062045) passed `build-qemu` and its parser/payload checks. The separate `hw747-platform` job was still in container initialization, before the normal firmware build, opt-in profile build, ELF checks and default QEMU boot.
+- Earlier default-profile platform run [46974325307](https://github.com/HelaFaye/AllTheFish/actions/runs/46974325307) completed successfully on the pre-experiment code. Do not use it as evidence that this new one-shot source compiles.
+- The new source was checked against the pinned ESP-IDF v6.1.1 declarations, including `heap_caps_aligned_alloc`; this is source-level compatibility review only.
+
+The enabled-profile build remains unverified until run 46977062045 (or a later current-head run) completes and its logs/artifact show the enabled Kconfig, experiment symbol and four driver symbols. The normal QEMU profile must remain disabled.
