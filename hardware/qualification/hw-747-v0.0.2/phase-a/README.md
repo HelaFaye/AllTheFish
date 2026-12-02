@@ -23,7 +23,7 @@ python tools/validate_hw747_phase_a.py
 python -m unittest discover -s tools -p 'test_validate_hw747_phase_a.py' -v
 ```
 
-The validator checks record structure, pad coverage/identity and provenance on entered continuity readings. It cannot decide whether a measured connection is electrically correct and cannot qualify the board.
+The validator checks record structure, canonical pad coverage/identity, photo hashes and safe relative paths, unpowered continuity-test conditions, instrument/test-condition provenance, charger IC datasheet fields, power-tree path records, rail measurement completeness, reset-strap observation provenance and review prerequisites. A `QUALIFIED` status is rejected unless all required physical evidence sections are populated and an independent review is recorded as approved. The validator still cannot decide whether a measured connection is electrically correct, whether a datasheet applies to a marking, or whether a rail is safe; those remain engineering-review decisions.
 
 ## Safety and test order
 
@@ -39,7 +39,7 @@ The validator checks record structure, pad coverage/identity and provenance on e
 
 ## Record conventions
 
-- All timestamps are ISO-8601 with a UTC offset; use UTC where possible.
+- The record uses schema version 2. All timestamps are ISO-8601 with a UTC offset; use UTC where possible.
 - Each instrument record includes a stable `id`, type, manufacturer, model, serial number and calibration status. Record a calibration due date when applicable; use `unknown` rather than implying calibration status.
 - Each test-condition record includes a stable `id`, board power state, concise setup description and ambient temperature where available.
 - `continuity_checks[].probe_points` must describe two actual physical probe locations. Record the expected relationship and its source/physical basis. `raw_reading` is the meter display; `resistance_ohms` is numeric only when the meter gives a valid numeric resistance. `outcome` is an observation, not a pass/fail judgement.

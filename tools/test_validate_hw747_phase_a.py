@@ -85,6 +85,77 @@ class PhaseARecordValidatorTests(unittest.TestCase):
         errors = validate_record(record, self.pinout)
         self.assertTrue(any("cannot contain only not_accessible" in error for error in errors))
 
+
+    def test_continuity_measurement_requires_unpowered_condition(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["instruments"] = [{
+            "id":"DMM1","type":"multimeter","manufacturer":"Example","model":"DMM",
+            "serial_number":"EXAMPLE-001","calibration_status":"unknown"
+        }]
+        record["test_conditions"] = [{
+            "id":"POWERED","board_power_state":"usb_powered",
+            "description":"Connected to USB"
+        }]
+        record["pad_inventory"][0]["status"] = "measured"
+        record["pad_inventory"][0]["continuity_checks"] = [{
+            "outcome":"continuity",
+            "expected_relationship":"direct continuity to a known ground plane",
+            "basis":"copper reference documented in the unit evidence",
+            "probe_points":["outer-left-01 copper","known ground test point"],
+            "raw_reading":"0.2 ohm",
+            "resistance_ohms":0.2,
+            "instrument_ref":"DMM1",
+            "condition_ref":"POWERED",
+            "measured_utc":"2026-12-02T20:00:00Z",
+            "evidence_refs":["evidence/unit-001/pad.jpg"]
+        }]
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("requires an unpowered_disconnected condition" in error for error in errors))
+
+    def test_photo_hash_is_required_for_original(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["photo_evidence"][0]["original_path"] = "evidence/unit-001/front.jpg"
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("requires a 64-character SHA-256" in error for error in errors))
+
+    def test_rail_complete_requires_all_three_domains(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["rail_measurements"]["status"] = "complete"
+        self.assertTrue(any("requires entries for 5V, 3V3 and battery_domain" in error for error in validate_record(record, self.pinout)))
+
+    def test_measured_reset_strap_requires_observation(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["reset_straps"][0]["status"] = "measured"
+        self.assertTrue(any("GPIO0: measured status requires" in error for error in validate_record(record, self.pinout)))
+
+    def test_identified_charger_requires_authoritative_datasheet_fields(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["charger_ic"]["status"] = "identified"
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("identified charger_ic requires exact_part_number" in error for error in errors))
+        self.assertTrue(any("manufacturer datasheet URL" in error for error in errors))
+
+    def test_mapped_power_tree_requires_verified_paths_and_diagram(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["power_tree"]["status"] = "mapped"
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("requires a safe relative diagram_path" in error for error in errors))
+        self.assertTrue(any("requires components and paths" in error for error in errors))
+
+    def test_blank_record_cannot_claim_physical_qualification(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["physical_qualification_status"] = "QUALIFIED"
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("QUALIFIED requires record_status=reviewed" in error for error in errors))
+        self.assertTrue(any("QUALIFIED requires measured GPIO0/3/45/46" in error for error in errors))
+
+    def test_absolute_and_parent_traversal_evidence_paths_are_rejected(self) -> None:
+        record = copy.deepcopy(self.template)
+        record["photo_evidence"][0]["original_path"] = "../outside/front.jpg"
+        record["photo_evidence"][0]["sha256"] = "a" * 64
+        errors = validate_record(record, self.pinout)
+        self.assertTrue(any("safe relative path" in error for error in errors))
+
     def test_measured_continuity_requires_traceable_provenance(self) -> None:
         record = copy.deepcopy(self.template)
         record["instruments"] = [{
