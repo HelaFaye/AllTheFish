@@ -358,3 +358,15 @@ Issue #1 remains open for SP2 contacts/orientation, SD-safe out-of-band control,
 ### Next concrete action
 
 Inspect the current-head platform run. If the enabled build passes, move to a controlled-master bench procedure with a logic analyzer and exact 128-clock captures, beginning with isolated SPI2, then SPI3 receive-only, then the paired MISO tap. If it fails, fix the build/configuration before any physical experiment. Keep Phase A/B and Issue #1 tracked as separate hardware gates.
+
+
+### Current-head verification update — 2026-12-02
+
+- Latest PR head at this check: `161f5cb4f941da21dbe947f16cd8d692a928b447`; PR #2 remains open/draft and GitHub reports it mergeable. Issue #1 remains open.
+- [Board validation run 46977062148](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062148) passed on the current source checkpoint: all **20 tests** passed and the blank record matched all **38 canonical pads (35 GPIO pads)**. The validator explicitly reports that no physical result is inferred.
+- [Platform run 46977062045](https://github.com/HelaFaye/AllTheFish/actions/runs/46977062045): the `build-qemu` job passed, including UART marker tests and pinned emulator payload verification. The `hw747-platform` job was still in container initialization at the latest inspection; it had not yet reached the enabled capture compile/build or default QEMU boot steps.
+- Earlier full default-profile platform run [46974325307](https://github.com/HelaFaye/AllTheFish/actions/runs/46974325307) passed both jobs before the one-shot test module was introduced. It is not evidence that the new experiment compiles or runs.
+- Reviewed the exact ESP-IDF v6.1.1 source at commit `051e4c4eb20346e043cdd47bc388fde75ff8af63`: the SPI-slave initialize/queue/result/free declarations and `heap_caps_aligned_alloc(alignment, size, caps)` declaration match the new source usage. The byte-dump format argument is explicitly cast to `unsigned` in `e3ab365`. This source review is not a build result.
+- The intermediate malformed-workflow attempt `46975826159` had no jobs and was repaired. The final workflow parses and its `build-qemu` job now passes; the current firmware-container job is the remaining CI check.
+
+**Next:** inspect the completion/logs/artifacts for run `46977062045`. The key checks are that the normal sdkconfig leaves the option disabled, the separate config enables it, the experiment function and four SPI driver symbols appear in its ELF, the normal image passes QEMU, and the opt-in image is not booted. Update this section with the actual result; do not infer success from the build starting.
