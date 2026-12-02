@@ -49,15 +49,15 @@ The current engineering workspace contains:
 | `tools/validate_hw747_pinout.py` | Validates the pin inventory and both underside viewing conventions |
 | `.github/workflows/validate-board.yml` | Runs the board pin inventory validator in CI |
 
-GitHub Actions has passed the board-inventory validator on both the main baseline and the PR branch. The latest verified PR run at the pre-documentation-update head was:
+GitHub Actions has passed the board-inventory validator on both the main baseline and the current PR branch. The latest verified run associated with the synchronized PR head `d153132` is:
 
 - Workflow: **Validate board definitions**
-- Run: [46902400445](https://github.com/HelaFaye/AllTheFish/actions/runs/46902400445)
+- Run: [46906301431](https://github.com/HelaFaye/AllTheFish/actions/runs/46906301431)
 - Job: `validate-hw-747`
 - Result: success
 - Steps: checkout, Python setup, and `python tools/validate_hw747_pinout.py` all completed successfully.
 
-The main-branch baseline run is [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058). The workflow is path-filtered to board inventory, validator and workflow files; this documentation-only update does not change those inputs and does not create a new validation claim.
+The main-branch baseline run is [46897039058](https://github.com/HelaFaye/AllTheFish/actions/runs/46897039058). This job validates the structured HW-747 pad inventory and validator assertions; it does not build firmware, exercise the SPI drivers, or verify physical continuity, loading or timing.
 
 Run locally after any board inventory change:
 
@@ -399,9 +399,10 @@ Start here:
 ```sh
 git clone https://github.com/HelaFaye/AllTheFish.git
 cd AllTheFish
+git fetch origin bringup/gpio-resource-assessment
+git switch --track origin/bringup/gpio-resource-assessment
 git status -sb
 python tools/validate_hw747_pinout.py
-git switch -c bringup/hw747-board-identification
 ```
 
 Then follow [PLAN.md](PLAN.md), beginning with **Phase A** physical board identification and **Phase B** pinned toolchain/memory qualification. Read [spi-capture-architecture.md](spi-capture-architecture.md) before implementing the SPI test harness. Do not begin with the OOB preamble, do not power a downstream I2SPI chain through a switch that removes node-MCU VBUS, and do not create a PCB from the original handoff pin table.

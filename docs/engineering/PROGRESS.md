@@ -61,3 +61,19 @@ The proposal, configuration intent, queue-pairing rules, staged test procedure a
 ## Per-turn update rule
 
 At the end of each engineering continuation, append a dated entry describing: repository refs inspected, files changed, exact tests actually run, results, limitations and the next concrete action. Never describe source review or CI as physical verification.
+
+
+## Session closeout — 2026-12-02
+
+The documentation synchronization was completed on the PR branch:
+
+- `0615127` — added `spi-capture-architecture.md`, `PLAN.md` and this progress log.
+- `d153132` — aligned `README.md`, `ENGINEER_HANDOFF.md`, `prototype-platform.md` and `gpio-resource-assessment.md` with the same proposed receive-tap topology and clarified that the GPIO work is in the draft PR, not on `main`.
+- Current PR review state at closeout: open, draft, 12 commits, 10 changed files; `main` remains at `499e2e6`.
+- Latest observed PR validation: [run 46906301431](https://github.com/HelaFaye/AllTheFish/actions/runs/46906301431), job `validate-hw-747`, success. Its steps completed; it validates the pin inventory only.
+
+**Tests actually run in this continuation:** no local firmware build, static-analysis command, simulator test or physical test was run. The GitHub Actions inventory job above is the only new observed automated validation. The documentation updates do not establish firmware or electrical correctness.
+
+**Remaining blockers:** no ESP-IDF application or version pin; no board continuity/photos or power measurements; no MISO tap or dual-SPI test; no EXI capture; no SD-safe OOB selection; no schematic/PCB approval. Issue #1 remains open.
+
+**Next concrete action:** complete the physical HW-747 board identification/continuity and power-rail measurements (Phase A). In parallel, pin the ESP-IDF toolchain and produce a minimal FH4R2 QSPI flash/PSRAM + USB recovery build (Phase B). Only then implement isolated SPI2 and SPI3 receive-only harnesses and run the MISO-tap experiment.
