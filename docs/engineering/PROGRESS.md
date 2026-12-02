@@ -388,3 +388,38 @@ Inspect the current-head platform run. If the enabled build passes, move to a co
 - Board run [46977872777](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872777) logs explicitly confirm `Ran 20 tests` and `PASS: Phase A record structure matches 38 canonical physical pads (35 GPIO pads); no physical result is inferred`.
 - Follow-up platform run [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838): `build-qemu` is successful. The `hw747-platform` job has passed container initialization, checkout, pinned ESP-IDF verification, runtime-library installation and QEMU artifact download. Its combined normal/opt-in firmware build step is currently in progress; the build result and default QEMU boot are not yet available.
 - The branch's current PR is open/draft/mergeable; it is 101 commits ahead and zero behind main at the last comparison. Issue #1 remains open.
+
+
+## Continuation — opt-in SPI build failure diagnosis and correction — 2026-12-02
+
+**Repository:** `HelaFaye/AllTheFish`  
+**Branch/head:** `bringup/gpio-resource-assessment` at `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`  
+**Main:** `d50fbfc4f052cade45425b4d451a995e668db9f7`  
+**Compare:** 105 ahead / 0 behind  
+**PR #2:** open, draft, mergeable  
+**Issue #1:** open
+
+### Failure found in the prior platform run
+
+Platform run [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838) completed with `build-qemu` successful and `hw747-platform` failed. The normal firmware profile compiled/linked, the four SPI-slave API symbols were present, and the normal sdkconfig assertion confirmed `CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT` was disabled. The separate enabled profile then failed to compile `spi_capture_experiment.c` because three references used `GPIO_SHARED_SCLK`, while the actual definition is `GPIO_SPI_SHARED_SCLK` (GPIO12). The QEMU boot was skipped because the combined build step failed.
+
+### Correction
+
+Commit [`1ec9bb3`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9) replaced the three incorrect references with the existing `GPIO_SPI_SHARED_SCLK` macro. No pin numbers, path selectors, SPI mode, Kconfig defaults, descriptor shape, buffer sizes or runtime behavior were changed. Firmware and root AGENTS guidance were reviewed; no new durable instruction was needed because the component-local Kconfig rule and build boundaries are already documented.
+
+### Current-head validation
+
+- Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950964) passed. Logs show `Ran 20 tests` and `PASS: Phase A record structure matches 38 canonical physical pads (35 GPIO pads); no physical result is inferred`.
+- Platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) passed the `build-qemu` job, including UART parser tests and pinned emulator payload verification. The `hw747-platform` job passed container initialization, checkout, exact ESP-IDF v6.1.1 verification, runtime-library installation and QEMU artifact download. At this log checkpoint, the combined normal/opt-in firmware build step is still running. Do not claim the enabled profile or default-image QEMU boot passed until the run's final job result and artifact have been inspected.
+
+### Physical and integration boundary
+
+The software correction does not qualify any board pad or circuit. Phase A remains `NOT_QUALIFIED`: no photographs, continuity matrix, BAT/charger/regulator identification, power-tree mapping, rail readings or reset-strapping captures were produced. No physical SPI transaction, DMA, analyzer trace, MISO electrical test, EXI capture or Swiss compatibility result exists. Issue #1 remains open; PR #2 remains draft; no fabrication is approved.
+
+### Next work
+
+1. Inspect final run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) and its artifact. Require default-off configuration, enabled configuration, capture-function symbol, four SPI driver symbols and normal-image QEMU pass; opt-in image must not be booted.
+2. Complete the exact-board Phase A evidence package and independent review before any powered bench setup.
+3. Complete actual-board Phase B startup/USB/ROM-recovery tests after Phase A.
+4. Run isolated SPI2, isolated SPI3 receive-only and paired MISO tap tests with a controlled 3.3 V master and logic analyzer, retaining exact 128-clock raw traces.
+5. Extend repeated queues, sequence/error counters and DMA/CS/clock stress only after one-shot behavior is verified.

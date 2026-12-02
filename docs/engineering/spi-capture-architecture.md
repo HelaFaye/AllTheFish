@@ -168,7 +168,7 @@ Do not claim full-duplex capture until all of the following are recorded:
 - This topology is source-informed but not yet demonstrated on silicon.
 - GPIO9 is a temporary candidate, not an allocated or continuity-verified pad.
 - Shared SCLK/CS fan-out to both SPI controllers is not yet measured.
-- The one-shot harness is present but the final enabled-configuration CI build has not yet been confirmed; no hardware execution or analyzer trace is available.
+- The one-shot harness is present; its first enabled-profile CI build found and corrected a shared-SCLK macro typo (commit `1ec9bb3`). The corrected-head enabled build/QEMU run is pending; no hardware execution or analyzer trace is available.
 - GPIO9, GPIO10, GPIO11, GPIO12 and GPIO13 are candidate mappings only; physical continuity, onboard loading and shared SCLK/CS fan-out are not measured.
 - The host's actual EXI mode, clock and transaction timing have not yet been captured; test mode 0 is not an EXI claim.
 - No SPI-slave hardware pass, DMA stress, repeated capture, throughput result, EXI compatibility or PCB readiness is claimed.

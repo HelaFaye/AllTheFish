@@ -7,6 +7,15 @@
 
 This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains implementation detail; [PROGRESS.md](PROGRESS.md) records verified changes and current evidence. A checked box means the stated engineering deliverable exists, not that hardware is validated unless the gate explicitly says so.
 
+## Latest continuation checkpoint — 2026-12-02
+
+- Branch head: `1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9`; `main`: `d50fbfc4f052cade45425b4d451a995e668db9f7`; compare: **105 ahead / 0 behind**. PR #2 is open/draft/mergeable; Issue #1 remains open.
+- Board validation [46978950964](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950964) passed all 20 schema-v2 tests and validated the blank record against all 38 canonical pads. No physical results are inferred.
+- Platform run [46977872838](https://github.com/HelaFaye/AllTheFish/actions/runs/46977872838) passed its QEMU-builder job, normal-profile build/link, four SPI-slave symbol checks and the normal-profile default-off Kconfig assertion. The enabled-profile build then failed because three source references used undefined `GPIO_SHARED_SCLK` instead of the declared `GPIO_SPI_SHARED_SCLK`.
+- Corrected the three references in commit [`1ec9bb3`](https://github.com/HelaFaye/AllTheFish/commit/1ec9bb30ec9f6f83e3ce83e52cd9fcc8296777c9). No signal assignment, Kconfig default, test path or runtime behavior was changed.
+- Corrected-head platform run [46978950959](https://github.com/HelaFaye/AllTheFish/actions/runs/46978950959) has passed QEMU-builder/parser/payload and ESP-IDF v6.1.1 pin verification. At this checkpoint its firmware job is still in the combined normal/opt-in build step. Do not claim enabled-profile compilation, capture ELF symbol checks or current-head QEMU boot until this run completes successfully.
+- Hardware boundary: Phase A remains `NOT_QUALIFIED`; no actual-board measurements or SPI transactions were performed. Keep the controlled-master test blocked until the exact board, power source, candidate pads and loading are independently checked.
+
 ## Project gates
 
 | Gate | Status | Exit condition |
@@ -15,7 +24,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 | G1 — ESP32-S3 GPIO resource assessment | **Documented; PR #2 open** | Source-backed silicon capabilities, board penalties and reset caveats documented; exact hardware pad use still measured separately |
 | G2 — Physical HW-747 identification | **Open / blocking — procedure and record scaffold added; no physical measurements** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
 | G3 — Toolchain and memory bring-up | **Pinned firmware build + QEMU smoke pass; physical gate open** | CI builds ESP-IDF 6.1.1 and boots the image on qemu_esp32; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
-| G4 — SPI2/SPI3 dual-direction capture | **Default-off one-shot SPI2/SPI3 test harness added; separate enabled CI build wired but final enabled-build result pending; no board runtime or bench proof** | Default firmware remains QEMU-safe; enabled test build links; then controlled-master SPI2/SPI3 tests and analyzer captures prove both directions, correct pairing, non-driving SPI3 MISO and timing/queue margins |
+| G4 — SPI2/SPI3 dual-direction capture | **Default-off one-shot harness implemented; first enabled-profile compile exposed and received a source fix; corrected-head CI build pending; no board runtime or bench proof** | Default firmware remains QEMU-safe; enabled test build links; then controlled-master SPI2/SPI3 tests and analyzer captures prove both directions, correct pairing, non-driving SPI3 MISO and timing/queue margins |
 | G5 — SP2 and SD-safe control transport | **Open / P0** | Physical connector orientation/footprint verified; control sideband/gating demonstrated not to corrupt SD traffic; all parser/reset/truncation cases pass |
 | G6 — I2SPI v3 bridge and power domains | **Open** | Normative command semantics retained; node-controller VBUS independent of switched sensor rail; discovery and fault recovery demonstrated |
 | G7 — GameCube EXI and Swiss compatibility | **Open** | Pinned libogc/libogc2 APIs, EXI timing/DMA/cache behavior measured; SD2SP2/Swiss read path remains functional |
