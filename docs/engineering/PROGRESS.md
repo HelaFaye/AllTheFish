@@ -538,3 +538,10 @@ This is a result-interpretation correction, not a physical SPI fix. No GPIO, mod
 - The amended ordering test passed, but the older profile-marker test errored because it selected the *last* `#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT` in `app_main.c`; after the new post-status bench gate, that last conditional intentionally has no preprocessor `#else`.
 - Re-anchored the test on `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS`, then located the enclosing status conditional. This preserves the exclusivity assertion without relying on the final preprocessor block's position.
 - The first amended run [47003487424](https://github.com/HelaFaye/AllTheFish/actions/runs/47003487424) passed the four UART parser tests and the new ordering test; one older source-contract test errored before the QEMU/ESP-IDF jobs could run. Re-run the full workflow on the corrected head.
+
+
+### CI correction — profile branches kept separate in test — 2026-12-02
+
+- The next run [47003593374](https://github.com/HelaFaye/AllTheFish/actions/runs/47003593374) confirmed the new base-status ordering test passes. The profile-exclusivity test still failed because it compared the full conditional (both capture and normal `#else` branches) against the capture-only expectation.
+- Split the extracted status conditional at its `#else` and assert the generic qualification marker is absent only from the capture branch and present in the normal branch.
+- All other host tests passed in that run; the pinned QEMU/ESP-IDF build jobs were skipped due to the early host-test failure. Re-run the full workflow on the updated head.
