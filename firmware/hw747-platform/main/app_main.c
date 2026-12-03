@@ -119,7 +119,6 @@ void app_main(void)
     const bool spi_slave_api_ok = allthefish_spi_slave_api_compile_link_check();
 #if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT
     printf("PLATFORM_PROFILE: CAPTURE_BENCH_OPT_IN\n");
-    (void)allthefish_spi_capture_experiment_run();
 #else
     printf("SPI_CAPTURE_EXPERIMENT: DISABLED\n");
     fflush(stdout);
@@ -196,6 +195,16 @@ void app_main(void)
     }
 #endif
     fflush(stdout);
+
+#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT
+    if (platform_smoke_ok) {
+        /* Report base qualification before entering the potentially blocking bench. */
+        (void)allthefish_spi_capture_experiment_run();
+    } else {
+        printf("SPI_CAPTURE_SKIPPED: capture profile base smoke did not pass\n");
+        fflush(stdout);
+    }
+#endif
 
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(1000));
