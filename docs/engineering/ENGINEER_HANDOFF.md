@@ -917,9 +917,12 @@ The READY prompt now says to send the fixed 16-byte vector and verify 128 SCLK c
 
 The host-side source-contract tests must pass. The platform workflow must build the default image with capture disabled, build the enabled profile in its isolated build/sdkconfig directory, inspect required ELF symbols, and boot only the default image in qemu_esp32. Do not boot the enabled image. This change does not establish physical Phase A/B, SPI slave runtime, DMA transfer behavior, MISO electrical behavior, EXI timing or SD/Swiss coexistence.
 
+### Review correction — status precedes bench wait
+
+PR review found that the initial implementation entered the one-shot's blocking `portMAX_DELAY` wait before emitting the independent base-smoke status. The amended implementation now prints and flushes the base flash/PSRAM/heap/API status first, then enters the bench only when those prerequisites pass; otherwise it emits `SPI_CAPTURE_SKIPPED`. A regression test asserts this ordering and gate.
+
 ### Next steps
 
-1. Review exact PR-head host-test and pinned ESP-IDF workflow results, including full firmware job logs and artifacts.
-2. Correct any test/compile/ELF regression without changing candidate GPIO assignments or test mode.
-3. Once merged, update the current mainline progress/handoff header and record merge/CI identifiers.
-4. Continue to hold repeated-queue runtime until the physical one-shot baseline and independent review are complete. Complete physical Phase A and Phase B before controlled-master runtime.
+1. Verify the amended PR-head host tests and pinned ESP-IDF workflow, inspect both jobs and the retained firmware artifact.
+2. Once merged, update the current mainline progress/handoff header and record merge/CI identifiers.
+3. Continue to hold repeated-queue runtime until the physical one-shot baseline and independent review are complete. Complete physical Phase A and Phase B before controlled-master runtime.
