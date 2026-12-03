@@ -90,6 +90,6 @@ The one-shot firmware now reports vector match/mismatch only. It explicitly stat
 
 ## Capture-profile status markers
 
-The capture-enabled image prints `PLATFORM_PROFILE: CAPTURE_BENCH_OPT_IN`. Its base flash/PSRAM/heap/API checks are reported as `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS` or `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_FAIL`. This is intentionally separate from the normal profile's `PLATFORM_QUALIFICATION_PASS/FAIL` marker: a fixed-buffer vector match is not a platform-qualification result, and the capture image is not a QEMU boot target.
+The capture-enabled image prints `PLATFORM_PROFILE: CAPTURE_BENCH_OPT_IN`. Its base flash/PSRAM/heap/API checks are reported as `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS` or `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_FAIL` **before** entering the blocking SPI bench wait, and the marker is flushed. The bench runs only when the base checks pass; otherwise firmware emits `SPI_CAPTURE_SKIPPED`. This is intentionally separate from the normal profile's `PLATFORM_QUALIFICATION_PASS/FAIL` marker: a fixed-buffer vector match is not a platform-qualification result, and the capture image is not a QEMU boot target.
 
 The bench prompt asks the controlled master to send the fixed 16-byte vector and explicitly requires the operator to verify 128 SCLK clocks and CS framing with the analyzer. The firmware cannot infer exact wire length from a descriptor-sized `trans_len` when overclocked. The result remains `SPI_CAPTURE_VECTOR_RESULT`, independent of the base smoke result.
