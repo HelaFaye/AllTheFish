@@ -1,8 +1,8 @@
 # AllTheFish engineering progress
 
-**Last updated:** 2026-12-02  
+**Last updated:** 2026-12-03  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
-**Mainline integration:** PR #2 merged at `a68bf983bd7ab96f76351f82d16f35c907c8093d`; PR #3 firmware reporting hardening merged at `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`  
+**Mainline integration:** PR #2 merged at `a68bf983bd7ab96f76351f82d16f35c907c8093d`; PR #3 result-scope hardening merged at `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`; PR #4 capture-profile status separation merged at `400f4d7e3c61297355e2bdc977fd29a871c771d3`  
 **Active branch:** `main`  
 **Integrated PR:** [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) — merged  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
@@ -545,3 +545,47 @@ This is a result-interpretation correction, not a physical SPI fix. No GPIO, mod
 - The next run [47003593374](https://github.com/HelaFaye/AllTheFish/actions/runs/47003593374) confirmed the new base-status ordering test passes. The profile-exclusivity test still failed because it compared the full conditional (both capture and normal `#else` branches) against the capture-only expectation.
 - Split the extracted status conditional at its `#else` and assert the generic qualification marker is absent only from the capture branch and present in the normal branch.
 - All other host tests passed in that run; the pinned QEMU/ESP-IDF build jobs were skipped due to the early host-test failure. Re-run the full workflow on the updated head.
+
+
+## PR #4 firmware review and merge closeout — 2026-12-03
+
+**Repository:** `HelaFaye/AllTheFish`  
+**PR:** [#4 — Separate SPI bench status from platform qualification](https://github.com/HelaFaye/AllTheFish/pull/4) — merged  
+**Feature head:** `e42a92db5d0555af4cb7d62e70ad759d66c8532f`  
+**Merge commit / current main at merge:** [`400f4d7e3c61297355e2bdc977fd29a871c771d3`](https://github.com/HelaFaye/AllTheFish/commit/400f4d7e3c61297355e2bdc977fd29a871c771d3)  
+**Issue #1:** open / P0 tracker
+
+### Review finding and correction
+
+The initial PR implementation called `allthefish_spi_capture_experiment_run()` before printing `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS/FAIL`. That routine blocks in `spi_slave_get_trans_result(..., portMAX_DELAY)` while awaiting the controlled master. Without a master transaction, the independent flash/PSRAM/heap/SPI-API base result would never be reported.
+
+The correction:
+- Emits and flushes the capture-profile base-smoke result before entering the bench wait.
+- Starts the one-shot test only when all base prerequisites pass.
+- Emits `SPI_CAPTURE_SKIPPED` when base smoke fails.
+- Keeps `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS/FAIL` separate from `SPI_CAPTURE_VECTOR_RESULT`.
+- Keeps `PLATFORM_QUALIFICATION_PASS/FAIL` exclusive to the normal capture-disabled profile.
+
+### Verification
+
+Exact final-head platform run [47003661995](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995) passed both jobs:
+- Four existing QEMU UART parser tests passed.
+- Seven capture/report/profile source-contract tests passed.
+- QEMU-builder job passed; pinned emulator payload verified and uploaded.
+- ESP-IDF v6.1.1 source commit and immutable container image were verified.
+- Normal profile built with capture disabled; its four SPI-slave API symbols were retained.
+- Separate capture-enabled profile built; its capture entry point and four SPI-slave API symbols were retained.
+- Only the normal image booted in QEMU. Startup/memory smoke passed: 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM patterns, and 16 KiB internal DMA-capable heap allocation/read/write smoke.
+- Artifacts: qualification [15671327280](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995/artifacts/15671327280) and QEMU payload [15669339445](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995/artifacts/15669339445).
+
+The first ordering-correction run exposed a brittle test parser; the following run exposed a branch-splitting assertion issue. Both test issues were fixed, and the final exact-head run passed. No firmware-source regression was reported by the failed host-only test runs.
+
+### Boundaries and next actions
+
+No board was flashed. No actual HW-747 Phase A/B evidence, SPI-slave transaction, DMA-engine transfer, MISO loading/non-driving measurement, CS/SCLK analyzer trace, EXI capture or Swiss compatibility check was produced. The enabled capture image was compile/ELF-inspected only and was never booted in QEMU.
+
+1. Complete physical Phase A on the exact HW-747 V0.0.2 unit and obtain independent review; preserve `NOT_QUALIFIED` until the full record is actually evidenced and approved.
+2. After safe Phase A disposition, run actual-board Phase B flash/PSRAM, native USB Serial/JTAG and ROM-download recovery checks.
+3. Only after safe pad, supply and loading checks, perform the controlled-master SPI2-only, SPI3 receive-only and paired GPIO13-to-GPIO9 MISO tap tests with an analyzer. Record exact CS/SCLK clocks and raw traces.
+4. Add repeated queues, sequence/drop counters, DMA boundaries and fault recovery only after the physical one-shot result and analyzer trace are independently reviewed.
+5. Do not connect the GameCube host or begin snooper behavior, PCB release or fabrication while Issue #1 blockers remain unresolved.

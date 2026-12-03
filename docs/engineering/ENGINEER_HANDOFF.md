@@ -1,10 +1,10 @@
 # AllTheFish — Engineer Handoff
 
-**Date:** 2026-12-02  
+**Date:** 2026-12-03  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** PRs #2 and #3 merged into `main`; Phase A evidence tooling and the default-off one-shot SPI2/SPI3 harness are integrated. PR #3 makes the firmware's vector-only result scope explicit and requires analyzer evidence for exact wire length. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
-**Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2) and [#3 — one-shot SPI capture result scope](https://github.com/HelaFaye/AllTheFish/pull/3) — merged  
+**Stage:** PRs #2–#4 merged into `main`; Phase A evidence tooling and the default-off one-shot SPI2/SPI3 harness are integrated. PR #3 scopes the vector result; PR #4 separates capture-profile base smoke from platform qualification. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
+**Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2), [#3 — one-shot SPI capture result scope](https://github.com/HelaFaye/AllTheFish/pull/3), and [#4 — capture-profile status separation](https://github.com/HelaFaye/AllTheFish/pull/4) — merged  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
 This handoff is intended to let the next engineer continue without relying on chat history. Treat it as the current source of project direction. The initial supplied handoff is not authoritative where it conflicts with this document or cited sources.
@@ -902,27 +902,37 @@ The initial run 46985380227 failed only because the new test's negative substrin
 
 **Non-claims:** no physical board measurements or SPI transactions, DMA-engine transfer, logic-analyzer trace, MISO high-impedance/load result, EXI capture, Swiss coexistence test, schematic sign-off or PCB release was produced by PR #3.
 
-## Firmware continuation handoff — capture-profile status separation — 2026-12-02
+## Firmware continuation handoff — capture-profile status separation — merged — 2026-12-03
 
-**Work branch:** `firmware/scope-capture-profile-status`  
-**Base:** `main` at `1d086dc447db978b8a671439976dcd552563dc87`  
-**PR/commit:** pending CI and PR creation  
+**Current branch:** `main`  
+**PR #4:** [merged](https://github.com/HelaFaye/AllTheFish/pull/4)  
+**Feature head:** `e42a92db5d0555af4cb7d62e70ad759d66c8532f`  
+**Merge commit:** [`400f4d7e3c61297355e2bdc977fd29a871c771d3`](https://github.com/HelaFaye/AllTheFish/commit/400f4d7e3c61297355e2bdc977fd29a871c771d3)  
+**CI:** [47003661995](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995), both jobs passed  
+**Qualification artifact:** [15671327280](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995/artifacts/15671327280)  
 **Issue #1:** open / P0 blocker tracker
 
-The next firmware change separates the opt-in bench profile's status from the normal platform qualification marker. The normal profile retains `PLATFORM_QUALIFICATION_PASS/FAIL` for the existing default-image QEMU startup/memory check. The capture-enabled profile identifies itself as `CAPTURE_BENCH_OPT_IN` and reports only its independent base flash/PSRAM/heap/API smoke as `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS/FAIL`. The fixed-buffer SPI result remains `SPI_CAPTURE_VECTOR_RESULT`; it does not participate in the platform smoke result.
+### Latest firmware status contract
 
-The READY prompt now says to send the fixed 16-byte vector and verify 128 SCLK clocks plus CS framing with the logic analyzer. This makes the external measurement requirement operationally explicit.
+The capture-enabled image identifies itself as `PLATFORM_PROFILE: CAPTURE_BENCH_OPT_IN`. It reports base flash/PSRAM/internal-heap/SPI-API qualification as `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS/FAIL`, before the potentially blocking one-shot bench wait. It flushes that result first. The fixture runs only when the base prerequisites pass; otherwise the firmware emits `SPI_CAPTURE_SKIPPED`.
 
-### Validation boundary
+The capture profile does not emit `PLATFORM_QUALIFICATION_PASS/FAIL`. That marker remains exclusive to the normal, capture-disabled image booted by QEMU. The SPI fixture's `SPI_CAPTURE_VECTOR_RESULT` remains a separate fixed-buffer comparison; exact 128-clock framing still requires the analyzer.
 
-The host-side source-contract tests must pass. The platform workflow must build the default image with capture disabled, build the enabled profile in its isolated build/sdkconfig directory, inspect required ELF symbols, and boot only the default image in qemu_esp32. Do not boot the enabled image. This change does not establish physical Phase A/B, SPI slave runtime, DMA transfer behavior, MISO electrical behavior, EXI timing or SD/Swiss coexistence.
+### Verified software gate
 
-### Review correction — status precedes bench wait
+- Run 47003661995 passed four existing UART parser tests and seven capture/profile contract tests.
+- The pinned ESP-IDF v6.1.1 commit and immutable container digest were verified.
+- The default profile built with capture disabled and retained all four SPI-slave API symbols.
+- The isolated capture profile built with the option enabled and retained `allthefish_spi_capture_experiment_run` plus all four SPI-slave API symbols.
+- Only the default image booted in qemu_esp32. Its startup/memory smoke passed: 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB patterns and the 16 KiB internal DMA-capable heap allocation/read/write check.
+- The enabled image was never booted. The internal DMA heap test is not a DMA engine transaction. No SPI-slave runtime or electrical behavior was exercised.
 
-PR review found that the initial implementation entered the one-shot's blocking `portMAX_DELAY` wait before emitting the independent base-smoke status. The amended implementation now prints and flushes the base flash/PSRAM/heap/API status first, then enters the bench only when those prerequisites pass; otherwise it emits `SPI_CAPTURE_SKIPPED`. The ordering regression test passed on the first amended run. The profile-exclusivity test initially errored because it selected the later bench-gate conditional; after re-anchoring, a second run showed it compared both preprocessor branches against the capture-only expectation. The test now splits the enclosing status conditional and checks capture and normal branches independently. The full workflow must be rerun.
+### Next engineer sequence
 
-### Next steps
+1. Complete physical Phase A on the exact HW-747 V0.0.2 unit using the checked-in template/procedure. Keep continuity tests unpowered and disconnected; do not bridge BAT; identify the charger/regulator and power tree; record rail and strap evidence; obtain independent human review. Retain `NOT_QUALIFIED` until complete.
+2. After safe Phase A disposition, perform actual-board Phase B flash/PSRAM startup, native USB Serial/JTAG and ROM-download recovery.
+3. Only after safe pad/power/loading conditions are established, run SPI2-only, SPI3 receive-only and paired GPIO13-to-GPIO9 tap paths with a controlled 3.3 V master and logic analyzer.
+4. Add repeated queues, sequence/drop counters, DMA boundary cases and fault recovery only after the physical one-shot baseline and analyzer trace are independently reviewed.
+5. Do not connect the GameCube/EXI host, start application snooper behavior, or release/fabricate a PCB while Issue #1 blockers remain.
 
-1. Verify the amended PR-head host tests and pinned ESP-IDF workflow, inspect both jobs and the retained firmware artifact.
-2. Once merged, update the current mainline progress/handoff header and record merge/CI identifiers.
-3. Continue to hold repeated-queue runtime until the physical one-shot baseline and independent review are complete. Complete physical Phase A and Phase B before controlled-master runtime.
+**Non-claims:** no physical board photos/measurements, SPI transaction, DMA-engine transfer, logic-analyzer trace, MISO electrical/load result, EXI capture or Swiss compatibility was produced.

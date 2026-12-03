@@ -1,9 +1,9 @@
 # AllTheFish engineering plan
 
-**Last updated:** 2026-12-02  
+**Last updated:** 2026-12-03  
 **Stage:** Source-backed feasibility and interface qualification  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)  
-**Integrated PRs:** [#2 — merged](https://github.com/HelaFaye/AllTheFish/pull/2) and [#3 — merged](https://github.com/HelaFaye/AllTheFish/pull/3); latest merge commit `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`
+**Integrated PRs:** [#2](https://github.com/HelaFaye/AllTheFish/pull/2), [#3](https://github.com/HelaFaye/AllTheFish/pull/3) and [#4](https://github.com/HelaFaye/AllTheFish/pull/4) — all merged; latest merge commit `400f4d7e3c61297355e2bdc977fd29a871c771d3`
 
 This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains implementation detail; [PROGRESS.md](PROGRESS.md) records verified changes and current evidence. A checked box means the stated engineering deliverable exists, not that hardware is validated unless the gate explicitly says so.
 
@@ -42,7 +42,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 | G1 — ESP32-S3 GPIO resource assessment | **Documented and merged in PR #2** | Source-backed silicon capabilities, board penalties and reset caveats documented; exact hardware pad use still measured separately |
 | G2 — Physical HW-747 identification | **Open / blocking — procedure and record scaffold added; no physical measurements** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
 | G3 — Toolchain and memory bring-up | **Pinned firmware build + QEMU smoke pass; physical gate open** | CI builds ESP-IDF 6.1.1 and boots the image on qemu_esp32; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
-| G4 — SPI2/SPI3 dual-direction capture | **Default-off one-shot harness; enabled-profile build/ELF and normal-profile QEMU smoke passed; firmware result explicitly vector-only; no board runtime or bench proof** | Default firmware remains QEMU-safe; enabled test build links; then controlled-master SPI2/SPI3 tests and analyzer captures prove both directions, correct pairing, non-driving SPI3 MISO and timing/queue margins |
+| G4 — SPI2/SPI3 dual-direction capture | **Default-off one-shot harness; vector-only result scope and capture-profile status separation merged; enabled-profile build/ELF and normal-profile QEMU smoke passed; no board runtime or bench proof** | Default firmware remains QEMU-safe; enabled test build links; then controlled-master SPI2/SPI3 tests and analyzer captures prove both directions, correct pairing, non-driving SPI3 MISO and timing/queue margins |
 | G5 — SP2 and SD-safe control transport | **Open / P0** | Physical connector orientation/footprint verified; control sideband/gating demonstrated not to corrupt SD traffic; all parser/reset/truncation cases pass |
 | G6 — I2SPI v3 bridge and power domains | **Open** | Normative command semantics retained; node-controller VBUS independent of switched sensor rail; discovery and fault recovery demonstrated |
 | G7 — GameCube EXI and Swiss compatibility | **Open** | Pinned libogc/libogc2 APIs, EXI timing/DMA/cache behavior measured; SD2SP2/Swiss read path remains functional |
@@ -192,3 +192,13 @@ The corrected Phase A suite is now **22 tests**. The updated board-validation wo
 - Change the fixture prompt to require a logic-analyzer check of 128 SCLK clocks and CS framing rather than wording that sounds like firmware itself can guarantee the clock count.
 - Add host-side source-contract regression tests and extend the existing platform workflow; do not create a new workflow and do not boot the enabled profile in QEMU.
 - This does not open repeated-queue runtime work. Physical Phase A/B and controlled one-shot results remain prerequisites.
+
+
+## Capture-profile status separation — PR #4 merged — 2026-12-03
+
+- PR [#4](https://github.com/HelaFaye/AllTheFish/pull/4) merged into `main` at [`400f4d7`](https://github.com/HelaFaye/AllTheFish/commit/400f4d7e3c61297355e2bdc977fd29a871c771d3).
+- The review found that the capture profile entered the one-shot's blocking `portMAX_DELAY` result wait before printing its independent base-smoke status. The merged fix emits and flushes the base flash/PSRAM/heap/SPI-API status first, then runs the controlled-master fixture only when those prerequisites pass; otherwise it reports `SPI_CAPTURE_SKIPPED`.
+- The capture profile identifies itself with `PLATFORM_PROFILE: CAPTURE_BENCH_OPT_IN` and reports `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS/FAIL`. It does not emit the generic `PLATFORM_QUALIFICATION_PASS/FAIL` marker. That generic marker remains exclusive to the normal capture-disabled profile booted in QEMU.
+- Exact final-head platform run [47003661995](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995) passed both jobs: four UART parser tests, seven capture/profile contract tests, pinned ESP-IDF v6.1.1 verification, normal and isolated capture-enabled firmware builds, default-profile ELF API assertions, capture-profile entry/API symbol assertions, and normal-image QEMU startup/memory smoke. The enabled image was not booted.
+- Artifact [15671327280](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995/artifacts/15671327280); QEMU payload [15669339445](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995/artifacts/15669339445).
+- This is software reporting/qualification-boundary work only. No physical Phase A/B, SPI slave transaction, DMA transfer, MISO electrical/load result, logic-analyzer capture, EXI timing or Swiss compatibility is established. G2 and G4 physical gates remain open; Issue #1 remains open.
