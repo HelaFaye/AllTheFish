@@ -188,6 +188,7 @@ The corrected Phase A suite is now **22 tests**. The updated board-validation wo
 
 - The opt-in capture profile previously shared the generic `PLATFORM_QUALIFICATION_PASS/FAIL` output with the default platform smoke path. That allowed a bench-image vector match to be mistaken for platform qualification even though the vector result is only a fixed-buffer comparison.
 - Split the opt-in profile's base flash/PSRAM/heap/API outcome into `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS/FAIL`, identify the profile as `CAPTURE_BENCH_OPT_IN`, and reserve the existing generic qualification marker for the normal QEMU profile.
+- Emit and flush the capture-profile base-smoke result before the bench's blocking result wait; skip the bench if those base prerequisites fail.
 - Change the fixture prompt to require a logic-analyzer check of 128 SCLK clocks and CS framing rather than wording that sounds like firmware itself can guarantee the clock count.
 - Add host-side source-contract regression tests and extend the existing platform workflow; do not create a new workflow and do not boot the enabled profile in QEMU.
 - This does not open repeated-queue runtime work. Physical Phase A/B and controlled one-shot results remain prerequisites.
