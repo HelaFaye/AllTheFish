@@ -919,7 +919,7 @@ The host-side source-contract tests must pass. The platform workflow must build 
 
 ### Review correction — status precedes bench wait
 
-PR review found that the initial implementation entered the one-shot's blocking `portMAX_DELAY` wait before emitting the independent base-smoke status. The amended implementation now prints and flushes the base flash/PSRAM/heap/API status first, then enters the bench only when those prerequisites pass; otherwise it emits `SPI_CAPTURE_SKIPPED`. A regression test asserts this ordering and gate.
+PR review found that the initial implementation entered the one-shot's blocking `portMAX_DELAY` wait before emitting the independent base-smoke status. The amended implementation now prints and flushes the base flash/PSRAM/heap/API status first, then enters the bench only when those prerequisites pass; otherwise it emits `SPI_CAPTURE_SKIPPED`. The ordering regression test passed on the first amended run, but that run exposed a brittle parser in the older profile-exclusivity test (it selected the later bench-gate conditional, which intentionally has no preprocessor `#else`). The test is now anchored on the base-smoke marker's enclosing conditional and the full workflow must be rerun.
 
 ### Next steps
 
