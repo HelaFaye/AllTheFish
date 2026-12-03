@@ -60,12 +60,15 @@ class CaptureReportContractTests(unittest.TestCase):
 
     def test_capture_profile_does_not_emit_platform_qualification_pass(self) -> None:
         app_source = (SOURCE.parent / "app_main.c").read_text(encoding="utf-8")
-        status_block = app_source.rsplit(
-            "#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT", 1
-        )[-1].split("#else", 1)[0]
-        normal_profile = app_source.rsplit(
-            "#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT", 1
-        )[-1].split("#else", 1)[1].split("#endif", 1)[0]
+        marker_index = app_source.index(
+            "PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS"
+        )
+        status_start = app_source.rfind(
+            "#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT", 0, marker_index
+        )
+        status_end = app_source.index("#endif", marker_index)
+        status_block = app_source[status_start:status_end]
+        normal_profile = status_block.split("#else", 1)[1]
         self.assertIn("PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS", status_block)
         self.assertNotIn("PLATFORM_QUALIFICATION_PASS", status_block)
         self.assertIn("PLATFORM_QUALIFICATION_PASS", normal_profile)
