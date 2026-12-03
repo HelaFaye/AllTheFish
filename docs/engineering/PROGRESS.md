@@ -523,3 +523,11 @@ This is a result-interpretation correction, not a physical SPI fix. No GPIO, mod
 - Added source-contract regression coverage for the profile-specific status marker and analyzer requirement; integrated it into the existing platform workflow (no new workflow or CI duplication).
 - Validation on this branch is pending CI. The opt-in image remains compile/ELF-only and must not be booted in QEMU; no physical test has been performed.
 - Next: verify the new host tests, both ESP-IDF builds and default-image QEMU smoke on the exact PR head; inspect artifact and update this entry with final results.
+
+
+### Review correction — report base smoke before bench wait — 2026-12-02
+
+- PR #4 review found that `app_main()` entered the opt-in SPI test's `portMAX_DELAY` result wait before printing `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS/FAIL`. Without an external master transaction, the base flash/PSRAM/heap/API result was therefore withheld indefinitely.
+- Moved the bench invocation after the base-smoke summary/status and flushed the status first. The controlled-master bench now runs only when all base smoke prerequisites pass; otherwise it emits `SPI_CAPTURE_SKIPPED`.
+- Added regression coverage for ordering and prerequisite gating. The existing platform workflow remains the only CI workflow; the opt-in image remains compile/ELF-only and must not be booted in QEMU.
+- Validation on the amended PR head is pending. No hardware or physical board test was performed.
