@@ -68,9 +68,11 @@ class CaptureReportContractTests(unittest.TestCase):
         )
         status_end = app_source.index("#endif", marker_index)
         status_block = app_source[status_start:status_end]
-        normal_profile = status_block.split("#else", 1)[1]
-        self.assertIn("PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS", status_block)
-        self.assertNotIn("PLATFORM_QUALIFICATION_PASS", status_block)
+        capture_profile, normal_profile = status_block.split("#else", 1)
+        self.assertIn(
+            "PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS", capture_profile
+        )
+        self.assertNotIn("PLATFORM_QUALIFICATION_PASS", capture_profile)
         self.assertIn("PLATFORM_QUALIFICATION_PASS", normal_profile)
         self.assertIn("PLATFORM_PROFILE: CAPTURE_BENCH_OPT_IN", app_source)
 
