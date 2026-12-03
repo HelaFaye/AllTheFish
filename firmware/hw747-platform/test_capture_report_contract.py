@@ -71,6 +71,24 @@ class CaptureReportContractTests(unittest.TestCase):
         self.assertIn("PLATFORM_QUALIFICATION_PASS", normal_profile)
         self.assertIn("PLATFORM_PROFILE: CAPTURE_BENCH_OPT_IN", app_source)
 
+    def test_capture_base_status_precedes_blocking_bench(self) -> None:
+        app_source = (SOURCE.parent / "app_main.c").read_text(encoding="utf-8")
+        base_status_index = app_source.index(
+            'printf("PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS\\n");'
+        )
+        bench_call_index = app_source.index(
+            "(void)allthefish_spi_capture_experiment_run();"
+        )
+        smoke_guard_index = app_source.rfind(
+            "if (platform_smoke_ok)", 0, bench_call_index
+        )
+        self.assertLess(base_status_index, bench_call_index)
+        self.assertGreaterEqual(smoke_guard_index, 0)
+        self.assertIn(
+            "SPI_CAPTURE_SKIPPED: capture profile base smoke did not pass",
+            app_source,
+        )
+
     def test_fixture_prompt_requires_analyzer_clock_verification(self) -> None:
         capture_source = SOURCE.read_text(encoding="utf-8")
         self.assertIn(
