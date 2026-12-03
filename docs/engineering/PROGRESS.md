@@ -531,3 +531,10 @@ This is a result-interpretation correction, not a physical SPI fix. No GPIO, mod
 - Moved the bench invocation after the base-smoke summary/status and flushed the status first. The controlled-master bench now runs only when all base smoke prerequisites pass; otherwise it emits `SPI_CAPTURE_SKIPPED`.
 - Added regression coverage for ordering and prerequisite gating. The existing platform workflow remains the only CI workflow; the opt-in image remains compile/ELF-only and must not be booted in QEMU.
 - Validation on the amended PR head is pending. No hardware or physical board test was performed.
+
+
+### CI correction — profile-status test anchor — 2026-12-02
+
+- The amended ordering test passed, but the older profile-marker test errored because it selected the *last* `#if CONFIG_ALLTHEFISH_SPI_CAPTURE_EXPERIMENT` in `app_main.c`; after the new post-status bench gate, that last conditional intentionally has no preprocessor `#else`.
+- Re-anchored the test on `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS`, then located the enclosing status conditional. This preserves the exclusivity assertion without relying on the final preprocessor block's position.
+- The first amended run [47003487424](https://github.com/HelaFaye/AllTheFish/actions/runs/47003487424) passed the four UART parser tests and the new ordering test; one older source-contract test errored before the QEMU/ESP-IDF jobs could run. Re-run the full workflow on the corrected head.
