@@ -1,6 +1,6 @@
 # AllTheFish engineering progress
 
-**Last updated:** 2026-12-03  
+**Last updated:** 2026-12-15  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Mainline integration:** PR #2 merged at `a68bf983bd7ab96f76351f82d16f35c907c8093d`; PR #3 result-scope hardening merged at `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`; PR #4 capture-profile status separation merged at `400f4d7e3c61297355e2bdc977fd29a871c771d3`  
 **Active branch:** `main`  
@@ -589,3 +589,61 @@ No board was flashed. No actual HW-747 Phase A/B evidence, SPI-slave transaction
 3. Only after safe pad, supply and loading checks, perform the controlled-master SPI2-only, SPI3 receive-only and paired GPIO13-to-GPIO9 MISO tap tests with an analyzer. Record exact CS/SCLK clocks and raw traces.
 4. Add repeated queues, sequence/drop counters, DMA boundaries and fault recovery only after the physical one-shot result and analyzer trace are independently reviewed.
 5. Do not connect the GameCube host or begin snooper behavior, PCB release or fabrication while Issue #1 blockers remain unresolved.
+
+## Board design started — unified-slave architecture — 2026-12-15
+
+### Decisions (owner)
+
+- **Architecture:** the ESP32-S3 is the only device on SP2, with the microSD card on its own
+  SDMMC bus and Wi-Fi BBA emulation. This comes from a second supplied handoff (PDF, not
+  committed).
+- **Module:** ESP32-S3-MINI-1-N4R2 with a PCB antenna.
+- **Fit:** the board must fit under the SP2 cover.
+
+These are recorded with their consequences in [board-design.md](board-design.md). One conflict
+is flagged there: the module plus a microSD socket plus an antenna keep-out may not fit under the
+cover, and a PCB antenna there may be detuned. Bay measurements are listed to settle it.
+
+### Changes
+
+- `docs/engineering/board-design.md` (new): the design record. It covers decisions, the SP2 pin
+  map, proposed pins, power, timing evidence, what the supplied handoff claims that is unverified,
+  and next steps.
+- `hardware/sp2-board/`: the KiCad footprint `SP2_EdgeFinger_SD2SP2`, its README, and SD2SP2's
+  MIT notice.
+- PLAN.md: G5 redefined from "SD-safe control transport" to "SP2 interface and transport"; G7's
+  exit no longer requires the stock SD2SP2/Swiss read path; Phase D noted. ENGINEER_HANDOFF.md:
+  the direction change.
+
+### Evidence
+
+- **SD2SP2 V1.2a**, read from the HelaFaye fork at `37001af`:
+  - The netlist gives contact 1 `+3.3`, 2/8 `GND`, 3 `INT`, 4 `CLK`, 5 `DI`, 6 `DO`, 7 `CS`.
+  - Contacts 5 and 6 are named from the card's side, the opposite of the labels in
+    ENGINEER_HANDOFF §4.1; the wiring agrees (5 → card CMD, 6 → card DAT0).
+  - The edge footprint is 8 pads, 1.5 × 7 mm, 1.0 mm pitch, alternating F.Cu/B.Cu, on a 9 mm
+    finger between 2 × 7 mm slots, on a 1.2 mm board.
+- **The new footprint** was moved into SD2SP2's coordinates by a script, and every pad (position,
+  size, copper side) and every Edge.Cuts point matched V1.2a exactly. KiCad 7.0.11
+  `kicad-cli fp export svg` loads and plots it. Deliberate difference: no paste on the contacts.
+- **ESP32-S3-MINI-1 & MINI-1U Datasheet v1.7:**
+  - -N4R2 contains the ESP32-S3FH4R2; it measures 15.4 × 20.5 × 2.4 mm (MINI-1U:
+    15.4 × 15.4 × 2.4).
+  - Supply 3.0–3.6 V. Peak current: 355 mA for Wi-Fi TX (802.11b 1 Mbps, 20.5 dBm), 340 mA for
+    BLE at 20 dBm.
+  - IO26 is used by the PSRAM on -N4R2. The default function of GPIO33–37 is set by eFuse.
+  - EN RC recommended at 10 kΩ / 1 µF.
+- **ESP-IDF SPI Slave Driver (ESP32-S3, latest), read 2026-12-15:**
+  - Slaves operate "at up to 60 MHz", and the GPIO matrix behaves like IO_MUX at 40 MHz or below.
+  - No slave output-delay figure is given.
+  - Espressif recommends a handshake line.
+  - DMA buffers must be word-aligned, with lengths a multiple of 4.
+
+### Not done, and unverified
+
+- No console was measured. The connector orientation, bay size, SP2 supply capacity, INT
+  pull-up and EXI timing are all open.
+- No schematic exists; the pin choices in board-design.md §4 are proposals.
+- The MINI-1's antenna keep-out guidance (ESP32-S3 Hardware Design Guidelines) is not yet read.
+- AllTheFish has no licence file. The footprint carries SD2SP2's MIT notice in
+  `hardware/sp2-board/LICENSE.SD2SP2`.

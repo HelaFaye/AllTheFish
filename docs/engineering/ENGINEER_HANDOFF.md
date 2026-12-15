@@ -1,6 +1,6 @@
 # AllTheFish — Engineer Handoff
 
-**Date:** 2026-12-03  
+**Date:** 2026-12-15  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
 **Stage:** PRs #2–#4 merged into `main`; Phase A evidence tooling and the default-off one-shot SPI2/SPI3 harness are integrated. PR #3 scopes the vector result; PR #4 separates capture-profile base smoke from platform qualification. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
@@ -8,6 +8,8 @@
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
 This handoff is intended to let the next engineer continue without relying on chat history. Treat it as the current source of project direction. The initial supplied handoff is not authoritative where it conflicts with this document or cited sources.
+
+> **Direction change, 2026-12-15.** The owner chose the unified-slave architecture from a second supplied handoff (*Unified ESP32-S3 SD Storage & Wireless BBA Bridge via GameCube SP2*): the ESP32-S3 is the only device on SP2, with the microSD card behind it on SDMMC and Wi-Fi BBA emulation. They also chose an ESP32-S3-MINI-1-N4R2 module with a PCB antenna, fitting under the SP2 cover. Board design starts in [board-design.md](board-design.md), with KiCad sources in `hardware/sp2-board/`. That makes the SD-safe sideband work (§4.2 below) historical for this board; G5 and G7 in [PLAN.md](PLAN.md) are redefined accordingly. Open P0 items: the bay measurements, SP2 3.3 V capacity, and ESP32-S3 slave output timing at the EXI clock.
 
 ---
 

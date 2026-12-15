@@ -43,9 +43,9 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 | G2 — Physical HW-747 identification | **Open / blocking — procedure and record scaffold added; no physical measurements** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
 | G3 — Toolchain and memory bring-up | **Pinned firmware build + QEMU smoke pass; physical gate open** | CI builds ESP-IDF 6.1.1 and boots the image on qemu_esp32; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
 | G4 — SPI2/SPI3 dual-direction capture | **Default-off one-shot harness; vector-only result scope and capture-profile status separation merged; enabled-profile build/ELF and normal-profile QEMU smoke passed; no board runtime or bench proof** | Default firmware remains QEMU-safe; enabled test build links; then controlled-master SPI2/SPI3 tests and analyzer captures prove both directions, correct pairing, non-driving SPI3 MISO and timing/queue margins |
-| G5 — SP2 and SD-safe control transport | **Open / P0** | Physical connector orientation/footprint verified; control sideband/gating demonstrated not to corrupt SD traffic; all parser/reset/truncation cases pass |
+| G5 — SP2 interface and transport | **Open / P0 — redefined 2026-12-15** (unified-slave architecture, [board-design.md](board-design.md) D1). SP2 footprint reconstructed from SD2SP2 V1.2a; orientation unverified | Physical connector orientation, footprint and bay fit verified; SP2 3.3 V supply measured and the power path sized from it; ESP32-S3 slave output timing measured at the EXI clock; two-phase command protocol framing, reset, truncation and retry cases pass. (The former SD-safe sideband condition applied to a card on SP2; this board has none.) |
 | G6 — I2SPI v3 bridge and power domains | **Open** | Normative command semantics retained; node-controller VBUS independent of switched sensor rail; discovery and fault recovery demonstrated |
-| G7 — GameCube EXI and Swiss compatibility | **Open** | Pinned libogc/libogc2 APIs, EXI timing/DMA/cache behavior measured; SD2SP2/Swiss read path remains functional |
+| G7 — GameCube EXI and Swiss compatibility | **Open** | Pinned libogc/libogc2 APIs, EXI timing/DMA/cache behavior measured; a Swiss fork with this board's device handler reads the card (stock Swiss does not see this board as an SD2SP2) |
 | G8 — Schematic and PCB release | **Blocked** | G2–G7 have documented dispositions; ERC/DRC, netlist, power, mechanical and independent design reviews pass |
 
 ## Ordered execution
@@ -97,6 +97,8 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 The pinned qemu_esp32 SPI2/3 model is master-only. QEMU may test the default-off startup image, not execute the enabled slave experiment. Compile/ELF checks do not validate slave transactions, physical pin routing, DMA transfers, CS framing, MISO high impedance, signal integrity, power sequencing or GameCube EXI.
 
 ### Phase D — resolve SP2 and SD-safe control
+
+> **2026-12-15:** the board follows the unified-slave architecture ([board-design.md](board-design.md) D1): the microSD card is behind the ESP32-S3, not on SP2. Steps 2–6 concern a card on SP2 and are kept as the record of that design; they are not on this board's path. Step 1's footprint is reconstructed (`hardware/sp2-board/`); orientation against the physical connector is still open. The bay measurements and SP2 power measurement in board-design.md §2 and §4.2 are this phase's work now.
 
 1. Reconstruct the SD2SP2 reference footprint from source project files and verify connector orientation against the physical connector.
 2. Keep the `A5 5A 5C 03` preamble rejected.
