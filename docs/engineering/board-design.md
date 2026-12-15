@@ -205,10 +205,10 @@ The parts and values come from:
 | 1 | U1 ESP32-S3FH4R2 | QFN56 7 × 7, EPAD 5.7 mm (68.2 mm²) | EXI pins 15–19 face the contacts; pin 1 (LNA_IN) faces the antenna |
 | 2 | Crystal | 40 MHz 2016, 2 load C, 24 nH series L; VDD3P3_CPU and VDDA caps (13.7 mm²) | XTAL pins 53/54 are top-left. The crystal goes ≥ 2 mm from them (guidelines) and as far from the antenna as the board allows |
 | 3 | RF match, chip side | CLC, 3 × 0201 (2.9 mm²) | "close to the pin in a zigzag" |
-| 4 | Antenna | Johanson 2450AT18A100, 3.2 × 1.6 mm body (10.6 mm²) | Top-left corner. The top edge faces the bay opening, away from the connector and the socket's metal |
-| 5 | Antenna-side match and ESD | 4 × 0201 (3.9 mm²) | optional CLC and ESD, both recommended |
+| 4 | Antenna | Johanson 2450AT18A100, 3.2 × 1.6 × 1.3 mm (10.6 mm²), in a 6.5 × 6.5 mm corner free of copper on both layers | Johanson's evaluation-board arrangement. The top edge faces the bay opening, away from the connector and the socket's metal |
+| 5 | Antenna-side match and ESD | pi slots (shunt-series-shunt) + ESD, 4 × 0201 (3.9 mm²) | just outside the antenna's corner; Johanson recommends the pi slots |
 | 6 | RF supply | LC filter, 2 × 10 µF 0603, small caps (14.2 mm²) | VDD3P3 is pins 2–3, beside pin 1 |
-| 7 | EN, GPIO0, UART | EN RC, GPIO0 pull-up, 499 Ω on U0TXD (4.6 mm²) | CHIP_PU and GPIO0 are pins 4–5 |
+| 7 | EN, GPIO0, UART | EN RC, GPIO0 pull-up, 499 Ω on U0TXD (4.6 mm²) | CHIP_PU and GPIO0 are pins 4–5; placed top-centre, out of the antenna's corner |
 | 8 | Power entry | ESD, load switch, 10 µF, 2 × 0805 bulk placeholder (24.2 mm²) | Contact 1 (+3.3 V) is on the inside face; bulk size waits for the SP2 measurement |
 | 9 | microSD and two supply caps | 5 pull-ups, CLK resistor, 0.1 µF, 10 µF; VDD_SPI and VDD3P3_RTC caps (14.8 mm²) | GPIO33–38 face the socket; VDD_SPI is pin 29 |
 | 10 | Test pads | 6 × 1.0 mm: 3V3, GND, EN, GPIO0, TXD, RXD | left wing, above the via-free strip |
@@ -226,15 +226,20 @@ Area is not what limits this board. These are:
    - They have to sit in a row between the chip and the contacts. The study reserves 0.9 mm for
      that row (a proposal, to confirm with the board maker's via rules). That pushes the chip and
      crystal up against the top edge: the crystal block's courtyard is 0.1 mm from the edge.
-2. **The antenna's ground clearance is unknown.**
-   - The antenna makers' datasheets (johansontechnology.com, abracon.com) are not reachable from
-     this session's network. KiCad's footprints for these antennas carry no keep-out.
-   - As drawn, the clearance can be 5.2 × 3.7 mm, including the antenna. Moving the antenna-side
-     match (5) toward the chip would free up to about 10 × 3.5 mm along the top edge.
-   - Two further concerns: the board's ground plane is small (36.5 × 19.5 mm, with the socket's
-     shell in it), smaller than chip antennas are usually characterised on; and Espressif's module
-     guidance asks for 15 mm of clearance to an enclosure. Expect detuning. Plan for the
-     antenna-side match and for range tests in a console.
+2. **The antenna corner.** From Johanson's *2450AT18A100E-AEC* detail specification
+   (12/22/2017; [johansontechnology.com](https://www.johansontechnology.com/datasheets/2450AT18A100/2450AT18A100.pdf)):
+   - The part is 3.2 × 1.6 × 1.3 mm, 50 Ω, with 0.5 dBi peak and −0.5 dBi average gain.
+   - It is characterised on an evaluation board in a **6.5 × 6.5 mm ground-free corner**, beside
+     39.5 × 20 mm of ground, fed by a 50 Ω line through a pi match. On that board the match is
+     1.0 pF shunt, 3.9 nH series and 2.7 nH shunt. Johanson says values on another board "will be
+     different".
+   - This study gives the antenna the same 6.5 × 6.5 mm corner, with no other block in it.
+   - The board's ground is comparable: 19.5 mm across, against the evaluation board's 20, and
+     about 30 mm of usable length, against 39.5.
+   - What is not comparable: the microSD card and socket shell, and the console's metal around
+     the bay. Espressif's module guidance asks for 15 mm to an enclosure, which the bay can't give.
+   - So plan on **tuning the pi match on the real board in a console** (a VNA, or Johanson's
+     paid tuning service), then range tests.
 3. **VDD3P3_RTC's capacitor can't sit at its pin.** Pin 20 is bottom-centre, where the via row
    is; the capacitor goes in block 9, a few mm away.
 4. **USB's series resistors can't be "close to the chip"** as Espressif recommends: pins 25/26 sit
@@ -252,8 +257,8 @@ Area is not what limits this board. These are:
 3. Phase C slave timing (PLAN.md), extended to 27 and 32 MHz with the console's input-timing
    requirement once known.
 4. Schematic: power path, the FH4R2 with its crystal and RF match, microSD, SP2, test pads. ERC with `kicad-cli sch erc`.
-5. Read the chosen chip antenna's datasheet for its ground clearance and reference ground size.
-   That needs a network allowance for the maker's site, or the PDF from you. Then redo §7's
-   antenna corner with real numbers.
+5. Antenna: §7's corner now uses Johanson's numbers. Still to do: choose this part or another
+   (the 6 × 2 mm 2450AT43F0100 has more gain and needs more room), then tune the match on a built
+   board in a console.
 6. Confirm via sizes and edge clearance with the intended board maker, and the via row in §7 (1).
 7. Layout, only after G8's prerequisites.

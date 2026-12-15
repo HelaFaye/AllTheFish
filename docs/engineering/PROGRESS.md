@@ -718,3 +718,25 @@ on the far side and would cross the EXI lines.
 study board.
 
 **Not checked:** no routing, and no RF figures.
+
+### Antenna corner from Johanson's datasheet — 2026-12-15
+
+With `www.johansontechnology.com` allowed, I read the *2450AT18A100E-AEC* detail specification
+(12/22/2017):
+
+- 3.2 × 1.6 × 1.3 mm, 50 Ω; 0.5 dBi peak gain.
+- Characterised in a 6.5 × 6.5 mm ground-free corner, beside 39.5 × 20 mm of ground.
+- Pi match on the evaluation board: 1.0 pF shunt, 3.9 nH series, 2.7 nH shunt. Johanson says
+  values on other boards will differ.
+
+I also read the *2450AT43F0100* sheet (4/22/2016): 6.0 × 2.0 mm, 2.1 dBi peak.
+
+**Changes to the study:**
+
+- The antenna gets a 6.5 × 6.5 mm corner, replacing the earlier unknown 5.2 × 3.7 mm.
+- The antenna match and the EN/GPIO0/UART block move out of that corner.
+- A new check fails if any other block enters it.
+- `placement_study.py` reports no overlaps.
+
+The vendor PDFs are cited, not committed.
+

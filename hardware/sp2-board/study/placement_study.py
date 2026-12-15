@@ -37,17 +37,19 @@ GROUPS = [
     ("U1 ESP32-S3FH4R2", *U1, [], "QFN56 7x7, EPAD 5.7; pin 1 (LNA_IN) top-left; EXI pins 15-19 bottom-left"),
     ("Y1 40 MHz + load C + 24 nH", 77.6, 100.6, 83.6, 103.2, [("2016", 1), ("0201", 6)], ">= 2 mm from XTAL pins 53/54; far from antenna; also VDD3P3_CPU (46) and VDDA (55, 56) caps"),
     ("RF match CLC (chip side)", 73.6, 102.8, 75.4, 104.6, [("0201", 3)], "0201 zigzag at LNA_IN"),
-    ("ANT1 2450AT18A100", 63.4, 100.7, 68.0, 103.0, [("ant", 1)], "top-left corner, top edge toward the bay opening"),
-    ("Antenna CLC + ESD", 68.2, 101.0, 71.0, 103.0, [("0201", 4)], "optional match + ESD"),
+    ("ANT1 2450AT18A100", 63.4, 100.7, 68.0, 103.0, [("ant", 1)], "in a 6.5 x 6.5 mm ground-free corner, as on Johanson's evaluation board"),
+    ("Antenna pi match + ESD", 69.6, 100.6, 72.4, 102.6, [("0201", 4)], "pi slots (Johanson recommends) + ESD, just outside the clearance"),
     ("VDD3P3 LC + 2x10uF", 70.4, 105.2, 75.4, 108.2, [("0603", 2), ("0402", 1), ("0201", 4)], "pins 2-3; LC filter per checklist"),
-    ("EN RC, GPIO0 pull-up, U0TXD 499R", 66.5, 104.2, 70.2, 107.6, [("0201", 3), ("0402", 1)], "competes with antenna clearance"),
+    ("EN RC, GPIO0 pull-up, U0TXD 499R", 70.9, 102.8, 73.5, 104.9, [("0201", 3), ("0402", 1)], "moved out of the antenna corner"),
     ("Power entry: ESD, load switch, 10uF, bulk", 66.5, 108.4, 75.4, 112.3, [("0402", 1), ("sw", 1), ("0603", 1), ("0805", 2)], "from contact 1 (+3V3, F); bulk TBD from SP2 measurement"),
     ("microSD pull-ups, CLK R, 0.1uF, 10uF; VDD_SPI, RTC caps", 83.8, 105.6, 86.4, 112.8, [("0201", 9), ("0402", 1), ("0603", 1)], "GPIO33-38 (pins 38-43) face the socket; VDD_SPI is pin 29; RTC (pin 20) is bottom-centre with no room beside it"),
     ("Test pads x6", 63.4, 113.3, 72.3, 115.9, [("tp", 6)], "3V3, GND, EN, GPIO0, TXD, RXD"),
     ("Test pads x2 (USB D-/D+)", 63.4, 108.0, 66.3, 112.8, [("tp", 2)], "USB series R near here, not near the chip"),
 ]
 SIZES = dict(CY, **{"2016": (3.0, 2.6), "ant": (4.6, 2.3), "sw": (2.2, 2.2), "tp": (1.5, 1.5)})
-ANT_CLEAR = (63.0, 100.5, 68.2, 104.2)     # the most clearance around ANT1 without moving another block
+# Johanson 2450AT18A100E-AEC detail specification (12/22/2017), p. 2: characterised in a
+# 6.5 x 6.5 mm ground-free corner of an evaluation board with 39.5 x 20 mm of ground
+ANT_CLEAR = (63.0, 100.5, 69.5, 107.0)
 
 
 def overlap(a, b):
@@ -75,6 +77,9 @@ def check():
         have = (r[2] - r[0]) * (r[3] - r[1])
         if contents and need > have + 1e-9:
             problems.append("%s: courtyards %.1f mm2 > block %.1f mm2" % (name, need, have))
+    for name, *r, _, _ in GROUPS:
+        if not name.startswith("ANT1") and overlap(tuple(r), ANT_CLEAR):
+            problems.append("%s is inside the antenna's ground-free corner" % name)
     if CONTACT_TOP - U1[3] < VIA_ROW - 1e-9:
         problems.append("U1 is %.2f mm from the contacts; the CLK/GC_IN via row needs %.2f"
                         % (CONTACT_TOP - U1[3], VIA_ROW))
@@ -95,7 +100,7 @@ def report():
         print("%-44s %12.1f %10.1f %5.0f%%" % (name, b, p, 100 * p / b))
     print("%-44s %12.1f %10.1f" % ("total", tot_b, tot_p))
     print("U1 courtyard to the top of the contacts: %.2f mm" % (CONTACT_TOP - U1[3]))
-    print("antenna clearance available without moving another block: %.1f x %.1f mm (incl. the antenna)"
+    print("antenna ground-free corner: %.1f x %.1f mm (Johanson's evaluation board: 6.5 x 6.5)"
           % (ANT_CLEAR[2] - ANT_CLEAR[0], ANT_CLEAR[3] - ANT_CLEAR[1]))
 
 
@@ -112,7 +117,7 @@ def board():
         out.append(rect((x0, y0, x1, y1), "F.Fab"))
         out.append(text(str(i), (x0 + x1) / 2, (y0 + y1) / 2, "F.Fab", 0.8))
     out.append(rect(ANT_CLEAR, "Dwgs.User", 0.15))
-    out.append(text("antenna clearance: size UNKNOWN (datasheet)", 66.8, 99.6, "Dwgs.User"))
+    out.append(text("antenna: no copper, both layers (6.5 x 6.5)", 66.2, 99.6, "Dwgs.User"))
     out.append(rect(UNDER_CARD, "Dwgs.User", 0.15))
     out.append(text("under the card: no parts", 92.2, 107.6, "Dwgs.User"))
     out.append(")")
