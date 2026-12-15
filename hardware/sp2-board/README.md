@@ -12,6 +12,7 @@ record is [board-design.md](../../docs/engineering/board-design.md).
 | `AllTheFish_SP2.pretty/SP2_EdgeFinger_SD2SP2.kicad_mod` | GameCube Serial Port 2 edge finger: 8 contacts and the finger's board outline |
 | `AllTheFish_SP2.pretty/Molex_1050270001_SD2SP2.kicad_mod` | microSD socket (Molex 105027-0001) as on SD2SP2 V1.2a |
 | `LICENSE.SD2SP2` | MIT notice for the geometry these are derived from |
+| `schematic/gen_schematic.py`, `schematic/AllTheFish_SP2.kicad_sch`, `schematic/AllTheFish_SP2.kicad_sym`, `schematic/nets.json`, `schematic/check_schematic.py` | The preliminary schematic, generated from a net table, and its connectivity check (design record §8). Regenerate with `gen_schematic.py KICAD_SYMBOLS_7.0.9_DIR`; check with `kicad-cli sch export netlist --format kicadsexpr -o sch.net schematic/AllTheFish_SP2.kicad_sch` then `check_schematic.py sch.net` |
 | `study/placement_study.py`, `study/placement-study.kicad_pcb` | The placement study: part groups as courtyard blocks in the envelope, with checks (design record §7) |
 
 ## Face rules (from SD2SP2 V1.2a; design record D3)

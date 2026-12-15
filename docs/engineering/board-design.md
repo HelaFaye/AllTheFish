@@ -27,8 +27,8 @@ as such.
 - **Stock Swiss will not see the board as an SD2SP2.** It needs a Swiss fork with a device handler
   for this protocol (handoff §5). Until that exists, the board is not a drop-in SD2SP2
   replacement.
-- **SP2's INT contact becomes the ESP32-S3's** interrupt and ready line to the console. On SD2SP2
-  it is tied to the card's DAT2.
+- **SP2's INT contact becomes the ESP32-S3's,** where SD2SP2 ties it to the card's DAT2. Swiss
+  gives SP2 no interrupt (§3), so it's an optional handshake, and the protocol has to poll.
 - **The hard parts move to the ESP32-S3:** it must drive the console's input line correctly as an
   SPI slave at the EXI clock, and turn commands round between phases (§5).
 
@@ -60,6 +60,26 @@ D3 settles the outline. Still open, best measured on a DOL-001 with an SD2SP2 V1
    silkscreen says F faces inside; checking it on a console closes that gate item.
 
 ## 3. The SP2 interface (from SD2SP2)
+
+**How the GameCube addresses SP2, from Swiss** ([emukidid/swiss-gc](https://github.com/emukidid/swiss-gc)
+at `bb71b93`, `cube/swiss/source/devices/deviceHandler.c`):
+
+- **Serial Port 2 is EXI channel 2, device 0.** `getExiDeviceByLocation` maps
+  `LOC_SERIAL_PORT_2` there. Serial Port 1, the official Broadband Adapter's port, is channel 0,
+  device 2.
+  - The architecture handoff's "EXI Channel 0, Device 2" is SP1's address.
+  - It matters for the Swiss fork (which channel the device handler opens) and for BBA
+    emulation: retail games look for the adapter at SP1's address.
+- **Swiss gives SP2 no EXI interrupt.** `getExiInterruptByLocation` returns `EXI_CHANNEL_MAX`
+  for SP2; SP1's interrupt arrives on channel 2's line. Swiss already supports a network adapter
+  in SP2 (`bba_location` 2), and passes it that same "no interrupt".
+  - So **the protocol must work by polling a status read**. INT is optional, and is not the
+    data-ready interrupt the handoff assumes.
+  - Whether the SP2 connector's INT contact reaches any console input at all isn't established
+    here.
+- **Clock:** Swiss asks for `EXI_SPEED32MHZ` for an SD card in SD2SP2
+  (`cube/swiss/source/devices/fat/deviceHandler-FAT.c`). The SCLK frequency that setting
+  produces on SP2 isn't measured here; the handoff's 27 MHz is unconfirmed.
 
 Source: SD2SP2 V1.2a `gc_sp2.net` and `gc_sp2.kicad_pcb` ([citrus3000psi/SD2SP2](https://github.com/citrus3000psi/SD2SP2),
 MIT; read via the HelaFaye fork at `37001af`).
@@ -124,7 +144,7 @@ pull-ups must all fit in these areas, on F only.
 | Function | Pins (proposal) | Notes |
 |---|---|---|
 | EXI slave (SPI2) | GPIO10 CS, 12 CLK, 11 in, 13 out | IO_MUX, as in §3 |
-| Interrupt/ready to console | GPIO14 | Open drain. Whether the console already pulls INT up, and to what, is **unknown**: measure before adding a pull-up here. |
+| Interrupt/ready to console | GPIO14 | Open drain; **optional**. Swiss gives SP2 no interrupt (§3), so the protocol polls a status read; INT stays wired for a console that can see it, or for a bench host. Its pull-up (R6) is DNP until the console side is known. |
 | microSD, 4-bit SDMMC | GPIO33–38 (QFN pins 38–43) for CLK, CMD, D0–D3; order to suit layout | Revised by the placement study (§7). These pins are on the chip's side facing the socket. GPIO2 and 4–8, proposed earlier, are on the opposite side: every SD line would cross the EXI lines over 15–20 mm. For FH4R2, the chip datasheet (v2.2, Table 1-1) gives VDD_SPI = 3.3 V, so GPIO33–37 (powered from VDD_SPI) work at 3.3 V. Espressif's schematic checklist says in-package quad PSRAM "does not occupy GPIO33–GPIO37". The MINI-1 datasheet's note that their default function "is decided by eFuse bit" is still to confirm harmless at bring-up. The handoff proposed GPIO35–40; 39–40 are JTAG pins, avoided here. |
 | microSD pull-ups and damping | 10 kΩ on CMD and D0–D3; 22–33 Ω series on CLK | The handoff's values (§3), to check against the SD specification and Espressif's SDMMC guidance. |
 | Programming and console | USB D− GPIO19, D+ GPIO20; UART0 TXD0/RXD0; GPIO0 (boot); EN | Test pads, since nothing on the board is reachable once it's in the bay. |
@@ -167,6 +187,9 @@ From the ESP-IDF *SPI Slave Driver* reference for the ESP32-S3 (latest docs, rea
 
 **Carried into this design:** the unified-slave architecture, the SPI2 IO_MUX pins for EXI, the
 SDMMC microSD, the INT handshake, and the two-phase framing.
+
+**Corrected by Swiss's source (§3):** SP2 is EXI channel 2, device 0, not channel 0, device 2
+(that is SP1), and Swiss gives SP2 no interrupt.
 
 **Not verified, and not to be relied on until they are:**
 
@@ -249,14 +272,54 @@ Area is not what limits this board. These are:
    series resistors on the EXI lines there. An INT pull-up, if the console lacks one, goes in
    block 8 or 9.
 
-## 8. Next steps, in order
+## 8. Preliminary schematic (2026-12-15)
+
+`hardware/sp2-board/schematic/` holds the schematic. It's a concept to review, not a design to
+lay out. ([PDF](img/sp2-schematic-preliminary.pdf))
+
+![Preliminary schematic](img/sp2-schematic-preliminary.png)
+
+**How it's built:**
+
+- `gen_schematic.py` writes the KiCad 7 schematic from a net table in the script. Symbols come
+  from KiCad's library at tag `7.0.9`, plus a project library (`AllTheFish_SP2.kicad_sym`). That
+  library holds the ESP32-S3FH4R2, drawn from the datasheet v2.2 pin table, and the SP2 finger.
+- Connections are net labels on the pin ends. Unused chip pins carry no-connect marks.
+- `check_schematic.py` compares the netlist KiCad exports with the net table: 33 nets, 143 pins.
+  It passes, and it fails when a pin is moved between nets (tested).
+
+**What's in it** (54 parts):
+
+| Block | Parts | Basis |
+|---|---|---|
+| SP2 | J1, contacts as SD2SP2 | §3 |
+| Power entry | D1 TVS; C1 1 µF; U2 TPS22917DBV load switch (ON tied to VIN, C2 on CT sets the rise); C3–C5 bulk | ESD and 10 µF at the entry (Espressif checklist). A switch limits SP2's inrush. The switch is a candidate part; C2–C4 values wait for the SP2 measurement |
+| RF supply | L1 (≥ 500 mA, value TBD) + C6/C7 10 µF + C8 to VDD3P3 (pins 2, 3) | the checklist's LC filter, one 10 µF per pin |
+| Other supplies | 0.1 µF each on VDDA, VDD3P3_RTC, VDD3P3_CPU; 0.1 + 1 µF on VDD_SPI | the checklist. VDD_SPI is the chip's output (3.3 V on FH4R2), not tied to +3V3 |
+| Crystal | Y1 40 MHz ±10 ppm (2016); L3 24 nH series on XTAL_P; C16/C17 load, TBD | the checklist; load caps tuned on the board |
+| RF | C11/L2/C12 chip-side CLC (1.2–1.8 pF, 2.0–3.0 nH); C18/L4/C19 antenna pi (DNP, 0 Ω); D2 RF ESD; AE1 2450AT18A100 | the checklist's values. Shunt-series-shunt is inferred from "CLC". Johanson's pi slots are tuned on the built board |
+| EN, boot, console | R1/C20 10 kΩ/1 µF on CHIP_PU; R2 10 kΩ GPIO0 pull-up; R3 499 Ω on U0TXD; R4/R5 22 Ω USB (optional) | the checklist |
+| SP2 signals | CS GPIO10, console out GPIO11, CLK GPIO12, console in GPIO13, INT GPIO14; R6 INT pull-up DNP | §3, §4.1 |
+| microSD | J2 Molex 105027-0001; GPIO33–38 for D1, D0, CLK, CMD, D3, D2 (order to suit layout); R7 33 Ω on CLK; R8–R12 10 kΩ pull-ups; C21/C22 | §4.1, §7 |
+| Test pads | TP1–TP8: 3V3, GND, EN, BOOT, TXD, RXD, D−, D+ | programming over UART0 with GPIO0 |
+
+**Left open, deliberately:**
+
+- the TBD values (C2–C4, L1, C16/C17, the antenna pi);
+- the TVS parts;
+- GPIO45 and GPIO46, left to their internal pulls. GPIO45 also selects VDD_SPI's voltage, which
+  needs checking against the FH4R2's eFuse setting at bring-up;
+- whether INT is fitted at all.
+
+## 9. Next steps, in order
 
 1. The inside-face height limit and the metal around the antenna (§2).
 2. SP2 power measurement (§4.2), with an instrumented console and a programmable load, never the
    board itself first.
 3. Phase C slave timing (PLAN.md), extended to 27 and 32 MHz with the console's input-timing
    requirement once known.
-4. Schematic: power path, the FH4R2 with its crystal and RF match, microSD, SP2, test pads. ERC with `kicad-cli sch erc`.
+4. Schematic: a preliminary one exists (§8). Next: review it, settle the TBD values from the
+   measurements above, and run a full ERC in KiCad 8 or later (KiCad 7's command line has none).
 5. Antenna: §7's corner now uses Johanson's numbers. Still to do: choose this part or another
    (the 6 × 2 mm 2450AT43F0100 has more gain and needs more room), then tune the match on a built
    board in a console.

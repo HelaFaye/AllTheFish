@@ -739,3 +739,41 @@ I also read the *2450AT43F0100* sheet (4/22/2016): 6.0 × 2.0 mm, 2.1 dBi peak.
 - `placement_study.py` reports no overlaps.
 
 The vendor PDFs are cited, not committed.
+
+## Swiss research and a preliminary schematic — 2026-12-15
+
+### Swiss, at `bb71b93`
+
+- `getExiDeviceByLocation` maps Serial Port 2 to **EXI channel 2, device 0**; SP1 is channel 0,
+  device 2. The architecture handoff's address for SP2 is SP1's.
+- `getExiInterruptByLocation` gives SP2 **no interrupt** (`EXI_CHANNEL_MAX`). Swiss already
+  supports a network adapter in SP2 with that same "no interrupt", so the protocol must poll a
+  status read, and INT is optional.
+- SD2SP2 runs at `EXI_SPEED32MHZ`. The real SCLK at that setting is not measured.
+- A GitHub search for other SP-port hardware (ETH2GC and others) returned server errors, so it's
+  still to do.
+
+### Schematic
+
+`hardware/sp2-board/schematic/`, rendered as `docs/engineering/img/sp2-schematic-preliminary.*`;
+the board design record covers it (§8).
+
+- Generated with KiCad 7.0.9 symbols and a project ESP32-S3FH4R2 symbol, drawn from datasheet
+  v2.2.
+- 54 parts on 33 nets.
+- `check_schematic.py` compares KiCad's exported netlist with the net table and matches all 143
+  pins. A deliberately moved pin is caught.
+- There is no full ERC: KiCad 7's command line has none.
+
+### Emulation
+
+qemu_esp32's patch 0044 (on its branch `claude/determined-cray-ubv8bw`, commit `4ebff77`) adds:
+
+- GP-SPI slave mode;
+- an EXI host on a chardev, standing in for the GameCube;
+- `firmware/exi-slave`, whose two-phase reads pass end to end with ESP-IDF v5.5.6's
+  `spi_slave`.
+
+This repository's qemu_esp32 pin (`4732746`) predates it. The firmware rules here that call the
+GP-SPI model master-only hold for that pin. Moving the pin would let the capture experiment run
+in QEMU; that's a separate step, with CI.
