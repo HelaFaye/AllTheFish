@@ -125,7 +125,7 @@ pull-ups must all fit in these areas, on F only.
 |---|---|---|
 | EXI slave (SPI2) | GPIO10 CS, 12 CLK, 11 in, 13 out | IO_MUX, as in §3 |
 | Interrupt/ready to console | GPIO14 | Open drain. Whether the console already pulls INT up, and to what, is **unknown**: measure before adding a pull-up here. |
-| microSD, 4-bit SDMMC | GPIO2, 4, 5, 6, 7, 8 for CLK, CMD, D0–D3; order to suit layout | The handoff proposed GPIO35–40. Changed because: the MINI-1 datasheet (v1.7, same FH4R2 chip) says the default function of GPIO33–37 "is decided by eFuse bit"; 39–40 are JTAG pins; and the S3's SDMMC host can use any pins through the GPIO matrix. GPIO2 and 4–8 avoid the strapping pins (0, 3, 45, 46). Their positions on the QFN, relative to the EXI pins, are still to check for layout. |
+| microSD, 4-bit SDMMC | GPIO33–38 (QFN pins 38–43) for CLK, CMD, D0–D3; order to suit layout | Revised by the placement study (§7). These pins are on the chip's side facing the socket. GPIO2 and 4–8, proposed earlier, are on the opposite side: every SD line would cross the EXI lines over 15–20 mm. For FH4R2, the chip datasheet (v2.2, Table 1-1) gives VDD_SPI = 3.3 V, so GPIO33–37 (powered from VDD_SPI) work at 3.3 V. Espressif's schematic checklist says in-package quad PSRAM "does not occupy GPIO33–GPIO37". The MINI-1 datasheet's note that their default function "is decided by eFuse bit" is still to confirm harmless at bring-up. The handoff proposed GPIO35–40; 39–40 are JTAG pins, avoided here. |
 | microSD pull-ups and damping | 10 kΩ on CMD and D0–D3; 22–33 Ω series on CLK | The handoff's values (§3), to check against the SD specification and Espressif's SDMMC guidance. |
 | Programming and console | USB D− GPIO19, D+ GPIO20; UART0 TXD0/RXD0; GPIO0 (boot); EN | Test pads, since nothing on the board is reachable once it's in the bay. |
 | Reset | EN with an RC delay | The MINI-1 datasheet recommends R = 10 kΩ, C = 1 µF, "adjusted based on the power-up timing"; to check against the chip's own datasheet. |
@@ -179,7 +179,72 @@ SDMMC microSD, the INT handshake, and the two-phase framing.
 The PDF itself is not committed to this repository; this section and §1 record what was taken
 from it.
 
-## 7. Next steps, in order
+## 7. Placement study (2026-12-15)
+
+**Question:** do the bare FH4R2 and everything Espressif requires around it fit the free space of
+D3's outline, on the inside face only?
+
+**Method:** each part group is drawn as the sum of its KiCad library courtyards
+(`kicad-footprints` at `eccfd9e`), placed by hand. A script checks every block against the
+outline, finger, contacts, socket, the area under the card, and the other blocks. Nothing is
+routed. Files:
+
+- `hardware/sp2-board/study/placement_study.py` (run it to regenerate and re-check);
+- `hardware/sp2-board/study/placement-study.kicad_pcb`.
+
+The parts and values come from:
+
+- Espressif's *ESP32-S3 Hardware Design Guidelines*: the schematic checklist and the PCB layout
+  chapter, read 2026-12-15, source commit `8f537c0`;
+- the *ESP32-S3 Series Datasheet* v2.2 (pin layout; its section 7, Packaging).
+
+![Placement study](img/sp2-placement-study.png)
+
+| # | Block | Contents (courtyard area) | Placement reason |
+|---:|---|---|---|
+| 1 | U1 ESP32-S3FH4R2 | QFN56 7 × 7, EPAD 5.7 mm (68.2 mm²) | EXI pins 15–19 face the contacts; pin 1 (LNA_IN) faces the antenna |
+| 2 | Crystal | 40 MHz 2016, 2 load C, 24 nH series L; VDD3P3_CPU and VDDA caps (13.7 mm²) | XTAL pins 53/54 are top-left. The crystal goes ≥ 2 mm from them (guidelines) and as far from the antenna as the board allows |
+| 3 | RF match, chip side | CLC, 3 × 0201 (2.9 mm²) | "close to the pin in a zigzag" |
+| 4 | Antenna | Johanson 2450AT18A100, 3.2 × 1.6 mm body (10.6 mm²) | Top-left corner. The top edge faces the bay opening, away from the connector and the socket's metal |
+| 5 | Antenna-side match and ESD | 4 × 0201 (3.9 mm²) | optional CLC and ESD, both recommended |
+| 6 | RF supply | LC filter, 2 × 10 µF 0603, small caps (14.2 mm²) | VDD3P3 is pins 2–3, beside pin 1 |
+| 7 | EN, GPIO0, UART | EN RC, GPIO0 pull-up, 499 Ω on U0TXD (4.6 mm²) | CHIP_PU and GPIO0 are pins 4–5 |
+| 8 | Power entry | ESD, load switch, 10 µF, 2 × 0805 bulk placeholder (24.2 mm²) | Contact 1 (+3.3 V) is on the inside face; bulk size waits for the SP2 measurement |
+| 9 | microSD and two supply caps | 5 pull-ups, CLK resistor, 0.1 µF, 10 µF; VDD_SPI and VDD3P3_RTC caps (14.8 mm²) | GPIO33–38 face the socket; VDD_SPI is pin 29 |
+| 10 | Test pads | 6 × 1.0 mm: 3V3, GND, EN, GPIO0, TXD, RXD | left wing, above the via-free strip |
+| 11 | Test pads | 2 × 1.0 mm: USB D−/D+ | left side |
+
+**Result:** the blocks hold 175 mm² of courtyards in 221 mm² of blocks, inside the outline and
+clear of the finger, contacts, socket and card. There is unused space top-centre and at the left.
+Area is not what limits this board. These are:
+
+1. **The CLK and GC_IN vias.**
+   - Contacts 4 and 6 are on the outside face and must reach the chip on the inside face.
+   - The gaps between the inside-face contacts are 0.5 mm, too narrow for a via.
+   - Espressif wants unbroken ground on the bottom layer under the chip, so the vias can't go
+     under it.
+   - They have to sit in a row between the chip and the contacts. The study reserves 0.9 mm for
+     that row (a proposal, to confirm with the board maker's via rules). That pushes the chip and
+     crystal up against the top edge: the crystal block's courtyard is 0.1 mm from the edge.
+2. **The antenna's ground clearance is unknown.**
+   - The antenna makers' datasheets (johansontechnology.com, abracon.com) are not reachable from
+     this session's network. KiCad's footprints for these antennas carry no keep-out.
+   - As drawn, the clearance can be 5.2 × 3.7 mm, including the antenna. Moving the antenna-side
+     match (5) toward the chip would free up to about 10 × 3.5 mm along the top edge.
+   - Two further concerns: the board's ground plane is small (36.5 × 19.5 mm, with the socket's
+     shell in it), smaller than chip antennas are usually characterised on; and Espressif's module
+     guidance asks for 15 mm of clearance to an enclosure. Expect detuning. Plan for the
+     antenna-side match and for range tests in a console.
+3. **VDD3P3_RTC's capacitor can't sit at its pin.** Pin 20 is bottom-centre, where the via row
+   is; the capacitor goes in block 9, a few mm away.
+4. **USB's series resistors can't be "close to the chip"** as Espressif recommends: pins 25/26 sit
+   between the chip and the contacts. Proposal: program over UART0 with GPIO0 (both on test pads),
+   and treat USB as optional.
+5. **Nothing fits between the chip and the contacts** besides the via row. There is no room for
+   series resistors on the EXI lines there. An INT pull-up, if the console lacks one, goes in
+   block 8 or 9.
+
+## 8. Next steps, in order
 
 1. The inside-face height limit and the metal around the antenna (§2).
 2. SP2 power measurement (§4.2), with an instrumented console and a programmable load, never the
@@ -187,5 +252,8 @@ from it.
 3. Phase C slave timing (PLAN.md), extended to 27 and 32 MHz with the console's input-timing
    requirement once known.
 4. Schematic: power path, the FH4R2 with its crystal and RF match, microSD, SP2, test pads. ERC with `kicad-cli sch erc`.
-5. A placement study in the envelope board: can the FH4R2, crystal, antenna with its clearance,
-   and the rest fit §3.2's areas? Then layout, only after G8's prerequisites.
+5. Read the chosen chip antenna's datasheet for its ground clearance and reference ground size.
+   That needs a network allowance for the maker's site, or the PDF from you. Then redo §7's
+   antenna corner with real numbers.
+6. Confirm via sizes and edge clearance with the intended board maker, and the via row in §7 (1).
+7. Layout, only after G8's prerequisites.

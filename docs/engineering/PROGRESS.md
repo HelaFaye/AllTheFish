@@ -682,3 +682,40 @@ cover, and a PCB antenna there may be detuned. Bay measurements are listed to se
 
 **Not checked:** the keep-outs were not checked by a DRC run, since KiCad 7's command line has
 none.
+
+### Placement study — 2026-12-15
+
+**Question:** do the bare FH4R2 and the parts Espressif requires around it fit SD2SP2's outline,
+on the inside face only? The answer, with the drawing, is in
+[board-design.md §7](board-design.md#7-placement-study-2026-12-15).
+
+**Sources:**
+
+- Espressif *ESP32-S3 Hardware Design Guidelines*: the schematic checklist and the PCB layout
+  chapter, source commit `8f537c0`.
+- *ESP32-S3 Series Datasheet* v2.2:
+  - the QFN56 pin layout;
+  - VDD_SPI = 3.3 V for FH4R2;
+  - the FH4R2's exposed pad, 5.6–5.8 mm (Figure 7-2, read from the rendered page).
+- KiCad library courtyards: `kicad-footprints` at `eccfd9e`.
+
+**Result:** the part groups (175 mm² of courtyards in 221 mm² of blocks) fit, with space to
+spare. The limits are elsewhere:
+
+1. CLK and GC_IN arrive on the outside face and need a via row between the chip and the
+   contacts. The study reserves 0.9 mm for it, which pushes the chip and crystal up to the top
+   edge.
+2. The antenna's ground clearance is unknown. Vendor datasheets are not reachable from this
+   session's network. The arrangement gives 5.2 × 3.7 mm, or up to about 10 × 3.5 mm along the
+   top edge. The ground plane is small, so expect detuning.
+3. VDD3P3_RTC's capacitor and USB's series resistors can't sit at their pins.
+4. Nothing fits between the chip and the contacts besides the via row.
+
+**Changed:** the microSD pins move to GPIO33–38, on the side facing the socket. GPIO2/4–8 sat
+on the far side and would cross the EXI lines.
+
+**Checked:** `placement_study.py` reports no overlaps, and KiCad 7.0.11 loads and plots the
+study board.
+
+**Not checked:** no routing, and no RF figures.
+
