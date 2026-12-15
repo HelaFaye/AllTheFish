@@ -718,4 +718,3 @@ on the far side and would cross the EXI lines.
 study board.
 
 **Not checked:** no routing, and no RF figures.
-
