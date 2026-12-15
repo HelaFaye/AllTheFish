@@ -739,4 +739,3 @@ I also read the *2450AT43F0100* sheet (4/22/2016): 6.0 × 2.0 mm, 2.1 dBi peak.
 - `placement_study.py` reports no overlaps.
 
 The vendor PDFs are cited, not committed.
-
