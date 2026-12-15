@@ -8,8 +8,37 @@ record is [board-design.md](../../docs/engineering/board-design.md).
 
 | Path | What it is |
 |---|---|
+| `AllTheFish_SP2.kicad_pcb` | **Mechanical envelope, not a layout:** SD2SP2 V1.2a's outline, the finger (J1) and microSD socket (J2) at V1.2a's positions, and keep-outs for the face rules below |
 | `AllTheFish_SP2.pretty/SP2_EdgeFinger_SD2SP2.kicad_mod` | GameCube Serial Port 2 edge finger: 8 contacts and the finger's board outline |
-| `LICENSE.SD2SP2` | MIT notice for the geometry the footprint is derived from |
+| `AllTheFish_SP2.pretty/Molex_1050270001_SD2SP2.kicad_mod` | microSD socket (Molex 105027-0001) as on SD2SP2 V1.2a |
+| `LICENSE.SD2SP2` | MIT notice for the geometry these are derived from |
+
+## Face rules (from SD2SP2 V1.2a; design record D3)
+
+- **F is the inside face** (V1.2a silkscreen: "THIS SIDE FACE INSIDE") and carries every
+  component.
+- **B is the outside face:** no components. A keep-out on B.Cu forbids footprints there.
+- **No vias within 3.75 mm of the inserting edge** (y 116.25–120 here, as on V1.2a). A keep-out
+  forbids them.
+- Tracks and pours may use both faces, as on V1.2a. Its ground pours reach 0.71 mm from the edge.
+
+## The microSD socket
+
+Taken from V1.2a's board file, since the library footprint isn't in the repository. KiCad 5
+stores pad angles in absolute terms, so they were rebased to the footprint's own frame. The
+socket was then upgraded with `kicad-cli fp upgrade` (KiCad 7.0.11).
+
+Placed at V1.2a's (96.1, 110.3, 180°). One pad is unnamed in the source; it is kept, and its
+function is not identified. The footprint is not checked against Molex's current drawing.
+
+## Checks
+
+KiCad 7.0.11 loads the board and the library. Gerbers exported from the envelope board were
+compared pad by pad with SD2SP2 V1.2a's board file: all 18 pad names (both footprints, including
+the socket's four shell pads) match in position, size and copper side.
+
+KiCad 7's command line has no DRC (it arrived in KiCad 8), so the keep-outs are not yet checked
+by a tool.
 
 ## The SP2 edge finger
 

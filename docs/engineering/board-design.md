@@ -1,7 +1,8 @@
 # AllTheFish SP2 board — design record
 
 **Started:** 2026-12-15
-**Status:** concept and requirements. No schematic is frozen and no layout exists. PCB layout and
+**Status:** concept and requirements; a mechanical envelope board exists. No schematic is frozen
+and no layout exists. PCB layout and
 ordering stay blocked (gate G8 in [PLAN.md](PLAN.md)).
 **KiCad sources:** [`hardware/sp2-board/`](../../hardware/sp2-board/README.md)
 
@@ -14,8 +15,8 @@ as such.
 | # | Decision | Basis |
 |---|---|---|
 | D1 | **Architecture: the ESP32-S3 is the only device on SP2.** The microSD card sits behind it on its own 4-bit SDMMC bus, and storage and Wi-Fi BBA traffic share SP2 through a framed command protocol. | The supplied handoff *"Unified ESP32-S3 SD Storage & Wireless BBA Bridge via GameCube Serial Port 2 (SP2)"* (PDF, received 2026-12-15; §1, §3, §4). |
-| D2 | **ESP32-S3-MINI-1-N4R2 module, PCB antenna.** | Espressif *ESP32-S3-MINI-1 & MINI-1U Datasheet* v1.7: -N4R2 contains the ESP32-S3FH4R2, the same chip as the HW-747 prototype. It has 4 MB Quad SPI flash and 2 MB Quad SPI PSRAM, measures 15.4 × 20.5 × 2.4 mm and runs from 3.0–3.6 V. Its radio comes pre-certified with the module. |
-| D3 | **The board fits inside the SP2 bay with the console's port cover closed.** | Owner's requirement. |
+| D2 | **A bare ESP32-S3FH4R2 chip with a chip antenna** (revised the same day from an ESP32-S3-MINI-1-N4R2 module, which cannot fit in D3's outline). | The same chip as the HW-747 prototype: QFN56 7 × 7 mm, 4 MB flash and 2 MB PSRAM in the package, so the prototype's pin work carries over. The module was 15.4 × 20.5 mm (datasheet v1.7); the largest free area in D3's outline is about 20.75 × 12.5 mm (§3.2), so neither the MINI-1 nor the 15.4 × 15.4 mm MINI-1U fits. |
+| D3 | **SD2SP2 V1.2a's outline and face rules are the fit.** The board is 36.5 × 19.5 mm with SD2SP2's notch, finger and slots, 1.2 mm thick. All components go on the inside face (F); the outside face (B) carries no components. Vias and tracks follow SD2SP2 V1.2a: allowed on both faces, but none within 3.75 mm of the inserting edge. | The owner, 2026-12-15: SD2SP2's footprint "is designed to fit", and its outside face is kept clear on purpose. V1.2a's silkscreen marks F "THIS SIDE FACE INSIDE" and B "OUTSIDE", and all its parts are on F; the older revision under `Kicad/` had C1 on B. Measured from V1.2a's board file: vias and tracks reach y 116.25 on a board ending at y 120; ground pours on both faces fill to 0.71 mm from the edge; the socket's pads reach 3.04 mm from it. |
 
 ### What D1 changes
 
@@ -31,39 +32,32 @@ as such.
 - **The hard parts move to the ESP32-S3:** it must drive the console's input line correctly as an
   SPI slave at the EXI clock, and turn commands round between phases (§5).
 
-### D2 and D3 may not both be possible
+### What D2 changes
 
-- The module alone is 15.4 × 20.5 mm. SD2SP2's whole board is 36.5 × 19.5 mm, including its
-  contact finger and slots (§3). A microSD socket and the module's antenna keep-out also need room.
-- The datasheet sends antenna keep-out details to the *ESP32-S3 Hardware Design Guidelines*
-  (General Principles of PCB Layout for Modules); they are not reviewed here yet. In any case, a
-  PCB antenna under the cover sits next to the console's chassis and shielding, which can detune
-  it and cut its range.
+- **No module certification.** The radio's matching network, crystal and antenna are this board's
+  own design. Its RF performance and any regulatory compliance must be established for the board
+  itself.
+- **RF design work:**
+  - a 40 MHz crystal;
+  - the RF matching network;
+  - the chip antenna, its feed and its ground clearance;
+  - decoupling, following Espressif's *ESP32-S3 Hardware Design Guidelines* (not yet reviewed
+    here).
+  The HW-747 is a working FH4R2 board to compare against.
+- **The antenna's surroundings are the open risk.** It has to sit somewhere on this small board,
+  close to the microSD socket's metal shell, with the console's interior on the inside face. Its
+  range there is unknown until a board is measured in a console.
 
-**Whether a module with a PCB antenna fits under the cover, and still works there, is unknown
-until the bay is measured (§2).** If it doesn't, the options in order of least change are:
+## 2. What is still needed from the console
 
-1. ESP32-S3-MINI-1U-N4R2 (15.4 × 15.4 × 2.4 mm, same chip) with a small antenna on a cable,
-   placed where the cover is plastic.
-2. The bare ESP32-S3FH4R2 (as on the HW-747) with a chip antenna. This needs RF matching and a
-   layout of our own, and loses the module's certification.
+D3 settles the outline. Still open, best measured on a DOL-001 with an SD2SP2 V1.2a fitted:
 
-## 2. Measurements needed from the console
-
-To be taken on a real DOL-001 with the SP2 cover in place and removed. Record the console
-revision and the method; photographs with a scale help.
-
-1. Bay opening width and height at the port face, and the usable depth from the port face to the
-   connector.
-2. Where the connector sits in the bay: its distance from each wall, and which wall the finger's
-   front (odd-contact) side faces.
-3. Height available above and below the board's plane, with the cover closed. This decides whether
-   parts fit on both sides. The module is 2.4 mm tall; microSD sockets are typically about 1.5–2 mm.
-4. The cover: its inner clearance, the material over the bay, and any ribs or clips that protrude.
-5. Metal near the bay: the chassis, RF shields and ground planes, and their distances from where an
-   antenna would sit.
-6. Whether a card in the bay can be reached with the cover closed. A microSD card that is only
-   reachable with the cover off is a usability decision.
+1. **The tallest part the inside face can carry.** SD2SP2's socket is known to fit; anything taller
+   than it needs the clearance measured.
+2. **Metal near the board:** shields and chassis on the inside-face side, and their distance from
+   where the antenna would go.
+3. **Which way the finger's faces point,** confirmed against the physical connector. V1.2a's
+   silkscreen says F faces inside; checking it on a console closes that gate item.
 
 ## 3. The SP2 interface (from SD2SP2)
 
@@ -89,10 +83,39 @@ MIT; read via the HelaFaye fork at `37001af`).
   are not yet confirmed against the console's EXI hardware.
 - **The ESP32-S3 pins** are the SPI2 IO_MUX group the HW-747 work already uses
   ([gpio-resource-assessment.md](gpio-resource-assessment.md)) and the handoff's §3 table. The
-  module brings out GPIO9–GPIO14 (datasheet pin table).
+  FH4R2 leaves GPIO9–GPIO14 free for this; the HW-747 brings them out.
+- **SD2SP2's own labels disagree with each other.** Its silkscreen names contact 5 `DO` and 6
+  `DI`, the console's view; its netlist names them `/DI` and `/DO`, the card's view. `GC_OUT` on
+  contact 5 matches the silkscreen.
 - **The footprint**, `SP2_EdgeFinger_SD2SP2`: geometry identical to SD2SP2 V1.2a, without solder
   paste on the contacts. See the KiCad README for details and what is still unverified about
   orientation.
+
+### 3.1 The mechanical envelope
+
+`hardware/sp2-board/AllTheFish_SP2.kicad_pcb` is not a layout. It holds:
+
+- SD2SP2 V1.2a's outline;
+- the SP2 finger (J1) at V1.2a's position;
+- the microSD socket (J2, Molex 105027-0001) at V1.2a's position and rotation, so the card is
+  reached exactly as on SD2SP2;
+- two keep-out areas carrying D3's rules: no components on B, and no vias within 3.75 mm of the
+  inserting edge.
+
+KiCad 7.0.11 exported Gerbers from it. All 18 pad names (finger and socket, with the socket's four
+shell pads) match SD2SP2 V1.2a's in position, size and copper side.
+
+### 3.2 The space left for everything else
+
+| Area | Size | Notes |
+|---|---|---|
+| Above the finger, left of the notch | x 63–83.75, y 100.5–113: about 20.75 × 12.5 mm | the largest; the ESP32-S3 goes here |
+| Left wing | x 63–72.5, y 113–120: 9.5 × 7 mm | no vias below y 116.25 |
+| Beside the notch | x 83.75–86.5, y 105.5–113: about 2.75 × 7.5 mm | between the finger area and the socket |
+| microSD socket | about x 86.5–98, y 105.5–117 | the card overhangs above the board |
+
+The ESP32-S3, its crystal, its RF match and antenna, decoupling, the power path and the microSD
+pull-ups must all fit in these areas, on F only.
 
 ## 4. Proposed block design (not frozen)
 
@@ -102,16 +125,16 @@ MIT; read via the HelaFaye fork at `37001af`).
 |---|---|---|
 | EXI slave (SPI2) | GPIO10 CS, 12 CLK, 11 in, 13 out | IO_MUX, as in §3 |
 | Interrupt/ready to console | GPIO14 | Open drain. Whether the console already pulls INT up, and to what, is **unknown**: measure before adding a pull-up here. |
-| microSD, 4-bit SDMMC | GPIO2, 4, 5, 6, 7, 8 for CLK, CMD, D0–D3; order to suit layout | The handoff proposed GPIO35–40. Changed because: the datasheet says the default function of module pins 28–29 and 31–33 (GPIO33–37) "is decided by eFuse bit"; 39–40 are JTAG pins; and the S3's SDMMC host can use any pins through the GPIO matrix. GPIO2 and 4–8 avoid the strapping pins (0, 3, 45, 46) and sit beside the EXI pins on the module. |
+| microSD, 4-bit SDMMC | GPIO2, 4, 5, 6, 7, 8 for CLK, CMD, D0–D3; order to suit layout | The handoff proposed GPIO35–40. Changed because: the MINI-1 datasheet (v1.7, same FH4R2 chip) says the default function of GPIO33–37 "is decided by eFuse bit"; 39–40 are JTAG pins; and the S3's SDMMC host can use any pins through the GPIO matrix. GPIO2 and 4–8 avoid the strapping pins (0, 3, 45, 46). Their positions on the QFN, relative to the EXI pins, are still to check for layout. |
 | microSD pull-ups and damping | 10 kΩ on CMD and D0–D3; 22–33 Ω series on CLK | The handoff's values (§3), to check against the SD specification and Espressif's SDMMC guidance. |
 | Programming and console | USB D− GPIO19, D+ GPIO20; UART0 TXD0/RXD0; GPIO0 (boot); EN | Test pads, since nothing on the board is reachable once it's in the bay. |
-| Reset | EN with an RC delay | The datasheet recommends R = 10 kΩ, C = 1 µF, "adjusted based on the power-up timing". |
+| Reset | EN with an RC delay | The MINI-1 datasheet recommends R = 10 kΩ, C = 1 µF, "adjusted based on the power-up timing"; to check against the chip's own datasheet. |
 
 ### 4.2 Power (open, P0)
 
 - **The only supply is SP2 contact 1, 3.3 V.** Its current limit, source impedance and behaviour
   when loaded are **unknown**.
-- **The load:** the module's datasheet gives a 355 mA peak for Wi-Fi transmit (802.11b, 1 Mbps,
+- **The load:** the MINI-1 datasheet (v1.7, the same FH4R2 chip on a module) gives a 355 mA peak for Wi-Fi transmit (802.11b, 1 Mbps,
   20.5 dBm) and 340 mA for Bluetooth LE at 20 dBm, before the microSD card's own current.
 - **Required before the schematic is frozen:**
   - Measure what SP2's 3.3 V rail can deliver: voltage under step loads up to at least the peak
@@ -158,11 +181,11 @@ from it.
 
 ## 7. Next steps, in order
 
-1. Bay measurements (§2) → choose between D2 as decided and the fallbacks in §1.
+1. The inside-face height limit and the metal around the antenna (§2).
 2. SP2 power measurement (§4.2), with an instrumented console and a programmable load, never the
    board itself first.
 3. Phase C slave timing (PLAN.md), extended to 27 and 32 MHz with the console's input-timing
    requirement once known.
-4. Schematic: power path, module, microSD, SP2, test pads. ERC with `kicad-cli sch erc`.
-5. Layout only after G8's prerequisites, starting with a mechanical fit check (a printed or blank
-   board in the bay) before copper.
+4. Schematic: power path, the FH4R2 with its crystal and RF match, microSD, SP2, test pads. ERC with `kicad-cli sch erc`.
+5. A placement study in the envelope board: can the FH4R2, crystal, antenna with its clearance,
+   and the rest fit §3.2's areas? Then layout, only after G8's prerequisites.

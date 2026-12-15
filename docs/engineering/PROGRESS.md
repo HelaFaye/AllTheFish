@@ -647,3 +647,38 @@ cover, and a PCB antenna there may be detuned. Bay measurements are listed to se
 - The MINI-1's antenna keep-out guidance (ESP32-S3 Hardware Design Guidelines) is not yet read.
 - AllTheFish has no licence file. The footprint carries SD2SP2's MIT notice in
   `hardware/sp2-board/LICENSE.SD2SP2`.
+
+### Revision, same day — SD2SP2's outline is the fit; bare FH4R2
+
+**Owner's decisions:**
+
+- SD2SP2's outline "is designed to fit". Its outside face is kept clear on purpose, and vias
+  follow V1.2a's rules.
+- The ESP32-S3 is a bare FH4R2 with a chip antenna.
+
+**Findings:**
+
+- **V1.2a's faces:** its silkscreen marks F "INSIDE" and B "OUTSIDE"; all its parts are on F.
+  The older `Kicad/` revision had C1 on B.
+- **Near the inserting edge on V1.2a:**
+  - vias (17) and tracks on both faces stop at y 116.25, 3.75 mm from the edge;
+  - ground pours on both faces fill to 0.71 mm from the edge;
+  - the socket's pads reach 3.04 mm from it.
+  This corrects an earlier statement in this session that nothing but the contacts is within
+  3.75 mm.
+- **Labels:** SD2SP2's silkscreen labels contact 5 `DO` and 6 `DI` (the console's view); its
+  netlist names them `/DI` and `/DO` (the card's view).
+- **Why the module was dropped:** the largest free area in the outline is about
+  20.75 × 12.5 mm, so neither the MINI-1 (15.4 × 20.5 mm) nor the MINI-1U (15.4 × 15.4 mm) fits.
+
+**Added:**
+
+- `hardware/sp2-board/AllTheFish_SP2.kicad_pcb`: the mechanical envelope.
+- `Molex_1050270001_SD2SP2.kicad_mod`: the microSD socket.
+- The face-rule keep-outs.
+
+**Checked:** KiCad 7.0.11 loads and plots the envelope. Its exported Gerbers match V1.2a for all
+18 pad names in position, size and copper side.
+
+**Not checked:** the keep-outs were not checked by a DRC run, since KiCad 7's command line has
+none.
