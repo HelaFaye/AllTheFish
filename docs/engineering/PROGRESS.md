@@ -1,6 +1,6 @@
 # AllTheFish engineering progress
 
-**Last updated:** 2026-12-03  
+**Last updated:** 2026-12-15  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Mainline integration:** PR #2 merged at `a68bf983bd7ab96f76351f82d16f35c907c8093d`; PR #3 result-scope hardening merged at `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`; PR #4 capture-profile status separation merged at `400f4d7e3c61297355e2bdc977fd29a871c771d3`  
 **Active branch:** `main`  
@@ -589,3 +589,20 @@ No board was flashed. No actual HW-747 Phase A/B evidence, SPI-slave transaction
 3. Only after safe pad, supply and loading checks, perform the controlled-master SPI2-only, SPI3 receive-only and paired GPIO13-to-GPIO9 MISO tap tests with an analyzer. Record exact CS/SCLK clocks and raw traces.
 4. Add repeated queues, sequence/drop counters, DMA boundaries and fault recovery only after the physical one-shot result and analyzer trace are independently reviewed.
 5. Do not connect the GameCube host or begin snooper behavior, PCB release or fabrication while Issue #1 blockers remain unresolved.
+
+## AGENTS.md maintenance — 2026-12-15
+
+Documentation only; no firmware, hardware, workflow or validator change.
+
+The root `AGENTS.md` was checked against the `main` tree at `66cd5b6`. Two passages were out of date:
+
+- It said the HW-747 pin inventory and `tools/validate_hw747_pinout.py` live only on `bringup/gpio-resource-assessment`, not on `main`. Both are on `main`: they were added in `7446b45` and `64a6c09`, before the PR #2 merge. `.github/workflows/validate-board.yml` runs the validator there, and `python3 tools/validate_hw747_pinout.py` passes on `main`. The rule now points at `main`.
+- "Branch-specific work focus … This branch carries" now reads "Work focus … This repository carries", since that work is merged.
+
+Also checked, unchanged:
+
+- Every file the two AGENTS.md files name exists.
+- The ESP-IDF pin `051e4c4eb20346e043cdd47bc388fde75ff8af63` is the commit tag `v6.1.1` resolves to.
+- Each GitHub Action's pinned SHA matches its commented release tag: checkout v7.0.1, setup-python v7.1.0, cache v6.1.0, upload-artifact v7.0.2 and download-artifact v8.0.2.
+
+Noted, not acted on: the qemu_esp32 pin `47327463992ef6c4ba9dcc6154a21c6148a943ff` is a valid `master` commit carrying Espressif QEMU patches 0001–0030. It is 46 commits behind that repository's work head, which adds patches 0031–0043 (pin waveforms for UART/RMT/LEDC/SPI/I2C, the logic analyzer's drive/pull wires, a UART receive-timeout fix). Moving the pin needs the platform workflow's QEMU rebuild and its QEMU smoke run to pass; it isn't needed until this firmware wants those models.
