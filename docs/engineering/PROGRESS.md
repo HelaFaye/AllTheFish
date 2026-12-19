@@ -1085,3 +1085,21 @@ QEMU PR [#6](https://github.com/HelaFaye/qemu_esp32/pull/6) is also CI-green on 
   track a boundary fix/test before relying on the full advertised maximum.
 - No physical SP2/GameCube transaction, EXI timing, power/inrush, RF, SDMMC, Wi-Fi/BBA, Swiss,
   routed-PCB, DRC, fabrication or HW-747 Phase A/B qualification is claimed.
+
+
+## 2026-12-19 — SD2SP TF V1.3 donor identified
+
+The owner corrected the adapter identification to **SD2SP TF V1.3**. Current product listings associate the V1.3 naming with SD2SP2 Pro V1.3 / Bitfunx-style products, and matching product photos depict a vertical SP2 insertion PCB joined to a horizontal microSD carrier. This is a likely identification, not yet a verified reading of the physical specimen.
+
+The open SD2SP2 Pro source repository `silverstee1/SD2SP2-Pro` contains a first-generation Inner/Outer KiCad design. Its inner PCB uses the SD2SP2 eight-contact edge finger and an 8-position (2×4, 2.54 mm) right-angle male header; the outer PCB has the mating 2×4 female socket. The source documents 1.2 mm inner and 2.0 mm outer board thicknesses. Pro 2.0 is a separate later project and remains secondary.
+
+**Current design decision:** first investigate reusing the owner's V1.3 vertical insertion PCB as a donor/temporary module with a newly designed AllTheFish horizontal main board. Retain the original AllTheFish unified-slave architecture and SD2SP2 mating geometry. Do not copy the adapter's SD-card circuit.
+
+**Required specimen checks before adaptation:**
+- Photograph both faces and all silkscreen/version markings.
+- Measure insertion PCB thickness, bevel, contact spacing and insertion depth.
+- Continuity-map each of the eight SP2 contacts to the corresponding 2×4 header pin; verify orientation and DI/DO by electrical path, not labels.
+- Inspect the board-to-board mating part, pitch, engagement, solder condition and any mechanical support.
+- Preserve the curved SP2-bay arc and adjacent clearance as reserved space; leave it unallocated until a DOL-001 envelope is measured.
+
+This checkpoint changes only the mechanical donor investigation and design documentation. The board remains unrouted/unqualified; no electrical, EXI timing or physical-fit result is inferred.
