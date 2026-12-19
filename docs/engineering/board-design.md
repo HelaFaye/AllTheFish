@@ -237,7 +237,7 @@ The parts and values come from:
 | 10 | Test pads | 6 × 1.0 mm: 3V3, GND, EN, GPIO0, TXD, RXD | left wing, above the via-free strip |
 | 11 | Test pads | 2 × 1.0 mm: USB D−/D+ | left side |
 
-**Result:** the blocks hold 175 mm² of courtyards in 221 mm² of blocks, inside the outline and
+**Result (updated 2026-12-19):** the corrected blocks hold 178.5 mm² of courtyards in 214.2 mm² of blocks, inside the outline and
 clear of the finger, contacts, socket and card. There is unused space top-centre and at the left.
 Area is not what limits this board. These are:
 
