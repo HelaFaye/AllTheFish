@@ -44,6 +44,12 @@ The AllTheFish daughterboard schematic and net contract now preserve eight indep
 | 7 | 7 | Net-(J1-Pad7) | SP2_CS | SP2_CS |
 | 8 | 8 | Net-(J1-Pad8) | GND | SP2_GND_CONTACT_8 |
 
+### Relative footprint placement in the public source PCB
+
+In both public inner-board files, the edge-finger footprint P1 is placed at (98.064286, 115.9) mm, rotation 180°, and the right-angle header J1 at (77.160286, 116.25) mm, rotation 90°. In the source PCB coordinate frame, the header origin is therefore offset by (-20.904, +0.35) mm from the edge-finger origin; the origin-to-origin distance is approximately 20.90693 mm.
+
+This relative placement is useful as a reference transform if a new candidate is later compared against the public inner board. It does not describe the connector's mating face, board-to-board gap, physical clearance or actual V1.3 geometry, and it is not an AllTheFish placement decision.
+
 ## Variant differences and contradictions
 
 - Both source PCB files carry a 1.6 mm board-thickness value in their metadata.
