@@ -940,3 +940,13 @@ The capture profile does not emit `PLATFORM_QUALIFICATION_PASS/FAIL`. That marke
 5. Do not connect the GameCube/EXI host, start application snooper behavior, or release/fabricate a PCB while Issue #1 blockers remain.
 
 **Non-claims:** no physical board photos/measurements, SPI transaction, DMA-engine transfer, logic-analyzer trace, MISO electrical/load result, EXI capture or Swiss compatibility was produced.
+
+## Latest board-concept review — 2026-12-19
+
+The preliminary SP2 design work is under draft PR [#6](https://github.com/HelaFaye/AllTheFish/pull/6), branch `claude/sp2-board-design`. The branch was reconciled with current `main` using a two-parent merge commit; it is ahead of `main` and no longer behind it.
+
+Two schematic/placement issues have been corrected on the branch:
+- TPS22917 C2 now connects CT to VIN (`SW_CT` to `SP2_3V3`), not to GND; its value remains TBD.
+- The placement study now counts all three 0402 power-entry parts (D1, C1 and C2), raising the nominal courtyard sum from 24.2 to 27.5 mm².
+
+The PR's board-validation workflow is queued/running as reported in GitHub Actions; do not report it as passing until its job completes. The schematic PDF/PNG are stale after the electrical correction. No KiCad ERC/DRC or physical RF/power/mechanical/EXI test is established.
