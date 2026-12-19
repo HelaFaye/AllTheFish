@@ -74,7 +74,7 @@ The study does not copy either donor PCB into AllTheFish and does not qualify th
 
 ## 7. Two-sheet schematic validation snapshot
 
-Exact-head board workflow [50551550422](https://github.com/HelaFaye/AllTheFish/actions/runs/50551550422) passed on `ed27868dcb432925f570164020c0e9d5f9bc37f0`. KiCad checked 33 nets / 143 pins on the mainboard and 7 nets / 16 pins on the daughterboard. Mainboard ERC reports 0 errors and 2 report-only symbol mismatch warnings (Y1 and microSD J2); daughterboard ERC reports 0 errors and 0 warnings. CI exported both netlists, ERC reports, PDFs and SVG renders. This validates the schematic net contracts only; it does not validate routed copper, connector mating, electrical performance or physical fit.
+Exact-code-head board workflow [50554451539](https://github.com/HelaFaye/AllTheFish/actions/runs/50554451539) passed on `6c5530dfd92996c302df9c73515cfd21e1e83267`. KiCad checked 33 nets / 143 pins on the mainboard and 8 nets / 16 pins on the daughterboard. Source regression tests verify contact 2 and contact 8 remain separate local daughterboard paths while both connect to mainboard GND. Mainboard ERC reports 0 errors and 2 report-only symbol mismatch warnings (Y1 and microSD J2); daughterboard ERC reports 0 errors and 0 warnings. CI exported both netlists, ERC reports, PDFs and SVG renders. This validates the schematic net contracts only; it does not validate routed copper, connector mating, electrical performance or physical fit.
 
 ### Source revisions
 
