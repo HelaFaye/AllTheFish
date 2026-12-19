@@ -27,6 +27,12 @@ class SchematicDesignRules(unittest.TestCase):
         cls.net_table = json.loads((HERE / "nets.json").read_text(encoding="utf-8"))
         cls.interface = json.loads((HERE / "split-board-interface.json").read_text(encoding="utf-8"))
         cls.schematic = (HERE / "AllTheFish_SP2.kicad_sch").read_text(encoding="utf-8")
+        cls.daughterboard_nets = json.loads(
+            (HERE / "daughterboard-nets.json").read_text(encoding="utf-8")
+        )
+        cls.daughterboard_schematic = (
+            HERE / "AllTheFish_SP2_Daughterboard.kicad_sch"
+        ).read_text(encoding="utf-8")
 
     def test_net_table_matches_generator(self):
         expected = {}
@@ -47,6 +53,37 @@ class SchematicDesignRules(unittest.TestCase):
                         f'{row["mcu"]["ref"]}.{row["mcu"]["pin"]}',
                         self.net_table[row["net"]],
                     )
+
+    def test_mainboard_uses_abstract_receptacle_not_edge_finger(self):
+        receptacle = self.parts["J1"]
+        self.assertEqual(
+            receptacle["lib_id"], "AllTheFish_SP2:SP2_2x4_LogicalConnector"
+        )
+        self.assertEqual(receptacle["fp"], "")
+        self.assertIn(
+            '(lib_id "AllTheFish_SP2:SP2_2x4_LogicalConnector")', self.schematic
+        )
+        self.assertNotIn(
+            '(lib_id "AllTheFish_SP2:SP2_EdgeFinger")', self.schematic
+        )
+
+    def test_daughterboard_passes_all_eight_contacts_to_same_numbered_header_pins(self):
+        expected = {}
+        for row in self.interface["connector_map"]:
+            expected.setdefault(row["net"], []).extend(
+                [f'J1.{row["contact"]}', f'J2.{row["pin"]}']
+            )
+        expected = {net: sorted(pins) for net, pins in sorted(expected.items())}
+        self.assertEqual(self.daughterboard_nets, expected)
+        self.assertIn(
+            '(lib_id "AllTheFish_SP2:SP2_EdgeFinger")',
+            self.daughterboard_schematic,
+        )
+        self.assertIn(
+            '(lib_id "AllTheFish_SP2:SP2_2x4_LogicalConnector")',
+            self.daughterboard_schematic,
+        )
+        self.assertEqual(len(self.interface["connector_map"]), 8)
 
     def test_split_board_power_path_matches_current_schematic(self):
         switch = self.parts["U2"]
