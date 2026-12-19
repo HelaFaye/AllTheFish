@@ -1079,3 +1079,28 @@ The implementation retains the three schematic-only `PWR_FLAG` symbols and their
 3. Poll QEMU `exi-slave` job in run 50507539704. Keep QEMU PR #6 draft until its own fixture and required current-head checks pass.
 4. Do not update `firmware/sp2-exi/qemu_esp32.commit` until QEMU PR #6 is merged and the resulting master revision passes the AllTheFish ESP-IDF v6.1.1 fixture.
 5. Keep Issue #1 and all physical SP2 connector, supply/inrush, EXI timing/electrical, RF, SDMMC, Swiss and PCB-routing blockers open. The PCB remains a mechanical placement study, not a fabrication-ready design.
+
+## Current verification and next gates — 2026-12-19
+
+**AllTheFish PR:** [#6](https://github.com/HelaFaye/AllTheFish/pull/6), branch `claude/sp2-board-design`, head `544d4c2c03e580a3247e5061b7ff39cbd1d42041`, still draft.
+
+### Passed current-head CI
+
+- Board run [50509220605](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220605): both `validate-hw-747` and `sp2-schematic-erc` passed. The corrected on-board netlist contract matches KiCad export. Artifact [17318298322](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220605/artifacts/17318298322) includes ERC report, PDF and SVG.
+- KiCad 9.0.9 ERC output: 104 messages, **0 errors and 104 warnings**. Exactly 52 symbol-library lookup warnings and 52 footprint-library lookup warnings. Missing entries include `Device`, `Connector`, `Power_Management`, `Resistor_SMD`, `TestPoint`, `Capacitor_SMD`, `Diode_SMD` and `Package_DFN_QFN`. The workflow is still report-only. Do not call this a clean ERC. Fix library-table bootstrap deterministically and retain all design-rule findings.
+- Platform run [50509220677](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220677): all four jobs passed, including current branch's ESP-IDF v6.1.1 synthetic SP2 read fixture and separate HW-747 baseline. The SP2 fixture uses the existing pinned QEMU SHA, not the pending upstream PR revision.
+
+### QEMU PR current-head CI
+
+- [QEMU patch workflow 50507578349](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507578349) passed build and qtests.
+- [QEMU firmware workflow 50507539704](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507539704) passed all matrix jobs, including the `exi-slave` build and two-phase runtime test.
+- Keep AllTheFish `firmware/sp2-exi/qemu_esp32.commit` on `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8` until QEMU PR #6 is merged and the exact resulting master revision passes the AllTheFish v6.1.1 fixture.
+
+### Ordered next work
+
+1. Fix the KiCad CI's stock symbol/footprint library table loading. The current workflow chooses the first `find` result from potentially multiple tables; inspect which file it selects and the table paths KiCad actually reads. Prefer an explicit stock KiCad 9 template path and assert key required nicknames exist before running ERC. Then rerun board CI and confirm the warning count falls without suppressing real ERC findings.
+2. Review the generated schematic PDF/SVG from artifact 17318298322, including all sheets/regions, then decide whether the schematic symbols/annotations need presentation changes. The current artifact exists but has not been visually reviewed in this handoff.
+3. QEMU PR #6 has green current-head CI; it can move to ready-for-review after the patch diff is reviewed. Do not auto-merge without review.
+4. After merge, fetch the exact new qemu_esp32 master SHA, update only the separate `firmware/sp2-exi/qemu_esp32.commit`, and rerun AllTheFish platform CI against it. Leave the HW-747 QEMU pin untouched.
+5. The next small upstream emulator contribution should expand transfer-abort/reset recovery and GDMA descriptor boundary/partial-transfer qtests; then add GP-SPI slave CS/SCLK/MOSI/MISO waveform visibility in the logic analyzer. Keep each PR small and source-backed.
+6. Keep physical AllTheFish blockers open: console connector orientation, 3.3 V supply/inrush, EXI I/O timing and electrical loading, SDMMC, RF, Swiss integration, and routed PCB/DRC. QEMU cannot resolve these.
