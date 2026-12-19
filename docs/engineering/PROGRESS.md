@@ -1225,3 +1225,18 @@ This checkpoint changes only the mechanical donor investigation and design docum
 
 **Next action:** retain the connector-neutral logical design and exact-source study. At the next physical access point, inspect and continuity-map the actual V1.3 specimen against the donor worksheet before choosing connector footprints or advancing to PCB geometry. Until then, continue only source-backed, non-fabrication R&D.
 
+
+
+## 2026-12-19 — Current PR-head board and platform workflows fully passed
+
+**Current PR head:** `ba18847f34315c9351e88e1b6ff80e0a77639993` on `claude/sp2-board-design`. This includes the documentation closeout commits; no functional source, schematic, netlist, fixture or test code changed after the previously validated code head.
+
+- Current-head board workflow [50555390931](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390931) completed successfully: 22 HW-747 inventory tests, 20 schematic/reference tests, mainboard 33 nets / 143 pins, daughterboard 8 nets / 16 pins. Mainboard ERC retained 0 errors / 2 report-only `lib_symbol_mismatch` warnings (Y1 and J2); daughterboard ERC remained 0 errors / 0 warnings. Both sheets exported PDF/SVG. Artifact [17337420134](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390931/artifacts/17337420134).
+- Current-head platform workflow [50555390965](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390965) completed successfully; all four jobs passed: `build-qemu`, `build-sp2-exi-qemu`, `hw747-platform`, and `sp2-exi-emulation`.
+- The SP2 EXI QEMU artifact passed SHA256 digest verification on download. Both its embedded `qemu_esp32.commit` and repository pin match `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`. The ESP-IDF v6.1.1 fixture completed 24 two-phase reads at 27 MHz and 24 at 1 MHz; every read succeeded, all 48 firmware length reports were full-length, and status advanced through `a7f11700`.
+- The independent HW-747 QEMU pin remains `47327463992ef6c4ba9dcc6154a21c6148a943ff`. Runtime smoke reports ESP32-S3 revision 0, 2 cores / 160 MHz, 4 MiB flash image and physical flash, 2 MiB PSRAM, passing 4 KiB / 64 KiB / 256 KiB PSRAM tests, and passing internal DMA-capable heap allocation/read/write smoke. This does not prove physical HW-747 operation or a DMA-engine transaction. ESP-IDF emitted Kconfig deprecation, duplicate rename and choice-symbol warning notes, but the firmware build and QEMU smoke passed.
+- Artifacts: [HW-747 qualification 17336867479](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390965/artifacts/17336867479), [SP2 EXI fixture 17337520095](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390965/artifacts/17337520095), [SP2 QEMU payload 17335729985](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390965/artifacts/17335729985), and [HW-747 QEMU payload 17337355178](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390965/artifacts/17337355178).
+- PR #6 remains open, draft and mergeable; no merge was performed. G5 remains open/P0. Physical V1.3 identity, continuity, pin-1/view orientation, copper-face assignment, thickness/bevel, connector family/mating/retention, insertion depth, DOL-001 clearance, SP2 rail/inrush and real EXI timing remain unverified. Curved/arc reserve remains unallocated. No AllTheFish daughterboard PCB, selected footprint, PCB DRC, fabrication or physical qualification exists.
+
+**Next action:** keep the connector-neutral logical schematic and source-derived public reference study. At physical access, inspect and continuity-map the actual V1.3 unit before selecting connector footprints or proceeding to PCB geometry. Until then, restrict further work to evidence-backed, non-fabrication R&D.
+
