@@ -1382,3 +1382,21 @@ owner's SD2SP TF V1.3 may use different parts and is not implicated by this sour
 **Next action:** photograph the V1.3 connector body and markings; inspect actual pad/lead geometry;
 then measure and continuity-map the donor itself. Do not draft the new main-board socket footprint
 from Pro 2.0 J2. Keep the curved arc reserve untouched.
+
+
+## R&D follow-up — SP2 edge-finger geometry cross-check — 2026-12-19
+
+Positive reference finding: original SD2SP2 V1.2a, Pro 2.0 inner-board P1 and the current
+AllTheFish `SP2_EdgeFinger_SD2SP2` footprint all encode eight 1.5 × 7.0 mm contact lands
+at 1.0 mm pitch, alternating on opposite copper faces. Original V1.2a / AllTheFish assign odd
+pads to F.Cu and even pads to B.Cu; Pro 2.0 uses the same dimensions but its P1 sits on B.Cu
+at 180°, reversing the face assignment. Original V1.2a and AllTheFish specify 1.2 mm board
+thickness; Pro 2.0 board metadata says 1.6 mm while its README recommends 1.2 mm.
+
+This supports retaining the original contact geometry in AllTheFish. It does not establish that
+the in-hand SD2SP TF V1.3 uses the same copper layout, face orientation, board thickness or
+surface finish. Use the actual donor's markings, photos and unpowered continuity measurements
+before confirming which side faces inside/outside or adapting the header.
+
+The connector BOM/footprint conflict documented above remains unresolved; do not use Pro 2.0's
+outer J2 as the new main-board footprint.

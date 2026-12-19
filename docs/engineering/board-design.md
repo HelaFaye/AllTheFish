@@ -110,6 +110,15 @@ Amphenol lists no retention feature on the male header; Samtec describes its SSW
 as high-retention, but mated withdrawal force and mechanical retention remain unverified. Keep
 the complete analysis and exact files in the donor worksheet.
 
+**Edge-contact geometry cross-check:** the original SD2SP2 V1.2a board, Pro 2.0 inner-board
+CAD and AllTheFish `SP2_EdgeFinger_SD2SP2` footprint all model eight 1.5 × 7.0 mm contacts
+at 1.0 mm pitch, alternating odd/even contacts across the two copper faces. Pro 2.0 places
+the same pattern on B.Cu at 180°, reversing the face assignment relative to the original
+V1.2a / current AllTheFish footprint. This supports the CAD provenance of our contact dimensions,
+but does not establish the in-hand V1.3 orientation, finish, thickness or mating condition.
+The donor's visible side markings and all eight physical continuity paths must decide orientation;
+see the inspection worksheet.
+
 ## 3. The SP2 interface (from SD2SP2)
 
 **How the GameCube addresses SP2, from Swiss** ([emukidid/swiss-gc](https://github.com/emukidid/swiss-gc)

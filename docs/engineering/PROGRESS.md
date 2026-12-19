@@ -1136,3 +1136,13 @@ This checkpoint changes only the mechanical donor investigation and design docum
 - Updated the donor-inspection worksheet, board-design record, G5 plan gate, root AGENTS and handoff. Do not reuse the public Pro2.0 J2 footprint or BOM component choice without corrected source data or actual specimen proof. The actual V1.3 may use a different connector.
 - The public Pro2.0 STEP file located during this audit is from the first-generation Kicad/Outer project, not a confirmed assembled V1.3 model; it does not resolve the Pro2.0 BOM/footprint conflict.
 - Physical facts remain unmeasured: actual component markings, continuity, insertion geometry, board thickness, connector mating, retention, DOL-001 clearance and reserved arc envelope.
+
+
+## 2026-12-19 — SP2 edge-finger CAD geometry cross-check
+
+- Compared the original SD2SP2 V1.2a `gc_sp2.kicad_pcb`, the Pro 2.0 inner-board P1 footprint, and AllTheFish `SP2_EdgeFinger_SD2SP2`.
+- All three CAD definitions use eight rectangular contacts sized 1.5 × 7.0 mm on 1.0 mm center pitch, with alternating contacts on opposite copper faces.
+- Original SD2SP2 V1.2a and AllTheFish assign odd pads to F.Cu and even pads to B.Cu; Pro 2.0's P1 is placed on B.Cu at 180° and assigns odd/even contacts to the opposite faces. It preserves the contact geometry but mirrors the face assignment.
+- The original V1.2a PCB and AllTheFish board metadata state 1.2 mm thickness; Pro 2.0 PCB metadata states 1.6 mm despite the Pro README's 1.2 mm inner-board recommendation. This reinforces the earlier source discrepancy.
+- This is a positive CAD-provenance check for the AllTheFish contact dimensions, not physical evidence about the commercial SD2SP TF V1.3. No finish, bevel, insertion depth, connector wear, face orientation or mating condition is verified.
+- Added a source/geometry comparison to the [donor-inspection worksheet](../../hardware/sp2-board/donor-inspection.md) and the main board-design record. Keep the donor's actual markings and unpowered continuity map authoritative.

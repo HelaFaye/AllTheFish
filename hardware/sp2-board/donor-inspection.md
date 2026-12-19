@@ -72,6 +72,30 @@ The Pro 2.0 CAD's eight contact-to-J1 net assignments remain a source-derived ma
 
 References: [Pro 2.0 README/BOM](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/README.md), [Pro 2.0 Inner PCB](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb), [Pro 2.0 Outer PCB](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb), [Amphenol drawing](https://www.amphenol-cs.com/product/10129382908002blf.html), and [Samtec SSW-DVS drawing](https://suddendocs.samtec.com/prints/ssw-dvs.pdf). No connector compatibility is inferred for the in-hand V1.3.
 
+### 2.4 SP2 edge-contact geometry cross-check
+
+The edge-contact geometry is a useful point of agreement between the historical SD2SP2 design,
+Pro 2.0 and the AllTheFish footprint. The three checked CAD sources represent eight rectangular
+contacts, each 1.5 × 7.0 mm, at 1.0 mm center pitch, alternating odd/even contacts between the
+two copper faces:
+
+| Source | PCB thickness metadata | Contact pad geometry | Copper-face assignment / placement |
+|---|---:|---|---|
+| Original SD2SP2 V1.2a `V1.2a/gc_sp2.kicad_pcb` | 1.2 mm | 8 × 1.5 × 7.0 mm; 1.0 mm pitch | Odd pads F.Cu, even pads B.Cu; P1 origin at (75.5, 115.9) |
+| SD2SP2 Pro 2.0 Inner `gc_sp2:SP2_FootPrint` | 1.6 mm nominal field (conflicts with README 1.2 mm) | 8 × 1.5 × 7.0 mm; 1.0 mm pitch | Odd pads B.Cu, even pads F.Cu; footprint on B.Cu at 180° |
+| AllTheFish `SP2_EdgeFinger_SD2SP2` | 1.2 mm | 8 × 1.5 × 7.0 mm; 1.0 mm pitch | Odd pads F.Cu, even pads B.Cu; origin-relative x = −3.5…+3.5 mm |
+
+This is strong CAD provenance that the AllTheFish footprint preserves the original SD2SP2 V1.2a
+contact dimensions and that Pro 2.0 carries the same contact pattern in a mirrored/rotated
+placement. It is **not** a measurement of the retail SD2SP TF V1.3, proof of its coating/finish,
+or proof of which face mates toward the console. The Pro2 face assignment is opposite the
+original/AllTheFish local footprint assignment because its P1 footprint is on B.Cu and rotated
+180°. Use physical face markings and continuity measurements to establish the actual V1.3
+orientation before mapping console-side DI/DO names or designing the mating assembly.
+
+Source files: [original SD2SP2 V1.2a board](https://github.com/HelaFaye/SD2SP2/blob/37001af/V1.2a/gc_sp2.kicad_pcb),
+[Pro 2.0 Inner PCB](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb),
+and [AllTheFish edge-finger PCB footprint](https://github.com/HelaFaye/AllTheFish/blob/a79b6bc969c1a81fd86bc9936900de21d1b498bb/hardware/sp2-board/AllTheFish_SP2.kicad_pcb).
 ## 3. In-hand V1.3 inspection checklist
 
 Before inspection: remove the adapter from the console, remove the microSD card, and keep the assembly unpowered and disconnected. Do not desolder, bend, file, or otherwise modify the donor during identification.
