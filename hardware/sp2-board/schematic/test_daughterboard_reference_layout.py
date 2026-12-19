@@ -36,6 +36,13 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
         self.assertEqual(self.geometry["routing"]["ground_stitch_vias"], 19)
         self.assertEqual(self.geometry["routing"]["signal_vias"], 0)
 
+    def test_relative_footprint_transform_is_source_backed_and_provisional(self):
+        relative = self.geometry['relative_placement']
+        self.assertEqual(relative['edge_finger_origin_mm'], [98.064286, 115.9])
+        self.assertEqual(relative['header_origin_mm'], [77.160286, 116.25])
+        self.assertEqual(relative['header_origin_relative_to_edge_finger_origin_mm'], [-20.904, 0.35])
+        self.assertAlmostEqual(relative['origin_to_origin_distance_mm'], 20.90693, places=5)
+        self.assertIn('not a physical clearance', relative['note'])
     def test_all_eight_contact_paths_are_same_numbered(self):
         paths = self.geometry["pin_paths"]
         self.assertEqual(len(paths), 8)
