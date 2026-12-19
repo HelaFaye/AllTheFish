@@ -2,15 +2,16 @@
 
 **Status:** logical interface baseline only. This is not a physical donor qualification or a selected connector footprint.
 
-The design can progress without photographs or caliper measurements by using the checked-in donor and AllTheFish schematics to freeze the **provisional pin-number contract**. Physical identity, connector mating, orientation and dimensions remain explicit open items.
+The design can progress without photographs or caliper measurements by using the checked-in source schematics to freeze the **provisional pin-number contract**. The KiCad project now has a mainboard sheet and a separate passive daughterboard sheet. Both are schematic-level artifacts; they do not assert physical identity, connector mating, orientation, trace geometry or dimensions.
 
 ## 1. Assembly partition
 
-- **Vertical daughterboard:** retain the SP2 insertion fingers and make a one-to-one pass-through from edge contact 1–8 to the same-numbered pin on the 2×4 right-angle male header. Treat this board as passive copper only; discard the donor's direct-to-microSD circuit and OR-gate logic.
-- **Horizontal mainboard:** use a matched 2×4 female receptacle as the incoming interface. Route its pins to the AllTheFish nets below. The exact connector family, footprint, mating axis, pin-1 orientation and retention strategy are not yet selected.
+- **Vertical daughterboard:** `schematic/AllTheFish_SP2_Daughterboard.kicad_sch` represents the SP2 edge-finger contacts as J1 and an abstract 2×4 header as J2. `schematic/daughterboard-nets.json` is the separate netlist contract: each J1 contact is connected to the same-numbered J2 pin on its net. This is passive logical topology only; it does not specify trace routing or copy the donor's direct-to-microSD circuit and OR-gate logic.
+- **Horizontal mainboard:** `schematic/AllTheFish_SP2.kicad_sch` represents the incoming 2×4 receptacle as abstract J1. Its pin numbers connect to the AllTheFish nets below. The physical connector family, footprint, pitch, mating axis, pin-1 orientation and retention strategy remain unselected.
 - **Storage:** the microSD socket remains on the mainboard behind the ESP32-S3 using 4-bit SDMMC, as drawn by AllTheFish. It is not part of the donor daughterboard.
+- **Schematic-only connector representation:** `SP2_2x4_LogicalConnector` numbers pins 1/3/5/7 down one side and 2/4/6/8 down the other. This is only an abstract numbering convention; it does not indicate a viewing side, physical pin-1 direction, row spacing or a specific package.
 
-This is a logical partition. The new mainboard receptacle part, package, orientation and mechanical support have not been selected.
+This is a logical partition. The two sheets are checked independently in CI using KiCad-exported netlists. The mainboard and daughterboard connector symbols are pin-number placeholders with no physical footprints; no package, mating geometry or mechanical support has been selected.
 
 ## 2. Provisional 2×4 pin contract
 
@@ -29,7 +30,7 @@ The SD2SP2 Pro 2.0 inner schematic connects its `P1:1..8` SerialPort pins one-to
 
 **Data-direction rule:** contact 5 is driven by the console and received by the ESP32-S3; contact 6 is driven by the ESP32-S3 and received by the console. SD-card-side `DI/DO` naming is reversed relative to console direction, so keep `SP2_GC_OUT` and `SP2_GC_IN` as the AllTheFish net names.
 
-The complete machine-readable table is [schematic/split-board-interface.json](schematic/split-board-interface.json). The companion schematic regression test is intended to verify the current AllTheFish net table still assigns these contact numbers and ESP32-S3 pins correctly.
+The complete machine-readable table is [schematic/split-board-interface.json](schematic/split-board-interface.json). The mainboard and daughterboard have separate KiCad netlist contracts (`schematic/nets.json` and `schematic/daughterboard-nets.json`). Source-level tests protect the eight one-to-one daughterboard paths and mainboard MCU/net mapping; CI also exports each schematic with KiCad and checks both netlists.
 
 ## 3. Schematic-derived power and storage boundaries
 
@@ -59,7 +60,7 @@ Choose a matched connector pair only after the exact manufacturer drawings estab
 
 ## 5. What remains unverified
 
-The schematic fixes the **logical pin assignment**, not physical continuity. The following remain unverified without inspecting the unit: whether V1.3 matches this reference, pin-1's physical location, which face points inward/outward, edge-finger finish/thickness/bevel, connector part numbers, mating orientation, board angle, retention and console clearance.
+The two schematics fix the **logical pin assignment**, not physical continuity. The daughterboard schematic also does not describe its copper trace paths or layer transitions. The following remain unverified: whether V1.3 matches this reference, pin-1's physical location, which face points inward/outward, edge-finger finish/thickness/bevel, connector part numbers, mating orientation, board angle, retention and console clearance.
 
 The curved/arc-shaped SP2-bay feature remains a reserved, unallocated clearance volume. No component, trace, mounting feature or board outline may consume it.
 
