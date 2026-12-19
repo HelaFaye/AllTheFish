@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "status": "schematic-derived logical contract; physical SD2SP TF V1.3 identity, orientation, continuity, dimensions, and connector mating remain unverified",
+  "purpose": "Defines the provisional eight-conductor logical interface between a passive SP2 insertion daughterboard and the AllTheFish horizontal mainboard. Connector positions are pin-numbered, not a viewing-side drawing.",
+  "source_revisions": {
+    "donor": {
+      "repository": "silverstee1/SD2SP2-Pro",
+      "commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+      "schematic": "SD2SP2-Pro 2.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_sch",
+      "pcb": "SD2SP2-Pro 2.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb",
+      "note": "The inner schematic wires donor SerialPort P1 pins 1-8 one-to-one to 2x4 header J1 pins 1-8."
+    },
+    "allthefish": {
+      "repository": "HelaFaye/AllTheFish",
+      "commit": "31e19262c8b839e87b99ce6a43de5854cbcf1c65",
+      "schematic": "hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch",
+      "netlist_contract": "hardware/sp2-board/schematic/nets.json",
+      "note": "The current schematic uses J1 as the direct SP2 edge-finger symbol. These J1 pin numbers anchor the mainboard-side logical net assignment."
+    }
+  },
+  "assembly_partition": {
+    "daughterboard": "Vertical insertion board: retain SP2 edge fingers and route each numbered contact one-to-one to the same-numbered pin of the 2x4 right-angle male header. Do not retain or copy the donor's microSD circuit for this architecture.",
+    "mainboard": "Horizontal board: place the matched 2x4 female receptacle and connect its same-numbered pins to the specified AllTheFish nets. The exact connector family, footprint, mating axis, pin-1 orientation and retention strategy are not yet selected.",
+    "main_circuit": "ESP32-S3FH4R2 is the only SP2 device. microSD is attached to the ESP32-S3 by 4-bit SDMMC on the mainboard."
+  },
+  "connector_map": [
+    {
+      "pin": 1,
+      "contact": 1,
+      "net": "SP2_3V3",
+      "function": "3.3 V supply from console",
+      "direction": "console_to_mainboard",
+      "donor_pin_name": "+3.3",
+      "notes": "Raw SP2 input rail; must enter the mainboard load-switch input. It is not the post-switch +3V3 rail."
+    },
+    {
+      "pin": 2,
+      "contact": 2,
+      "net": "GND",
+      "function": "Ground return",
+      "direction": "return",
+      "donor_pin_name": "GND",
+      "notes": "Use as a ground return."
+    },
+    {
+      "pin": 3,
+      "contact": 3,
+      "net": "SP2_INT",
+      "function": "Optional interrupt/sideband",
+      "direction": "mainboard_to_console_open_drain_if_used",
+      "donor_pin_name": "INT",
+      "notes": "Carry provisionally. Swiss reports no SP2 EXI interrupt; R6 10 kΩ pull-up is DNP pending host-side electrical confirmation."
+    },
+    {
+      "pin": 4,
+      "contact": 4,
+      "net": "SP2_CLK",
+      "function": "EXI clock",
+      "direction": "console_to_mainboard",
+      "donor_pin_name": "CLK",
+      "mcu": {
+        "ref": "U1",
+        "pin": "17",
+        "gpio": "GPIO12"
+      },
+      "notes": "Clock input to ESP32-S3 GP-SPI slave."
+    },
+    {
+      "pin": 5,
+      "contact": 5,
+      "net": "SP2_GC_OUT",
+      "function": "Console data out / ESP32-S3 data in",
+      "direction": "console_to_mainboard",
+      "donor_pin_name": "DO (Pro 2.0 inner symbol); /DI (original SD2SP2 card-side net name)",
+      "mcu": {
+        "ref": "U1",
+        "pin": "16",
+        "gpio": "GPIO11"
+      },
+      "notes": "Name by console direction to avoid the SD-card-side DI/DO ambiguity."
+    },
+    {
+      "pin": 6,
+      "contact": 6,
+      "net": "SP2_GC_IN",
+      "function": "ESP32-S3 data out / console data in",
+      "direction": "mainboard_to_console",
+      "donor_pin_name": "DI (Pro 2.0 inner symbol); /DO (original SD2SP2 card-side net name)",
+      "mcu": {
+        "ref": "U1",
+        "pin": "18",
+        "gpio": "GPIO13"
+      },
+      "notes": "Name by console direction to avoid the SD-card-side DI/DO ambiguity."
+    },
+    {
+      "pin": 7,
+      "contact": 7,
+      "net": "SP2_CS",
+      "function": "EXI chip select",
+      "direction": "console_to_mainboard",
+      "donor_pin_name": "CS",
+      "mcu": {
+        "ref": "U1",
+        "pin": "15",
+        "gpio": "GPIO10"
+      },
+      "notes": "Chip-select input to ESP32-S3 GP-SPI slave."
+    },
+    {
+      "pin": 8,
+      "contact": 8,
+      "net": "GND",
+      "function": "Ground return",
+      "direction": "return",
+      "donor_pin_name": "GND",
+      "notes": "Second ground return."
+    }
+  ],
+  "power_path": {
+    "input_net": "SP2_3V3",
+    "tvs": "D1, value/part TBD",
+    "pre_switch_capacitor": "C1, 1 uF",
+    "load_switch": {
+      "ref": "U2",
+      "value": "TPS22917DBV",
+      "pins": {
+        "1": {
+          "name": "VIN",
+          "net": "SP2_3V3"
+        },
+        "2": {
+          "name": "GND",
+          "net": "GND"
+        },
+        "3": {
+          "name": "ON",
+          "net": "SP2_3V3"
+        },
+        "4": {
+          "name": "CT",
+          "net": "SW_CT"
+        },
+        "5": {
+          "name": "QOD",
+          "net": "NC"
+        },
+        "6": {
+          "name": "VOUT",
+          "net": "+3V3"
+        }
+      },
+      "note": "ON is tied high to the raw SP2 input. QOD is left open to disable quick output discharge. C2 connects CT to VIN (SP2_3V3); value TBD from rail/inrush measurement."
+    },
+    "output_rail": "+3V3",
+    "output_loads": "ESP32-S3 supplies and microSD SDMMC socket"
+  },
+  "micro_sd_architecture": {
+    "connector_ref": "J2",
+    "socket": "Molex 105027-0001 footprint retained as the current AllTheFish concept; physical part/footprint still needs review",
+    "interface": "4-bit SDMMC controlled by ESP32-S3",
+    "signal_nets": [
+      "SD_CLK",
+      "SD_CMD",
+      "SD_D0",
+      "SD_D1",
+      "SD_D2",
+      "SD_D3"
+    ],
+    "rule": "The donor's SD-SPI circuit, microSD wiring and OR-gate logic are excluded from the daughterboard. Storage remains behind the ESP32-S3 on the AllTheFish mainboard."
+  },
+  "unverified": [
+    "That the physical SD2SP TF V1.3 specimen matches the public Pro 2.0 inner schematic.",
+    "That its edge-contact-to-header continuity is one-to-one.",
+    "The viewed-side orientation, pin-1 physical location and which copper face points into/out of the console.",
+    "The actual connector manufacturer's part numbers, pitch, row spacing, mating axis, insertion depth and retention force.",
+    "Board thickness, finger bevel, insertion depth, DOL-001 fit and reserved curved clearance envelope.",
+    "SP2 3.3 V source impedance/current limit/inrush and real EXI signal timing."
+  ],
+  "connector_selection_rule": "Do not reuse Pro 2.0 outer J2 footprint or BOM socket as a matched pair: the Pro 2.0 inner Amphenol male header has 2.54 mm row spacing, the named Samtec SSW-DVS recommended land pattern has 1.78 mm row spacing, and embedded outer J2 pad centers are 5.04 mm apart. Select a new connector pair only after exact manufacturer drawings establish mating geometry and mechanical retention."
+}
