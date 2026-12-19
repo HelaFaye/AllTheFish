@@ -28,12 +28,16 @@ LBA-dependent pattern; it is not a card read.
 
 ## Upstream model contribution
 
-The reusable GP-SPI slave and test-side EXI host are proposed for integration into
-[qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6). That PR is currently a
-draft with current-master CI pending. Keep `qemu_esp32.commit` pinned to
-`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8` until the upstream PR is merged and the
-resulting master revision passes this repository's ESP-IDF v6.1.1 fixture. Do not silently
-replace the pin with upstream master.
+The reusable GP-SPI slave and test-side EXI host were merged into `qemu_esp32` master through
+[qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6), using merge commit
+`79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`. The AllTheFish SP2 fixture now pins that exact commit in
+`qemu_esp32.commit`; it does not follow a floating branch head.
+
+The previous corrected-head AllTheFish platform pass [50530242589](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242589)
+still used the earlier baseline `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`. It is useful baseline evidence, not validation of
+the merged PR #6 revision. The exact-merge-SHA ESP-IDF v6.1.1 fixture is the current integration
+gate. Keep the pin fixed at `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff` until that gate completes. Do not change the separate
+`firmware/hw747-platform/qemu_esp32.commit` as part of this work.
 
 
 The Swiss source-backed SP2 address is EXI channel 2/device 0. The QEMU host argument
@@ -51,3 +55,16 @@ physical connector, board power, SDMMC operation, GameCube interoperability, or 
 Do not use this result to qualify the PCB or connect a GameCube. Physical connector, power,
 EXI timing and RF gates remain open. The SPI-slave test does not replace HW-747 Phase A/B or the
 separate controlled-master SPI2/SPI3 bench gates.
+
+
+## Integration status — 2026-12-19
+
+QEMU PR #6 is merged. The downstream pin and the workflow's exact-pin assertion now both resolve
+to `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`. The new AllTheFish platform run must complete before this revision is called
+validated against ESP-IDF v6.1.1. The earlier baseline run [50530242589](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242589)
+passed 24 two-phase reads at 27 MHz and 24 at 1 MHz on the old pin only.
+
+QEMU PR #7 (linked GDMA and pending-reset/re-arm qtests) and PR #8 (GPIO-matrix input routing)
+remain separate stacked changes; neither is included in this pin. This fixture continues to cover
+synthetic firmware/protocol behavior only, not GameCube EXI timing, electrical behavior, SDMMC,
+Wi-Fi/BBA, Swiss integration or hardware qualification.

@@ -287,3 +287,42 @@ The corrected Phase A suite is now **22 tests**. The updated board-validation wo
 - Exact final-head platform run [47003661995](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995) passed both jobs: four UART parser tests, seven capture/profile contract tests, pinned ESP-IDF v6.1.1 verification, normal and isolated capture-enabled firmware builds, default-profile ELF API assertions, capture-profile entry/API symbol assertions, and normal-image QEMU startup/memory smoke. The enabled image was not booted.
 - Artifact [15671327280](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995/artifacts/15671327280); QEMU payload [15669339445](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995/artifacts/15669339445).
 - This is software reporting/qualification-boundary work only. No physical Phase A/B, SPI slave transaction, DMA transfer, MISO electrical/load result, logic-analyzer capture, EXI timing or Swiss compatibility is established. G2 and G4 physical gates remain open; Issue #1 remains open.
+
+
+
+## 2026-12-19 — QEMU PR #6 merged; downstream exact-SHA gate
+
+QEMU PR [#6](https://github.com/HelaFaye/qemu_esp32/pull/6) is merged at
+[`79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`](https://github.com/HelaFaye/qemu_esp32/commit/79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff). Its resulting
+master SHA is now the SP2 fixture pin in `firmware/sp2-exi/qemu_esp32.commit`, and the
+`.github/workflows/platform-bringup.yml` exact-pin guard was updated in the same branch commit.
+The independent HW-747 QEMU pin remains unchanged.
+
+The pre-merge AllTheFish platform run [50530242589](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242589)
+passed all four jobs and the 48-read SP2 fixture, but it used the earlier baseline pin
+`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`. The exact merged-SHA fixture must now pass under ESP-IDF v6.1.1 before integration
+is considered complete.
+
+QEMU PR #8 head `9b0ae3df95801ab3ef40963e6906ac2cec423ae1` passed patch/build/QTests
+[50530153855](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530153855), secondary
+Espressif build [50530148442](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148442),
+all nine firmware-matrix jobs [50530148427](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148427),
+and legacy ESP-IDF 4.1 [50530148448](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148448).
+PR #7 is still stacked on #6; PR #8 is still stacked on #7.
+
+**Next gates:**
+1. Verify the AllTheFish platform run triggered by the exact pin update; inspect the SP2 fixture logs
+   and ensure the emulator payload commit is exactly `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`.
+2. Once that passes, retarget QEMU PR #7 to `master`, verify that its effective diff contains only
+   the linked-GDMA/reset test follow-up, run its current-base checks, then merge with a merge commit.
+3. Retarget QEMU PR #8 to `master` after #7 merges, verify the remaining diff is the GPIO-matrix patch,
+   re-run its checks, then move it from draft only after review.
+4. Do not promote the AllTheFish pin to #7 or #8 until the corresponding later merge and downstream
+   fixture validation are complete.
+
+The QEMU test-side host's 8 KiB advertised payload limit exceeds its 16,384-byte line buffer once
+the command prefix/terminator are counted. Current AllTheFish traffic is <=1 KiB; track a focused
+boundary fix/test before using the full advertised host limit.
+
+Physical SP2/GameCube, HW-747, electrical/timing, SDMMC, RF, Swiss, PCB DRC and fabrication gates
+remain open. CI results are software/emulator evidence only.

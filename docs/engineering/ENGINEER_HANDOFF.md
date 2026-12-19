@@ -1208,3 +1208,53 @@ Both were queued when this note was written. Poll these exact runs and inspect t
 The previous render artifact [17318298322](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220605/artifacts/17318298322) was downloaded and reviewed. It contains one A3 landscape sheet. At full-page scale the schematic is visible with no page-edge clipping or missing render. The component labels are small at overview scale, and J2's long value string sits over the connector symbol body; consider adjusting value placement during later presentation cleanup. This is not an electrical review or physical qualification. The associated ERC report remains the old pre-bootstrap result (104 missing-library warnings, 0 errors).
 
 Do not declare the new KiCad preflight or ERC result clean until run 50512832375 completes and the exact new report is inspected. Keep ERC report-only and retain all physical blockers.
+
+
+
+## Handoff — after qemu_esp32 PR #6 merge — 2026-12-19
+
+### Current branch and pin
+
+- AllTheFish work branch: `claude/sp2-board-design`, previously at
+  `4ca74805aee71fc7f8d9da2ad0ecdefc1eed3ce4`; this handoff/pin update is committed on top of it.
+- qemu_esp32 PR [#6](https://github.com/HelaFaye/qemu_esp32/pull/6) is merged to `master` with
+  merge commit [`79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`](https://github.com/HelaFaye/qemu_esp32/commit/79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff).
+  QEMU `master` was verified at that exact SHA.
+- `firmware/sp2-exi/qemu_esp32.commit` now contains `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`.
+  `.github/workflows/platform-bringup.yml` verifies that exact value. The separate
+  `firmware/hw747-platform/qemu_esp32.commit` was not changed.
+- The exact-SHA AllTheFish platform gate is the immediate active gate. The previous
+  [50530242589](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242589) pass is baseline
+  evidence only; it used `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`, not the merged QEMU revision.
+
+### Verified CI and artifacts
+
+- QEMU PR #8 current cumulative head `9b0ae3df95801ab3ef40963e6906ac2cec423ae1` passed:
+  - patch/build/QTests [50530153855](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530153855)
+  - secondary Espressif build/test [50530148442](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148442)
+  - firmware matrix [50530148427](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148427), 9/9 jobs
+  - legacy ESP-IDF 4.1 [50530148448](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148448)
+- The GPIO-matrix qtest passed as `/xtensa/esp32s3/gpio/peripheral_input_matrix`; all five EXI-host tests passed, including chained GDMA and soft-reset/re-arm.
+- AllTheFish board run [50530242577](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242577) passed. ERC: 0 errors, 2 retained `lib_symbol_mismatch` warnings (Y1, J2); netlist: 33 nets / 143 pins. Artifact [17327040815](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242577/artifacts/17327040815).
+- AllTheFish platform run [50530242589](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242589) passed all four jobs on the earlier pin `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`; it completed 24 two-phase reads at 27 MHz and 24 at 1 MHz. Do not attribute that run to the merged SHA.
+- Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) now distinguishes the old pinned-baseline pass from the merged-revision gate. No physical blocker was closed.
+
+### QEMU PR state
+
+- [PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6): merged at `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`.
+- [PR #7](https://github.com/HelaFaye/qemu_esp32/pull/7): open, non-draft, mergeable, still based on `feat/esp32s3-gpspi-slave-exi-host`; head `961b87a2aef4af36e889a736dbf95d5b27f541de`.
+- [PR #8](https://github.com/HelaFaye/qemu_esp32/pull/8): open, draft, mergeable, still based on `test/esp32s3-gpspi-reset-gdma-chains`; head `9b0ae3df95801ab3ef40963e6906ac2cec423ae1`.
+- Keep the order #6 (done) → retarget/revalidate/merge #7 → retarget/revalidate/merge #8. Merge commits preserve the original stacked ancestry; avoid force-pushing/re-writing the shared branches. Before each integration, inspect the effective PR diff after changing its base to `master`.
+
+### Review follow-up and non-claims
+
+The test-side EXI host currently declares `XFER_MAX=8192` while `LINE_MAX_LEN=16384` also needs space for the `xfer <hz> ` prefix and terminator. A full 8 KiB hex payload cannot fit. The current AllTheFish fixture uses at most 1 KiB, so the passing fixture is unaffected; add a focused boundary test/fix before relying on the advertised maximum.
+
+No physical EXI timing, console compatibility, SP2 power/inrush, connector fit, RF, SDMMC, Wi-Fi/BBA, Swiss integration, routed PCB, PCB DRC, fabrication, or HW-747 Phase A/B qualification is claimed. Do not connect the GameCube host or treat emulator turnaround as silicon timing.
+
+### Next actions
+
+1. Find the AllTheFish platform run triggered by this pin/workflow commit. Confirm the fetched QEMU payload SHA equals `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`, inspect both 27 MHz and 1 MHz fixture results, and require all jobs to pass.
+2. After that exact-SHA gate passes, retarget PR #7 to `master`. Verify that the effective diff contains only patch 0045 / linked-GDMA and reset tests, run the updated-base workflows, then merge using a merge commit.
+3. Retarget PR #8 to `master` after #7 merges. Verify its effective diff is only the GPIO-matrix follow-up, rerun the exact-base checks, and only then mark it ready for review/merge.
+4. Update the AllTheFish pin again only after a later QEMU PR is merged and its exact resulting SHA is explicitly validated with the ESP-IDF v6.1.1 SP2 fixture.

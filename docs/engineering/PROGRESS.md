@@ -1047,3 +1047,41 @@ QEMU PR [#6](https://github.com/HelaFaye/qemu_esp32/pull/6) is also CI-green on 
 - Corrected the test fixture in commit [`7f6a3dd`](https://github.com/HelaFaye/AllTheFish/commit/7f6a3dde190fcaf63285ec09f171fd81024cf263) by keeping a second stock symbol library in the synthetic table while removing the specifically referenced `Device` nickname. The three local tests now pass.
 - Fresh exact-head CI for `7f6a3dd`: board run [50512832375](https://github.com/HelaFaye/AllTheFish/actions/runs/50512832375) and platform run [50512832349](https://github.com/HelaFaye/AllTheFish/actions/runs/50512832349). Both were queued at this checkpoint; use these runs, not the earlier `e3fe1cb` run, for final verification of the fixture correction.
 - Reviewed the prior rendered KiCad artifact [17318298322](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220605/artifacts/17318298322): it is a single A3 landscape sheet with the preliminary SP2 connector, power/RF groups, ESP32-S3 pin mapping, SD socket and test points. The full sheet shows no page-edge clipping or missing render. At overview scale labels are small, and the long J2 value text overlays the connector symbol body; consider repositioning labels during later drawing cleanup. This is presentation review only, not electrical validation. That report still reflects the pre-bootstrap configuration and its 104 lookup warnings.
+
+
+
+## QEMU PR #6 merge and exact-pin downstream gate — 2026-12-19
+
+- qemu_esp32 PR [#6](https://github.com/HelaFaye/qemu_esp32/pull/6) merged into `master` at
+  [`79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`](https://github.com/HelaFaye/qemu_esp32/commit/79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff). The QEMU master
+  branch was checked and resolved to this exact merge SHA. The merge-commit method preserves the
+  PR #6 head as an ancestor for its stacked follow-ups.
+- The complete stacked QEMU PR #8 head `9b0ae3df95801ab3ef40963e6906ac2cec423ae1` passed all
+  four current-head gates: patch/build/QTests [50530153855](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530153855),
+  secondary Espressif build [50530148442](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148442),
+  firmware matrix [50530148427](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148427)
+  (9/9 jobs), and legacy ESP-IDF 4.1 [50530148448](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148448).
+  The GPIO-matrix qtest and all five EXI-host qtests passed; the firmware matrix also passed
+  gbagate and fault-injection.
+- The SP2-specific pin `firmware/sp2-exi/qemu_esp32.commit` is now set to the exact merge SHA
+  `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`. The exact-pin guard in `.github/workflows/platform-bringup.yml` was updated
+  to the same SHA. The separate HW-747 pin
+  `firmware/hw747-platform/qemu_esp32.commit` was not changed.
+- AllTheFish board run [50530242577](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242577)
+  passed both jobs; netlist validation remained 33 nets / 143 pins and ERC reported 0 errors and
+  2 retained `lib_symbol_mismatch` warnings (Y1 and J2). Fresh PDF/SVG and ERC artifact:
+  [17327040815](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242577/artifacts/17327040815).
+- AllTheFish platform run [50530242589](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242589)
+  passed all four jobs, including 24 two-phase reads at 27 MHz and 24 at 1 MHz. That run still used
+  the earlier baseline pin `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`; it is not evidence for the newly merged QEMU SHA.
+  A new exact-SHA platform run is triggered by this pin/workflow update and must pass before the
+  merged revision is marked integrated.
+- QEMU PR #7 remains open/non-draft/mergeable on its stacked branch; PR #8 remains open/draft/mergeable
+  on its stacked branch. Do not advance the AllTheFish pin to either until their own merge/integration
+  step is reached.
+- Review follow-up: the test-side EXI host advertises `XFER_MAX=8192` bytes while its
+  `LINE_MAX_LEN=16384` command buffer also needs room for the command prefix and terminator.
+  An 8 KiB hexadecimal transfer therefore does not fit. The current fixture uses at most 1 KiB;
+  track a boundary fix/test before relying on the full advertised maximum.
+- No physical SP2/GameCube transaction, EXI timing, power/inrush, RF, SDMMC, Wi-Fi/BBA, Swiss,
+  routed-PCB, DRC, fabrication or HW-747 Phase A/B qualification is claimed.
