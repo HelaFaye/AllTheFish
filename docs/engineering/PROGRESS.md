@@ -28,6 +28,41 @@
 - Corrected-head platform workflow [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619), on code-test head `23643977fe4c31336ba9cf9746fca4a0`, completed successfully. Its `hw747-platform` and `sp2-exi-emulation` runtime jobs both passed; the latter completed 24 reads at 27 MHz and 24 at 1 MHz. This is the exact corrected-head runtime validation, with the existing pinned QEMU revision.
 - No physical SP2/GameCube transaction, timing, power, RF or board qualification is inferred. The downstream QEMU pin remains `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`; do not change it until qemu_esp32 PR #6 is merged and the exact merged SHA passes the downstream fixture.
 
+## 2026-12-19 — QEMU EXI model follow-ups and integration boundary
+
+The corrected AllTheFish platform workflow [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619)
+is fully green on the corrected code-test head: both QEMU builders, HW-747 runtime and the
+ESP-IDF v6.1.1 SP2 runtime passed. The SP2 fixture completed 24 two-phase reads at 27 MHz and
+24 at 1 MHz with status advancing through `a7f11700`. It used the existing QEMU pin
+`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`.
+
+The upstream QEMU dependency is now split into three stacked PRs:
+- [qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6): GP-SPI slave mode plus
+  test-side EXI host. Open, non-draft, mergeable, and prior full patch/build/qtest plus firmware
+  workflows passed. It is the parent and must be reviewed/merged first.
+- [qemu_esp32 PR #7](https://github.com/HelaFaye/qemu_esp32/pull/7): linked GDMA descriptors and
+  pending-reset/re-arm qtests. Open, non-draft, mergeable, stacked on #6. Workflow
+  [50516495342](https://github.com/HelaFaye/qemu_esp32/actions/runs/50516495342) passed all five
+  EXI-host tests, including the reset response `ok 1 11 t=8001`.
+- [qemu_esp32 PR #8](https://github.com/HelaFaye/qemu_esp32/pull/8): GPIO matrix peripheral
+  input routing substrate. Still a draft, stacked on #7, mergeable but **not validated**.
+  Patch-apply retries repeatedly exposed cumulative-context defects. Latest code head
+  `4e1e37b03f876f1c931520c2fb71f415da90cc55`; run
+  [50529153897](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529153897) has passed
+  dependency and host-tool steps and is currently in the QEMU Build step. QTests are pending.
+  Do not treat the GPIO-matrix implementation as usable until that build and QTests complete.
+
+The new patch runner emits the exact post-previous-patches GPIO sources, escaped whitespace and
+rejected hunk files on failure. Earlier failed runs remain part of the audit trail; none were
+cancelled. PR #8 stays draft until the current run completes through qtests and the patch is
+reviewed.
+
+**Integration order:** review/merge QEMU PR #6; retarget and revalidate PR #7 on `master`, then
+merge #7; retarget/revalidate PR #8 on `master`. Only after PR #6 is merged should the separate
+AllTheFish `firmware/sp2-exi/qemu_esp32.commit` be changed to the exact resulting master SHA and
+the ESP-IDF v6.1.1 SP2 fixture rerun. The current green AllTheFish run validates only the older
+pinned SHA. No PRs have been merged in this follow-up, and no run was cancelled.
+
 ## Historical repository checkpoint before the GPIO-assessment PR
 
 The live repository was inspected on 2026-12-02. At the start of this documentation update, PR #2 was open/draft, based on `main` at `499e2e6`, and its inspected head was `39e02ae`. It contained 10 commits and seven changed files. GitHub reported it mergeable, with no review submissions, inline review threads or PR comments.
