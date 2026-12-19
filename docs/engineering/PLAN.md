@@ -38,7 +38,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 | Gate | Status | Exit condition |
 |---|---|---|
-| G0 — Correct the source handoff and board inventory | **Source/documentation baseline complete** | Canonical pin inventory and validator pass; SP2/OOB/power contradictions remain tracked rather than silently accepted |
+| G0 — Correct the source handoff and board inventory | **Source/documentation baseline complete** | Canonical pin inventory and validator pass; initial handoff's direct-SD/OOB contradictions are retained as historical audit findings, with the active unified-slave design governed by G5/G7 |
 | G1 — ESP32-S3 GPIO resource assessment | **Documented and merged in PR #2** | Source-backed silicon capabilities, board penalties and reset caveats documented; exact hardware pad use still measured separately |
 | G2 — Physical HW-747 identification | **Open / blocking — procedure and record scaffold added; no physical measurements** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
 | G3 — Toolchain and memory bring-up | **Pinned firmware build + QEMU smoke pass; physical gate open** | CI builds ESP-IDF 6.1.1 and boots the image on qemu_esp32; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
@@ -94,7 +94,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 9. After the one-shot baseline succeeds, extend with repeated matched queues, sequence IDs, exact/oversized length cases, short non-DMA transfers, DMA alignment boundaries, continuous/back-to-back CS, clock pauses, starvation, reset and overrun. Check actual clock counts with analyzer; descriptor `trans_len` alone cannot reveal clocks beyond descriptor capacity.
 10. Implement application/snooper state machines only after capture-layer acceptance criteria pass and the necessary physical/platform gates have explicit dispositions.
 
-The pinned qemu_esp32 SPI2/3 model is master-only. QEMU may test the default-off startup image, not execute the enabled slave experiment. Compile/ELF checks do not validate slave transactions, physical pin routing, DMA transfers, CS framing, MISO high impedance, signal integrity, power sequencing or GameCube EXI.
+The qemu_esp32 revision pinned by the HW-747 platform target is master-only. QEMU may test that target's default-off startup image, not execute the enabled SPI2/SPI3 bench experiment. The separate `firmware/sp2-exi/` fixture uses another pinned revision with an experimental GP-SPI slave/EXI-host model. Compile/ELF checks do not validate slave transactions, physical pin routing, DMA transfers, CS framing, MISO high impedance, signal integrity, power sequencing or GameCube EXI.
 
 ### Phase D — qualify the unified-slave SP2 interface and transport
 
