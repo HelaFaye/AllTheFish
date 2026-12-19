@@ -924,3 +924,21 @@ queued. Keep these pending until actual terminal results and logs are read.
 No ERC violation count, clean-ERC result, PDF/SVG artifact review or PCB DRC result is asserted.
 The job uses report-only ERC; once its current run executes, inspect the report and the generated
 renders before changing the schematic, setting severity gates or replacing historical images.
+
+## KiCad schematic-only ERC marker netlist correction — 2026-12-19
+
+Board validation [50507722506](https://github.com/HelaFaye/AllTheFish/actions/runs/50507722506) reached the KiCad 9.0.9 export/check step and failed because the expected net table included three `PWR_FLAG` reference pins (`#FLG01.1`, `#FLG02.1`, `#FLG03.1`) that the exported board netlist omitted. The log showed the remaining physical pins on GND, SP2_3V3 and VDD3P3 matched; the only differences were those three schematic-only markers, each explicitly `on_board no`. The job stopped before ERC and PDF/SVG export, so this run provides no ERC result.
+
+The schematic markers are retained: they annotate the external SP2_3V3 source, the filtered VDD3P3 rail and common GND for ERC; they are not physical BOM/PCB components. The fix keeps them in the schematic but makes the intended netlist view represent only physical/on-board pins:
+- `gen_schematic.py` no longer adds `#FLG*` marker pins to the exported-netlist expectation;
+- `nets.json` was regenerated with those three non-board references omitted;
+- `test_schematic_design_rules.py` still checks each marker's library ID, pin/net assignment and schematic reference, and now asserts that it is excluded from the board net table;
+- `check_schematic.py`, the board README and root AGENTS guidance now document the split.
+
+The source correction is committed on `claude/sp2-board-design` through [`d827735acaff567f763ce5c78f052bbd4eecc1e2`](https://github.com/HelaFaye/AllTheFish/commit/d827735acaff567f763ce5c78f052bbd4eecc1e2). No electrical connection, symbol pin type, ERC severity or workflow gate was suppressed or changed.
+
+Current-head reruns for this commit are queued: [Validate board definitions 50509106091](https://github.com/HelaFaye/AllTheFish/actions/runs/50509106091) and [HW-747 platform qualification 50509106049](https://github.com/HelaFaye/AllTheFish/actions/runs/50509106049). Inspect the KiCad netlist step, ERC report and render artifact in the board run before calling the check successful. Existing platform run [50507722508](https://github.com/HelaFaye/AllTheFish/actions/runs/50507722508) passed its QEMU platform and SP2 emulation jobs on the earlier docs head; it is not a new physical qualification result.
+
+In parallel, QEMU PR [#6](https://github.com/HelaFaye/qemu_esp32/pull/6) current-head patch CI [50507578349](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507578349) passed patch application, build and qtests. The firmware workflow [50507539704](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507539704) has its QEMU build, `meshcore-bare` and `t-display-s3` jobs passed; the dedicated `exi-slave` job remains queued at this checkpoint, while unrelated matrix jobs are still running/queued. Do not mark PR #6 ready until that dedicated job and the remaining required checks complete.
+
+**Limits unchanged:** QEMU virtual-time success does not establish ESP32-S3 silicon timing, physical EXI electrical behavior, PCB routing, SP2 power integrity, RF, SDMMC, Wi-Fi/BBA or Swiss compatibility. The SP2 PCB remains an unrouted placement study; Issue #1 and physical G2/G5–G8 blockers remain open.
