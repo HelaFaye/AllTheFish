@@ -858,3 +858,16 @@ The first ESP-IDF 6.1.1 SP2 fixture attempt ([run 50467068151](https://github.co
 **Fix:** platform workflow commit `3b410efa0b07867dcf13e2d6f173455ef62c4686` now invokes the downloaded fixture builder through `sh` instead of executing the path directly. The separate QEMU build jobs succeeded on the corrected path, but the current PR-head workflow [50467439204](https://github.com/HelaFaye/AllTheFish/actions/runs/50467439204) remains queued at the dependent container jobs. Do not claim the fixture compiled or its six synthetic reads passed until that exact run completes.
 
 The failure was an artifact file-mode issue, not yet evidence of an ESP-IDF v6.1.1 source/API incompatibility. The subsequent compile may expose further compatibility work; inspect its exact compiler output if it fails.
+## SP2 EXI synthetic-read CI passes ESP-IDF 6.1.1 — 2026-12-19
+
+Platform workflow [50467439204](https://github.com/HelaFaye/AllTheFish/actions/runs/50467439204) completed successfully on head `3b410efa0b07867dcf13e2d6f173455ef62c4686`; all four jobs passed, including `sp2-exi-emulation` and the separate `hw747-platform` baseline. The new synthetic fixture built with the repository's exact ESP-IDF v6.1.1 pin and ran six two-phase reads at 27 MHz through the separately pinned GP-SPI2/EXI-host model.
+
+Captured result:
+- Six reads passed, alternating one and two 512-byte sectors (512/1024-byte payloads); the firmware-reported full descriptor lengths matched 6/6.
+- Status bytes began `a7 f1`; sequence byte progressed from 0 through 5; the ready/interrupt line asserted before payload and released afterward.
+- Reported turnaround ranged from 38.3 to 59.8 µs in QEMU instruction-counted virtual time. This is emulator time, not ESP32-S3 silicon latency or an EXI timing margin.
+- Terminal output: `exi-slave: all reads ok`.
+
+**Stronger current gate:** the workflow has since been extended to assert the status sequence/state byte and run 24 alternating 512/1024-byte reads at each of 27 MHz and 1 MHz. This exercises 48 synthetic reads across two emulator boots. PR-head platform run [50468354180](https://github.com/HelaFaye/AllTheFish/actions/runs/50468354180) is running that expanded gate; its result is pending. The pinned upstream fixture is not modified in Git: CI applies a small exact-match test-only assertion to the downloaded checker and fails if the source anchor changes.
+
+All these results are QEMU/software protocol evidence only. No physical EXI output delay, electrical levels, connector/power behavior, board signal integrity, SDMMC, Wi-Fi/BBA or Swiss interoperability is established.
