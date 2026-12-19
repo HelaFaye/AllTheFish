@@ -160,7 +160,22 @@ jobs:
           cp "$RUNNER_TEMP/sp2-exi/build/sdkconfig" "$RUNNER_TEMP/sp2-exi-qemu/sdkconfig"
           cp "$RUNNER_TEMP/sp2-exi/flash.bin" "$RUNNER_TEMP/sp2-exi-qemu/"
           cp "$RUNNER_TEMP/sp2-exi/exi-slave.elf" "$RUNNER_TEMP/sp2-exi-qemu/"
-      - name: Two-phase reads through the GP-SPI2 EXI host
+      - name: Strengthen synthetic EXI fixture status validation
+        run: |
+          python3 - "$RUNNER_TEMP/sp2-exi-qemu/firmware/exi-slave/check.py" <<'PY'
+          import pathlib
+          import sys
+
+          path = pathlib.Path(sys.argv[1])
+          source = path.read_text()
+          old = 'ok_status = armed and status[:2] == b"\\xa7\\xf1"'
+          new = ('ok_status = armed and status[:2] == b"\\xa7\\xf1" '
+                 'and status[2] == (k & 0xff) and status[3] == 0')
+          if source.count(old) != 1:
+              raise SystemExit("fixture status assertion anchor changed; review pinned upstream source")
+          path.write_text(source.replace(old, new))
+          PY
+      - name: Repeated two-phase reads through the GP-SPI2 EXI host
         shell: bash
         env:
           QEMU_XTENSA: ${{ runner.temp }}/sp2-exi-qemu/qemu-system-xtensa
@@ -168,8 +183,13 @@ jobs:
         run: |
           chmod +x "$QEMU_XTENSA"
           python3 "$RUNNER_TEMP/sp2-exi-qemu/firmware/exi-slave/check.py" \
-            "$RUNNER_TEMP/sp2-exi/flash.bin" "$RUNNER_TEMP/sp2-exi/run" --icount 2
-          cp -R "$RUNNER_TEMP/sp2-exi/run" "$RUNNER_TEMP/sp2-exi-qemu/run"
+            "$RUNNER_TEMP/sp2-exi/flash.bin" "$RUNNER_TEMP/sp2-exi/run-27mhz" \
+            --icount 2 --hz 27000000 --reads 24
+          python3 "$RUNNER_TEMP/sp2-exi-qemu/firmware/exi-slave/check.py" \
+            "$RUNNER_TEMP/sp2-exi/flash.bin" "$RUNNER_TEMP/sp2-exi/run-1mhz" \
+            --icount 2 --hz 1000000 --reads 24
+          cp -R "$RUNNER_TEMP/sp2-exi/run-27mhz" "$RUNNER_TEMP/sp2-exi-qemu/run-27mhz"
+          cp -R "$RUNNER_TEMP/sp2-exi/run-1mhz" "$RUNNER_TEMP/sp2-exi-qemu/run-1mhz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
