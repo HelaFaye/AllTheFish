@@ -1197,3 +1197,14 @@ This checkpoint changes only the mechanical donor investigation and design docum
 - The Pro 2.0 BOM names Amphenol `10129382-908002BLF-ND`; its embedded PCB uses a generic KiCad horizontal 2×4 header footprint. Treat this as a pad-layout reference, not component-fit proof. The outer female socket row-spacing discrepancy remains open.
 - Added `hardware/sp2-board/study/daughterboard-reference-layout.md` and its machine-readable JSON. Neither donor PCB layout has been copied into AllTheFish. This is a reuse assessment only; V1.3 identity, dimensions, continuity, retention and orientation remain unverified.
 - The curved/arc SP2-bay reserve remains unallocated. No daughterboard PCB layout, selected footprint, new outline or fabrication candidate has been created.
+
+## 2026-12-19 — Independent eight-path daughterboard contract validated
+
+- Corrected the passive daughterboard schematic and generated net contract so contacts 2 and 8 remain separate 1:1 conductors (`SP2_GND_CONTACT_2` and `SP2_GND_CONTACT_8`). Both map to mainboard `GND`; they are not locally shorted on the insertion board.
+- Added a source-level test that verifies `daughterboard_parts()` from the generator emits those separate nets, plus a separate test file validating the public Pro reference-layout JSON.
+- Exact updated schematic/code head `6c5530dfd92996c302df9c73515cfd21e1e83267`: board workflow [50554451539](https://github.com/HelaFaye/AllTheFish/actions/runs/50554451539) passed. `validate-hw-747` passed 22 tests; the schematic suite passed 19 tests.
+- KiCad 9.0.9 exported and checked 33 mainboard nets / 143 pins and 8 daughterboard nets / 16 pins. Mainboard ERC reports 0 errors / 2 report-only symbol mismatch warnings; daughterboard ERC reports 0 errors / 0 warnings. Both sheet PDFs and SVGs were generated.
+- Artifact [17336725915](https://github.com/HelaFaye/AllTheFish/actions/runs/50554451539/artifacts/17336725915) contains both exported netlists, both ERC reports and renders.
+- Platform/QEMU run [50554451497](https://github.com/HelaFaye/AllTheFish/actions/runs/50554451497) has both QEMU build jobs passed; SP2 EXI emulation and HW-747 platform runtime jobs were still in progress at this log entry.
+- The public Pro reference study remains source analysis only. No donor PCB was copied, no AllTheFish daughterboard PCB was created, and no V1.3 physical qualification or fabrication claim is made.
+- The curved/arc reserve remains unallocated.
