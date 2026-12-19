@@ -4,8 +4,10 @@
     kicad-cli sch export netlist --format kicadsexpr -o sch.net AllTheFish_SP2.kicad_sch
     hardware/sp2-board/schematic/check_schematic.py sch.net
 
-nets.json (written by gen_schematic.py) holds every intended net and its pins. KiCad's
-netlist must have each of them with exactly those pins, and no named net beyond them: a
+nets.json (written by gen_schematic.py) holds every intended net and its physical/on-board pins.
+Schematic-only ERC markers such as PWR_FLAG (on_board=no) remain in the schematic but are
+intentionally absent from KiCad's exported board netlist. KiCad's netlist must have each
+physical pin with exactly those pins, and no named net beyond them: a
 label that missed its pin's end, or two nets joined by mistake, shows up here. (KiCad 7's
 command line has no ERC; this is the connectivity part of one.)
 """
