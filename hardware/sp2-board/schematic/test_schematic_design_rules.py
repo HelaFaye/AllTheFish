@@ -70,7 +70,8 @@ class SchematicDesignRules(unittest.TestCase):
     def test_daughterboard_passes_all_eight_contacts_to_same_numbered_header_pins(self):
         expected = {}
         for row in self.interface["connector_map"]:
-            expected.setdefault(row["net"], []).extend(
+            daughterboard_net = row.get("daughterboard_net", row["net"])
+            expected.setdefault(daughterboard_net, []).extend(
                 [f'J1.{row["contact"]}', f'J2.{row["pin"]}']
             )
         expected = {net: sorted(pins) for net, pins in sorted(expected.items())}
@@ -85,6 +86,16 @@ class SchematicDesignRules(unittest.TestCase):
         )
         self.assertEqual(len(self.interface["connector_map"]), 8)
 
+    def test_daughterboard_preserves_ground_contacts_as_separate_pass_throughs(self):
+        rows = {row["pin"]: row for row in self.interface["connector_map"]}
+        self.assertEqual(rows[2]["net"], "GND")
+        self.assertEqual(rows[8]["net"], "GND")
+        self.assertEqual(rows[2]["daughterboard_net"], "SP2_GND_CONTACT_2")
+        self.assertEqual(rows[8]["daughterboard_net"], "SP2_GND_CONTACT_8")
+        self.assertNotEqual(rows[2]["daughterboard_net"], rows[8]["daughterboard_net"])
+        self.assertEqual(self.daughterboard_nets["SP2_GND_CONTACT_2"], ["J1.2", "J2.2"])
+        self.assertEqual(self.daughterboard_nets["SP2_GND_CONTACT_8"], ["J1.8", "J2.8"])
+        self.assertEqual(len(self.daughterboard_nets), 8)
     def test_split_board_power_path_matches_current_schematic(self):
         switch = self.parts["U2"]
         self.assertEqual(switch["pins"]["1"], "SP2_3V3")  # VIN
