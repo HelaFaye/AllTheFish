@@ -272,6 +272,17 @@ Area is not what limits this board. These are:
    series resistors on the EXI lines there. An INT pull-up, if the console lacks one, goes in
    block 8 or 9.
 
+### RF analysis tools and evidence boundary
+
+The current RF workflow has three distinct levels:
+
+- **KiCad and `placement_study.py`:** KiCad holds the board geometry and schematic. The Python study checks mechanical outline/keep-outs and sums library courtyard areas. It is not an electromagnetic simulation and produces no S11, efficiency, gain, radiation-pattern or enclosure-detuning result.
+- **Trace analysis:** the companion [`qemu_esp32/kicad/rfcheck.py`](https://github.com/HelaFaye/qemu_esp32/blob/4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8/kicad/rfcheck.py) wraps [circuitRF](https://github.com/potatobeanradio/circuitRF) for quasi-static trace cross-sections, characteristic impedance and layout review (coupling, return paths, edge copper and ground vias), with a stackup-based trace-capacitance estimate. It requires a saved PCB stackup and routed traces. It has **not** been run on this SP2 envelope, which currently has no routed traces or defined production stackup; it does not model the chip antenna or GameCube chassis.
+- **Antenna/enclosure analysis:** no full-wave solver (OpenEMS, HFSS, CST or equivalent) is integrated into AllTheFish. OpenEMS is a possible optional study for antenna/feed/ground-plane interaction with measured console metal geometry, but it requires a trustworthy 3D model, material properties, feed/port definition and mesh convergence. It is not a prerequisite for the present schematic review and should not become a routine CI dependency.
+- **Physical RF validation:** the antenna matching network is intended to remain tunable (DNP/0 Ω placeholders) and be characterized with a VNA and range/OTA testing on the assembled board in the console. Simulation does not replace that measurement.
+
+For now, do not claim RF performance from the placement study. First settle board/bay geometry and stackup; use circuitRF after routing for feed/trace integrity, and consider OpenEMS only when the antenna/enclosure geometry is sufficiently measured to justify the model.
+
 ## 8. Preliminary schematic (2026-12-15)
 
 `hardware/sp2-board/schematic/` holds the schematic. It's a concept to review, not a design to
