@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "firmware/hw747-platform/**"
+      - "firmware/sp2-exi/**"
       - "firmware/AGENTS.md"
       - ".github/workflows/platform-bringup.yml"
   pull_request:
     paths:
       - "firmware/hw747-platform/**"
+      - "firmware/sp2-exi/**"
       - "firmware/AGENTS.md"
       - ".github/workflows/platform-bringup.yml"
   workflow_dispatch:
