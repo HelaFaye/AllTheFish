@@ -1184,3 +1184,16 @@ This checkpoint changes only the mechanical donor investigation and design docum
 - Artifact [17335158135](https://github.com/HelaFaye/AllTheFish/actions/runs/50551550422/artifacts/17335158135) contains both netlists, both ERC reports, and both PDF/SVG renders.
 - Platform/QEMU run [50549319254](https://github.com/HelaFaye/AllTheFish/actions/runs/50549319254) passed all four jobs on the preceding software revision. It remains emulator/software evidence only.
 - G5 remains open/P0 for physical V1.3 identity, contact continuity, pin-1/orientation, connector mating/retention, dimensions, insertion/console clearance, SP2 rail/inrush and real EXI timing. The curved/arc clearance remains unallocated.
+
+
+## 2026-12-19 — Passive daughterboard public-CAD reuse study and independent ground paths
+
+- Compared the exact first-generation and Pro 2.0 inner-board PCB files at silverstee1/SD2SP2-Pro commit  `ea0657616986a5dfb90fe1a38fafc9c63941c21b`. Both contain only two footprints: SP2 edge fingers (P1) and a right-angle 2×4 male header (J1).
+- Both public inner-board variants route edge contacts 1–8 one-to-one to same-numbered header pins. Extracted geometry: 36.5 × 19.0 mm outline bounding box; 2.54 mm header pitch; finger contacts 1.5 × 7.0 mm at 1.0 mm pitch; 40 copper track segments; 19 GND stitching vias; no signal vias. These are CAD facts, not physical V1.3 measurements.
+- Contact 2 is on the public board's `/GND` plane, while contact 8 is a separate `Net-(J1-Pad8)` copper path. The AllTheFish daughterboard schematic previously joined contacts 2 and 8 locally. It now preserves two independent insertion-board conductors, `SP2_GND_CONTACT_2` and `SP2_GND_CONTACT_8`; both still map to mainboard `GND`.
+- Added regression coverage that asserts the separate daughterboard-local return paths while preserving the existing mainboard net mapping.
+- Edge-face assignment differs from AllTheFish's original V1.2a-derived footprint: the Pro inner PCB puts P1 on B.Cu at 180°, with odd contacts on B.Cu and even contacts on F.Cu. Do not assume the in-hand V1.3 viewing side or import this face assignment until verified.
+- Both public inner-board PCB metadata files specify 1.6 mm, while the repository README instructs ordering the inner board at 1.2 mm with ENIG. First-generation and Pro 2.0 outlines also differ (30 vs 38 Edge.Cuts primitives) despite the same bounding box and extracted connector placement/route statistics. Both contradictions remain open.
+- The Pro 2.0 BOM names Amphenol `10129382-908002BLF-ND`; its embedded PCB uses a generic KiCad horizontal 2×4 header footprint. Treat this as a pad-layout reference, not component-fit proof. The outer female socket row-spacing discrepancy remains open.
+- Added `hardware/sp2-board/study/daughterboard-reference-layout.md` and its machine-readable JSON. Neither donor PCB layout has been copied into AllTheFish. This is a reuse assessment only; V1.3 identity, dimensions, continuity, retention and orientation remain unverified.
+- The curved/arc SP2-bay reserve remains unallocated. No daughterboard PCB layout, selected footprint, new outline or fabrication candidate has been created.
