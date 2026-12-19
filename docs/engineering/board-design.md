@@ -316,6 +316,8 @@ lay out. ([PDF](img/sp2-schematic-preliminary.pdf))
 
 The TPS22917 CT timing capacitor is wired from U2 pin 4 (CT) to U2 pin 1 (VIN, `SP2_3V3`). TI specifies a capacitor from CT to VIN for adjustable output slew rate; it is not a capacitor to ground. C2 remains TBD until the required slew rate and SP2 supply/inrush measurements are reviewed. See [TI TPS22917 datasheet, §9.3.2](https://www.ti.com/lit/ds/symlink/tps22917.pdf#page=15). The checked-in schematic PDF/PNG are earlier renders and are stale with respect to this correction; regenerate them from the corrected `.kicad_sch` before using the visuals for design review.
 
+KiCad ERC identified three `power_pin_not_driven` messages on the external SP2 3.3 V input, the ESP32 `VDD3P3` rail after ferrite L1, and the common GND return. The generator now places schematic-only `PWR_FLAG` markers on those three nets: these document the expected supply origin across the board connector/filter and the shared return for ERC. They do **not** assert that the console rail can supply the design's peak current, that the power path is sized correctly, or that the board has been power-tested. The CI run also exposed missing library tables in the container; the job now loads the KiCad system libraries and the project's custom symbol/footprint libraries so those environment warnings can be separated from design findings.
+
 **Left open, deliberately:**
 
 - the TBD values (C2–C4, L1, C16/C17, the antenna pi);
