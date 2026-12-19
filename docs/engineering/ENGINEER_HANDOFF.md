@@ -1453,3 +1453,38 @@ Keep PR #6 draft. No daughterboard PCB layout has been made or selected. Physica
 - Exact code head `6c5530dfd92996c302df9c73515cfd21e1e83267` passed board run [50554451539](https://github.com/HelaFaye/AllTheFish/actions/runs/50554451539): 22 HW-747 tests, 19 schematic/reference tests, mainboard 33/143, daughterboard 8/16, main ERC 0 errors / 2 warnings and daughter ERC 0/0. Artifact [17336725915](https://github.com/HelaFaye/AllTheFish/actions/runs/50554451539/artifacts/17336725915).
 - Platform run [50554451497](https://github.com/HelaFaye/AllTheFish/actions/runs/50554451497) has both QEMU builders passed; runtime jobs were in progress when this handoff entry was written.
 - No physical V1.3 identity, continuity, orientation, retention, DOL-001 clearance, power/inrush, EXI timing or fabrication fit is established. Keep PR #6 draft and the curved/arc reserve unallocated.
+
+
+
+## Handoff closeout — exact-head split-board validation — 2026-12-19
+
+**Current working branch:** `claude/sp2-board-design`.  
+**Validated design/code head:** `84339cb47234f6627ac520d3dd757fe4186147f9`.  
+**PR:** [#6](https://github.com/HelaFaye/AllTheFish/pull/6), open, draft, mergeable at the time of the validation; no merge performed. Documentation-only closeout commits follow the validated code head.
+
+### Exact-head results
+
+- Board validation [50554866470](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866470) passed: 22 HW-747 validator tests and 20 schematic/reference tests. KiCad 9.0.9 checked 33 mainboard nets / 143 pins and 8 daughterboard nets / 16 pins. Mainboard ERC has 0 errors and 2 report-only `lib_symbol_mismatch` warnings (Y1 and J2); daughterboard ERC has 0 errors and 0 warnings. Both schematic sheets exported PDF/SVG. Artifact [17336298867](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866470/artifacts/17336298867).
+- Platform validation [50554866472](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866472) passed all four jobs: both QEMU builders, HW-747 platform smoke, and SP2 EXI emulation.
+- The SP2 fixture was checked against the pinned companion revision `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff` in `firmware/sp2-exi/qemu_esp32.commit`. It completed 24 two-phase reads at 27 MHz and 24 at 1 MHz; all 48 reads passed, all 48 firmware reports contained the full length, and status progressed through `a7f11700`.
+- The separate HW-747 QEMU dependency remains pinned at `47327463992ef6c4ba9dcc6154a21c6148a943ff`. QEMU smoke reported ESP32-S3 revision 0, two cores at 160 MHz, 4 MiB flash image / physical flash, 2 MiB PSRAM, passing 4 KiB, 64 KiB and 256 KiB PSRAM tests, and passing internal DMA-capable heap allocation/read/write. This does not test a DMA-engine transaction, SPI-slave runtime, or physical HW-747 behavior. Three ESP-IDF Kconfig choice-symbol notes were emitted; build and QEMU smoke succeeded.
+- Platform artifacts: [HW-747 qualification 17336303352](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866472/artifacts/17336303352), [SP2 EXI fixture 17335704671](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866472/artifacts/17335704671), [SP2 QEMU payload 17336258078](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866472/artifacts/17336258078), [HW-747 QEMU payload 17335529976](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866472/artifacts/17335529976).
+
+### Current design boundary
+
+- The passive daughterboard remains an eight-path schematic/net-contract only. Contacts 2 and 8 are separate daughterboard-local conductors and meet mainboard GND only on the horizontal mainboard.
+- Public Pro first-generation / Pro 2.0 inner-board CAD remains a cited geometry/topology reference, not a copied layout or proof that the in-hand retail `SD2SP TF V1.3` uses the same PCB, connector, thickness, face assignment or pin orientation.
+- The Pro 2.0 BOM/outer-socket footprint row-spacing conflict remains unresolved. Do not copy that female footprint or infer its connector compatibility.
+- No AllTheFish daughterboard PCB, connector footprint selection, routed copper, PCB DRC, fabrication output, physical fit or hardware qualification exists. Keep PR #6 in draft.
+- Keep the curved/arc-shaped SP2-bay reserve unallocated. G5 remains open/P0 for actual V1.3 identity, eight-path continuity, orientation, mechanical dimensions and retention, DOL-001 clearance, SP2 rail/inrush and real EXI timing.
+
+### Ordered next steps
+
+1. Keep the two-sheet schematic and split-net contract as the logical source of truth; retain the independent contact-2/contact-8 daughterboard return paths.
+2. When the actual V1.3 unit is accessible, document both faces, markings, orientation and connector body; perform unpowered continuity mapping of all eight contacts to the header and measure the insertion/header stack.
+3. Resolve physical pin-1/viewing side, copper-face assignment, connector family/pitch/row spacing, mating axis, retention/load path, board thickness/bevel and insertion depth from the specimen and manufacturer drawings.
+4. Measure the complete DOL-001 assembly envelope, including the reserved arc, before selecting any PCB outline or placement.
+5. Only then evaluate a routed daughterboard or footprint reuse. Do not import a public donor layout, reuse Pro 2.0 J2, add donor SD-SPI circuitry, or make fabrication claims from schematic or QEMU results.
+
+No physical measurements are currently available in this handoff. The CI evidence above does not close the physical gates.
+
