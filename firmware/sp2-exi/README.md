@@ -32,7 +32,7 @@ or device address.
 
 ## Evidence boundary
 
-The workflow builds this fixture against ESP-IDF v6.1.1 and the exact QEMU pin above. CI strengthens the pinned companion checker with an exact-match assertion for the status sequence and state bytes, then runs 24 alternating 512/1024-byte reads at each of 27 MHz and 1 MHz. The unmodified six-read/27 MHz smoke completed successfully in [run 50467439204](https://github.com/HelaFaye/AllTheFish/actions/runs/50467439204); the expanded 48-read run is tracked by the current workflow in [run 50468354180](https://github.com/HelaFaye/AllTheFish/actions/runs/50468354180). QEMU reports
+The workflow builds this fixture against ESP-IDF v6.1.1 and the exact QEMU pin above. CI strengthens the pinned companion checker with an exact-match assertion for the status sequence and state bytes, then runs 24 alternating 512/1024-byte reads at each of 27 MHz and 1 MHz. The unmodified six-read/27 MHz smoke completed successfully in [run 50467439204](https://github.com/HelaFaye/AllTheFish/actions/runs/50467439204). The expanded checker passed 24 reads at 27 MHz and 24 reads at 1 MHz, including status sequence/state assertions, in [run 50468354180](https://github.com/HelaFaye/AllTheFish/actions/runs/50468354180). The same gate is being rerun on the latest docs head in [run 50468405570](https://github.com/HelaFaye/AllTheFish/actions/runs/50468405570). QEMU reports
 instruction-counted virtual time, not silicon turnaround or electrical edges. The model's
 unarmed-slave and post-buffer behavior are assumptions documented by the companion emulator;
 the test does not establish real GPIO output delay, 27 MHz signal integrity, CS framing on a
