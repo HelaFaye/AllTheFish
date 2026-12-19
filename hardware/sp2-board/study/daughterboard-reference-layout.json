@@ -170,6 +170,27 @@
         "B.Cu"
       ],
       "stitching_vias": 19
+    },
+    "relative_placement": {
+      "coordinate_frame": "common PCB coordinates in the public inner-board source files",
+      "edge_finger_reference": "P1",
+      "edge_finger_origin_mm": [
+        98.064286,
+        115.9
+      ],
+      "edge_finger_rotation_deg": 180,
+      "header_reference": "J1",
+      "header_origin_mm": [
+        77.160286,
+        116.25
+      ],
+      "header_rotation_deg": 90,
+      "header_origin_relative_to_edge_finger_origin_mm": [
+        -20.904,
+        0.35
+      ],
+      "origin_to_origin_distance_mm": 20.90693,
+      "note": "This is a coordinate relationship extracted from the public source PCB, not a physical clearance, actual V1.3 placement, connector mating dimension, or AllTheFish placement decision."
     }
   },
   "variants": {
