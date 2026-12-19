@@ -133,7 +133,7 @@ def project_symbols():
                         % (x, y, angle, font(), n, font()))
             pos[str(n)] = (x, y)
     pinpos["SP2_2x4_LogicalConnector"] = pos
-    out.append('''  (symbol "SP2_2x4_LogicalConnector" (pin_numbers hide) (pin_names (offset 1.016) hide) (in_bom yes) (on_board yes)
+    out.append('''  (symbol "SP2_2x4_LogicalConnector" (pin_names (offset 1.016) hide) (in_bom yes) (on_board yes)
     (property "Reference" "J" (at 0 8.89 0) %s)
     (property "Value" "2x4 logical connector (TBD)" (at 0 -8.89 0) %s)
     (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
