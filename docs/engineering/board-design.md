@@ -187,7 +187,9 @@ The daughterboard remains passive: no copied microSD or SD-SPI/OR-gate circuitry
 keeps the ESP32-S3 as the sole SP2 device and the microSD behind it on 4-bit SDMMC. Contact 1
 carries raw `SP2_3V3` to the mainboard load switch, not the post-switch `+3V3` rail. Contact 3
 `SP2_INT` is carried provisionally but optional; Swiss has no SP2 interrupt, and R6's pull-up is
-DNP pending electrical evidence. Contact 2 and 8 are both GND.
+DNP pending electrical evidence. Contacts 2 and 8 both map to mainboard GND, but the passive daughterboard preserves separate local paths (`SP2_GND_CONTACT_2` and `SP2_GND_CONTACT_8`).
+
+The public first-generation and Pro 2.0 inner-board PCBs provide a passive 2×4 male-header / SP2-edge-finger reference. Their extracted 1:1 route map, separate contact-2/contact-8 ground paths, mirrored copper-face assignment, 1.6 mm metadata vs 1.2 mm README recommendation, and differing outline definitions are recorded in [daughterboard-reference-layout.md](../../hardware/sp2-board/study/daughterboard-reference-layout.md). This is a reuse-analysis reference only; neither source layout is copied into AllTheFish.
 
 The complete pin table, exact source revisions and machine-readable contract live in
 [hardware/sp2-board/split-board-interface.md](../../hardware/sp2-board/split-board-interface.md)
