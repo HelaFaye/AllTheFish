@@ -14,31 +14,43 @@ This handoff is intended to let the next engineer continue without relying on ch
 
 ## Current continuation checkpoint — 2026-12-19
 
-The preliminary SP2 concept remains open in PR #6 and is not fabrication-ready. The latest
-board attempt, [50512963195](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963195),
-passed `validate-hw-747` but failed the KiCad job's library preflight before netlist/ERC/rendering.
-The failure was traced to the footprint-property parser expecting an immediate closing parenthesis
-after the quoted value; KiCad's schematic properties continue with `(at ...)` and `(effects ...)`
-children. The parser now captures the value independently of those children (commit
-`3e8c454774efde4d6ab38a78eb4e3621407f021d`), and the fixture now uses the real property shape
-plus an empty footprint value (commit
-`23643977fe4c31336ba9cf9745ee84cd3ff12677`).
+The preliminary unified-slave SP2 concept is still open in PR #6 and is not fabrication-ready.
+Corrected-head board workflow
+[50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664) passed the
+Phase A validator and KiCad 9.0.9 job on code-test head
+`23643977fe4c31336ba9cf9745ee84cd3ff12677`. KiCad preflight resolved 223 stock symbol
+libraries, 155 footprint libraries, 4 referenced symbol nicknames and 10 footprint nicknames.
+Netlist checking confirmed 33 nets / 143 pins exactly match `nets.json`.
 
-Corrected-head board run
-[50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664) and platform run
-[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) are queued. Do not
-cancel the previous platform run [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143);
-it remains tied to the old PR head and provides no validation of the corrective commits. When the
-new KiCad job completes, inspect the library preflight counts, netlist comparison, ERC report and
-fresh PDF/SVG artifact. Keep ERC report-only until findings are classified.
+The ERC report has 0 errors and 2 warnings, both embedded-symbol/library mismatches:
+Y1 `Device:Crystal_GND24` and J2 `Connector:Micro_SD_Card`. The official KiCad 9.0.9
+symbol comparison shows J2's nine electrical pin records match the stock pin identities,
+types and positions; its embedded symbol differs in metadata/graphics. Y1's embedded symbol
+has the same pin numbers/nets but a different drawing arrangement: the embedded copy shows
+pins 2 and 4 separately, while the stock 9.0.9 symbol places both GND pins together and hides
+pin 4. In the exported netlist, Y1 pins 2 and 4 are both on GND, pin 1 is on `/XTAL_N`, and
+pin 3 is on `/XTAL_P_Y`. Treat this as a symbol snapshot/design-review issue, not an electrical
+netlist error; do not blindly update the symbol copy without reviewing the pin-wire geometry.
+Keep ERC report-only and retain both warnings until the schematic owner chooses whether to
+adopt the library drawing or explicitly maintain a project-specific variant.
 
-The QEMU model dependency is tracked separately: qemu_esp32 PR #6 is open and ready for review;
-stacked PR #7 adds GP-SPI slave GDMA-chain and pending-reset qtests. Neither is merged. Do not
-change `firmware/sp2-exi/qemu_esp32.commit` until PR #6 is merged and its exact merge SHA passes
+Artifact [17320612997](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664/artifacts/17320612997)
+contains a one-page A3 landscape PDF, SVG, ERC report and netlist. The rendered sheet has no
+visible page clipping; it remains marked PRELIMINARY and the PCB remains an unrouted mechanical
+envelope/placement study. No fabrication readiness follows from the clean netlist check.
+
+Platform workflow [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619)
+is still queued on the same corrected head. The older platform run
+[50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143) has both QEMU
+build jobs passed, HW-747 runtime in progress and SP2 EXI runtime queued. Neither run was
+cancelled. QEMU dependency status is separate: qemu_esp32 PR #6 is review-ready; stacked PR #7
+has a new pending-reset qtest retry after its first CI run exposed a reply assertion. Do not
+update `firmware/sp2-exi/qemu_esp32.commit` until PR #6 is merged and its exact merge SHA passes
 the downstream ESP-IDF v6.1.1 fixture.
 
-No physical EXI timing, RF, power/inrush, connector, routed PCB, Swiss compatibility or fabrication
-qualification is established by these software and schematic checks.
+Physical EXI timing, RF, power/inrush, connector fit, routed PCB, Swiss compatibility and
+hardware qualification remain unverified.
+
 
 ---
 
