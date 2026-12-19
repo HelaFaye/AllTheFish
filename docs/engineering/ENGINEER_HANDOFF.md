@@ -1024,3 +1024,31 @@ cause additional runs; verify the latest run for the actual PR head before repor
    to silence findings.
 4. Keep committed PDF/PNG renders marked stale until current output is reviewed. Keep Issue #1
    and G2/G5–G8 open; no PCB layout/fabrication or GameCube-host test is authorized by CI results.
+
+## KiCad workflow retry status — 2026-12-19
+
+The first KiCad container run failed before checkout completed because the official image's
+default unprivileged user could not write the GitHub runner-command mount. The workflow now sets
+`container.options: --user 0:0`. The next attempt passed checkout and `kicad-cli version`
+(`9.0.9`), exported a netlist, then stopped because the image has no `python` executable alias.
+The script invocation is now `python3 hardware/sp2-board/schematic/check_schematic.py ...`.
+No ERC findings were produced by either attempt.
+
+Current PR head: `2bde2d155f1a9fe63b6976f517f7b3d8ee667542`.
+- Board run [50469739485](https://github.com/HelaFaye/AllTheFish/actions/runs/50469739485):
+  `validate-hw-747` is green, including 22 Phase A tests, blank pad-record validation, schematic
+  source/net checks and placement-study reproducibility. The KiCad job is still queued.
+- Platform run [50469739480](https://github.com/HelaFaye/AllTheFish/actions/runs/50469739480):
+  both QEMU-builder jobs are still queued.
+- PR #6 remains open, draft and mergeable.
+
+The corrected workflow job is configured to export the netlist, execute report-only ERC, and
+render PDF/SVG. Do not call ERC passed or clean until the exact current-head job completes and
+the report is inspected. If the report has findings, inspect severity, symbol pin electrical
+types, intended open nets, power flags, and no-connect markers before changing the design.
+Do not blanket-exclude violations or change electrical pin types just to silence ERC. Keep the
+generated artifact, inspect every page of the PDF and SVGs, and refresh checked-in visuals only
+after the render is reviewed.
+
+No PCB DRC is claimed: the PCB source is an envelope/placement study without routing. Physical
+SP2 connector, supply/inrush, EXI timing, RF, clearances, SDMMC and Swiss gates remain open.
