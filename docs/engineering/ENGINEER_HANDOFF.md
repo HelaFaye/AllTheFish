@@ -4,7 +4,7 @@
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
 **Stage:** PRs #2–#5 merged into `main`; HW-747 Phase A evidence tooling and the default-off one-shot SPI2/SPI3 harness are integrated. A separate preliminary unified-slave SP2 board concept, mechanical envelope and un-frozen schematic are on `claude/sp2-board-design`. Physical HW-747/SP2 identification, power, SPI timing and RF qualification remain open; no schematic/PCB is released or physically validated  
-**Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2), [#3 — one-shot SPI capture result scope](https://github.com/HelaFaye/AllTheFish/pull/3), and [#4 — capture-profile status separation](https://github.com/HelaFaye/AllTheFish/pull/4) — merged  
+**Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2), [#3 — one-shot SPI capture result scope](https://github.com/HelaFaye/AllTheFish/pull/3), [#4 — capture-profile status separation](https://github.com/HelaFaye/AllTheFish/pull/4), and [#5 — repository guidance correction](https://github.com/HelaFaye/AllTheFish/pull/5) — merged  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
 This handoff is intended to let the next engineer continue without relying on chat history. Treat it as the current source of project direction. The initial supplied handoff is not authoritative where it conflicts with this document or cited sources.
