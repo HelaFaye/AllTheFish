@@ -96,16 +96,18 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 The pinned qemu_esp32 SPI2/3 model is master-only. QEMU may test the default-off startup image, not execute the enabled slave experiment. Compile/ELF checks do not validate slave transactions, physical pin routing, DMA transfers, CS framing, MISO high impedance, signal integrity, power sequencing or GameCube EXI.
 
-### Phase D — resolve SP2 and SD-safe control
+### Phase D — qualify the unified-slave SP2 interface and transport
 
-> **2026-12-15:** the board follows the unified-slave architecture ([board-design.md](board-design.md) D1): the microSD card is behind the ESP32-S3, not on SP2. Steps 2–6 concern a card on SP2 and are kept as the record of that design; they are not on this board's path. Step 1's footprint is reconstructed (`hardware/sp2-board/`); orientation against the physical connector is still open. The bay measurements and SP2 power measurement in board-design.md §2 and §4.2 are this phase's work now.
-
-1. Reconstruct the SD2SP2 reference footprint from source project files and verify connector orientation against the physical connector.
-2. Keep the `A5 5A 5C 03` preamble rejected.
-3. Treat SP2 INT/DAT2 as occupied until card and host behavior prove a safe independent use.
-4. Evaluate a physically independent sideband or hardware isolation/gating architecture first.
-5. Model all SD parser states, partial frames, deselection, reset, timeout, truncation and retry cases.
-6. Test multiple real cards and an instrumented GameCube host only after the model and electrical isolation review passes.
+> **2026-12-15 architecture decision:** the active board places no SD card on SP2. The old direct-card/sideband requirements below are retained only as historical audit evidence and are not prerequisites for this design. The active sequence is:
+>
+> 1. Verify SP2 finger orientation, contact geometry, insertion depth and board thickness against the physical connector and a DOL-001 console.
+> 2. Measure the console SP2 3.3 V rail, source impedance, load transient response and safe inrush envelope before selecting load-switch slew and bulk capacitance.
+> 3. Confirm the ESP32-S3 SPI-slave driver, CS framing, clock mode and output timing at the actual EXI clock; use controlled EXI instrumentation and preserve raw captures.
+> 4. Specify and test the two-phase framed command transport, status polling (Swiss gives SP2 no interrupt), reset, truncation, retry and unarmed-slave behavior.
+> 5. Validate the microSD path independently on SDMMC, including initialization, 1-bit/4-bit mode, card-detect/absence, reset recovery and sustained reads.
+> 6. Keep network/BBA traffic and storage arbitration explicit; test fairness, backpressure, timeout and fault isolation.
+>
+> Historical proposal (not active): direct microSD on SP2 with an OOB `A5 5A 5C 03` preamble. Keep the preamble rejected; the earlier audit explains why.
 
 ### Phase E — preserve I2SPI v3 semantics and power model
 
