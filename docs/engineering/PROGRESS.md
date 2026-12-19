@@ -1,9 +1,9 @@
 # AllTheFish engineering progress
 
-**Last updated:** 2026-12-15  
+**Last updated:** 2026-12-19  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
-**Mainline integration:** PR #2 merged at `a68bf983bd7ab96f76351f82d16f35c907c8093d`; PR #3 result-scope hardening merged at `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`; PR #4 capture-profile status separation merged at `400f4d7e3c61297355e2bdc977fd29a871c771d3`  
-**Active branch:** `main`  
+**Mainline integration:** PRs #2–#4 merged as recorded below; PR #5 guidance correction merged at `f328a571a26899a9eae6a7e6eab6b01f21f9e216`  
+**Active work branch:** `claude/sp2-board-design` (preliminary board concept; not merged)  
 **Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2), [#3 — vector result scope](https://github.com/HelaFaye/AllTheFish/pull/3), and [#4 — capture-profile status separation](https://github.com/HelaFaye/AllTheFish/pull/4) — merged  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
 
@@ -777,3 +777,19 @@ qemu_esp32's patch 0044 (on its branch `claude/determined-cray-ubv8bw`, commit `
 This repository's qemu_esp32 pin (`4732746`) predates it. The firmware rules here that call the
 GP-SPI model master-only hold for that pin. Moving the pin would let the capture experiment run
 in QEMU; that's a separate step, with CI.
+
+## Schematic design review — TPS22917 CT timing-capacitor correction — 2026-12-19
+
+**Work branch:** `claude/sp2-board-design`. This is an engineering correction to the preliminary concept, not a frozen or released design.
+
+A review of the generated schematic found C2 connected from U2.4 (CT) to GND. The selected load switch is TI TPS22917DBV. TI's datasheet §9.3.2 specifies a capacitor from CT to VIN for adjustable output slew rate. U2.1 is VIN on `SP2_3V3`; therefore C2 must connect from `SW_CT` to `SP2_3V3`, not GND. C2's value remains TBD; no slew rate or inrush result is inferred. Source: [TI TPS22917 datasheet, §9.3.2](https://www.ti.com/lit/ds/symlink/tps22917.pdf#page=15).
+
+**Changed:**
+- `schematic/gen_schematic.py`, `AllTheFish_SP2.kicad_sch` and `nets.json` now agree on C2 pin 2 returning to VIN.
+- Added `test_schematic_design_rules.py` to compare generator connections with the checked-in net table and guard the TPS22917 CT/VIN mapping and generated schematic labels.
+- Extended `.github/workflows/validate-board.yml` to run the schematic regression tests and the placement-study geometry/reproducibility check when SP2 board files or the design record change.
+- Updated the board design record, engineering plan, handoff and README to distinguish the unified-slave architecture from the superseded direct-SD/sideband proposal.
+
+**Pending validation:** the new board-validation workflow result. The KiCad schematic PDF/PNG remain earlier renders and are explicitly marked stale until regenerated from the corrected schematic. A full ERC/DRC has not been run.
+
+**Not established:** SP2 rail capacity, inrush/droop, physical connector orientation, board/bay clearance, SPI slave output timing at 27/32 MHz, RF performance, PCB routing, fabrication readiness, physical EXI behavior or Swiss compatibility. G5/G8 and Issue #1 remain open.
