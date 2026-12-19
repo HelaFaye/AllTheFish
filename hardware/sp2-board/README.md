@@ -34,7 +34,7 @@ See [board-design.md](../../docs/engineering/board-design.md) and the [SD2SP TF 
 The Pro 2.0 inner schematic and the current AllTheFish schematic define a provisional
 same-numbered 1–8 connector contract. The pin mapping, power path, data-direction naming,
 mainboard/daughterboard partition and unresolved connector selection are documented in
-[split-board-interface.md](split-board-interface.md). The contract is machine-readable in
+[split-board-interface.md](split-board-interface.md). The public Pro inner-board reuse analysis is in [study/daughterboard-reference-layout.md](study/daughterboard-reference-layout.md); it records the 1:1 route precedent, separate contact-2/contact-8 ground paths, face assignment, and unresolved stackup/outline differences without copying a donor layout. The contract is machine-readable in
 [schematic/split-board-interface.json](schematic/split-board-interface.json) and checked against
 the AllTheFish net table by `test_schematic_design_rules.py`.
 
@@ -51,10 +51,11 @@ socket footprint/BOM as a matched pair.
 | `AllTheFish_SP2.pretty/Molex_1050270001_SD2SP2.kicad_mod` | microSD socket (Molex 105027-0001) as on SD2SP2 V1.2a |
 | `LICENSE.SD2SP2` | MIT notice for the geometry these are derived from |
 | `schematic/AllTheFish_SP2.kicad_sch`, `schematic/nets.json` | Horizontal mainboard schematic and SP2-receptacle/MCU/power/storage netlist contract |
-| `schematic/AllTheFish_SP2_Daughterboard.kicad_sch`, `schematic/daughterboard-nets.json` | Passive insertion daughterboard schematic: SP2 edge contacts to same-numbered pins on an abstract 2x4 header |
+| `schematic/AllTheFish_SP2_Daughterboard.kicad_sch`, `schematic/daughterboard-nets.json` | Passive insertion daughterboard schematic: eight independent same-numbered edge-contact/header paths; contact 2 and contact 8 retain separate local ground-return nets |
 | `schematic/gen_schematic.py`, `schematic/AllTheFish_SP2.kicad_sym` | Generator and project symbols; `gen_schematic.py KICAD_SYMBOLS_7.0.9_DIR` writes both schematic sheets and both JSON netlist contracts |
 | `schematic/check_schematic.py` | Checks a KiCad-exported netlist against a selected expected JSON netlist; pass the second argument for the daughterboard contract |
-| `study/placement_study.py`, `study/placement-study.kicad_pcb` | The placement study: part groups as courtyard blocks in the envelope, with checks (design record §7) |
+| `study/placement_study.py`, `study/placement-study.kicad_pcb` | Historical mainboard courtyard placement study inside the single-board envelope; not the split-board layout |
+| `study/daughterboard-reference-layout.md`, `study/daughterboard-reference-layout.json` | Source-backed comparison of public Pro inner-board PCB geometry, independent 1:1 paths, and unresolved stackup/outline differences; reference analysis only |
 
 ## Face rules (from SD2SP2 V1.2a; design record D3)
 
