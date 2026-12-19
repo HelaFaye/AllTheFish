@@ -88,6 +88,7 @@ class SchematicDesignRules(unittest.TestCase):
 
     def test_daughterboard_preserves_ground_contacts_as_separate_pass_throughs(self):
         rows = {row["pin"]: row for row in self.interface["connector_map"]}
+        daughter_parts = {part["ref"]: part for part in GENERATOR.daughterboard_parts()}
         self.assertEqual(rows[2]["net"], "GND")
         self.assertEqual(rows[8]["net"], "GND")
         self.assertEqual(rows[2]["daughterboard_net"], "SP2_GND_CONTACT_2")
@@ -96,6 +97,10 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertEqual(self.daughterboard_nets["SP2_GND_CONTACT_2"], ["J1.2", "J2.2"])
         self.assertEqual(self.daughterboard_nets["SP2_GND_CONTACT_8"], ["J1.8", "J2.8"])
         self.assertEqual(len(self.daughterboard_nets), 8)
+        for row in self.interface["connector_map"]:
+            local_net = row["daughterboard_net"]
+            self.assertEqual(daughter_parts["J1"]["pins"][str(row["contact"])], local_net)
+            self.assertEqual(daughter_parts["J2"]["pins"][str(row["pin"])], local_net)
     def test_split_board_power_path_matches_current_schematic(self):
         switch = self.parts["U2"]
         self.assertEqual(switch["pins"]["1"], "SP2_3V3")  # VIN
