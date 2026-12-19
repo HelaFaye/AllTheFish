@@ -7,6 +7,19 @@
 
 This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains implementation detail; [PROGRESS.md](PROGRESS.md) records verified changes and current evidence. A checked box means the stated engineering deliverable exists, not that hardware is validated unless the gate explicitly says so.
 
+## KiCad schematic validation bootstrap — 2026-12-19
+
+The existing board-validation workflow now has a separate SP2 schematic job using the official
+`kicad/kicad:9.0.9` image pinned by manifest digest. It verifies the CLI version, exports the
+KiCad netlist and checks it against `hardware/sp2-board/schematic/nets.json`, runs ERC, exports a
+fresh PDF and SVG, and uploads those files plus the report. ERC is initially **report-only**:
+inspect the full result and classify findings before setting blocking severity thresholds. A
+green job at this stage means the tool ran and artifacts were generated, not that ERC is clean.
+
+No PCB DRC is claimed. The checked-in PCB is only a mechanical envelope / placement study, not a
+routed electrical design. G8 and physical release remain blocked by Issue #1 and the outstanding
+connector, power/inrush, EXI timing, RF and mechanical evidence.
+
 
 
 ## Firmware report-scope hardening — 2026-12-02
