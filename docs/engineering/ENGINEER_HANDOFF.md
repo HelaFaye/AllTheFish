@@ -11,6 +11,35 @@ This handoff is intended to let the next engineer continue without relying on ch
 
 > **Direction change, 2026-12-15.** The owner chose the unified-slave architecture from a second supplied handoff (*Unified ESP32-S3 SD Storage & Wireless BBA Bridge via GameCube SP2*): the ESP32-S3 is the only device on SP2, with the microSD card behind it on SDMMC and Wi-Fi BBA emulation. They also chose a bare ESP32-S3FH4R2 with a chip antenna, the HW-747's chip. A module was chosen first but cannot fit SD2SP2's outline, which is the board's fit: components on the inside face only, and no vias within 3.75 mm of the inserting edge. Board design starts in [board-design.md](board-design.md), with KiCad sources in `hardware/sp2-board/`. That makes the SD-safe sideband work (§4.2 below) historical for this board; G5 and G7 in [PLAN.md](PLAN.md) are redefined accordingly. Open P0 items: SP2 3.3 V capacity, ESP32-S3 slave output timing at the EXI clock, and the board's own RF design (no module certification). Swiss's source shows SP2 is EXI channel 2, device 0 (the handoff's channel 0, device 2 is SP1), with no interrupt, so the protocol must poll. A preliminary schematic is in board-design.md §8. qemu_esp32 now models the GP-SPI slave and an EXI host (its patch 0044, after this repository's pin) for emulated protocol tests.
 
+
+## Current continuation checkpoint — 2026-12-19
+
+The preliminary SP2 concept remains open in PR #6 and is not fabrication-ready. The latest
+board attempt, [50512963195](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963195),
+passed `validate-hw-747` but failed the KiCad job's library preflight before netlist/ERC/rendering.
+The failure was traced to the footprint-property parser expecting an immediate closing parenthesis
+after the quoted value; KiCad's schematic properties continue with `(at ...)` and `(effects ...)`
+children. The parser now captures the value independently of those children (commit
+`3e8c454774efde4d6ab38a78eb4e3621407f021d`), and the fixture now uses the real property shape
+plus an empty footprint value (commit
+`23643977fe4c31336ba9cf9745ee84cd3ff12677`).
+
+Corrected-head board run
+[50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664) and platform run
+[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) are queued. Do not
+cancel the previous platform run [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143);
+it remains tied to the old PR head and provides no validation of the corrective commits. When the
+new KiCad job completes, inspect the library preflight counts, netlist comparison, ERC report and
+fresh PDF/SVG artifact. Keep ERC report-only until findings are classified.
+
+The QEMU model dependency is tracked separately: qemu_esp32 PR #6 is open and ready for review;
+stacked PR #7 adds GP-SPI slave GDMA-chain and pending-reset qtests. Neither is merged. Do not
+change `firmware/sp2-exi/qemu_esp32.commit` until PR #6 is merged and its exact merge SHA passes
+the downstream ESP-IDF v6.1.1 fixture.
+
+No physical EXI timing, RF, power/inrush, connector, routed PCB, Swiss compatibility or fabrication
+qualification is established by these software and schematic checks.
+
 ---
 
 ## 1. Project objective
