@@ -99,14 +99,16 @@ No donor circuit or CAD data is copied into AllTheFish. Record that attribution 
 upstream design files or substantial geometry are later adapted. The exact V1.3 specimen
 remains unidentified beyond the owner's product label until photos and measurements are taken.
 
-The Pro 2.0 BOM names an Amphenol `10129382-908002BLF` right-angle 2×4 header and a
-Samtec `SSW-104-22-F-D-VS-K-TR` 2×4 SMT socket. Amphenol specifies 5.84 mm mating length,
-2.29 mm tail, and no retention feature; the Samtec socket's distributor listing gives an
-8.51 mm insulator height. These are reference BOM parts only, not confirmed contents of the
-owner's V1.3. If the same unlatched header is used, a separate mechanical load path must carry
-insertion/extraction forces; do not rely on the connector solder joints alone. The socket housing
-height is not automatically the board-to-board gap; see the donor worksheet for the required
-part drawing and physical checks.
+The Pro 2.0 BOM names Amphenol `10129382-908002BLF` and Samtec
+`SSW-104-22-F-D-VS-K-TR`, but a source-level geometry audit found an apparent mating-footprint
+conflict: the Amphenol header drawing uses 2.54 mm row spacing, the Samtec SSW-DVS recommended
+land pattern uses 1.78 mm row spacing, and the Pro 2.0 outer-board KiCad J2 footprint uses
+5.04 mm row spacing. The Pro 2.0 BOM, manufacturer drawing and embedded outer footprint are
+therefore not mutually consistent as checked. Do not adopt that socket/footprint pair without
+corrected source data or physical proof. The commercial V1.3 may use something different.
+Amphenol lists no retention feature on the male header; Samtec describes its SSW contact system
+as high-retention, but mated withdrawal force and mechanical retention remain unverified. Keep
+the complete analysis and exact files in the donor worksheet.
 
 ## 3. The SP2 interface (from SD2SP2)
 

@@ -1351,3 +1351,34 @@ Reference: [Amphenol EconoStik](https://www.amphenol-cs.com/product/101293829080
 [Samtec SSW](https://www.samtec.com/products/ssw-104-22-f-d-vs-k),
 and [distributor dimensions](https://www.digikey.com/en/products/detail/samtec-inc/SSW-104-22-F-D-VS-K-TR/7892510).
 No part on the in-hand V1.3 has been identified, and no retention or mechanical test has been run.
+
+
+## R&D correction — Pro 2.0 BOM / J2 land-pattern conflict — 2026-12-19
+
+A second interconnect check supersedes any prior suggestion that the Pro 2.0 BOM-listed female
+socket is a straightforward match for the embedded J2 footprint.
+
+- Pro 2.0 inner J1's KiCad generic 2×4 header footprint has 2.54 mm row spacing and 2.54 mm pitch.
+  This agrees with the Amphenol 10129382 recommended 0.100 in square hole matrix.
+- The Samtec SSW-104-22-F-D-VS-K-TR BOM item is an SSW-DVS SMT socket whose official
+  recommended land pattern has 0.070 in (1.78 mm) row spacing and 0.100 in (2.54 mm) pitch
+  along each row.
+- Pro 2.0 outer J2 actually embeds generic KiCad
+  PinSocket_2x04_P2.54mm_Vertical_SMD; its pad centers are x ±2.52 mm and y
+  −3.81/−1.27/+1.27/+3.81 mm, so its rows are 5.04 mm apart.
+- The BOM Samtec recommended land pattern (1.78 mm row separation) and the actual J2 footprint
+  (5.04 mm row separation) conflict. The actual J2 footprint also conflicts with the Amphenol
+  header's 2.54 mm row separation. Treat the Pro 2.0 BOM/footprint combination as an apparent
+  upstream error or unresolved design discrepancy; do not adopt it as a compatible connector
+  set without a correction or direct physical proof.
+- Samtec describes the SSW contact system as high-retention; Amphenol lists no retention feature
+  for its male header. No mated assembly withdrawal-force value or assembly retention result was
+  established.
+
+The Pro 2.0 public CAD remains useful for the concept and provisional edge-contact/header net
+mapping, but it is not a trustworthy drop-in interconnect design as currently documented. The
+owner's SD2SP TF V1.3 may use different parts and is not implicated by this source discrepancy.
+
+**Next action:** photograph the V1.3 connector body and markings; inspect actual pad/lead geometry;
+then measure and continuity-map the donor itself. Do not draft the new main-board socket footprint
+from Pro 2.0 J2. Keep the curved arc reserve untouched.

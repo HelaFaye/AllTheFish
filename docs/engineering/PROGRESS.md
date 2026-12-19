@@ -1123,3 +1123,16 @@ This checkpoint changes only the mechanical donor investigation and design docum
 - Amphenol's product page specifies 2.54 mm pitch, 5.84 mm mating length, 2.29 mm tail, and no retention feature. The Samtec socket's official page confirms the 2.54 mm pitch; its distributor specification lists 8.51 mm insulation height. These package dimensions help define a reference assembly, but neither part is confirmed on the owner's V1.3.
 - Design implication: if the donor uses the same non-retained header, provide a mechanical support/load path separate from the solder joints. The socket housing height is not automatically the PCB-to-PCB gap; determine this from the exact mating drawing and the physical parts.
 - Added this check to the [donor-inspection worksheet](../../hardware/sp2-board/donor-inspection.md). No connector fit, V1.3 BOM, retention strength, or mechanical qualification is claimed.
+
+
+## 2026-12-19 — Pro 2.0 interconnect mismatch found in BOM and PCB footprint
+
+- Cross-checked the Pro 2.0 BOM against its exact embedded J1/J2 footprint definitions and the manufacturer land-pattern drawings.
+- Inner J1 uses the KiCad PinHeader 2x04 P2.54mm Horizontal footprint. Its two rows are 2.54 mm apart, with 2.54 mm pitch along each row; this agrees with the Amphenol 10129382 recommended 0.100 in × 0.100 in hole grid.
+- The BOM-listed Samtec SSW-104-22-F-D-VS-K-TR SSW-DVS recommended SMT land pattern specifies 0.070 in (1.78 mm) between rows and 0.100 in (2.54 mm) pitch along each row.
+- The actual Pro 2.0 outer J2 footprint is generic KiCad PinSocket 2x04 P2.54mm Vertical SMD. Its pad centers are x = ±2.52 mm and y = −3.81, −1.27, +1.27, +3.81 mm: 5.04 mm between rows and 2.54 mm pitch along each row.
+- Thus the Samtec recommended 1.78 mm row spacing does not match the embedded 5.04 mm J2 footprint; the Amphenol header's 2.54 mm row spacing also does not match the J2 footprint. The BOM, male header drawing and female PCB footprint are not mutually consistent as checked. Record this as a likely upstream BOM/footprint mismatch or unresolved design error, not proof that the retail V1.3 is defective.
+- Amphenol lists the male header as having no retention feature; Samtec describes its SSW contact system as high-retention. No assembly-level mated withdrawal-force value was found. These statements do not establish retention of the complete two-board assembly.
+- Updated the donor-inspection worksheet, board-design record, G5 plan gate, root AGENTS and handoff. Do not reuse the public Pro2.0 J2 footprint or BOM component choice without corrected source data or actual specimen proof. The actual V1.3 may use a different connector.
+- The public Pro2.0 STEP file located during this audit is from the first-generation Kicad/Outer project, not a confirmed assembled V1.3 model; it does not resolve the Pro2.0 BOM/footprint conflict.
+- Physical facts remain unmeasured: actual component markings, continuity, insertion geometry, board thickness, connector mating, retention, DOL-001 clearance and reserved arc envelope.

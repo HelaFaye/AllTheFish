@@ -50,15 +50,27 @@ Measure both boards with calipers on the actual specimen. Do not choose a mating
 
 The upstream repository's LICENSE is MIT and carries the notice `Copyright (c) 2019 citrus300psi`. No upstream CAD file or circuit is copied into this worksheet. Should geometry or design files later be adapted, preserve the required notice and record exactly which source revision and portions were reused.
 
-### 2.3 Interconnect component dimensions and retention
+### 2.3 Interconnect BOM / footprint conflict — do not reuse as documented
 
-The Pro 2.0 BOM names these specific parts for its inner/outer board joint:
-- Inner-board right-angle male header: [Amphenol EconoStik 10129382-908002BLF](https://www.amphenol-cs.com/product/10129382908002blf.html), 8 positions, 2×4 at 2.54 mm pitch. Amphenol lists 5.84 mm mating length, 2.29 mm tail length, and **no retention feature**.
-- Outer-board female socket: [Samtec SSW-104-22-F-D-VS-K-TR](https://www.samtec.com/products/ssw-104-22-f-d-vs-k), 8 positions, 2×4 at 2.54 mm pitch, SMT. The distributor specification lists an 8.51 mm insulation height; confirm the exact configured part and drawing before using it in a mechanical model.
+The Pro 2.0 README/BOM names:
+- Inner-board right-angle male header: [Amphenol EconoStik 10129382-908002BLF](https://www.amphenol-cs.com/product/10129382908002blf.html).
+- Outer-board female socket: [Samtec SSW-104-22-F-D-VS-K-TR](https://www.samtec.com/products/ssw-104-22-f-d-vs-k).
 
-These are parts named by the Pro 2.0 BOM, not confirmed components on the owner's V1.3. If the actual V1.3 uses the same parts, the Amphenol header's lack of a retention feature means the electrical connector must not be the only structure resisting insertion/extraction loads. Provide a separate mechanical load path after the DOL-001 envelope is measured. Do not assume the Samtec socket's housing height is the board-to-board gap; model the actual mating geometry and verify with the physical parts.
+However, the actual Pro 2.0 PCB footprint data do not agree with that BOM as documented:
 
-Manufacturer references: [Amphenol part specifications](https://www.amphenol-cs.com/product/10129382908002blf.html) and [Samtec SSW family/product data](https://www.samtec.com/products/ssw-104-22-f-d-vs-k). The specifications do not prove that these components are installed in the in-hand V1.3.
+| Item | Verified reference geometry | Source |
+|---|---|---|
+| Inner J1, generic KiCad PinHeader 2x04 P2.54mm Horizontal footprint | 2.54 mm between the two rows and 2.54 mm pitch along each row (J1 local pad coordinates 0/2.54/5.08/7.62 mm by 0/2.54 mm) | Pro 2.0 Inner PCB; Amphenol 10129382 drawing recommends a 0.100 in × 0.100 in (2.54 mm × 2.54 mm) hole grid |
+| BOM-listed Samtec SSW-DVS female socket | Manufacturer's recommended two-row SMD land pattern uses 0.100 in (2.54 mm) pitch along each row but 0.070 in (1.78 mm) between rows | Samtec SSW-DVS series drawing, recommended PCB layout |
+| Actual Pro 2.0 outer J2 footprint, generic KiCad PinSocket 2x04 P2.54mm Vertical SMD | Pad centers are x = ±2.52 mm and y = −3.81, −1.27, +1.27, +3.81 mm: 5.04 mm between rows, 2.54 mm along each row | Pro 2.0 Outer PCB; matches the KiCad library footprint |
+
+Therefore, the BOM-listed Samtec recommended 1.78 mm row-spacing land pattern does not match the embedded J2 footprint's 5.04 mm row spacing; the Amphenol male header's 2.54 mm row spacing also does not match that 5.04 mm J2 footprint. The public Pro 2.0 BOM, J1 drawing and J2 footprint are **not mutually consistent as checked**. Treat this as a likely upstream BOM/footprint mismatch or unresolved design error. Do not adopt the Samtec part, J2 footprint, or claim that the two specified connectors mate without a corrected source design or physical proof. This finding does not establish that the owner's retail V1.3 has the same parts or defect.
+
+Retention is also not settled by the part numbers alone. Amphenol lists the male header's retention feature as "No"; Samtec describes its SSW family contact system as high-retention. Neither statement supplies the mated pair's assembly-level withdrawal force or proves a separate mechanical retention path. Confirm exact part markings and drawings on the actual donor; design mechanical support so console insertion/extraction loads are not assumed to be safely carried by solder joints.
+
+The Pro 2.0 CAD's eight contact-to-J1 net assignments remain a source-derived mapping observation only; they do not validate the outer-board socket or interconnect mating. Keep physical continuity from each edge contact to each actual header pin as the primary test. The commercial V1.3 may use a different interconnect.
+
+References: [Pro 2.0 README/BOM](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/README.md), [Pro 2.0 Inner PCB](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb), [Pro 2.0 Outer PCB](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb), [Amphenol drawing](https://www.amphenol-cs.com/product/10129382908002blf.html), and [Samtec SSW-DVS drawing](https://suddendocs.samtec.com/prints/ssw-dvs.pdf). No connector compatibility is inferred for the in-hand V1.3.
 
 ## 3. In-hand V1.3 inspection checklist
 
