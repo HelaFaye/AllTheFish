@@ -154,7 +154,8 @@ jobs:
           source "$IDF_PATH/export.sh"
           "$RUNNER_TEMP/sp2-exi-qemu/firmware/exi-slave/build.sh" "$RUNNER_TEMP/sp2-exi"
           cp "$RUNNER_TEMP/sp2-exi/SHA256SUMS" "$RUNNER_TEMP/sp2-exi-qemu/"
-          cp "$RUNNER_TEMP/sp2-exi/sdkconfig" "$RUNNER_TEMP/sp2-exi-qemu/" 2>/dev/null || true
+          test -s "$RUNNER_TEMP/sp2-exi/build/sdkconfig"
+          cp "$RUNNER_TEMP/sp2-exi/build/sdkconfig" "$RUNNER_TEMP/sp2-exi-qemu/sdkconfig"
           cp "$RUNNER_TEMP/sp2-exi/flash.bin" "$RUNNER_TEMP/sp2-exi-qemu/"
           cp "$RUNNER_TEMP/sp2-exi/exi-slave.elf" "$RUNNER_TEMP/sp2-exi-qemu/"
       - name: Two-phase reads through the GP-SPI2 EXI host
