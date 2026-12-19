@@ -57,7 +57,7 @@ jobs:
       options: --user 0:0
     env:
       HOME: /root
-      KICAD_CONFIG_HOME: /root/.config/kicad/9.0
+      KICAD_CONFIG_HOME: /root/.config/kicad
       KICAD9_SYMBOL_DIR: /usr/share/kicad/symbols
       KICAD9_FOOTPRINT_DIR: /usr/share/kicad/footprints
     steps:
@@ -72,7 +72,7 @@ jobs:
       - name: Configure KiCad system and project library tables
         shell: bash
         run: |
-          CONFIG="$KICAD_CONFIG_HOME"
+          CONFIG="$KICAD_CONFIG_HOME/9.0"
           mkdir -p "$CONFIG"
           SYM_TEMPLATE="$(find /usr/share/kicad -type f -name sym-lib-table -print -quit)"
           FP_TEMPLATE="$(find /usr/share/kicad -type f -name fp-lib-table -print -quit)"
