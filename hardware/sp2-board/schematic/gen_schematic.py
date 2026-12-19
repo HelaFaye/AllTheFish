@@ -10,7 +10,9 @@ KICAD_SYMBOLS_DIR is a checkout of KiCad's symbol library at tag 7.0.9
                              Datasheet v2.2 pin table) and the SP2 edge finger
   AllTheFish_SP2.kicad_sch   the schematic: every connection is a net label on a pin's end;
                              unused chip pins carry no-connect marks
-  nets.json                  the intended netlist, for check_schematic.py
+  nets.json                  the mainboard netlist contract
+  AllTheFish_SP2_Daughterboard.kicad_sch / daughterboard-nets.json
+                             passive edge-finger to same-numbered 2x4 header sheet/contract
 
 It is preliminary: values marked TBD wait for measurements (SP2 supply, antenna tuning), DNP
 parts are footprints kept for later, and the design record (docs/engineering/board-design.md)
@@ -121,6 +123,30 @@ def project_symbols():
 %s
     )
   )''' % (font(), font(), "\n".join(pins)))
+
+    # Abstract 2x4 connector representation: pin numbering only, no physical view or package.
+    pins, pos = [], {}
+    for row, (left_num, right_num) in enumerate(((1, 2), (3, 4), (5, 6), (7, 8))):
+        y = round(3.81 - row * 2.54, 2)
+        for n, x, angle in ((left_num, -7.62, 0), (right_num, 7.62, 180)):
+            pins.append('      (pin passive line (at %.2f %.2f %d) (length 2.54) (name "~" %s) (number "%d" %s))'
+                        % (x, y, angle, font(), n, font()))
+            pos[str(n)] = (x, y)
+    pinpos["SP2_2x4_LogicalConnector"] = pos
+    out.append('''  (symbol "SP2_2x4_LogicalConnector" (pin_numbers hide) (pin_names (offset 1.016) hide) (in_bom yes) (on_board yes)
+    (property "Reference" "J" (at 0 8.89 0) %s)
+    (property "Value" "2x4 logical connector (TBD)" (at 0 -8.89 0) %s)
+    (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Description" "Abstract 2x4 connector: pin-number representation only; no physical viewing side, footprint, pitch, orientation or mating geometry is implied" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (symbol "SP2_2x4_LogicalConnector_0_1"
+      (rectangle (start -5.08 6.35) (end 5.08 -6.35) (stroke (width 0.254) (type default)) (fill (type background)))
+    )
+    (symbol "SP2_2x4_LogicalConnector_1_1"
+%s
+    )
+  )''' % (font(), font(), "\\n".join(pins)))
+
     # A schematic-only power flag marks externally supplied/conditioned rails for ERC.
     pinpos["PWR_FLAG"] = {"1": (0.0, 0.0)}
     out.append("""  (symbol "PWR_FLAG" (power) (pin_numbers hide) (pin_names (offset 0) hide)
@@ -193,10 +219,12 @@ def parts():
     add("U1", "AllTheFish_SP2:ESP32-S3FH4R2", "ESP32-S3FH4R2", "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm",
         (215.9, 139.7), esp, texts=((0, -72.39), (0, -69.85)))
 
-    # SP2 edge finger
-    add("J1", "AllTheFish_SP2:SP2_EdgeFinger", "SP2_EdgeFinger", "AllTheFish_SP2:SP2_EdgeFinger_SD2SP2",
+    # Mainboard receptacle is schematic-only; package and physical orientation remain TBD.
+    add("J1", "AllTheFish_SP2:SP2_2x4_LogicalConnector", "2x4 receptacle (TBD)", "",
         (60.96, 60.96), {"1": "SP2_3V3", "2": "GND", "3": "SP2_INT", "4": "SP2_CLK", "5": "SP2_GC_OUT",
-                         "6": "SP2_GC_IN", "7": "SP2_CS", "8": "GND"}, texts=((0, -13.97), (0, 13.97)))
+                         "6": "SP2_GC_IN", "7": "SP2_CS", "8": "GND"},
+        "Abstract 2x4 numbering only; no physical connector family, footprint or orientation selected.",
+        texts=((0, -13.97), (0, 13.97)))
 
     # Power entry: ESD, a load switch with a controlled rise, bulk after it
     add("D1", "Device:D_TVS", "TVS 3.3V TBD", "Diode_SMD:D_0402_1005Metric", (40.64, 101.6),
@@ -289,6 +317,92 @@ def parts():
     return P
 
 
+def daughterboard_parts():
+    """Passive eight-way pass-through: SP2 edge contacts to same-numbered 2x4 header pins."""
+    nets = {
+        "1": "SP2_3V3", "2": "GND", "3": "SP2_INT", "4": "SP2_CLK",
+        "5": "SP2_GC_OUT", "6": "SP2_GC_IN", "7": "SP2_CS", "8": "GND",
+    }
+    return [
+        dict(ref="J1", lib_id="AllTheFish_SP2:SP2_EdgeFinger", value="SP2 edge fingers",
+             fp="AllTheFish_SP2:SP2_EdgeFinger_SD2SP2", at=(60.96, 76.20),
+             pins=nets, note="Passive insertion daughterboard; reference edge-finger CAD geometry only.",
+             texts=((0, -13.97), (0, 13.97))),
+        dict(ref="J2", lib_id="AllTheFish_SP2:SP2_2x4_LogicalConnector", value="2x4 header (TBD)",
+             fp="", at=(165.10, 76.20), pins=nets,
+             note="Logical pin numbering only; physical header package/orientation/footprint TBD.",
+             texts=((0, -8.89), (0, 8.89))),
+    ]
+
+
+def write_daughterboard_schematic(sym_text, own_pins):
+    """Write the passive daughterboard sheet and its source-level net contract."""
+    parts = daughterboard_parts()
+    lib_blocks, pins_of = {}, {}
+    for part in parts:
+        name = part["lib_id"].split(":")[1]
+        i = sym_text.index('\\n  (symbol "%s"' % name) + 1
+        block = sym_text[i:sym_text.index('\\n  )', i) + 4]
+        lib_blocks[part["lib_id"]] = block.replace(
+            '(symbol "%s"' % name, '(symbol "%s"' % part["lib_id"], 1
+        )
+        pins_of[part["lib_id"]] = own_pins[name]
+    root = uid("daughterboard", "root")
+    out = [
+        '(kicad_sch (version 20230121) (generator gen_schematic)',
+        '  (uuid %s)' % root,
+        '  (paper "A4")',
+        '  (title_block (title "AllTheFish SP2 insertion daughterboard - PRELIMINARY") (date "2026-12-19") (rev "0.1")',
+        '    (comment 1 "Passive one-to-one schematic only; not a physical connector drawing")',
+        '    (comment 2 "J2 connector family, footprint and orientation are TBD")',
+        '    (comment 3 "J1 uses SD2SP2-derived edge-finger CAD geometry; V1.3 not physically qualified")',
+        '    (comment 4 "Preserve curved/arc bay clearance; no mechanical envelope is defined here")',
+        '  )', '  (lib_symbols'
+    ]
+    for block in lib_blocks.values():
+        out.append("    " + block.replace("\\n", "\\n  "))
+    out.append('  )')
+    nets = {}
+    for part in parts:
+        x0, y0 = part["at"]
+        pins = pins_of[part["lib_id"]]
+        (rx, ry), (vx, vy) = part["texts"]
+        props = [("Reference", part["ref"], (x0 + rx, y0 + ry)),
+                 ("Value", part["value"], (x0 + vx, y0 + vy)),
+                 ("Footprint", part["fp"], (x0, y0)),
+                 ("Note", part["note"], (x0, y0))]
+        out.append('  (symbol (lib_id "%s") (at %.2f %.2f 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)'
+                   % (part["lib_id"], x0, y0))
+        out.append('    (uuid %s)' % uid("daughterboard", part["ref"]))
+        for name, value, (px, py) in props:
+            hide = " hide" if name in ("Footprint", "Note") else ""
+            out.append('    (property "%s" "%s" (at %.2f %.2f 0) (effects (font (size 1.27 1.27))%s))'
+                       % (name, value.replace('"', "'"), px, py, hide))
+        for number in pins:
+            out.append('    (pin "%s" (uuid %s))' %
+                       (number, uid("daughterboard", part["ref"], "pin", number)))
+        out.append('    (instances (project "AllTheFish_SP2_Daughterboard" (path "/%s" (reference "%s") (unit 1))))'
+                   % (root, part["ref"]))
+        out.append('  )')
+        for number, (px, py) in pins.items():
+            x, y = round(x0 + px, 2), round(y0 - py, 2)
+            net = part["pins"].get(number, "")
+            if not net:
+                out.append('  (no_connect (at %.2f %.2f) (uuid %s))'
+                           % (x, y, uid("daughterboard", part["ref"], "nc", number)))
+                continue
+            nets.setdefault(net, []).append("%s.%s" % (part["ref"], number))
+            angle = 180 if px < 0 else 0
+            justify = "right" if angle == 180 else "left"
+            out.append('  (label "%s" (at %.2f %.2f %d) (effects (font (size 1.016 1.016)) (justify %s bottom)) (uuid %s))'
+                       % (net, x, y, angle, justify,
+                          uid("daughterboard", part["ref"], "label", number)))
+    out.extend(['  (sheet_instances (path "/" (page "1")))', ')'])
+    open(os.path.join(HERE, "AllTheFish_SP2_Daughterboard.kicad_sch"), "w").write("\\n".join(out) + "\\n")
+    json.dump({name: sorted(pins) for name, pins in sorted(nets.items())},
+              open(os.path.join(HERE, "daughterboard-nets.json"), "w"), indent=1)
+
+
 LIB_OF = {"Device": "Device", "Connector": "Connector", "Power_Management": "Power_Management"}
 
 
@@ -372,6 +486,7 @@ def main():
     out.append(')')
     open(os.path.join(HERE, "AllTheFish_SP2.kicad_sch"), "w").write("\n".join(out) + "\n")
     json.dump({k: sorted(v) for k, v in sorted(nets.items())}, open(os.path.join(HERE, "nets.json"), "w"), indent=1)
+    write_daughterboard_schematic(sym_text, own_pins)
     print("%d parts, %d nets" % (len(P), len(nets)))
 
 
