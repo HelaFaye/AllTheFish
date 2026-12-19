@@ -1208,3 +1208,20 @@ This checkpoint changes only the mechanical donor investigation and design docum
 - Platform/QEMU run [50554451497](https://github.com/HelaFaye/AllTheFish/actions/runs/50554451497) has both QEMU build jobs passed; SP2 EXI emulation and HW-747 platform runtime jobs were still in progress at this log entry.
 - The public Pro reference study remains source analysis only. No donor PCB was copied, no AllTheFish daughterboard PCB was created, and no V1.3 physical qualification or fabrication claim is made.
 - The curved/arc reserve remains unallocated.
+
+
+
+## 2026-12-19 — Exact-head daughterboard and platform validation closeout
+
+**Validated design/code head:** `84339cb47234f6627ac520d3dd757fe4186147f9` on `claude/sp2-board-design`. The documentation closeout commits follow this code head; they do not modify the validated firmware, schematic, netlist or test sources.
+
+- Board workflow [50554866470](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866470) passed on the exact design/code head: 22 HW-747 validator tests and 20 schematic/reference tests. KiCad 9.0.9 exported and checked 33 mainboard nets / 143 pins and 8 daughterboard nets / 16 pins. Mainboard ERC: 0 errors / 2 report-only `lib_symbol_mismatch` warnings (Y1 and J2); daughterboard ERC: 0 errors / 0 warnings. Both sheets exported PDF/SVG. Artifact [17336298867](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866470/artifacts/17336298867).
+- Platform workflow [50554866472](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866472) passed all four jobs: `build-qemu`, `build-sp2-exi-qemu`, `hw747-platform`, and `sp2-exi-emulation`.
+- The SP2 EXI fixture used the exact merged QEMU pin in `firmware/sp2-exi/qemu_esp32.commit`: `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`. It completed 24 two-phase reads at 27 MHz and 24 at 1 MHz; every read succeeded, firmware reported full length for all 48 reads, and status advanced through `a7f11700`.
+- The independent HW-747 QEMU pin remains `47327463992ef6c4ba9dcc6154a21c6148a943ff`. The smoke log reports ESP32-S3 revision 0, 2 cores, 160 MHz, 4 MiB flash image and physical flash, 2 MiB PSRAM, successful 4/64/256 KiB PSRAM tests, and successful internal DMA-capable heap allocation/read/write smoke. The log also contains three ESP-IDF Kconfig choice-symbol notes with no build impact. This is QEMU startup/memory smoke, not physical HW-747, SPI-slave, DMA-engine or bench qualification.
+- Artifacts: [HW-747 qualification 17336303352](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866472/artifacts/17336303352), [SP2 EXI fixture 17335704671](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866472/artifacts/17335704671), [SP2 QEMU payload 17336258078](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866472/artifacts/17336258078), and [HW-747 QEMU payload 17335529976](https://github.com/HelaFaye/AllTheFish/actions/runs/50554866472/artifacts/17335529976).
+- G5 remains open/P0. The public Pro reference study and two-sheet schematic do not establish the actual SD2SP TF V1.3 revision, its eight physical continuity paths, pin-1/viewing orientation, pad-face assignment, thickness/bevel, connector identity/mating/retention, insertion depth or DOL-001 clearance. SP2 power/inrush, physical EXI timing, RF and Swiss integration remain open. The curved/arc reserve remains unallocated.
+- No AllTheFish daughterboard PCB layout or selected footprint has been made. No PCB DRC, fabrication, physical fit or hardware qualification is claimed. PR #6 remains open and draft; nothing was merged.
+
+**Next action:** retain the connector-neutral logical design and exact-source study. At the next physical access point, inspect and continuity-map the actual V1.3 specimen against the donor worksheet before choosing connector footprints or advancing to PCB geometry. Until then, continue only source-backed, non-fabrication R&D.
+
