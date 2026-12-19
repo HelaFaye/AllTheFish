@@ -293,7 +293,7 @@ lay out. ([PDF](img/sp2-schematic-preliminary.pdf))
 | Block | Parts | Basis |
 |---|---|---|
 | SP2 | J1, contacts as SD2SP2 | §3 |
-| Power entry | D1 TVS; C1 1 µF; U2 TPS22917DBV load switch (ON tied to VIN, C2 on CT sets the rise); C3–C5 bulk | ESD and 10 µF at the entry (Espressif checklist). A switch limits SP2's inrush. The switch is a candidate part; C2–C4 values wait for the SP2 measurement |
+| Power entry | D1 TVS; C1 1 µF; U2 TPS22917DBV load switch (ON tied high; C2 from CT to VIN sets adjustable output slew rate per TI datasheet); C3–C5 bulk | ESD and 10 µF at the entry (Espressif checklist). A switch limits SP2's inrush. The switch is a candidate part; C2–C4 values wait for the SP2 measurement |
 | RF supply | L1 (≥ 500 mA, value TBD) + C6/C7 10 µF + C8 to VDD3P3 (pins 2, 3) | the checklist's LC filter, one 10 µF per pin |
 | Other supplies | 0.1 µF each on VDDA, VDD3P3_RTC, VDD3P3_CPU; 0.1 + 1 µF on VDD_SPI | the checklist. VDD_SPI is the chip's output (3.3 V on FH4R2), not tied to +3V3 |
 | Crystal | Y1 40 MHz ±10 ppm (2016); L3 24 nH series on XTAL_P; C16/C17 load, TBD | the checklist; load caps tuned on the board |
@@ -302,6 +302,8 @@ lay out. ([PDF](img/sp2-schematic-preliminary.pdf))
 | SP2 signals | CS GPIO10, console out GPIO11, CLK GPIO12, console in GPIO13, INT GPIO14; R6 INT pull-up DNP | §3, §4.1 |
 | microSD | J2 Molex 105027-0001; GPIO33–38 for D1, D0, CLK, CMD, D3, D2 (order to suit layout); R7 33 Ω on CLK; R8–R12 10 kΩ pull-ups; C21/C22 | §4.1, §7 |
 | Test pads | TP1–TP8: 3V3, GND, EN, BOOT, TXD, RXD, D−, D+ | programming over UART0 with GPIO0 |
+
+The TPS22917 CT timing capacitor is wired from U2 pin 4 (CT) to U2 pin 1 (VIN, `SP2_3V3`). TI specifies a capacitor from CT to VIN for adjustable output slew rate; it is not a capacitor to ground. C2 remains TBD until the required slew rate and SP2 supply/inrush measurements are reviewed. See [TI TPS22917 datasheet, §9.3.2](https://www.ti.com/lit/ds/symlink/tps22917.pdf#page=15). The checked-in schematic PDF/PNG are earlier renders and are stale with respect to this correction; regenerate them from the corrected `.kicad_sch` before using the visuals for design review.
 
 **Left open, deliberately:**
 
