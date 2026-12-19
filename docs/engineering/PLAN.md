@@ -19,15 +19,24 @@ inspect the full result and classify findings before setting blocking severity t
 green job at this stage means the tool ran and artifacts were generated, not that ERC is clean.
 
 The first corrected-bootstrap CI attempt, [50512963195](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963195),
-passed the separate `validate-hw-747` job but stopped in library preflight: the footprint-reference
-regex expected the property to end immediately after its value, whereas KiCad adds `(at ...)` and
-`(effects ...)` children. The parser and fixture were corrected in commits
-`3e8c454774efde4d6ab38a78eb4e3621407f021d` and
-`23643977fe4c31336ba9cf9745ee84cd3ff12677`. Corrected-head board and platform runs
-[50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664) and
-[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) are queued;
-the bootstrap remains **unverified** until the board run passes and its ERC artifact is inspected.
+passed `validate-hw-747` but failed library preflight because the footprint-property regex did not
+allow KiCad's trailing `(at ...)` and `(effects ...)` nodes. The parser and fixture were corrected
+in commits `3e8c454774efde4d6ab38a78eb4e3621407f021d` and
+`23643977fe4c31336ba9cf9745ee84cd3ff12677`.
 
+Corrected-head board run [50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664)
+passed both board jobs. Its library preflight resolved 223 stock symbol libraries, 155 stock
+footprint libraries, 4 symbol nicknames and 10 footprint nicknames. Netlist export/check passed
+(33 nets, 143 pins). ERC found 0 errors and 2 `lib_symbol_mismatch` warnings (Y1
+`Device:Crystal_GND24`; J2 `Connector:Micro_SD_Card`). The report, netlist and fresh A3
+PDF/SVG are in [artifact 17320612997](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664/artifacts/17320612997).
+The differences have been compared with the official KiCad 9.0.9 symbol tag: J2's pin mapping
+matches, while Y1's embedded copy uses a different visible arrangement for its two GND pins.
+These are retained as review warnings rather than suppressed or auto-updated. ERC remains
+report-only pending schematic-owner disposition. Corrected-head platform run
+[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) remains queued;
+the older [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143) is
+also still active and was not cancelled.
 No PCB DRC is claimed. The checked-in PCB is only a mechanical envelope / placement study, not a
 routed electrical design. G8 and physical release remain blocked by Issue #1 and the outstanding
 connector, power/inrush, EXI timing, RF and mechanical evidence.
