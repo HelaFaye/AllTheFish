@@ -20,7 +20,7 @@ PR [#2 — Assess ESP32-S3 GPIO resources and SPI slave constraints](https://git
 
 PR [#4 — Separate SPI bench status from platform qualification](https://github.com/HelaFaye/AllTheFish/pull/4) merged on 2026-12-03 at commit [`400f4d7`](https://github.com/HelaFaye/AllTheFish/commit/400f4d7e3c61297355e2bdc977fd29a871c771d3). The capture-enabled image now emits `PLATFORM_PROFILE: CAPTURE_BENCH_OPT_IN` and its independent `PLATFORM_CAPTURE_PROFILE_BASE_SMOKE_PASS/FAIL` result before entering the blocking fixture wait. The bench starts only after base flash/PSRAM/internal-heap/SPI-API prerequisites pass; otherwise it reports `SPI_CAPTURE_SKIPPED`. The normal profile alone emits `PLATFORM_QUALIFICATION_PASS/FAIL`. Exact PR-head platform run [47003661995](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995) passed both jobs, including four UART parser tests, seven capture/profile contract tests, both ESP-IDF builds/ELF inspections, and normal-image QEMU startup/memory smoke. The capture-enabled image was not booted. Artifact [15671327280](https://github.com/HelaFaye/AllTheFish/actions/runs/47003661995/artifacts/15671327280).
 
-[Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1) remains open for unresolved SP2, SD-safe control, power-domain, physical-board and EXI/Swiss blockers.
+[Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1) remains open for unified-slave SP2 connector/power/timing qualification, SDMMC/storage, RF, I2SPI power domains, physical HW-747 qualification and EXI/Swiss integration. The former direct-SD/OOB sideband proposal is explicitly superseded.
 
 PR [#5 — Correct repository guidance after pin inventory integration](https://github.com/HelaFaye/AllTheFish/pull/5) merged on 2026-12-19 at commit [`f328a571`](https://github.com/HelaFaye/AllTheFish/commit/f328a571a26899a9eae6a7e6eab6b01f21f9e216). It updates `AGENTS.md` and records that the canonical HW-747 pin inventory and validator are now on `main`.
 
@@ -63,7 +63,7 @@ The opt-in firmware's vector result is explicitly limited to a fixed-buffer comp
 - [SPI capture architecture](docs/engineering/spi-capture-architecture.md) — proposed SPI2 MOSI + SPI3 MISO-tap capture topology and falsifiable bench tests.
 - [Engineering plan](docs/engineering/PLAN.md) and [progress log](docs/engineering/PROGRESS.md) — current gates, verified checkpoint and next actions.
 - [Pinout validator](tools/validate_hw747_pinout.py) — checks the exact pad inventory and mirrored underside views.
-- [HW-747 platform firmware](firmware/hw747-platform) — pinned ESP-IDF 6.1.1 startup, flash/PSRAM and internal DMA-heap smoke test; QEMU coverage does not include GP-SPI slave mode.
+- [HW-747 platform firmware](firmware/hw747-platform) — pinned ESP-IDF 6.1.1 startup, flash/PSRAM and internal DMA-heap smoke test; its pinned QEMU is master-only. The separate experimental SP2 EXI fixture under `firmware/sp2-exi/` tests a synthetic slave protocol in a different, separately pinned emulator.
 
 ## Repository status labels
 
