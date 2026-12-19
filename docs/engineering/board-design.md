@@ -59,6 +59,20 @@ D3 settles the outline. Still open, best measured on a DOL-001 with an SD2SP2 V1
 3. **Which way the finger's faces point,** confirmed against the physical connector. V1.2a's
    silkscreen says F faces inside; checking it on a console closes that gate item.
 
+### Two-board assembly direction and reserved bay clearance (owner direction, 2026-12-19)
+
+The intended physical assembly is **two separate PCBs at a right angle**:
+
+- The thin SP2 insertion/daughterboard carries the SD2SP2-derived edge-finger contacts and stands vertically in the GameCube SP2 connector.
+- The main electronics PCB sits horizontally in the console bay, perpendicular to the insertion board. It carries the ESP32-S3, microSD/SDMMC, RF, power and supporting circuitry.
+- The electrical and mechanical interconnect between the boards remains to be selected and dimensioned. Do not assume a specific header, socket, solder joint, board spacing or retention feature until the complete assembly and insertion loads are reviewed.
+
+**Reserved curved clearance:** preserve the arc-shaped feature and its adjacent clearance volume around the SP2 bay/assembly as an unallocated future-use region. Do not consume it with components, routing, mounting features or a revised board outline merely because it appears empty. Its exact origin, radius, extent and height have not been dimensioned against a physical DOL-001; keep it as a provisional reserved envelope until measured. No future component or function is assumed.
+
+**Reference precedence:** retain the existing AllTheFish architecture and the original SD2SP2-derived SP2 mating geometry as the baseline. SD2SP2 Pro 2.0 is a secondary mechanical reference for a perpendicular insertion PCB and main PCB/interconnect arrangement only. Borrow that pattern only where it helps combine the original design with the required two-board geometry; do not copy its electrical design, board layout or unverified dimensions.
+
+The next mechanical model must show both PCB solids, their interconnect, the SP2 insertion/mating envelope, the reserved curved clearance volume and the measured console/bay surfaces. The current one-board envelope and 2D placement study do not yet represent this assembly.
+
 ## 3. The SP2 interface (from SD2SP2)
 
 **How the GameCube addresses SP2, from Swiss** ([emukidid/swiss-gc](https://github.com/emukidid/swiss-gc)
