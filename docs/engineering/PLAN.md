@@ -1,9 +1,9 @@
 # AllTheFish engineering plan
 
-**Last updated:** 2026-12-03  
+**Last updated:** 2026-12-19  
 **Stage:** Source-backed feasibility and interface qualification  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)  
-**Integrated PRs:** [#2](https://github.com/HelaFaye/AllTheFish/pull/2), [#3](https://github.com/HelaFaye/AllTheFish/pull/3) and [#4](https://github.com/HelaFaye/AllTheFish/pull/4) — all merged; latest merge commit `400f4d7e3c61297355e2bdc977fd29a871c771d3`
+**Integrated PRs:** [#2](https://github.com/HelaFaye/AllTheFish/pull/2), [#3](https://github.com/HelaFaye/AllTheFish/pull/3), [#4](https://github.com/HelaFaye/AllTheFish/pull/4) and [#5](https://github.com/HelaFaye/AllTheFish/pull/5) — all merged; latest merge commit `f328a571a26899a9eae6a7e6eab6b01f21f9e216`
 
 This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains implementation detail; [PROGRESS.md](PROGRESS.md) records verified changes and current evidence. A checked box means the stated engineering deliverable exists, not that hardware is validated unless the gate explicitly says so.
 
@@ -43,9 +43,9 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 | G2 — Physical HW-747 identification | **Open / blocking — procedure and record scaffold added; no physical measurements** | Annotated front/back photos; pad continuity; BAT marking/charger IC identification; regulator and rail measurements; reset-state readings |
 | G3 — Toolchain and memory bring-up | **Pinned firmware build + QEMU smoke pass; physical gate open** | CI builds ESP-IDF 6.1.1 and boots the image on qemu_esp32; actual HW-747 QSPI flash/PSRAM startup and native USB/ROM recovery measured repeatably |
 | G4 — SPI2/SPI3 dual-direction capture | **Default-off one-shot harness; vector-only result scope and capture-profile status separation merged; enabled-profile build/ELF and normal-profile QEMU smoke passed; no board runtime or bench proof** | Default firmware remains QEMU-safe; enabled test build links; then controlled-master SPI2/SPI3 tests and analyzer captures prove both directions, correct pairing, non-driving SPI3 MISO and timing/queue margins |
-| G5 — SP2 and SD-safe control transport | **Open / P0** | Physical connector orientation/footprint verified; control sideband/gating demonstrated not to corrupt SD traffic; all parser/reset/truncation cases pass |
+| G5 — SP2 interface and transport | **Open / P0 — redefined 2026-12-15** (unified-slave architecture, [board-design.md](board-design.md) D1). SP2 footprint reconstructed from SD2SP2 V1.2a; orientation unverified | Physical connector orientation and footprint verified (fit: SD2SP2 V1.2a's outline and face rules, owner's decision D3); SP2 3.3 V supply measured and the power path sized from it; ESP32-S3 slave output timing measured at the EXI clock; two-phase command protocol framing, reset, truncation and retry cases pass. (The former SD-safe sideband condition applied to a card on SP2; this board has none.) |
 | G6 — I2SPI v3 bridge and power domains | **Open** | Normative command semantics retained; node-controller VBUS independent of switched sensor rail; discovery and fault recovery demonstrated |
-| G7 — GameCube EXI and Swiss compatibility | **Open** | Pinned libogc/libogc2 APIs, EXI timing/DMA/cache behavior measured; SD2SP2/Swiss read path remains functional |
+| G7 — GameCube EXI and Swiss compatibility | **Open** | Pinned libogc/libogc2 APIs, EXI timing/DMA/cache behavior measured; a Swiss fork with this board's device handler reads the card (stock Swiss does not see this board as an SD2SP2) |
 | G8 — Schematic and PCB release | **Blocked** | G2–G7 have documented dispositions; ERC/DRC, netlist, power, mechanical and independent design reviews pass |
 
 ## Ordered execution
@@ -96,14 +96,18 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 The pinned qemu_esp32 SPI2/3 model is master-only. QEMU may test the default-off startup image, not execute the enabled slave experiment. Compile/ELF checks do not validate slave transactions, physical pin routing, DMA transfers, CS framing, MISO high impedance, signal integrity, power sequencing or GameCube EXI.
 
-### Phase D — resolve SP2 and SD-safe control
+### Phase D — qualify the unified-slave SP2 interface and transport
 
-1. Reconstruct the SD2SP2 reference footprint from source project files and verify connector orientation against the physical connector.
-2. Keep the `A5 5A 5C 03` preamble rejected.
-3. Treat SP2 INT/DAT2 as occupied until card and host behavior prove a safe independent use.
-4. Evaluate a physically independent sideband or hardware isolation/gating architecture first.
-5. Model all SD parser states, partial frames, deselection, reset, timeout, truncation and retry cases.
-6. Test multiple real cards and an instrumented GameCube host only after the model and electrical isolation review passes.
+> **2026-12-15 architecture decision:** the active board places no SD card on SP2. The old direct-card/sideband requirements below are retained only as historical audit evidence and are not prerequisites for this design. The active sequence is:
+>
+> 1. Verify SP2 finger orientation, contact geometry, insertion depth and board thickness against the physical connector and a DOL-001 console.
+> 2. Measure the console SP2 3.3 V rail, source impedance, load transient response and safe inrush envelope before selecting load-switch slew and bulk capacitance.
+> 3. Confirm the ESP32-S3 SPI-slave driver, CS framing, clock mode and output timing at the actual EXI clock; use controlled EXI instrumentation and preserve raw captures.
+> 4. Specify and test the two-phase framed command transport, status polling (Swiss gives SP2 no interrupt), reset, truncation, retry and unarmed-slave behavior.
+> 5. Validate the microSD path independently on SDMMC, including initialization, 1-bit/4-bit mode, card-detect/absence, reset recovery and sustained reads.
+> 6. Keep network/BBA traffic and storage arbitration explicit; test fairness, backpressure, timeout and fault isolation.
+>
+> Historical proposal (not active): direct microSD on SP2 with an OOB `A5 5A 5C 03` preamble. Keep the preamble rejected; the earlier audit explains why.
 
 ### Phase E — preserve I2SPI v3 semantics and power model
 

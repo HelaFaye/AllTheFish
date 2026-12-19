@@ -1,9 +1,9 @@
 # AllTheFish engineering progress
 
-**Last updated:** 2026-12-15  
+**Last updated:** 2026-12-19  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
-**Mainline integration:** PR #2 merged at `a68bf983bd7ab96f76351f82d16f35c907c8093d`; PR #3 result-scope hardening merged at `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`; PR #4 capture-profile status separation merged at `400f4d7e3c61297355e2bdc977fd29a871c771d3`  
-**Active branch:** `main`  
+**Mainline integration:** PRs #2–#4 merged as recorded below; PR #5 guidance correction merged at `f328a571a26899a9eae6a7e6eab6b01f21f9e216`  
+**Active work branch:** `claude/sp2-board-design` (preliminary board concept; not merged)  
 **Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2), [#3 — vector result scope](https://github.com/HelaFaye/AllTheFish/pull/3), and [#4 — capture-profile status separation](https://github.com/HelaFaye/AllTheFish/pull/4) — merged  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
 
@@ -590,6 +590,194 @@ No board was flashed. No actual HW-747 Phase A/B evidence, SPI-slave transaction
 4. Add repeated queues, sequence/drop counters, DMA boundaries and fault recovery only after the physical one-shot result and analyzer trace are independently reviewed.
 5. Do not connect the GameCube host or begin snooper behavior, PCB release or fabrication while Issue #1 blockers remain unresolved.
 
+## Board design started — unified-slave architecture — 2026-12-15
+
+### Decisions (owner)
+
+- **Architecture:** the ESP32-S3 is the only device on SP2, with the microSD card on its own
+  SDMMC bus and Wi-Fi BBA emulation. This comes from a second supplied handoff (PDF, not
+  committed).
+- **Module:** ESP32-S3-MINI-1-N4R2 with a PCB antenna.
+- **Fit:** the board must fit under the SP2 cover.
+
+These are recorded with their consequences in [board-design.md](board-design.md). One conflict
+is flagged there: the module plus a microSD socket plus an antenna keep-out may not fit under the
+cover, and a PCB antenna there may be detuned. Bay measurements are listed to settle it.
+
+### Changes
+
+- `docs/engineering/board-design.md` (new): the design record. It covers decisions, the SP2 pin
+  map, proposed pins, power, timing evidence, what the supplied handoff claims that is unverified,
+  and next steps.
+- `hardware/sp2-board/`: the KiCad footprint `SP2_EdgeFinger_SD2SP2`, its README, and SD2SP2's
+  MIT notice.
+- PLAN.md: G5 redefined from "SD-safe control transport" to "SP2 interface and transport"; G7's
+  exit no longer requires the stock SD2SP2/Swiss read path; Phase D noted. ENGINEER_HANDOFF.md:
+  the direction change.
+
+### Evidence
+
+- **SD2SP2 V1.2a**, read from the HelaFaye fork at `37001af`:
+  - The netlist gives contact 1 `+3.3`, 2/8 `GND`, 3 `INT`, 4 `CLK`, 5 `DI`, 6 `DO`, 7 `CS`.
+  - Contacts 5 and 6 are named from the card's side, the opposite of the labels in
+    ENGINEER_HANDOFF §4.1; the wiring agrees (5 → card CMD, 6 → card DAT0).
+  - The edge footprint is 8 pads, 1.5 × 7 mm, 1.0 mm pitch, alternating F.Cu/B.Cu, on a 9 mm
+    finger between 2 × 7 mm slots, on a 1.2 mm board.
+- **The new footprint** was moved into SD2SP2's coordinates by a script, and every pad (position,
+  size, copper side) and every Edge.Cuts point matched V1.2a exactly. KiCad 7.0.11
+  `kicad-cli fp export svg` loads and plots it. Deliberate difference: no paste on the contacts.
+- **ESP32-S3-MINI-1 & MINI-1U Datasheet v1.7:**
+  - -N4R2 contains the ESP32-S3FH4R2; it measures 15.4 × 20.5 × 2.4 mm (MINI-1U:
+    15.4 × 15.4 × 2.4).
+  - Supply 3.0–3.6 V. Peak current: 355 mA for Wi-Fi TX (802.11b 1 Mbps, 20.5 dBm), 340 mA for
+    BLE at 20 dBm.
+  - IO26 is used by the PSRAM on -N4R2. The default function of GPIO33–37 is set by eFuse.
+  - EN RC recommended at 10 kΩ / 1 µF.
+- **ESP-IDF SPI Slave Driver (ESP32-S3, latest), read 2026-12-15:**
+  - Slaves operate "at up to 60 MHz", and the GPIO matrix behaves like IO_MUX at 40 MHz or below.
+  - No slave output-delay figure is given.
+  - Espressif recommends a handshake line.
+  - DMA buffers must be word-aligned, with lengths a multiple of 4.
+
+### Not done, and unverified
+
+- No console was measured. The connector orientation, bay size, SP2 supply capacity, INT
+  pull-up and EXI timing are all open.
+- No schematic exists; the pin choices in board-design.md §4 are proposals.
+- The MINI-1's antenna keep-out guidance (ESP32-S3 Hardware Design Guidelines) is not yet read.
+- AllTheFish has no licence file. The footprint carries SD2SP2's MIT notice in
+  `hardware/sp2-board/LICENSE.SD2SP2`.
+
+### Revision, same day — SD2SP2's outline is the fit; bare FH4R2
+
+**Owner's decisions:**
+
+- SD2SP2's outline "is designed to fit". Its outside face is kept clear on purpose, and vias
+  follow V1.2a's rules.
+- The ESP32-S3 is a bare FH4R2 with a chip antenna.
+
+**Findings:**
+
+- **V1.2a's faces:** its silkscreen marks F "INSIDE" and B "OUTSIDE"; all its parts are on F.
+  The older `Kicad/` revision had C1 on B.
+- **Near the inserting edge on V1.2a:**
+  - vias (17) and tracks on both faces stop at y 116.25, 3.75 mm from the edge;
+  - ground pours on both faces fill to 0.71 mm from the edge;
+  - the socket's pads reach 3.04 mm from it.
+  This corrects an earlier statement in this session that nothing but the contacts is within
+  3.75 mm.
+- **Labels:** SD2SP2's silkscreen labels contact 5 `DO` and 6 `DI` (the console's view); its
+  netlist names them `/DI` and `/DO` (the card's view).
+- **Why the module was dropped:** the largest free area in the outline is about
+  20.75 × 12.5 mm, so neither the MINI-1 (15.4 × 20.5 mm) nor the MINI-1U (15.4 × 15.4 mm) fits.
+
+**Added:**
+
+- `hardware/sp2-board/AllTheFish_SP2.kicad_pcb`: the mechanical envelope.
+- `Molex_1050270001_SD2SP2.kicad_mod`: the microSD socket.
+- The face-rule keep-outs.
+
+**Checked:** KiCad 7.0.11 loads and plots the envelope. Its exported Gerbers match V1.2a for all
+18 pad names in position, size and copper side.
+
+**Not checked:** the keep-outs were not checked by a DRC run, since KiCad 7's command line has
+none.
+
+### Placement study — 2026-12-15
+
+**Question:** do the bare FH4R2 and the parts Espressif requires around it fit SD2SP2's outline,
+on the inside face only? The answer, with the drawing, is in
+[board-design.md §7](board-design.md#7-placement-study-2026-12-15).
+
+**Sources:**
+
+- Espressif *ESP32-S3 Hardware Design Guidelines*: the schematic checklist and the PCB layout
+  chapter, source commit `8f537c0`.
+- *ESP32-S3 Series Datasheet* v2.2:
+  - the QFN56 pin layout;
+  - VDD_SPI = 3.3 V for FH4R2;
+  - the FH4R2's exposed pad, 5.6–5.8 mm (Figure 7-2, read from the rendered page).
+- KiCad library courtyards: `kicad-footprints` at `eccfd9e`.
+
+**Result:** the part groups (175 mm² of courtyards in 221 mm² of blocks) fit, with space to
+spare. The limits are elsewhere:
+
+1. CLK and GC_IN arrive on the outside face and need a via row between the chip and the
+   contacts. The study reserves 0.9 mm for it, which pushes the chip and crystal up to the top
+   edge.
+2. The antenna's ground clearance is unknown. Vendor datasheets are not reachable from this
+   session's network. The arrangement gives 5.2 × 3.7 mm, or up to about 10 × 3.5 mm along the
+   top edge. The ground plane is small, so expect detuning.
+3. VDD3P3_RTC's capacitor and USB's series resistors can't sit at their pins.
+4. Nothing fits between the chip and the contacts besides the via row.
+
+**Changed:** the microSD pins move to GPIO33–38, on the side facing the socket. GPIO2/4–8 sat
+on the far side and would cross the EXI lines.
+
+**Checked:** `placement_study.py` reports no overlaps, and KiCad 7.0.11 loads and plots the
+study board.
+
+**Not checked:** no routing, and no RF figures.
+
+### Antenna corner from Johanson's datasheet — 2026-12-15
+
+With `www.johansontechnology.com` allowed, I read the *2450AT18A100E-AEC* detail specification
+(12/22/2017):
+
+- 3.2 × 1.6 × 1.3 mm, 50 Ω; 0.5 dBi peak gain.
+- Characterised in a 6.5 × 6.5 mm ground-free corner, beside 39.5 × 20 mm of ground.
+- Pi match on the evaluation board: 1.0 pF shunt, 3.9 nH series, 2.7 nH shunt. Johanson says
+  values on other boards will differ.
+
+I also read the *2450AT43F0100* sheet (4/22/2016): 6.0 × 2.0 mm, 2.1 dBi peak.
+
+**Changes to the study:**
+
+- The antenna gets a 6.5 × 6.5 mm corner, replacing the earlier unknown 5.2 × 3.7 mm.
+- The antenna match and the EN/GPIO0/UART block move out of that corner.
+- A new check fails if any other block enters it.
+- `placement_study.py` reports no overlaps.
+
+The vendor PDFs are cited, not committed.
+
+## Swiss research and a preliminary schematic — 2026-12-15
+
+### Swiss, at `bb71b93`
+
+- `getExiDeviceByLocation` maps Serial Port 2 to **EXI channel 2, device 0**; SP1 is channel 0,
+  device 2. The architecture handoff's address for SP2 is SP1's.
+- `getExiInterruptByLocation` gives SP2 **no interrupt** (`EXI_CHANNEL_MAX`). Swiss already
+  supports a network adapter in SP2 with that same "no interrupt", so the protocol must poll a
+  status read, and INT is optional.
+- SD2SP2 runs at `EXI_SPEED32MHZ`. The real SCLK at that setting is not measured.
+- A GitHub search for other SP-port hardware (ETH2GC and others) returned server errors, so it's
+  still to do.
+
+### Schematic
+
+`hardware/sp2-board/schematic/`, rendered as `docs/engineering/img/sp2-schematic-preliminary.*`;
+the board design record covers it (§8).
+
+- Generated with KiCad 7.0.9 symbols and a project ESP32-S3FH4R2 symbol, drawn from datasheet
+  v2.2.
+- 54 parts on 33 nets.
+- `check_schematic.py` compares KiCad's exported netlist with the net table and matches all 143
+  pins. A deliberately moved pin is caught.
+- There is no full ERC: KiCad 7's command line has none.
+
+### Emulation
+
+qemu_esp32's patch 0044 (on its branch `claude/determined-cray-ubv8bw`, commit `4ebff77`) adds:
+
+- GP-SPI slave mode;
+- an EXI host on a chardev, standing in for the GameCube;
+- `firmware/exi-slave`, whose two-phase reads pass end to end with ESP-IDF v5.5.6's
+  `spi_slave`.
+
+This repository's qemu_esp32 pin (`4732746`) predates it. The firmware rules here that call the
+GP-SPI model master-only hold for that pin. Moving the pin would let the capture experiment run
+in QEMU; that's a separate step, with CI.
+
 ## AGENTS.md maintenance — 2026-12-15
 
 Documentation only; no firmware, hardware, workflow or validator change.
@@ -606,3 +794,19 @@ Also checked, unchanged:
 - Each GitHub Action's pinned SHA matches its commented release tag: checkout v7.0.1, setup-python v7.1.0, cache v6.1.0, upload-artifact v7.0.2 and download-artifact v8.0.2.
 
 Noted, not acted on: the qemu_esp32 pin `47327463992ef6c4ba9dcc6154a21c6148a943ff` is a valid `master` commit carrying Espressif QEMU patches 0001–0030. It is 46 commits behind that repository's work head, which adds patches 0031–0043 (pin waveforms for UART/RMT/LEDC/SPI/I2C, the logic analyzer's drive/pull wires, a UART receive-timeout fix). Moving the pin needs the platform workflow's QEMU rebuild and its QEMU smoke run to pass; it isn't needed until this firmware wants those models.
+
+## Schematic design review — TPS22917 CT timing-capacitor correction — 2026-12-19
+
+**Work branch:** `claude/sp2-board-design`. This is an engineering correction to the preliminary concept, not a frozen or released design.
+
+A review of the generated schematic found C2 connected from U2.4 (CT) to GND. The selected load switch is TI TPS22917DBV. TI's datasheet §9.3.2 specifies a capacitor from CT to VIN for adjustable output slew rate. U2.1 is VIN on `SP2_3V3`; therefore C2 must connect from `SW_CT` to `SP2_3V3`, not GND. C2's value remains TBD; no slew rate or inrush result is inferred. Source: [TI TPS22917 datasheet, §9.3.2](https://www.ti.com/lit/ds/symlink/tps22917.pdf#page=15).
+
+**Changed:**
+- `schematic/gen_schematic.py`, `AllTheFish_SP2.kicad_sch` and `nets.json` now agree on C2 pin 2 returning to VIN.
+- Added `test_schematic_design_rules.py` to compare generator connections with the checked-in net table and guard the TPS22917 CT/VIN mapping and generated schematic labels.
+- Extended `.github/workflows/validate-board.yml` to run the schematic regression tests and the placement-study geometry/reproducibility check when SP2 board files or the design record change.
+- Updated the board design record, engineering plan, handoff and README to distinguish the unified-slave architecture from the superseded direct-SD/sideband proposal.
+
+**Pending validation:** the new board-validation workflow result. The KiCad schematic PDF/PNG remain earlier renders and are explicitly marked stale until regenerated from the corrected schematic. A full ERC/DRC has not been run.
+
+**Not established:** SP2 rail capacity, inrush/droop, physical connector orientation, board/bay clearance, SPI slave output timing at 27/32 MHz, RF performance, PCB routing, fabrication readiness, physical EXI behavior or Swiss compatibility. G5/G8 and Issue #1 remain open.
