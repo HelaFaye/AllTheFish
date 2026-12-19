@@ -35,17 +35,23 @@ unsupported-entry warnings. These results are emulation/software evidence only.
 
 Upstream QEMU stack:
 - [PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6): open, non-draft, mergeable, ready for
-  review; its GP-SPI slave and EXI-host patch/build/qtest and firmware checks previously passed.
+  review; GP-SPI slave/EXI-host patch/build/qtest and firmware checks previously passed.
 - [PR #7](https://github.com/HelaFaye/qemu_esp32/pull/7): open, non-draft, mergeable, stacked on
-  #6. It adds chained GDMA descriptors and pending-reset/re-arm tests; run
-  [50516495342](https://github.com/HelaFaye/qemu_esp32/actions/runs/50516495342) passed all five
-  EXI-host qtests.
+  #6. Linked GDMA descriptor and pending-reset/re-arm qtests passed in
+  [50516495342](https://github.com/HelaFaye/qemu_esp32/actions/runs/50516495342).
 - [PR #8](https://github.com/HelaFaye/qemu_esp32/pull/8): open, draft, mergeable, stacked on #7.
-  It proposes GPIO-matrix peripheral input routing but has had repeated patch-context failures.
-  The latest patch head is `4e1e37b03f876f1c931520c2fb71f415da90cc55`; run
-  [50529153897](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529153897) passed
-  dependencies and host tools and is in the QEMU Build step; QTests are pending. PR #8 is not
-  validated or ready for review yet.
+  GPIO matrix peripheral input routing code commit `4e1e37b` passed patch application, QEMU build
+  and all configured QTests in [50529153897](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529153897).
+  The new `/xtensa/esp32s3/gpio/peripheral_input_matrix` case passed, as did all five EXI-host
+  tests. The same patch/build/QTest workflow passed on documentation head `d6479179` in
+  [50529397605](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529397605).
+  The latest PR #8 documentation head is `9b0ae3df95801ab3ef40963e6906ac2cec423ae1`; fresh
+  patch/build [50530153855](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530153855),
+  secondary Espressif build [50530148442](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148442),
+  firmware [50530148427](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148427) and legacy
+  ESP-IDF [50530148448](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148448) checks are
+  active. Keep #8 draft until the exact-head runs finish and are reviewed.
+
 
 Keep `firmware/sp2-exi/qemu_esp32.commit` unchanged at
 `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8` until QEMU PR #6 is merged and the exact merge SHA

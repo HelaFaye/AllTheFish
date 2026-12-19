@@ -58,28 +58,35 @@ runtime jobs; artifact [17320833915](https://github.com/HelaFaye/AllTheFish/acti
 ## 2026-12-19 — QEMU companion-model integration order
 
 The corrected AllTheFish platform gate [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619)
-is green on the current board-work branch using existing pinned QEMU revision
-`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`: both emulator builders, HW-747 runtime, and
-the ESP-IDF v6.1.1 SP2 fixture passed (24 two-phase reads at 27 MHz plus 24 at 1 MHz).
-This is not a test of the pending qemu_esp32 PR revisions.
+passed both emulator builders, HW-747 runtime and ESP-IDF v6.1.1 SP2 runtime (24 two-phase reads
+at 27 MHz and 24 at 1 MHz). It still uses QEMU pin
+`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`, not the pending upstream PR revision.
 
-Upstream integration must proceed serially because the PRs are stacked:
-1. [qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6) — GP-SPI slave and
-   byte-framed EXI test host; ready for review, prior patch/build/qtest and firmware gates passed.
-2. [qemu_esp32 PR #7](https://github.com/HelaFaye/qemu_esp32/pull/7) — chained GDMA and
-   pending-reset/re-arm qtests; ready for review, stacked on #6, workflow
-   [50516495342](https://github.com/HelaFaye/qemu_esp32/actions/runs/50516495342) passed.
-3. [qemu_esp32 PR #8](https://github.com/HelaFaye/qemu_esp32/pull/8) — GPIO matrix
-   peripheral-input substrate; draft, stacked on #7, current head
-   `4e1e37b03f876f1c931520c2fb71f415da90cc55`. Current run
-   [50529153897](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529153897) has passed
-   dependency and host-tool stages and entered QEMU Build; qtests have not run. Do not mark
-   ready-for-review until its exact-head build and qtests pass.
+Upstream PRs are stacked; integrate in this order:
+1. [qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6) — GP-SPI slave and byte-framed
+   EXI test host; open, non-draft, mergeable, prior patch/build/qtest and firmware gates passed.
+2. [qemu_esp32 PR #7](https://github.com/HelaFaye/qemu_esp32/pull/7) — linked GDMA and pending-reset
+   recovery tests; open, non-draft, mergeable, stacked on #6; [50516495342](https://github.com/HelaFaye/qemu_esp32/actions/runs/50516495342)
+   passed all EXI-host qtests.
+3. [qemu_esp32 PR #8](https://github.com/HelaFaye/qemu_esp32/pull/8) — GPIO matrix peripheral input
+   routing; open draft, stacked on #7. Patch/build/QTests passed on code commit `4e1e37b` in
+   [50529153897](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529153897), including
+   `/xtensa/esp32s3/gpio/peripheral_input_matrix` and all five EXI-host tests. The same gate passed
+   on documentation head `d6479179` in [50529397605](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529397605).
+   Companion firmware and legacy compatibility jobs were still running on earlier heads.
+
+The latest PR #8 documentation head is `9b0ae3df95801ab3ef40963e6906ac2cec423ae1`. Its exact-head
+CI is in progress: patch/build/QTests [50530153855](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530153855),
+secondary Espressif build/test [50530148442](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148442),
+firmware [50530148427](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148427), legacy ESP-IDF
+4.1 [50530148448](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148448). Keep PR #8 draft
+until those current-head workflows finish and are reviewed.
 
 Do not change `firmware/sp2-exi/qemu_esp32.commit` yet. After PR #6 merge, set it to the exact
 resulting master SHA and rerun the downstream v6.1.1 SP2 fixture. Then retarget/revalidate PR #7
 on master, merge it, and finally retarget/revalidate PR #8. No physical GameCube EXI timing or
 hardware qualification follows from these software checks.
+
 
 ## Firmware report-scope hardening — 2026-12-02
 
