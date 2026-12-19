@@ -1159,3 +1159,15 @@ This checkpoint changes only the mechanical donor investigation and design docum
 - Added [split-board-interface.md](../../hardware/sp2-board/split-board-interface.md) and machine-readable [split-board-interface.json](../../hardware/sp2-board/schematic/split-board-interface.json). Physical V1.3 identity, orientation, continuity, connector fit/retention, dimensions and console fit remain unverified.
 - The Pro 2.0 male/female connector footprint conflict remains open. Do not reuse Pro 2.0 outer J2 as the new mainboard footprint.
 - The curved/arc reserve remains unallocated.
+
+
+## 2026-12-19 — Separate mainboard and passive daughterboard schematic sheets
+
+- Refactored the mainboard schematic source so J1 is an abstract 2×4 receptacle symbol with no footprint; the mainboard no longer depicts SP2 edge fingers as mounted on the horizontal PCB.
+- Added a separate passive daughterboard schematic. J1 is the SP2 edge-finger symbol; J2 is an abstract 2×4 header symbol. Each contact 1–8 is connected by matching net label to same-numbered header pin 1–8. daughterboard-nets.json is a separate expected-net contract; it does not pretend to show physical trace geometry.
+- Added SP2_2x4_LogicalConnector, drawn as an odd/even two-column pin-number symbol. It is explicitly pin-number representation only: no physical viewing side, pin-1 location, pitch, footprint, mating geometry or orientation is implied.
+- Extended the generator to write both schematic sheets and net contracts. Extended source regression tests and KiCad preflight/netlist/ERC/PDF/SVG CI to validate each sheet independently.
+- The daughterboard carries only the eight passive SP2 signal/supply/ground connections. No donor microSD, SD-SPI or 74AHC1G32 circuitry was copied. The microSD SDMMC circuit remains on the horizontal mainboard.
+- Platform run [50549319254](https://github.com/HelaFaye/AllTheFish/actions/runs/50549319254) passed all four jobs on the previous schematic head (QEMU builders, synthetic SP2 EXI emulation and HW-747 platform smoke). It is software/emulator evidence only, not physical timing/electrical qualification.
+- Board run [50549319253](https://github.com/HelaFaye/AllTheFish/actions/runs/50549319253) passed on the previous one-sheet revision (22 Phase A tests, 10 schematic tests, 33 nets / 143 pins, report-only ERC with 0 errors and 2 symbol mismatch warnings). The new two-sheet commit still requires an exact-head board CI run.
+- Connector family, footprints, physical pin-1 orientation, actual V1.3 continuity, mating/retention, board spacing, DOL-001 fit and rail/timing qualification remain open. The curved/arc clearance remains unallocated.
