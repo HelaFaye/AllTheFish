@@ -950,3 +950,10 @@ Two schematic/placement issues have been corrected on the branch:
 - The placement study now counts all three 0402 power-entry parts (D1, C1 and C2), raising the nominal courtyard sum from 24.2 to 27.5 mm².
 
 The PR's board-validation workflow [50466563651](https://github.com/HelaFaye/AllTheFish/actions/runs/50466563651) passed on head `deab6577ccf75ac6e389312278ccea5911d0b555`, including all 22 Phase A tests, four SP2 source/net/design tests, the placement geometry check and generated-file reproducibility. The latest placement-study aggregate is 178.5 mm² of courtyard area in 214.2 mm² of blocks, with 0.94 mm U1-to-contact-top spacing; these are geometric estimates, not routing. The schematic PDF/PNG are stale after the electrical correction. No KiCad ERC/DRC or physical RF/power/mechanical/EXI test is established.
+## SP2 EXI software emulation checkpoint — 2026-12-19
+
+The existing qemu_esp32 work branch has an experimental GP-SPI slave model and `esp32s3.exi-host` at commit `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`. AllTheFish now pins this separately at `firmware/sp2-exi/qemu_esp32.commit`; the pre-existing HW-747 QEMU pin remains unchanged.
+
+The existing platform workflow builds the new emulator separately and runs the companion synthetic `firmware/exi-slave` fixture under the AllTheFish ESP-IDF v6.1.1 container. The fixture tests an 8-byte request/status phase, a polled ready signal, and a synthetic 512/1024-byte payload. It is a compatibility/protocol smoke test only—not production firmware and not a finalized wire protocol.
+
+The new CI result is pending. Even if it passes, it establishes only that the QEMU model and the sample app agree under virtual time. It does not prove ESP32-S3 output timing, real EXI electrical behavior, SP2 power, signal integrity, SDMMC operation, Wi-Fi/BBA, Swiss integration, or physical compatibility. The qemu model's unarmed-slave and post-buffer behavior are assumptions, not hardware findings.
