@@ -14,60 +14,45 @@ This handoff is intended to let the next engineer continue without relying on ch
 
 ## Current continuation checkpoint — 2026-12-19
 
-The preliminary unified-slave SP2 concept is still open in PR #6 and is not fabrication-ready.
-Corrected-head board workflow
-[50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664) passed the
-Phase A validator and KiCad 9.0.9 job on code-test head
-`23643977fe4c31336ba9cf9745ee84cd3ff12677`. KiCad preflight resolved 223 stock symbol
-libraries, 155 footprint libraries, 4 referenced symbol nicknames and 10 footprint nicknames.
-Netlist checking confirmed 33 nets / 143 pins exactly match `nets.json`.
+The preliminary unified-slave SP2 concept remains open in AllTheFish PR #6 and is not
+fabrication-ready. Corrected-head board run
+[50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664) passed both
+the Phase A validation and KiCad 9.0.9 schematic job on code-test head
+`23643977fe4c31336ba9cf9745ee84cd3ff12677`. The bootstrap resolved 223 stock symbol libraries,
+155 stock footprint libraries, 4 symbol nicknames and 10 footprint nicknames. Netlist export
+matched 33 nets / 143 pins. ERC has 0 errors and 2 retained `lib_symbol_mismatch` warnings
+(Y1 `Device:Crystal_GND24`, J2 `Connector:Micro_SD_Card`); see progress/plan for the 9.0.9
+comparison. Artifact [17320612997](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664/artifacts/17320612997)
+contains the report, netlist and one-page A3 PDF/SVG. The sheet remains PRELIMINARY and the PCB
+is an unrouted mechanical envelope/placement study.
 
-The ERC report has 0 errors and 2 warnings, both embedded-symbol/library mismatches:
-Y1 `Device:Crystal_GND24` and J2 `Connector:Micro_SD_Card`. The official KiCad 9.0.9
-symbol comparison shows J2's nine electrical pin records match the stock pin identities,
-types and positions; its embedded symbol differs in metadata/graphics. Y1's embedded symbol
-has the same pin numbers/nets but a different drawing arrangement: the embedded copy shows
-pins 2 and 4 separately, while the stock 9.0.9 symbol places both GND pins together and hides
-pin 4. In the exported netlist, Y1 pins 2 and 4 are both on GND, pin 1 is on `/XTAL_N`, and
-pin 3 is on `/XTAL_P_Y`. Treat this as a symbol snapshot/design-review issue, not an electrical
-netlist error; do not blindly update the symbol copy without reviewing the pin-wire geometry.
-Keep ERC report-only and retain both warnings until the schematic owner chooses whether to
-adopt the library drawing or explicitly maintain a project-specific variant.
-
-Artifact [17320612997](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664/artifacts/17320612997)
-contains a one-page A3 landscape PDF, SVG, ERC report and netlist. The rendered sheet has no
-visible page clipping; it remains marked PRELIMINARY and the PCB remains an unrouted mechanical
-envelope/placement study. No fabrication readiness follows from the clean netlist check.
-
-Platform workflow [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619)
-is still queued on the same corrected head. The older platform run
-[50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143) has both QEMU
-build jobs passed, HW-747 runtime in progress and SP2 EXI runtime queued. Neither run was
-cancelled. QEMU dependency status is separate: qemu_esp32 PR #6 is review-ready; stacked PR #7
-has a new pending-reset qtest retry after its first CI run exposed a reply assertion. Do not
-update `firmware/sp2-exi/qemu_esp32.commit` until PR #6 is merged and its exact merge SHA passes
-the downstream ESP-IDF v6.1.1 fixture.
-
-Physical EXI timing, RF, power/inrush, connector fit, routed PCB, Swiss compatibility and
-hardware qualification remain unverified.
-
-
-The earlier platform run [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143)
-has now completed green on head `0a30dc904bf70555d80491009d1f7c936022a96e` (before the
-KiCad parser correction). Its HW-747 job passed firmware build plus QEMU boot/memory smoke:
-4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM tests, and internal DMA heap test. Its SP2 job
-passed ESP-IDF v6.1.1 with separately pinned QEMU
+Earlier platform workflow
+[50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143) completed
+successfully on pre-parser-fix head `0a30dc904bf70555d80491009d1f7c936022a96e`. Its HW-747
+runtime passed firmware build and QEMU boot/memory smoke (4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB
+PSRAM tests and internal DMA heap test). Its SP2 fixture passed ESP-IDF v6.1.1 with pinned QEMU
 `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`: 24 two-phase reads at 27 MHz and 24 at 1 MHz,
-all `ok`, status sequence `a7f10000`–`a7f11700`, final fixture line `exi-slave: all reads ok`.
-Artifact [17320833915](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143/artifacts/17320833915)
-uploaded. Four non-blocking `ENTRYNOTSUPPORTED` artifact-zip warnings occurred during packaging;
-they did not affect the passed build or runtime jobs.
+all successful, status sequence `a7f10000` through `a7f11700`. Artifact
+[17320833915](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143/artifacts/17320833915)
+uploaded with four non-blocking unsupported-entry packaging warnings. This run is evidence for
+the older pinned emulator, not the current qemu_esp32 PR #6 revision.
 
-The corrected-head platform run [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619)
-already has both QEMU builder jobs green, but its runtime jobs are still queued. The older successful
-runtime run establishes firmware behavior against the previous pinned QEMU commit, not the current
-qemu_esp32 PR #6 revision. Keep the pin unchanged until PR #6 is merged and the exact merge SHA
-passes the downstream fixture. Physical hardware qualification remains open.
+Corrected-head platform workflow
+[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) has both QEMU
+builder jobs green; its HW-747 and SP2 runtime jobs remain queued. It is the exact corrected-head
+runtime gate. The QEMU dependency status is:
+- [qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6) is open, non-draft and ready
+  for review; its original patch/build/qtest and firmware workflows passed.
+- [qemu_esp32 PR #7](https://github.com/HelaFaye/qemu_esp32/pull/7) is now also ready for review,
+  stacked on PR #6. It adds linked-GDMA descriptor and pending-reset/re-arm qtests; follow-up
+  workflow [50516495342](https://github.com/HelaFaye/qemu_esp32/actions/runs/50516495342) passed
+  all five EXI-host tests. Merge PR #6 first, then retarget PR #7 to `master` and rerun its CI.
+
+Do not update `firmware/sp2-exi/qemu_esp32.commit` until PR #6 is merged and the exact merge SHA
+passes the corrected-head downstream ESP-IDF v6.1.1 fixture. No physical EXI timing, RF,
+power/inrush, connector fit, routed PCB, Swiss compatibility or hardware qualification is
+established by these software tests.
+
 
 ---
 
