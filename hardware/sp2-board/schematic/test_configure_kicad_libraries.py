@@ -27,8 +27,9 @@ class ConfigureKiCadLibrariesTests(unittest.TestCase):
         self.schematic.write_text(
             '(kicad_sch (lib_id "Device:R") '
             '(lib_id "AllTheFish_SP2:ESP32-S3FH4R2") '
-            '(property "Footprint" "Capacitor_SMD:C_0603") '
-            '(property "Footprint" "AllTheFish_SP2:SP2_EdgeFinger"))',
+            '(property "Footprint" "Capacitor_SMD:C_0603" (at 0 0 0)) '
+            '(property "Footprint" "AllTheFish_SP2:SP2_EdgeFinger" (at 0 0 0)) '
+            '(property "Footprint" "" (at 0 0 0)))',
             encoding="utf-8",
         )
 
