@@ -17,9 +17,17 @@ unallocated for possible future use. Do not place parts, route signals or expand
 that volume until its shape and height are measured on a DOL-001. No dimensions are inferred.
 
 The original AllTheFish circuit architecture and SD2SP2-derived mating geometry remain the
-baseline. SD2SP2 Pro 2.0 is an optional mechanical precedent for the right-angle board/interconnect
-arrangement only, and should be borrowed selectively if needed rather than copied as a complete
-design. See the assembly direction in [board-design.md](../../docs/engineering/board-design.md).
+baseline. The owner identifies the adapter in hand as **SD2SP TF V1.3**, likely the SD2SP2 Pro
+V1.3 two-board variant rather than SD2SP2 Nano. The immediate investigation is whether its
+vertical SP2 insertion PCB can be reused as a donor/temporary module with a new AllTheFish main
+PCB. Verify the actual specimen's 8 contact-to-2×4-header continuity, orientation, thickness,
+bevel, interconnect and retention before adapting it. Its SD-card DI/DO naming must not be assumed
+to match AllTheFish's console-direction signal names.
+
+The open [SD2SP2 Pro KiCad source](https://github.com/silverstee1/SD2SP2-Pro) documents first-
+generation Inner/Outer boards and is the nearest public mechanical source. Pro 2.0 remains a
+secondary reference only if needed. Neither project's SD-card circuit/layout is to be copied.
+See [board-design.md](../../docs/engineering/board-design.md).
 
 ## Contents
 
