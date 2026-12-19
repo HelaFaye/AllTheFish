@@ -232,7 +232,7 @@ The parts and values come from:
 | 5 | Antenna-side match and ESD | pi slots (shunt-series-shunt) + ESD, 4 × 0201 (3.9 mm²) | just outside the antenna's corner; Johanson recommends the pi slots |
 | 6 | RF supply | LC filter, 2 × 10 µF 0603, small caps (14.2 mm²) | VDD3P3 is pins 2–3, beside pin 1 |
 | 7 | EN, GPIO0, UART | EN RC, GPIO0 pull-up, 499 Ω on U0TXD (4.6 mm²) | CHIP_PU and GPIO0 are pins 4–5; placed top-centre, out of the antenna's corner |
-| 8 | Power entry | ESD, load switch, 10 µF, 2 × 0805 bulk placeholder (24.2 mm²) | Contact 1 (+3.3 V) is on the inside face; bulk size waits for the SP2 measurement |
+| 8 | Power entry | D1 TVS, C1 1 µF input bypass, U2 load switch, C2 CT timing capacitor, C3–C5 bulk (3 × 0402, switch, 0603 and 2 × 0805; 27.5 mm² courtyards) | Contact 1 (+3.3 V) is on the inside face; bulk and CT values wait for SP2 rail/slew measurements |
 | 9 | microSD and two supply caps | 5 pull-ups, CLK resistor, 0.1 µF, 10 µF; VDD_SPI and VDD3P3_RTC caps (14.8 mm²) | GPIO33–38 face the socket; VDD_SPI is pin 29 |
 | 10 | Test pads | 6 × 1.0 mm: 3V3, GND, EN, GPIO0, TXD, RXD | left wing, above the via-free strip |
 | 11 | Test pads | 2 × 1.0 mm: USB D−/D+ | left side |
