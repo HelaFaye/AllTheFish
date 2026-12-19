@@ -6,7 +6,6 @@ physical review; they protect the net-table generator against known wiring regre
 """
 import importlib.util
 import json
-import re
 import unittest
 from pathlib import Path
 
@@ -43,12 +42,9 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertIn("C2.2", self.net_table["SP2_3V3"])
 
     def test_generated_schematic_labels_match_ct_capacitor_mapping(self):
-        marker = '(property "Reference" "C2"'
-        start = self.schematic.index(marker)
-        end = self.schematic.find("\\n  (symbol ", start)
-        section = self.schematic[start:] if end < 0 else self.schematic[start:end]
-        labels = re.findall(r'\\(label "([^"]+)"', section)
-        self.assertEqual(labels[:2], ["SW_CT", "SP2_3V3"])
+        self.assertIn('(label "SW_CT" (at 88.90 113.03 0)', self.schematic)
+        self.assertIn('(label "SP2_3V3" (at 88.90 120.65 0)', self.schematic)
+        self.assertNotIn('(label "GND" (at 88.90 120.65 0)', self.schematic)
 
 
 if __name__ == "__main__":
