@@ -1,7 +1,7 @@
 {
-  "schema_version": 1,
-  "status": "schematic-derived logical contract; physical SD2SP TF V1.3 identity, orientation, continuity, dimensions, and connector mating remain unverified",
-  "purpose": "Defines the provisional eight-conductor logical interface between a passive SP2 insertion daughterboard and the AllTheFish horizontal mainboard. Connector positions are pin-numbered, not a viewing-side drawing.",
+  "schema_version": 2,
+  "status": "two-sheet logical schematic contract; physical SD2SP TF V1.3 identity, orientation, continuity, dimensions, connector selection and mating remain unverified",
+  "purpose": "Defines the provisional eight-conductor logical interface between a passive SP2 insertion daughterboard and the AllTheFish horizontal mainboard. The KiCad connector symbol uses an odd/even two-column pin-number convention only; it is not a physical viewing-side or footprint drawing.",
   "source_revisions": {
     "donor": {
       "repository": "silverstee1/SD2SP2-Pro",
@@ -15,12 +15,12 @@
       "commit": "31e19262c8b839e87b99ce6a43de5854cbcf1c65",
       "schematic": "hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch",
       "netlist_contract": "hardware/sp2-board/schematic/nets.json",
-      "note": "The current schematic uses J1 as the direct SP2 edge-finger symbol. These J1 pin numbers anchor the mainboard-side logical net assignment."
+      "note": "The mainboard sheet uses J1 as a footprint-free logical 2x4 receptacle. The separate daughterboard sheet uses J1 for the SP2 edge finger and J2 for an abstract same-numbered 2x4 header; its netlist contract is daughterboard-nets.json."
     }
   },
   "assembly_partition": {
-    "daughterboard": "Vertical insertion board: retain SP2 edge fingers and route each numbered contact one-to-one to the same-numbered pin of the 2x4 right-angle male header. Do not retain or copy the donor's microSD circuit for this architecture.",
-    "mainboard": "Horizontal board: place the matched 2x4 female receptacle and connect its same-numbered pins to the specified AllTheFish nets. The exact connector family, footprint, mating axis, pin-1 orientation and retention strategy are not yet selected.",
+    "daughterboard": "Vertical insertion board: J1 is the SP2 edge-finger contact set and J2 is an abstract 2x4 header. Its separate schematic/netlist contract connects each J1 contact one-to-one to the same-numbered J2 pin. This is passive logical topology only; no physical connector orientation or routed copper geometry is specified.",
+    "mainboard": "Horizontal board: J1 is an abstract 2x4 receptacle symbol whose pin numbers 1-8 connect to the specified AllTheFish nets. No physical connector family, footprint, pitch, row spacing, pin-1 viewing side or retention model is selected.",
     "main_circuit": "ESP32-S3FH4R2 is the only SP2 device. microSD is attached to the ESP32-S3 by 4-bit SDMMC on the mainboard."
   },
   "connector_map": [
@@ -180,7 +180,26 @@
     "The viewed-side orientation, pin-1 physical location and which copper face points into/out of the console.",
     "The actual connector manufacturer's part numbers, pitch, row spacing, mating axis, insertion depth and retention force.",
     "Board thickness, finger bevel, insertion depth, DOL-001 fit and reserved curved clearance envelope.",
-    "SP2 3.3 V source impedance/current limit/inrush and real EXI signal timing."
+    "SP2 3.3 V source impedance/current limit/inrush and real EXI signal timing.",
+    "The two schematic sheets validate logical net assignments only; the daughterboard sheet does not describe routed trace geometry, copper-layer assignment or board-to-board mechanical geometry.",
+    "The abstract connector symbol's odd/even two-column drawing is a schematic numbering convention and does not establish physical pin-1 location or viewing side."
   ],
-  "connector_selection_rule": "Do not reuse Pro 2.0 outer J2 footprint or BOM socket as a matched pair: the Pro 2.0 inner Amphenol male header has 2.54 mm row spacing, the named Samtec SSW-DVS recommended land pattern has 1.78 mm row spacing, and embedded outer J2 pad centers are 5.04 mm apart. Select a new connector pair only after exact manufacturer drawings establish mating geometry and mechanical retention."
+  "connector_selection_rule": "Do not reuse Pro 2.0 outer J2 footprint or BOM socket as a matched pair: the Pro 2.0 inner Amphenol male header has 2.54 mm row spacing, the named Samtec SSW-DVS recommended land pattern has 1.78 mm row spacing, and embedded outer J2 pad centers are 5.04 mm apart. The new mainboard and daughterboard schematic sheets use footprint-free abstract connector symbols. Select a connector pair only after exact manufacturer drawings and physical specimen evidence establish mating geometry and mechanical retention.",
+  "schematic_artifacts": {
+    "mainboard": {
+      "schematic": "hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch",
+      "netlist": "hardware/sp2-board/schematic/nets.json",
+      "connector_ref": "J1",
+      "connector_symbol": "SP2_2x4_LogicalConnector",
+      "footprint": null
+    },
+    "daughterboard": {
+      "schematic": "hardware/sp2-board/schematic/AllTheFish_SP2_Daughterboard.kicad_sch",
+      "netlist": "hardware/sp2-board/schematic/daughterboard-nets.json",
+      "edge_finger_ref": "J1",
+      "header_ref": "J2",
+      "header_symbol": "SP2_2x4_LogicalConnector",
+      "header_footprint": null
+    }
+  }
 }
