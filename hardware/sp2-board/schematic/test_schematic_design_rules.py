@@ -13,6 +13,11 @@ HERE = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("gen_schematic", HERE / "gen_schematic.py")
 GENERATOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GENERATOR)
+STUDY_SPEC = importlib.util.spec_from_file_location(
+    "placement_study", HERE.parent / "study" / "placement_study.py"
+)
+PLACEMENT_STUDY = importlib.util.module_from_spec(STUDY_SPEC)
+STUDY_SPEC.loader.exec_module(PLACEMENT_STUDY)
 
 
 class SchematicDesignRules(unittest.TestCase):
@@ -40,6 +45,15 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertEqual(timing_cap["pins"]["2"], "SP2_3V3")
         self.assertNotIn("C2.2", self.net_table.get("GND", []))
         self.assertIn("C2.2", self.net_table["SP2_3V3"])
+
+    def test_power_entry_placement_accounts_for_all_0402_parts(self):
+        group = next(
+            row for row in PLACEMENT_STUDY.GROUPS
+            if row[0].startswith("Power entry:")
+        )
+        courtyard_counts = dict(group[5])
+        # D1 TVS, C1 input bypass and C2 CT timing capacitor are all 0402.
+        self.assertEqual(courtyard_counts.get("0402"), 3)
 
     def test_generated_schematic_labels_match_ct_capacitor_mapping(self):
         self.assertIn('(label "SW_CT" (at 88.90 113.03 0)', self.schematic)
