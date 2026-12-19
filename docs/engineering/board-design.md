@@ -195,9 +195,9 @@ The complete pin table, exact source revisions and machine-readable contract liv
 [hardware/sp2-board/split-board-interface.md](../../hardware/sp2-board/split-board-interface.md)
 and [split-board-interface.json](../../hardware/sp2-board/schematic/split-board-interface.json).
 Source-level regression tests protect the eight daughterboard paths and mainboard pin mapping.
-Exact-head board run [50551550422](https://github.com/HelaFaye/AllTheFish/actions/runs/50551550422)
-passed on `ed27868dcb432925f570164020c0e9d5f9bc37f0`: KiCad checked 33 nets / 143 pins on
-the mainboard and 7 nets / 16 pins on the daughterboard. Mainboard ERC has 0 errors / 2
+The independent contact-2/contact-8 daughterboard return paths are tested. Exact-code-head board run [50554451539](https://github.com/HelaFaye/AllTheFish/actions/runs/50554451539)
+passed on `6c5530dfd92996c302df9c73515cfd21e1e83267`: KiCad checked 33 nets / 143 pins on
+the mainboard and 8 nets / 16 pins on the daughterboard. Mainboard ERC has 0 errors / 2
 report-only symbol mismatch warnings; daughterboard ERC has 0 errors / 0 warnings. Both
 sheets exported to PDF/SVG and were visually reviewed. This resolves logical pin numbering only. It does not resolve physical V1.3 continuity, pin-1 orientation, mating
 connector, row spacing, mating axis, retention, board separation or console fit. The Pro 2.0 J2
