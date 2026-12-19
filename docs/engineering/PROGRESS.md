@@ -778,6 +778,23 @@ This repository's qemu_esp32 pin (`4732746`) predates it. The firmware rules her
 GP-SPI model master-only hold for that pin. Moving the pin would let the capture experiment run
 in QEMU; that's a separate step, with CI.
 
+## AGENTS.md maintenance — 2026-12-15
+
+Documentation only; no firmware, hardware, workflow or validator change.
+
+The root `AGENTS.md` was checked against the `main` tree at `66cd5b6`. Two passages were out of date:
+
+- It said the HW-747 pin inventory and `tools/validate_hw747_pinout.py` live only on `bringup/gpio-resource-assessment`, not on `main`. Both are on `main`: they were added in `7446b45` and `64a6c09`, before the PR #2 merge. `.github/workflows/validate-board.yml` runs the validator there, and `python3 tools/validate_hw747_pinout.py` passes on `main`. The rule now points at `main`.
+- "Branch-specific work focus … This branch carries" now reads "Work focus … This repository carries", since that work is merged.
+
+Also checked, unchanged:
+
+- Every file the two AGENTS.md files name exists.
+- The ESP-IDF pin `051e4c4eb20346e043cdd47bc388fde75ff8af63` is the commit tag `v6.1.1` resolves to.
+- Each GitHub Action's pinned SHA matches its commented release tag: checkout v7.0.1, setup-python v7.1.0, cache v6.1.0, upload-artifact v7.0.2 and download-artifact v8.0.2.
+
+Noted, not acted on: the qemu_esp32 pin `47327463992ef6c4ba9dcc6154a21c6148a943ff` is a valid `master` commit carrying Espressif QEMU patches 0001–0030. It is 46 commits behind that repository's work head, which adds patches 0031–0043 (pin waveforms for UART/RMT/LEDC/SPI/I2C, the logic analyzer's drive/pull wires, a UART receive-timeout fix). Moving the pin needs the platform workflow's QEMU rebuild and its QEMU smoke run to pass; it isn't needed until this firmware wants those models.
+
 ## Schematic design review — TPS22917 CT timing-capacitor correction — 2026-12-19
 
 **Work branch:** `claude/sp2-board-design`. This is an engineering correction to the preliminary concept, not a frozen or released design.
