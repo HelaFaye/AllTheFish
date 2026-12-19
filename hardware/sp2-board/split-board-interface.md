@@ -64,6 +64,10 @@ The two schematics fix the **logical pin assignment**, not physical continuity. 
 
 The curved/arc-shaped SP2-bay feature remains a reserved, unallocated clearance volume. No component, trace, mounting feature or board outline may consume it.
 
+## 6. Two-sheet schematic validation snapshot
+
+Exact-head board workflow [50551550422](https://github.com/HelaFaye/AllTheFish/actions/runs/50551550422) passed on `ed27868dcb432925f570164020c0e9d5f9bc37f0`. KiCad checked 33 nets / 143 pins on the mainboard and 7 nets / 16 pins on the daughterboard. Mainboard ERC reports 0 errors and 2 report-only symbol mismatch warnings (Y1 and microSD J2); daughterboard ERC reports 0 errors and 0 warnings. CI exported both netlists, ERC reports, PDFs and SVG renders. This validates the schematic net contracts only; it does not validate routed copper, connector mating, electrical performance or physical fit.
+
 ### Source revisions
 
 - Donor Pro 2.0 inner/outer schematics and PCB: [silverstee1/SD2SP2-Pro at `ea0657616986a5dfb90fe1a38fafc9c63941c21b`](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad).
