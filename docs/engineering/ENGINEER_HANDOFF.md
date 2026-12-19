@@ -14,47 +14,47 @@ This handoff is intended to let the next engineer continue without relying on ch
 
 ## Current continuation checkpoint — 2026-12-19
 
-The preliminary unified-slave SP2 concept remains open in AllTheFish PR #6 and is not
-fabrication-ready. Corrected-head board run
-[50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664) passed both
-the Phase A validation and KiCad 9.0.9 schematic job on code-test head
-`23643977fe4c31336ba9cf9745ee84cd3ff12677`. The bootstrap resolved 223 stock symbol libraries,
-155 stock footprint libraries, 4 symbol nicknames and 10 footprint nicknames. Netlist export
-matched 33 nets / 143 pins. ERC has 0 errors and 2 retained `lib_symbol_mismatch` warnings
-(Y1 `Device:Crystal_GND24`, J2 `Connector:Micro_SD_Card`); see progress/plan for the 9.0.9
-comparison. Artifact [17320612997](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664/artifacts/17320612997)
-contains the report, netlist and one-page A3 PDF/SVG. The sheet remains PRELIMINARY and the PCB
-is an unrouted mechanical envelope/placement study.
+The preliminary SP2 board concept remains in AllTheFish PR #6 and is not fabrication-ready.
+Corrected-head board validation [50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664)
+passed: 223 stock symbol libraries and 155 footprint libraries were configured, all 4 symbol and
+10 footprint nicknames resolved, and exported netlist validation matched 33 nets / 143 pins.
+ERC has 0 errors and 2 retained `lib_symbol_mismatch` warnings (Y1
+`Device:Crystal_GND24`, J2 `Connector:Micro_SD_Card`). Artifact
+[17320612997](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664/artifacts/17320612997)
+contains the report/netlist and A3 PDF/SVG; do not suppress or auto-update those symbols without
+review. The PDF is one-page A3 and has no visible clipping; it remains PRELIMINARY. The PCB is an
+unrouted mechanical placement study, not a fabricated/routed board.
 
-Earlier platform workflow
-[50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143) completed
-successfully on pre-parser-fix head `0a30dc904bf70555d80491009d1f7c936022a96e`. Its HW-747
-runtime passed firmware build and QEMU boot/memory smoke (4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB
-PSRAM tests and internal DMA heap test). Its SP2 fixture passed ESP-IDF v6.1.1 with pinned QEMU
-`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`: 24 two-phase reads at 27 MHz and 24 at 1 MHz,
-all successful, status sequence `a7f10000` through `a7f11700`. Artifact
-[17320833915](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143/artifacts/17320833915)
-uploaded with four non-blocking unsupported-entry packaging warnings. This run is evidence for
-the older pinned emulator, not the current qemu_esp32 PR #6 revision.
+Corrected-head platform validation [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619)
+passed all four jobs: both QEMU builds, HW-747 boot/memory smoke and ESP-IDF v6.1.1 SP2 runtime.
+The SP2 fixture completed 24 two-phase reads at 27 MHz and 24 at 1 MHz, all successful through
+status `a7f11700`, using the existing pin `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`.
+The earlier run [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143)
+also passed on the pre-parser-fix branch; its artifact packaging logged four non-blocking
+unsupported-entry warnings. These results are emulation/software evidence only.
 
-Corrected-head platform workflow
-[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) completed
-successfully on head `23643977fe4c31336ba9cf9746fca4a0`. Both QEMU builders and both runtime jobs
-passed. The SP2 fixture used ESP-IDF v6.1.1 with the existing pin
-`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8` and completed 24 two-phase reads at 27 MHz and
-24 at 1 MHz, all `ok`, ending at status `a7f11700`. This validates the corrected AllTheFish
-branch, not a future QEMU PR #6 merge SHA. The QEMU dependency status is:
-- [qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6) is open, non-draft and ready
-  for review; its original patch/build/qtest and firmware workflows passed.
-- [qemu_esp32 PR #7](https://github.com/HelaFaye/qemu_esp32/pull/7) is now also ready for review,
-  stacked on PR #6. It adds linked-GDMA descriptor and pending-reset/re-arm qtests; follow-up
-  workflow [50516495342](https://github.com/HelaFaye/qemu_esp32/actions/runs/50516495342) passed
-  all five EXI-host tests. Merge PR #6 first, then retarget PR #7 to `master` and rerun its CI.
+Upstream QEMU stack:
+- [PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6): open, non-draft, mergeable, ready for
+  review; its GP-SPI slave and EXI-host patch/build/qtest and firmware checks previously passed.
+- [PR #7](https://github.com/HelaFaye/qemu_esp32/pull/7): open, non-draft, mergeable, stacked on
+  #6. It adds chained GDMA descriptors and pending-reset/re-arm tests; run
+  [50516495342](https://github.com/HelaFaye/qemu_esp32/actions/runs/50516495342) passed all five
+  EXI-host qtests.
+- [PR #8](https://github.com/HelaFaye/qemu_esp32/pull/8): open, draft, mergeable, stacked on #7.
+  It proposes GPIO-matrix peripheral input routing but has had repeated patch-context failures.
+  The latest patch head is `4e1e37b03f876f1c931520c2fb71f415da90cc55`; run
+  [50529153897](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529153897) passed
+  dependencies and host tools and is in the QEMU Build step; QTests are pending. PR #8 is not
+  validated or ready for review yet.
 
-Do not update `firmware/sp2-exi/qemu_esp32.commit` until PR #6 is merged and the exact merge SHA
-passes the corrected-head downstream ESP-IDF v6.1.1 fixture. No physical EXI timing, RF,
-power/inrush, connector fit, routed PCB, Swiss compatibility or hardware qualification is
-established by these software tests.
+Keep `firmware/sp2-exi/qemu_esp32.commit` unchanged at
+`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8` until QEMU PR #6 is merged and the exact merge SHA
+passes the AllTheFish ESP-IDF v6.1.1 SP2 fixture. Then retarget and revalidate PR #7 on master,
+merge it, and finally retarget/revalidate PR #8. No merges or pin changes have been made in this
+continuation; active and older non-superseded CI jobs were not cancelled.
+
+No physical EXI timing, power/inrush, RF, connector fit, routed PCB, Swiss compatibility or
+fabrication qualification is established by any of these tests.
 
 
 ---
