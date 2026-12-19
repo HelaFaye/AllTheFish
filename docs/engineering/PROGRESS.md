@@ -810,3 +810,13 @@ A review of the generated schematic found C2 connected from U2.4 (CT) to GND. Th
 **Pending validation:** the new board-validation workflow result. The KiCad schematic PDF/PNG remain earlier renders and are explicitly marked stale until regenerated from the corrected schematic. A full ERC/DRC has not been run.
 
 **Not established:** SP2 rail capacity, inrush/droop, physical connector orientation, board/bay clearance, SPI slave output timing at 27/32 MHz, RF performance, PCB routing, fabrication readiness, physical EXI behavior or Swiss compatibility. G5/G8 and Issue #1 remain open.
+
+## Placement-study cross-check — power-entry courtyard accounting — 2026-12-19
+
+A second source-to-placement review compared the power-entry parts in `schematic/gen_schematic.py` with `study/placement_study.py`. The study's power-entry group previously counted one 0402, but the schematic has three: D1's TVS, C1's 1 µF input bypass and C2's CT timing capacitor. C3/C4 are two 0805 bulk placeholders, C5 is 0603, and U2 is the SOT-23-6 switch.
+
+**Correction:** the group now counts three 0402 courtyards. Its part-courtyard area rises from 24.2 mm² to 27.5 mm² inside the 34.7 mm² block. This remains an area-budget estimate only; it does not place or route the individual parts.
+
+**Regression:** `test_power_entry_placement_accounts_for_all_0402_parts` now checks the group count against the known schematic population. The existing workflow runs this with the source/net checks, then regenerates the placement-study board and requires no generated diff.
+
+**Still open:** individual part placement, actual routing, via/fab rules, antenna performance, SP2 current/transient behavior and mechanical measurements.
