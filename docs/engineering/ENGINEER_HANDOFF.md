@@ -52,6 +52,23 @@ Physical EXI timing, RF, power/inrush, connector fit, routed PCB, Swiss compatib
 hardware qualification remain unverified.
 
 
+The earlier platform run [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143)
+has now completed green on head `0a30dc904bf70555d80491009d1f7c936022a96e` (before the
+KiCad parser correction). Its HW-747 job passed firmware build plus QEMU boot/memory smoke:
+4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM tests, and internal DMA heap test. Its SP2 job
+passed ESP-IDF v6.1.1 with separately pinned QEMU
+`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`: 24 two-phase reads at 27 MHz and 24 at 1 MHz,
+all `ok`, status sequence `a7f10000`–`a7f11700`, final fixture line `exi-slave: all reads ok`.
+Artifact [17320833915](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143/artifacts/17320833915)
+uploaded. Four non-blocking `ENTRYNOTSUPPORTED` artifact-zip warnings occurred during packaging;
+they did not affect the passed build or runtime jobs.
+
+The corrected-head platform run [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619)
+already has both QEMU builder jobs green, but its runtime jobs are still queued. The older successful
+runtime run establishes firmware behavior against the previous pinned QEMU commit, not the current
+qemu_esp32 PR #6 revision. Keep the pin unchanged until PR #6 is merged and the exact merge SHA
+passes the downstream fixture. Physical hardware qualification remains open.
+
 ---
 
 ## 1. Project objective
