@@ -31,7 +31,7 @@ class SchematicDesignRules(unittest.TestCase):
         expected = {}
         for part in GENERATOR.parts():
             for pin, net in part["pins"].items():
-                if net:
+                if net and not part["ref"].startswith("#FLG"):
                     expected.setdefault(net, []).append(f'{part["ref"]}.{pin}')
         expected = {net: sorted(pins) for net, pins in sorted(expected.items())}
         self.assertEqual(self.net_table, expected)
@@ -56,7 +56,9 @@ class SchematicDesignRules(unittest.TestCase):
             with self.subTest(ref=ref):
                 self.assertEqual(self.parts[ref]["lib_id"], "AllTheFish_SP2:PWR_FLAG")
                 self.assertEqual(self.parts[ref]["pins"], {"1": net})
-                self.assertIn(f"{ref}.1", self.net_table[net])
+                # PWR_FLAG is schematic-only (on_board=no): KiCad ERC sees it, but the
+                # exported board netlist correctly contains only physical/on-board pins.
+                self.assertNotIn(f"{ref}.1", self.net_table[net])
                 self.assertIn(f'(property "Reference" "{ref}"', self.schematic)
         self.assertIn('(symbol (lib_id "AllTheFish_SP2:PWR_FLAG")', self.schematic)
         self.assertIn('(in_bom no) (on_board no)', self.schematic)
