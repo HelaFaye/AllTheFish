@@ -907,3 +907,20 @@ must be checked before calling the new KiCad job operational.
 **Still open:** inspect and classify ERC findings; decide and encode blocking severity only after
 review; refresh committed schematic visuals only after review; retain all physical G2/G5–G8
 blockers and Issue #1. No hardware measurements or qualification are implied.
+
+## KiCad CI trial fixes and latest-head queue — 2026-12-19
+
+The first two KiCad-job attempts identified environment integration issues, not schematic findings:
+- Run [50469495237](https://github.com/HelaFaye/AllTheFish/actions/runs/50469495237) failed during checkout/post-checkout because the official image's default unprivileged user could not write the GitHub runner-command mount (`EACCES`). The job now explicitly runs as container UID/GID 0.
+- Run [50469625387](https://github.com/HelaFaye/AllTheFish/actions/runs/50469625387) then passed checkout and exact KiCad CLI version verification (`9.0.9`), exported the netlist, but failed because that image has `python3` and no `python` alias. The workflow now calls `python3` for the existing checker. ERC did not run on this attempt.
+
+On current branch head `2bde2d155f1a9fe63b6976f517f7b3d8ee667542`, board run
+[50469739485](https://github.com/HelaFaye/AllTheFish/actions/runs/50469739485) has its
+`validate-hw-747` job **passed** (all existing pin, Phase A, source/net and placement checks);
+the dedicated KiCad ERC/render job is still **queued**. Platform run
+[50469739480](https://github.com/HelaFaye/AllTheFish/actions/runs/50469739480) is also still
+queued. Keep these pending until actual terminal results and logs are read.
+
+No ERC violation count, clean-ERC result, PDF/SVG artifact review or PCB DRC result is asserted.
+The job uses report-only ERC; once its current run executes, inspect the report and the generated
+renders before changing the schematic, setting severity gates or replacing historical images.
