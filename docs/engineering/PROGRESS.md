@@ -9,6 +9,15 @@
 
 > The entries below are a chronological engineering log. Older PR/branch statuses are historical snapshots; the authoritative current state is recorded in the final merge closeout section.
 
+## 2026-12-19 — KiCad footprint-reference preflight correction
+
+- Exact-head board run [50512963195](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963195) on head `0a30dc904bf70555d80491009d1f7c936022a96e` completed red. The `validate-hw-747` job passed; the KiCad job failed in its deterministic library-table preflight before netlist export, ERC or rendering.
+- The failing diagnostic was `No library footprint references found`. The source schematic contains ordinary KiCad properties such as `(property "Footprint" "Package_DFN_QFN:..." (at ...) (effects ...))`; the first parser regex incorrectly required the property list to close immediately after the quoted value. This was a parser-shape mismatch, not an absent footprint library.
+- Corrected the parser in [commit 3e8c454](https://github.com/HelaFaye/AllTheFish/commit/3e8c454774efde4d6ab38a78eb4e3621407f021d) so it captures the quoted footprint value while allowing the following position/effects clauses. The test fixture was updated in [commit 2364397](https://github.com/HelaFaye/AllTheFish/commit/23643977fe4c31336ba9cf9745ee84cd3ff12677) to mirror real KiCad property syntax and include an intentionally empty footprint value.
+- Corrected branch head: `23643977fe4c31336ba9cf9745ee84cd3ff12677`. Fresh board validation [50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664) and platform validation [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) were queued after the fix. The earlier platform run [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143), still queued on the older head at last check, was not cancelled.
+- The failed KiCad attempt did not produce an ERC report or schematic renders. Treat the parser fix as unverified until the corrected-head board run passes; continue to inspect the new ERC artifact before calling the bootstrap complete. No PCB DRC or physical qualification is implied.
+
+
 ## Historical repository checkpoint before the GPIO-assessment PR
 
 The live repository was inspected on 2026-12-02. At the start of this documentation update, PR #2 was open/draft, based on `main` at `499e2e6`, and its inspected head was `39e02ae`. It contained 10 commits and seven changed files. GitHub reported it mergeable, with no review submissions, inline review threads or PR comments.
