@@ -823,3 +823,11 @@ A second source-to-placement review compared the power-entry parts in `schematic
 **Regression:** `test_power_entry_placement_accounts_for_all_0402_parts` now checks the group count against the known schematic population. The existing workflow runs this with the source/net checks, then regenerates the placement-study board and requires no generated diff.
 
 **Still open:** individual part placement, actual routing, via/fab rules, antenna performance, SP2 current/transient behavior and mechanical measurements.
+
+## RF tooling assessment — 2026-12-19
+
+The prior SP2 RF workflow was KiCad plus `placement_study.py` for mechanical geometry/courtyards, Espressif/Johanson/SD2SP2 reference documents for antenna and layout constraints, and a planned VNA/range check on the actual board in the console. None of those produce a simulated antenna pattern or S11 result.
+
+A related trace-level tool exists in the companion qemu_esp32 repository at [`kicad/rfcheck.py`](https://github.com/HelaFaye/qemu_esp32/blob/4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8/kicad/rfcheck.py). It wraps circuitRF to inspect routed traces and stackup-based impedance/layout concerns; it is not a full-wave antenna solver and has not been run against this SP2 envelope because no routed PCB stackup exists.
+
+OpenEMS is considered a possible optional future antenna/enclosure simulation tool, not adopted or integrated. Its useful point would be investigating the 2.4 GHz antenna, small ground plane and nearby GameCube metal once their 3D geometry/materials are measured. It is premature before those inputs exist and cannot replace VNA/OTA testing. Do not add it to CI or treat its output as a hardware qualification result.
