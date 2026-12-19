@@ -1,9 +1,9 @@
 # AllTheFish engineering plan
 
-**Last updated:** 2026-12-03  
+**Last updated:** 2026-12-19  
 **Stage:** Source-backed feasibility and interface qualification  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)  
-**Integrated PRs:** [#2](https://github.com/HelaFaye/AllTheFish/pull/2), [#3](https://github.com/HelaFaye/AllTheFish/pull/3) and [#4](https://github.com/HelaFaye/AllTheFish/pull/4) — all merged; latest merge commit `400f4d7e3c61297355e2bdc977fd29a871c771d3`
+**Integrated PRs:** [#2](https://github.com/HelaFaye/AllTheFish/pull/2), [#3](https://github.com/HelaFaye/AllTheFish/pull/3), [#4](https://github.com/HelaFaye/AllTheFish/pull/4) and [#5](https://github.com/HelaFaye/AllTheFish/pull/5) — all merged; latest merge commit `f328a571a26899a9eae6a7e6eab6b01f21f9e216`
 
 This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains implementation detail; [PROGRESS.md](PROGRESS.md) records verified changes and current evidence. A checked box means the stated engineering deliverable exists, not that hardware is validated unless the gate explicitly says so.
 
