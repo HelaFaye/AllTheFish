@@ -41,7 +41,7 @@ GROUPS = [
     ("Antenna pi match + ESD", 69.6, 100.6, 72.4, 102.6, [("0201", 4)], "pi slots (Johanson recommends) + ESD, just outside the clearance"),
     ("VDD3P3 LC + 2x10uF", 70.4, 105.2, 75.4, 108.2, [("0603", 2), ("0402", 1), ("0201", 4)], "pins 2-3; LC filter per checklist"),
     ("EN RC, GPIO0 pull-up, U0TXD 499R", 70.9, 102.8, 73.5, 104.9, [("0201", 3), ("0402", 1)], "moved out of the antenna corner"),
-    ("Power entry: ESD, load switch, 10uF, bulk", 66.5, 108.4, 75.4, 112.3, [("0402", 1), ("sw", 1), ("0603", 1), ("0805", 2)], "from contact 1 (+3V3, F); bulk TBD from SP2 measurement"),
+    ("Power entry: TVS, C1, load switch, C2 CT, C3-C5 bulk", 66.5, 108.4, 75.4, 112.3, [("0402", 3), ("sw", 1), ("0603", 1), ("0805", 2)], "D1, C1 input bypass, C2 CT timing capacitor, U2, C3-C5; bulk TBD from SP2 measurement"),
     ("microSD pull-ups, CLK R, 0.1uF, 10uF; VDD_SPI, RTC caps", 83.8, 105.6, 86.4, 112.8, [("0201", 9), ("0402", 1), ("0603", 1)], "GPIO33-38 (pins 38-43) face the socket; VDD_SPI is pin 29; RTC (pin 20) is bottom-centre with no room beside it"),
     ("Test pads x6", 63.4, 113.3, 72.3, 115.9, [("tp", 6)], "3V3, GND, EN, GPIO0, TXD, RXD"),
     ("Test pads x2 (USB D-/D+)", 63.4, 108.0, 66.3, 112.8, [("tp", 2)], "USB series R near here, not near the chip"),
