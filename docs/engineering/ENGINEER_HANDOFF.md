@@ -80,9 +80,9 @@ The validator checks data consistency only. It does not prove copper connectivit
 
 ### GitHub tracking
 
-Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) is the P0 blocker tracker. Keep it open until the SP2 connector, OOB control, power domains and prototype validation plan have documented dispositions. The plan and progress log are now separate maintained documents; update them whenever a gate changes.
+Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) is the P0 blocker tracker. The active design is the unified-slave SP2 architecture: retain blockers for physical connector orientation, SP2 power/inrush, ESP32-S3 EXI timing and protocol, SDMMC/storage, RF, I2SPI power domains, physical HW-747 qualification and Swiss integration. The old direct-SD/OOB sideband proposal is historical and is not an active requirement. Keep the issue open until the active gates have evidence-backed dispositions. The plan and progress log are maintained separately; update them whenever a gate changes.
 
-A minimal platform-only ESP-IDF target now exists. There is still no SPI application/slave implementation, SD/OOB control firmware, schematic, PCB, physical continuity evidence, charger identification or power-rail measurement.
+A minimal platform-only ESP-IDF target exists for the separate HW-747 prototype. A synthetic SPI-slave/EXI emulator fixture now exists under `firmware/sp2-exi/`, but it is not production firmware or a finalized wire protocol. The SP2 schematic and mechanical envelope remain preliminary; no routed PCB, physical connector/power/timing/RF measurements, or actual GameCube/Swiss integration have been qualified.
 
 ## 3. Prototype hardware facts
 
@@ -321,7 +321,7 @@ Required physical/firmware qualification remains:
 8. Test DMA-disabled short cases, DMA word-aligned cases, exact/oversized descriptors, continuous CS, back-to-back CS, clock pauses, independent queue starvation and reset.
 9. Compare both capture buffers with analyzer MOSI/MISO, retain raw logs and invalidate a paired transaction if either controller misses or reorders a descriptor.
 
-Use the detailed [dual-direction capture plan](spi-capture-architecture.md). The qemu_esp32 GP-SPI slave model is master-only; QEMU must never be used to claim any of the slave-mode tests above.
+Use the detailed [dual-direction capture plan](spi-capture-architecture.md). The qemu_esp32 model pinned for the HW-747 capture target is master-only; its QEMU run must never be used to claim any of the slave-mode tests above. The separate synthetic SP2 EXI emulator fixture is described in §SP2 EXI software emulation checkpoint and remains virtual-only.
 
 DMA/real-time policy:
 - Use internal DMA-capable SRAM for initial descriptors and latency-sensitive buffers.
@@ -755,7 +755,7 @@ Proceeding with this software harness does not close:
 - Physical HW-747 Phase A: photos/orientation; all 38 pad positions; unpowered continuity; BAT topology; charger/regulator identification; power-tree; 5V/3V3/battery domain voltage/current/temperature; GPIO0/3/45/46 reset captures; independent review. The unit remains **NOT_QUALIFIED**.
 - Physical Phase B: actual board flash/PSRAM startup, USB Serial/JTAG and ROM-download recovery.
 - SP2 connector orientation/footprint against the SD2SP2 reference design.
-- SD-safe out-of-band transport. Keep `A5 5A 5C 03` rejected and do not use SP2 DAT2/INT as a new signal without proving protocol-safe isolation.
+- Historical/superseded: the direct-SD-on-SP2 OOB transport. Keep `A5 5A 5C 03` rejected; it is not part of the active unified-slave architecture because the microSD card is behind the ESP32-S3 on SDMMC.
 - I2SPI v3 power model: node-controller VBUS must remain distinct from switched sensor rails; preserve normative command semantics.
 - GameCube EXI/Swiss coexistence, target libogc APIs, timing, cache/DMA and SD2SP2 storage regression.
 - Independent hardware review, schematic/PCB release and fabrication approval.
