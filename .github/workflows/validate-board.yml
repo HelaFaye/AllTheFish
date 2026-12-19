@@ -46,3 +46,42 @@ jobs:
         run: |
           python hardware/sp2-board/study/placement_study.py
           git diff --exit-code -- hardware/sp2-board/study/placement-study.kicad_pcb
+
+  sp2-schematic-erc:
+    name: KiCad 9.0.9 SP2 schematic ERC report and renders
+    runs-on: ubuntu-24.04
+    container:
+      # Official KiCad CLI image; 9.0.9 manifest digest pins the exact Linux/amd64 image.
+      image: kicad/kicad:9.0.9@sha256:cef4a572df1465b98fa63cdac88780e0f8d39f03c5493434802bcd92f62123fb
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify KiCad CLI version
+        shell: bash
+        run: |
+          VERSION="$(kicad-cli version)"
+          printf 'KiCad CLI: %s\n' "$VERSION"
+          test "$VERSION" = "9.0.9"
+      - name: Export KiCad netlist, run ERC, and render schematic
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          SCHEMATIC="hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch"
+          mkdir -p "$OUT/svg"
+          kicad-cli sch export netlist --format kicadsexpr --output "$OUT/AllTheFish_SP2.net" "$SCHEMATIC"
+          python hardware/sp2-board/schematic/check_schematic.py "$OUT/AllTheFish_SP2.net"
+          # Initial ERC is report-only: findings must be reviewed before severity thresholds become a gate.
+          kicad-cli sch erc --format report --output "$OUT/AllTheFish_SP2.erc.rpt" "$SCHEMATIC"
+          cat "$OUT/AllTheFish_SP2.erc.rpt"
+          kicad-cli sch export pdf --output "$OUT/AllTheFish_SP2.pdf" "$SCHEMATIC"
+          kicad-cli sch export svg --output "$OUT/svg" "$SCHEMATIC"
+          test -s "$OUT/AllTheFish_SP2.erc.rpt"
+          test -s "$OUT/AllTheFish_SP2.pdf"
+          test -n "$(find "$OUT/svg" -maxdepth 1 -type f -name '*.svg' -print -quit)"
+      - name: Upload KiCad ERC report and fresh schematic renders
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sp2-kicad-erc-and-renders
+          path: ${{ runner.temp }}/sp2-kicad
+          if-no-files-found: warn
