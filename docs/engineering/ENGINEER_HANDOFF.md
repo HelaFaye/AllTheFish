@@ -1488,3 +1488,17 @@ Keep PR #6 draft. No daughterboard PCB layout has been made or selected. Physica
 
 No physical measurements are currently available in this handoff. The CI evidence above does not close the physical gates.
 
+
+
+## Current PR-head workflow closeout — 2026-12-19
+
+The documentation-updated PR head `ba18847f34315c9351e88e1b6ff80e0a77639993` has passed both board and platform workflows:
+
+- [Board validation 50555390931](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390931): 22 HW-747 inventory tests and 20 schematic/reference tests passed. The mainboard netlist is 33 nets / 143 pins; daughterboard is 8 nets / 16 pins. Mainboard ERC retains 2 report-only symbol mismatch warnings (Y1 and J2) with 0 errors; daughterboard ERC has 0 messages. PDFs/SVGs for both sheets were exported. Artifact [17337420134](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390931/artifacts/17337420134).
+- [Platform validation 50555390965](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390965): all four jobs passed, including both QEMU builders, the ESP-IDF v6.1.1 synthetic SP2 EXI fixture and the separate HW-747 QEMU platform smoke.
+- SP2 QEMU artifact SHA256 matched the expected artifact digest. The embedded and repository-pinned emulator commit both matched `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`. The fixture completed 24 two-phase reads at 27 MHz and 24 at 1 MHz; 48/48 reads and 48/48 full-length firmware reports passed, status reaching `a7f11700`.
+- HW-747 QEMU pin remained `47327463992ef6c4ba9dcc6154a21c6148a943ff`. Its smoke reported ESP32-S3 revision 0, 2 cores at 160 MHz, 4 MiB flash image/physical flash, 2 MiB PSRAM, passing 4/64/256 KiB PSRAM tests and passing internal DMA-capable heap allocation/read/write smoke. This remains a QEMU test only, not a physical board or DMA-engine transaction result. Kconfig deprecation/duplicate rename and choice-symbol notes were emitted but did not fail the build or smoke.
+- Artifacts: [HW-747 qualification 17336867479](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390965/artifacts/17336867479), [SP2 EXI fixture 17337520095](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390965/artifacts/17337520095), [SP2 QEMU payload 17335729985](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390965/artifacts/17335729985), and [HW-747 QEMU payload 17337355178](https://github.com/HelaFaye/AllTheFish/actions/runs/50555390965/artifacts/17337355178).
+
+The PR remains open/draft. The current successful CI does not close G5 or permit hardware-release claims. No actual V1.3 continuity, dimensions, pin-1 orientation, connector fit/retention, DOL-001 clearance, SP2 rail/inrush or real EXI timing have been measured. The curved/arc reserve remains unallocated. No routed daughterboard PCB, footprint selection, PCB DRC or fabrication package exists.
+
