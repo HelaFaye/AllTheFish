@@ -26,6 +26,16 @@ This is a **software/protocol experiment**, not production firmware. It has no S
 Wi-Fi/BBA, storage driver, or finalized command specification. The payload is generated from an
 LBA-dependent pattern; it is not a card read.
 
+## Upstream model contribution
+
+The reusable GP-SPI slave and test-side EXI host are proposed for integration into
+[qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6). That PR is currently a
+draft with current-master CI pending. Keep `qemu_esp32.commit` pinned to
+`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8` until the upstream PR is merged and the
+resulting master revision passes this repository's ESP-IDF v6.1.1 fixture. Do not silently
+replace the pin with upstream master.
+
+
 The Swiss source-backed SP2 address is EXI channel 2/device 0. The QEMU host argument
 `spi=2` selects the ESP32-S3 GP-SPI2 peripheral; it does **not** encode a GameCube EXI channel
 or device address.
