@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Regression tests for the generated SP2 schematic's intended electrical connections.
+
+These tests need only Python's standard library. They do not replace KiCad ERC/DRC or a
+physical review; they protect the net-table generator against known wiring regressions.
+"""
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SPEC = importlib.util.spec_from_file_location("gen_schematic", HERE / "gen_schematic.py")
+GENERATOR = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(GENERATOR)
+STUDY_SPEC = importlib.util.spec_from_file_location(
+    "placement_study", HERE.parent / "study" / "placement_study.py"
+)
+PLACEMENT_STUDY = importlib.util.module_from_spec(STUDY_SPEC)
+STUDY_SPEC.loader.exec_module(PLACEMENT_STUDY)
+
+
+class SchematicDesignRules(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.parts = {part["ref"]: part for part in GENERATOR.parts()}
+        cls.net_table = json.loads((HERE / "nets.json").read_text(encoding="utf-8"))
+        cls.schematic = (HERE / "AllTheFish_SP2.kicad_sch").read_text(encoding="utf-8")
+
+    def test_net_table_matches_generator(self):
+        expected = {}
+        for part in GENERATOR.parts():
+            for pin, net in part["pins"].items():
+                if net:
+                    expected.setdefault(net, []).append(f'{part["ref"]}.{pin}')
+        expected = {net: sorted(pins) for net, pins in sorted(expected.items())}
+        self.assertEqual(self.net_table, expected)
+
+    def test_tps22917_ct_capacitor_is_referenced_to_vin(self):
+        switch = self.parts["U2"]
+        timing_cap = self.parts["C2"]
+        self.assertEqual(switch["pins"]["1"], "SP2_3V3")  # VIN
+        self.assertEqual(switch["pins"]["4"], "SW_CT")    # CT
+        self.assertEqual(timing_cap["pins"]["1"], "SW_CT")
+        self.assertEqual(timing_cap["pins"]["2"], "SP2_3V3")
+        self.assertNotIn("C2.2", self.net_table.get("GND", []))
+        self.assertIn("C2.2", self.net_table["SP2_3V3"])
+
+    def test_power_entry_placement_accounts_for_all_0402_parts(self):
+        group = next(
+            row for row in PLACEMENT_STUDY.GROUPS
+            if row[0].startswith("Power entry:")
+        )
+        courtyard_counts = dict(group[5])
+        # D1 TVS, C1 input bypass and C2 CT timing capacitor are all 0402.
+        self.assertEqual(courtyard_counts.get("0402"), 3)
+
+    def test_generated_schematic_labels_match_ct_capacitor_mapping(self):
+        self.assertIn('(label "SW_CT" (at 88.90 113.03 0)', self.schematic)
+        self.assertIn('(label "SP2_3V3" (at 88.90 120.65 0)', self.schematic)
+        self.assertNotIn('(label "GND" (at 88.90 120.65 0)', self.schematic)
+
+
+if __name__ == "__main__":
+    unittest.main()

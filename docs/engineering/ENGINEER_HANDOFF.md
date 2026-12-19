@@ -1,13 +1,15 @@
 # AllTheFish — Engineer Handoff
 
-**Date:** 2026-12-03  
+**Date:** 2026-12-19  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** PRs #2–#4 merged into `main`; Phase A evidence tooling and the default-off one-shot SPI2/SPI3 harness are integrated. PR #3 scopes the vector result; PR #4 separates capture-profile base smoke from platform qualification. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
-**Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2), [#3 — one-shot SPI capture result scope](https://github.com/HelaFaye/AllTheFish/pull/3), and [#4 — capture-profile status separation](https://github.com/HelaFaye/AllTheFish/pull/4) — merged  
+**Stage:** PRs #2–#5 merged into `main`; HW-747 Phase A evidence tooling and the default-off one-shot SPI2/SPI3 harness are integrated. A separate preliminary unified-slave SP2 board concept, mechanical envelope and un-frozen schematic are on `claude/sp2-board-design`. Physical HW-747/SP2 identification, power, SPI timing and RF qualification remain open; no schematic/PCB is released or physically validated  
+**Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2), [#3 — one-shot SPI capture result scope](https://github.com/HelaFaye/AllTheFish/pull/3), [#4 — capture-profile status separation](https://github.com/HelaFaye/AllTheFish/pull/4), and [#5 — repository guidance correction](https://github.com/HelaFaye/AllTheFish/pull/5) — merged  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
 This handoff is intended to let the next engineer continue without relying on chat history. Treat it as the current source of project direction. The initial supplied handoff is not authoritative where it conflicts with this document or cited sources.
+
+> **Direction change, 2026-12-15.** The owner chose the unified-slave architecture from a second supplied handoff (*Unified ESP32-S3 SD Storage & Wireless BBA Bridge via GameCube SP2*): the ESP32-S3 is the only device on SP2, with the microSD card behind it on SDMMC and Wi-Fi BBA emulation. They also chose a bare ESP32-S3FH4R2 with a chip antenna, the HW-747's chip. A module was chosen first but cannot fit SD2SP2's outline, which is the board's fit: components on the inside face only, and no vias within 3.75 mm of the inserting edge. Board design starts in [board-design.md](board-design.md), with KiCad sources in `hardware/sp2-board/`. That makes the SD-safe sideband work (§4.2 below) historical for this board; G5 and G7 in [PLAN.md](PLAN.md) are redefined accordingly. Open P0 items: SP2 3.3 V capacity, ESP32-S3 slave output timing at the EXI clock, and the board's own RF design (no module certification). Swiss's source shows SP2 is EXI channel 2, device 0 (the handoff's channel 0, device 2 is SP1), with no interrupt, so the protocol must poll. A preliminary schematic is in board-design.md §8. qemu_esp32 now models the GP-SPI slave and an EXI host (its patch 0044, after this repository's pin) for emulated protocol tests.
 
 ---
 
@@ -15,9 +17,11 @@ This handoff is intended to let the next engineer continue without relying on ch
 
 AllTheFish is an experimental GameCube Serial Port 2 (SP2) expansion concept. The proposed system combines:
 
-1. An SP2-connected microSD storage path, intended to preserve compatibility with existing GameCube software and Swiss/SD2SP2 workflows.
-2. An ESP32-S3 coprocessor for network, Bluetooth and other services.
+1. A single ESP32-S3FH4R2 operating as the SPI/EXI slave on GameCube SP2 and exposing a framed command interface.
+2. A microSD card behind the ESP32-S3 on its own 4-bit SDMMC bus, with Wi-Fi BBA emulation also carried over SP2.
 3. An optional downstream I2SPI v3 chain.
+
+This unified-slave design is not a stock SD2SP2 device. Stock Swiss compatibility is not claimed; the board requires a Swiss device handler. The earlier direct-card-on-SP2 and SD-safe sideband proposal is historical for this architecture.
 
 The immediate objective is **not** to build the complete device. It is to prove the electrical interfaces and control transport, then build a minimal ESP32-S3 prototype that demonstrates independent data and control handling. Do not start production PCB layout while the P0 blockers remain open.
 
@@ -936,3 +940,20 @@ The capture profile does not emit `PLATFORM_QUALIFICATION_PASS/FAIL`. That marke
 5. Do not connect the GameCube/EXI host, start application snooper behavior, or release/fabricate a PCB while Issue #1 blockers remain.
 
 **Non-claims:** no physical board photos/measurements, SPI transaction, DMA-engine transfer, logic-analyzer trace, MISO electrical/load result, EXI capture or Swiss compatibility was produced.
+
+## Latest board-concept review — 2026-12-19
+
+The preliminary SP2 design work is under draft PR [#6](https://github.com/HelaFaye/AllTheFish/pull/6), branch `claude/sp2-board-design`. The branch was reconciled with current `main` using a two-parent merge commit; it is ahead of `main` and no longer behind it.
+
+Two schematic/placement issues have been corrected on the branch:
+- TPS22917 C2 now connects CT to VIN (`SW_CT` to `SP2_3V3`), not to GND; its value remains TBD.
+- The placement study now counts all three 0402 power-entry parts (D1, C1 and C2), raising the nominal courtyard sum from 24.2 to 27.5 mm².
+
+The PR's board-validation workflow [50466563651](https://github.com/HelaFaye/AllTheFish/actions/runs/50466563651) passed on head `deab6577ccf75ac6e389312278ccea5911d0b555`, including all 22 Phase A tests, four SP2 source/net/design tests, the placement geometry check and generated-file reproducibility. The latest placement-study aggregate is 178.5 mm² of courtyard area in 214.2 mm² of blocks, with 0.94 mm U1-to-contact-top spacing; these are geometric estimates, not routing. The schematic PDF/PNG are stale after the electrical correction. No KiCad ERC/DRC or physical RF/power/mechanical/EXI test is established.
+## SP2 EXI software emulation checkpoint — 2026-12-19
+
+The existing qemu_esp32 work branch has an experimental GP-SPI slave model and `esp32s3.exi-host` at commit `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`. AllTheFish now pins this separately at `firmware/sp2-exi/qemu_esp32.commit`; the pre-existing HW-747 QEMU pin remains unchanged.
+
+The existing platform workflow builds the new emulator separately and runs the companion synthetic `firmware/exi-slave` fixture under the AllTheFish ESP-IDF v6.1.1 container. The fixture tests an 8-byte request/status phase, a polled ready signal, and a synthetic 512/1024-byte payload. It is a compatibility/protocol smoke test only—not production firmware and not a finalized wire protocol.
+
+The new CI result is pending. Even if it passes, it establishes only that the QEMU model and the sample app agree under virtual time. It does not prove ESP32-S3 output timing, real EXI electrical behavior, SP2 power, signal integrity, SDMMC operation, Wi-Fi/BBA, Swiss integration, or physical compatibility. The qemu model's unarmed-slave and post-buffer behavior are assumptions, not hardware findings.

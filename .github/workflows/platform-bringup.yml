@@ -67,6 +67,114 @@ jobs:
           name: hw747-qemu
           path: ${{ runner.temp }}/qemu-dist
 
+  build-sp2-exi-qemu:
+    # Separate emulator pin: this revision adds the GP-SPI slave and the EXI host fixture.
+    # Keep the HW-747 qualification QEMU pin and cache unchanged.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Restore pinned SP2 EXI QEMU cache
+        id: sp2-qemu-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/sp2-exi-qemu-dist
+          key: sp2-exi-qemu-${{ runner.os }}-${{ hashFiles('firmware/sp2-exi/qemu_esp32.commit') }}
+      - name: Install QEMU build dependencies
+        if: steps.sp2-qemu-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libglib2.0-dev libpixman-1-dev libgcrypt20-dev libslirp-dev flex bison
+      - name: Fetch pinned qemu_esp32 and build GP-SPI-slave QEMU
+        if: steps.sp2-qemu-cache.outputs.cache-hit != 'true'
+        run: |
+          QEMU_PIN="$(cat firmware/sp2-exi/qemu_esp32.commit)"
+          mkdir -p "$RUNNER_TEMP/sp2-qemu-src"
+          git -C "$RUNNER_TEMP/sp2-qemu-src" init -q
+          git -C "$RUNNER_TEMP/sp2-qemu-src" remote add origin https://github.com/HelaFaye/qemu_esp32.git
+          git -C "$RUNNER_TEMP/sp2-qemu-src" fetch --depth 1 origin "$QEMU_PIN"
+          git -C "$RUNNER_TEMP/sp2-qemu-src" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/sp2-qemu-src" rev-parse HEAD)" = "$QEMU_PIN"
+          test -f "$RUNNER_TEMP/sp2-qemu-src/firmware/exi-slave/main/main.c"
+          test -f "$RUNNER_TEMP/sp2-qemu-src/firmware/exi-slave/check.py"
+          "$RUNNER_TEMP/sp2-qemu-src/patches/espressif-qemu/build.sh" "$RUNNER_TEMP/sp2-esp-qemu"
+          mkdir -p "$RUNNER_TEMP/sp2-exi-qemu-dist/bios"
+          cp "$RUNNER_TEMP/sp2-esp-qemu/build/qemu-system-xtensa" "$RUNNER_TEMP/sp2-exi-qemu-dist/"
+          cp "$RUNNER_TEMP/sp2-esp-qemu"/pc-bios/esp32* "$RUNNER_TEMP/sp2-exi-qemu-dist/bios/"
+          cp -R "$RUNNER_TEMP/sp2-qemu-src/firmware" "$RUNNER_TEMP/sp2-exi-qemu-dist/firmware"
+          git -C "$RUNNER_TEMP/sp2-qemu-src" rev-parse HEAD > "$RUNNER_TEMP/sp2-exi-qemu-dist/qemu_esp32.commit"
+          cat "$RUNNER_TEMP/sp2-qemu-src/patches/espressif-qemu/BASE" > "$RUNNER_TEMP/sp2-exi-qemu-dist/espressif-qemu.BASE"
+      - name: Verify emulator payload
+        run: |
+          EXPECTED_QEMU="$(cat firmware/sp2-exi/qemu_esp32.commit)"
+          test "$(cat "$RUNNER_TEMP/sp2-exi-qemu-dist/qemu_esp32.commit")" = "$EXPECTED_QEMU"
+          test -s "$RUNNER_TEMP/sp2-exi-qemu-dist/qemu-system-xtensa"
+          test -f "$RUNNER_TEMP/sp2-exi-qemu-dist/firmware/boards.py"
+          test -f "$RUNNER_TEMP/sp2-exi-qemu-dist/firmware/exi-slave/check.py"
+      - name: Upload SP2 EXI QEMU
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sp2-exi-qemu
+          path: ${{ runner.temp }}/sp2-exi-qemu-dist
+
+  sp2-exi-emulation:
+    needs: build-sp2-exi-qemu
+    runs-on: ubuntu-24.04
+    container:
+      image: espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify ESP-IDF v6.1.1
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          EXPECTED="051e4c4eb20346e043cdd47bc388fde75ff8af63"
+          ACTUAL="$(git -C "$IDF_PATH" rev-parse HEAD)"
+          idf.py --version
+          test "$ACTUAL" = "$EXPECTED"
+      - name: Install QEMU runtime libraries
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0 >/dev/null
+      - name: Download SP2 EXI QEMU
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sp2-exi-qemu
+          path: ${{ runner.temp }}/sp2-exi-qemu
+      - name: Verify QEMU and fixture pins
+        run: |
+          EXPECTED="$(cat firmware/sp2-exi/qemu_esp32.commit)"
+          test "$(cat "$RUNNER_TEMP/sp2-exi-qemu/qemu_esp32.commit")" = "$EXPECTED"
+          test "$(cat firmware/sp2-exi/qemu_esp32.commit)" = "4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8"
+          sha256sum "$RUNNER_TEMP/sp2-exi-qemu/qemu-system-xtensa" > "$RUNNER_TEMP/sp2-exi-qemu/qemu.sha256"
+      - name: Build synthetic SP2 EXI-slave fixture with ESP-IDF v6.1.1
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          "$RUNNER_TEMP/sp2-exi-qemu/firmware/exi-slave/build.sh" "$RUNNER_TEMP/sp2-exi"
+          cp "$RUNNER_TEMP/sp2-exi/SHA256SUMS" "$RUNNER_TEMP/sp2-exi-qemu/"
+          test -s "$RUNNER_TEMP/sp2-exi/build/sdkconfig"
+          cp "$RUNNER_TEMP/sp2-exi/build/sdkconfig" "$RUNNER_TEMP/sp2-exi-qemu/sdkconfig"
+          cp "$RUNNER_TEMP/sp2-exi/flash.bin" "$RUNNER_TEMP/sp2-exi-qemu/"
+          cp "$RUNNER_TEMP/sp2-exi/exi-slave.elf" "$RUNNER_TEMP/sp2-exi-qemu/"
+      - name: Two-phase reads through the GP-SPI2 EXI host
+        shell: bash
+        env:
+          QEMU_XTENSA: ${{ runner.temp }}/sp2-exi-qemu/qemu-system-xtensa
+          QEMU_BIOS: ${{ runner.temp }}/sp2-exi-qemu/bios
+        run: |
+          chmod +x "$QEMU_XTENSA"
+          python3 "$RUNNER_TEMP/sp2-exi-qemu/firmware/exi-slave/check.py" \
+            "$RUNNER_TEMP/sp2-exi/flash.bin" "$RUNNER_TEMP/sp2-exi/run" --icount 2
+          cp -R "$RUNNER_TEMP/sp2-exi/run" "$RUNNER_TEMP/sp2-exi-qemu/run"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: sp2-exi-emulation
+          path: ${{ runner.temp }}/sp2-exi-qemu
+          if-no-files-found: warn
+
   hw747-platform:
     needs: build-qemu
     runs-on: ubuntu-24.04

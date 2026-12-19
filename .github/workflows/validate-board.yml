@@ -6,6 +6,8 @@ on:
     paths:
       - "hardware/boards/**"
       - "hardware/qualification/**"
+      - "hardware/sp2-board/**"
+      - "docs/engineering/board-design.md"
       - "tools/validate_*_pinout.py"
       - "tools/validate_hw747_phase_a.py"
       - "tools/test_validate_hw747_phase_a.py"
@@ -13,6 +15,9 @@ on:
   pull_request:
     paths:
       - "hardware/boards/**"
+      - "hardware/qualification/**"
+      - "hardware/sp2-board/**"
+      - "docs/engineering/board-design.md"
       - "tools/validate_*_pinout.py"
       - ".github/workflows/validate-board.yml"
 
@@ -35,3 +40,9 @@ jobs:
         run: python -m unittest discover -s tools -p 'test_validate_hw747_phase_a.py' -v
       - name: Validate blank Phase A record against canonical inventory
         run: python tools/validate_hw747_phase_a.py
+      - name: Test SP2 schematic source/net contracts
+        run: python -m unittest discover -s hardware/sp2-board/schematic -p "test_*.py" -v
+      - name: Check SP2 placement-study geometry and generated board stability
+        run: |
+          python hardware/sp2-board/study/placement_study.py
+          git diff --exit-code -- hardware/sp2-board/study/placement-study.kicad_pcb
