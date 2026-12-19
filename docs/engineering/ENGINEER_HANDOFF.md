@@ -1502,3 +1502,29 @@ The documentation-updated PR head `ba18847f34315c9351e88e1b6ff80e0a77639993` has
 
 The PR remains open/draft. The current successful CI does not close G5 or permit hardware-release claims. No actual V1.3 continuity, dimensions, pin-1 orientation, connector fit/retention, DOL-001 clearance, SP2 rail/inrush or real EXI timing have been measured. The curved/arc reserve remains unallocated. No routed daughterboard PCB, footprint selection, PCB DRC or fabrication package exists.
 
+
+
+## Final PR-head validation and SD2SP2 V1.3 provenance addendum — 2026-12-19
+
+**Current branch/head:** `claude/sp2-board-design` / `2f5155f3246fd89b6f9cf316aca9359a6fb15fea`.  
+**PR #6:** open, draft, mergeable; no merge performed.
+
+### Validation on the final head
+
+- Board workflow [50555911904](https://github.com/HelaFaye/AllTheFish/actions/runs/50555911904) passed both jobs: 22 HW-747 inventory tests and 20 schematic/reference tests. Mainboard 33 nets / 143 pins; daughterboard 8 nets / 16 pins. Mainboard ERC 0 errors / 2 report-only Y1/J2 symbol mismatch warnings; daughterboard ERC 0 errors / 0 warnings. Artifact [17336777165](https://github.com/HelaFaye/AllTheFish/actions/runs/50555911904/artifacts/17336777165).
+- Platform workflow [50555911906](https://github.com/HelaFaye/AllTheFish/actions/runs/50555911906) passed all four jobs. SP2 QEMU pin `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`: artifact digest verified; 24 two-phase reads at 27 MHz and 24 at 1 MHz, all 48 successful with full-length reports and final status `a7f11700`.
+- HW-747 QEMU pin remained `47327463992ef6c4ba9dcc6154a21c6148a943ff`. Smoke: ESP32-S3 rev 0, 2 cores / 160 MHz, 4 MiB flash image and physical flash, 2 MiB PSRAM, passing 4/64/256 KiB PSRAM and internal DMA-capable heap allocation/read/write. QEMU only; no physical-board qualification or DMA-engine transaction. Kconfig warning/deprecation notes did not fail the run.
+- Artifacts: [HW-747 qualification 17337510912](https://github.com/HelaFaye/AllTheFish/actions/runs/50555911906/artifacts/17337510912), [SP2 EXI fixture 17336539832](https://github.com/HelaFaye/AllTheFish/actions/runs/50555911906/artifacts/17336539832), [SP2 QEMU payload 17336911531](https://github.com/HelaFaye/AllTheFish/actions/runs/50555911906/artifacts/17336911531), [HW-747 QEMU payload 17336509621](https://github.com/HelaFaye/AllTheFish/actions/runs/50555911906/artifacts/17336509621).
+
+### Donor provenance clarification
+
+The public source chain is `silverstee1/SD2SP2-Pro` → `misteraddons/SD2SP2-Pro` → `citrus3000psi/SD2SP2`. The inspected silverstee1 master tree is described as first-generation / Pro 2.0 and has no V1.3-labelled project. The Pro README calls for a 1.2 mm ENIG inner PCB and a 2.0 mm outer PCB; the Pro 2.0 inner KiCad metadata says 1.6 mm. Retail V1.3 listings use BitFunx / RetroScaler naming and one listing uses an ambiguous “2 mm” claim, but no revision-controlled technical drawing or confirmed match to the owner's specimen was found. Do not infer the insertion board is 2.0 mm or assume public Pro 1.x / 2.0 CAD matches the V1.3.
+
+A single PicoLoader issue reports an INT-related enumeration workaround on a separately identified `sd2sp2 connect 1.2 20220401` adapter. This is anecdotal and specific to a PicoLoader scenario; do not modify the owner's board based on it. Keep the AllTheFish `SP2_INT` contact in the logical mapping.
+
+Sources: [silverstee1 CAD revision](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b), [misteraddons Pro README](https://github.com/misteraddons/SD2SP2-Pro/blob/master/README.md), [BitFunx listing](https://www.alibitress.com/item/1005004139606792), [Sears/Servitae listing](https://www.sears.com.mx/producto/5024922/lector-adaptador-sd-gamecube-ngc-nintendo-sd2sp2-pro-v1-3), and [PicoLoader issue #4](https://github.com/makeo/PicoLoader/issues/4).
+
+### Gate status and next work
+
+G5 remains open/P0. Physical V1.3 identity, eight-path continuity, pin-1/viewing side, edge-face assignment, thickness/bevel, connector identity/mating/retention, insertion depth, DOL-001 clearance, SP2 power/inrush and real EXI timing remain open. The curved/arc reserve remains unallocated. No AllTheFish daughterboard PCB, footprint selection, routed copper, PCB DRC, fabrication package or physical qualification exists. The next physical step remains inspection and unpowered continuity/dimension measurement of the exact specimen before any connector selection or PCB geometry.
+
