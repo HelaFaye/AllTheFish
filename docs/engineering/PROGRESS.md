@@ -1171,3 +1171,16 @@ This checkpoint changes only the mechanical donor investigation and design docum
 - Platform run [50549319254](https://github.com/HelaFaye/AllTheFish/actions/runs/50549319254) passed all four jobs on the previous schematic head (QEMU builders, synthetic SP2 EXI emulation and HW-747 platform smoke). It is software/emulator evidence only, not physical timing/electrical qualification.
 - Board run [50549319253](https://github.com/HelaFaye/AllTheFish/actions/runs/50549319253) passed on the previous one-sheet revision (22 Phase A tests, 10 schematic tests, 33 nets / 143 pins, report-only ERC with 0 errors and 2 symbol mismatch warnings). The new two-sheet commit still requires an exact-head board CI run.
 - Connector family, footprints, physical pin-1 orientation, actual V1.3 continuity, mating/retention, board spacing, DOL-001 fit and rail/timing qualification remain open. The curved/arc clearance remains unallocated.
+
+
+## 2026-12-19 — Exact-head two-sheet KiCad validation passed
+
+- Exact PR head `ed27868dcb432925f570164020c0e9d5f9bc37f0`: [board workflow 50551550422](https://github.com/HelaFaye/AllTheFish/actions/runs/50551550422) completed successfully.
+- `validate-hw-747` passed 22 tests; the schematic/design-rule suite passed 13 tests, including the two-sheet interface checks.
+- KiCad 9.0.9 library preflight resolved 4 symbol nicknames and 10 footprint nicknames from the pinned stock-library sets (223 symbol libraries and 155 footprint libraries).
+- KiCad exported and the checker accepted the mainboard netlist at 33 nets / 143 pins and the daughterboard netlist at 7 nets / 16 pins.
+- Mainboard ERC: 0 errors, 2 report-only `lib_symbol_mismatch` warnings (Y1 `Crystal_GND24`, J2 `Micro_SD_Card`). Daughterboard ERC: 0 errors, 0 warnings. No warnings were suppressed.
+- Both PDFs and SVG renders were generated. The daughterboard SVG was visually inspected; edge-finger contacts J1 and abstract 2×4 header J2 show the intended logical numbering/net labels. This verifies the schematic representation, not a PCB or physical mating orientation.
+- Artifact [17335158135](https://github.com/HelaFaye/AllTheFish/actions/runs/50551550422/artifacts/17335158135) contains both netlists, both ERC reports, and both PDF/SVG renders.
+- Platform/QEMU run [50549319254](https://github.com/HelaFaye/AllTheFish/actions/runs/50549319254) passed all four jobs on the preceding software revision. It remains emulator/software evidence only.
+- G5 remains open/P0 for physical V1.3 identity, contact continuity, pin-1/orientation, connector mating/retention, dimensions, insertion/console clearance, SP2 rail/inrush and real EXI timing. The curved/arc clearance remains unallocated.
