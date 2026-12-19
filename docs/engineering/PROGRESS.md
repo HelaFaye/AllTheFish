@@ -807,9 +807,12 @@ A review of the generated schematic found C2 connected from U2.4 (CT) to GND. Th
 - Extended `.github/workflows/validate-board.yml` to run the schematic regression tests and the placement-study geometry/reproducibility check when SP2 board files or the design record change.
 - Updated the board design record, engineering plan, handoff and README to distinguish the unified-slave architecture from the superseded direct-SD/sideband proposal.
 
-**Pending validation:** the new board-validation workflow result. The KiCad schematic PDF/PNG remain earlier renders and are explicitly marked stale until regenerated from the corrected schematic. A full ERC/DRC has not been run.
+**Validation:** board workflow [50466563651](https://github.com/HelaFaye/AllTheFish/actions/runs/50466563651) passed on branch head `deab6577ccf75ac6e389312278ccea5911d0b555`: 22 Phase A tests, blank 38-pad record validation, four SP2 schematic/design tests (including the C2 CT-to-VIN and three-0402 placement checks), placement geometry and generated-board reproducibility. The corrected aggregate placement report is 178.5 mm² of courtyard area in 214.2 mm² of group blocks, with a 0.94 mm U1-to-contact-top gap; the script reports no overlaps. The KiCad schematic PDF/PNG remain earlier renders and are explicitly stale until regenerated from the corrected schematic. A full ERC/DRC has not been run.
 
 **Not established:** SP2 rail capacity, inrush/droop, physical connector orientation, board/bay clearance, SPI slave output timing at 27/32 MHz, RF performance, PCB routing, fabrication readiness, physical EXI behavior or Swiss compatibility. G5/G8 and Issue #1 remain open.
+
+The latest placement-study output supersedes the 2026-12-15 aggregate estimate of 175 mm² in 221 mm². The power-entry correction raises the sum to 178.5 mm² in 214.2 mm²; the placement rectangles remain area-budget abstractions, not individual part placement or routing.
+
 
 ## Placement-study cross-check — power-entry courtyard accounting — 2026-12-19
 
