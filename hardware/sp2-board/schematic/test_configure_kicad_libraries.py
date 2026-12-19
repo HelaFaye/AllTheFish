@@ -49,6 +49,28 @@ class ConfigureKiCadLibrariesTests(unittest.TestCase):
         self.assertEqual(counts["referenced_symbols"], 2)
         self.assertEqual(counts["referenced_footprints"], 2)
 
+    def test_preflight_unions_references_from_multiple_schematics(self):
+        second = self.root / "daughterboard.kicad_sch"
+        (self.symbols / "Connector_Generic.kicad_sym").write_text(
+            "(kicad_symbol_lib)", encoding="utf-8"
+        )
+        (self.footprints / "Connector_PinSocket_2.54mm.pretty").mkdir()
+        second.write_text(
+            '(kicad_sch (lib_id "Connector_Generic:Conn_02x04_Odd_Even") '
+            '(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical" (at 0 0 0)))',
+            encoding="utf-8",
+        )
+        counts = configure_tables(
+            self.symbols, self.footprints, self.config, self.workspace,
+            [self.schematic, second],
+        )
+        self.assertEqual(counts["referenced_symbols"], 3)
+        self.assertEqual(counts["referenced_footprints"], 3)
+        self.assertIn('(name "Connector_Generic")',
+                      (self.config / "sym-lib-table").read_text(encoding="utf-8"))
+        self.assertIn('(name "Connector_PinSocket_2.54mm")',
+                      (self.config / "fp-lib-table").read_text(encoding="utf-8"))
+
     def test_missing_referenced_stock_library_fails_before_writing_tables(self):
         # Keep another stock library so discovery succeeds and the targeted
         # missing-nickname preflight is what this case exercises.
