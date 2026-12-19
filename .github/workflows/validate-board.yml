@@ -77,23 +77,34 @@ jobs:
             --footprint-dir "$KICAD9_FOOTPRINT_DIR" \
             --config-dir "$KICAD_CONFIG_HOME/9.0" \
             --workspace "$GITHUB_WORKSPACE" \
-            --schematic hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch
+            --schematic hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch \
+            --schematic hardware/sp2-board/schematic/AllTheFish_SP2_Daughterboard.kicad_sch
       - name: Export KiCad netlist, run ERC, and render schematic
         shell: bash
         run: |
           OUT="$RUNNER_TEMP/sp2-kicad"
-          SCHEMATIC="hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch"
-          mkdir -p "$OUT/svg"
-          kicad-cli sch export netlist --format kicadsexpr --output "$OUT/AllTheFish_SP2.net" "$SCHEMATIC"
-          python3 hardware/sp2-board/schematic/check_schematic.py "$OUT/AllTheFish_SP2.net"
+          MAIN="hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch"
+          DAUGHTER="hardware/sp2-board/schematic/AllTheFish_SP2_Daughterboard.kicad_sch"
+          mkdir -p "$OUT/main-svg" "$OUT/daughterboard-svg"
+          kicad-cli sch export netlist --format kicadsexpr --output "$OUT/AllTheFish_SP2.net" "$MAIN"
+          python3 hardware/sp2-board/schematic/check_schematic.py "$OUT/AllTheFish_SP2.net" hardware/sp2-board/schematic/nets.json
+          kicad-cli sch export netlist --format kicadsexpr --output "$OUT/AllTheFish_SP2_Daughterboard.net" "$DAUGHTER"
+          python3 hardware/sp2-board/schematic/check_schematic.py "$OUT/AllTheFish_SP2_Daughterboard.net" hardware/sp2-board/schematic/daughterboard-nets.json
           # Initial ERC is report-only: findings must be reviewed before severity thresholds become a gate.
-          kicad-cli sch erc --format report --output "$OUT/AllTheFish_SP2.erc.rpt" "$SCHEMATIC"
+          kicad-cli sch erc --format report --output "$OUT/AllTheFish_SP2.erc.rpt" "$MAIN"
+          kicad-cli sch erc --format report --output "$OUT/AllTheFish_SP2_Daughterboard.erc.rpt" "$DAUGHTER"
           cat "$OUT/AllTheFish_SP2.erc.rpt"
-          kicad-cli sch export pdf --output "$OUT/AllTheFish_SP2.pdf" "$SCHEMATIC"
-          kicad-cli sch export svg --output "$OUT/svg" "$SCHEMATIC"
+          cat "$OUT/AllTheFish_SP2_Daughterboard.erc.rpt"
+          kicad-cli sch export pdf --output "$OUT/AllTheFish_SP2.pdf" "$MAIN"
+          kicad-cli sch export pdf --output "$OUT/AllTheFish_SP2_Daughterboard.pdf" "$DAUGHTER"
+          kicad-cli sch export svg --output "$OUT/main-svg" "$MAIN"
+          kicad-cli sch export svg --output "$OUT/daughterboard-svg" "$DAUGHTER"
           test -s "$OUT/AllTheFish_SP2.erc.rpt"
+          test -s "$OUT/AllTheFish_SP2_Daughterboard.erc.rpt"
           test -s "$OUT/AllTheFish_SP2.pdf"
-          test -n "$(find "$OUT/svg" -maxdepth 1 -type f -name '*.svg' -print -quit)"
+          test -s "$OUT/AllTheFish_SP2_Daughterboard.pdf"
+          test -n "$(find "$OUT/main-svg" -maxdepth 1 -type f -name '*.svg' -print -quit)"
+          test -n "$(find "$OUT/daughterboard-svg" -maxdepth 1 -type f -name '*.svg' -print -quit)"
       - name: Upload KiCad ERC report and fresh schematic renders
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
