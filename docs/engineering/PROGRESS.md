@@ -873,3 +873,8 @@ Captured result:
 The current documentation/head rerun [50468405570](https://github.com/HelaFaye/AllTheFish/actions/runs/50468405570) is separately running on head `dd661707e8c657b74288045198838ebc8abca2ce`; its SP2 fixture job is rebuilding/rerunning the same gate. The earlier run is valid evidence for the identical workflow logic, but the latest head's run should finish before the CI checkpoint is considered fully green.
 
 All these results are QEMU/software protocol evidence only. No physical EXI output delay, electrical levels, connector/power behavior, board signal integrity, SDMMC, Wi-Fi/BBA or Swiss interoperability is established.
+## Full platform workflow passes on docs head — 2026-12-19
+
+Platform workflow [50468405570](https://github.com/HelaFaye/AllTheFish/actions/runs/50468405570) completed with all four jobs successful on head `dd661707e8c657b74288045198838ebc8abca2ce`. This includes the same 48-read SP2 EXI test (24 reads each at 27 MHz and 1 MHz with sequence/state/payload/ready/length assertions) and the separate HW-747 ESP-IDF build plus default-profile QEMU startup/memory smoke. The HW-747 QEMU result remains software startup evidence only, not physical qualification.
+
+The current branch head `42453bfbecde07a2fe85be01e4c997171541a8f8` contains only further progress/handoff/PR documentation updates relative to that tested workflow logic. Its board validator [50468664586](https://github.com/HelaFaye/AllTheFish/actions/runs/50468664586) passed; platform run [50468664608](https://github.com/HelaFaye/AllTheFish/actions/runs/50468664608) has both QEMU build stages passed and its two ESP-IDF runtime jobs in progress.
