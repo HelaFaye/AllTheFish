@@ -71,7 +71,7 @@ jobs:
           SCHEMATIC="hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch"
           mkdir -p "$OUT/svg"
           kicad-cli sch export netlist --format kicadsexpr --output "$OUT/AllTheFish_SP2.net" "$SCHEMATIC"
-          python hardware/sp2-board/schematic/check_schematic.py "$OUT/AllTheFish_SP2.net"
+          python3 hardware/sp2-board/schematic/check_schematic.py "$OUT/AllTheFish_SP2.net"
           # Initial ERC is report-only: findings must be reviewed before severity thresholds become a gate.
           kicad-cli sch erc --format report --output "$OUT/AllTheFish_SP2.erc.rpt" "$SCHEMATIC"
           cat "$OUT/AllTheFish_SP2.erc.rpt"
