@@ -957,3 +957,10 @@ The existing qemu_esp32 work branch has an experimental GP-SPI slave model and `
 The existing platform workflow builds the new emulator separately and runs the companion synthetic `firmware/exi-slave` fixture under the AllTheFish ESP-IDF v6.1.1 container. The fixture tests an 8-byte request/status phase, a polled ready signal, and a synthetic 512/1024-byte payload. It is a compatibility/protocol smoke test only—not production firmware and not a finalized wire protocol.
 
 The new CI result is pending. Even if it passes, it establishes only that the QEMU model and the sample app agree under virtual time. It does not prove ESP32-S3 output timing, real EXI electrical behavior, SP2 power, signal integrity, SDMMC operation, Wi-Fi/BBA, Swiss integration, or physical compatibility. The qemu model's unarmed-slave and post-buffer behavior are assumptions, not hardware findings.
+## SP2 EXI CI failure triage — 2026-12-19
+
+On [run 50467068151](https://github.com/HelaFaye/AllTheFish/actions/runs/50467068151), the separate SP2 QEMU build completed successfully and the ESP-IDF v6.1.1 fixture job passed pin/container setup and artifact download. The fixture build then failed because the downloaded artifact did not preserve the executable bit on the upstream `firmware/exi-slave/build.sh`; the attempted direct execution returned exit 126. The source git tree has mode `100755`, but the downloaded Actions artifact normalizes it.
+
+The workflow now invokes the script explicitly as `sh .../build.sh` in commit `3b410efa0b07867dcf13e2d6f173455ef62c4686`. On this current head, board validation [50467439190](https://github.com/HelaFaye/AllTheFish/actions/runs/50467439190) passed; platform run [50467439204](https://github.com/HelaFaye/AllTheFish/actions/runs/50467439204) has both QEMU build jobs passed and its dependent container jobs queued. The fixture build and two-phase read test therefore remain **pending**, not passed.
+
+This first failure does not establish a v6.1.1 compiler incompatibility; it happened before the compiler was invoked. Check the retried build output before drawing any compatibility conclusion.
