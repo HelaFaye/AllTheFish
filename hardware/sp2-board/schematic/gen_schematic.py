@@ -320,8 +320,8 @@ def parts():
 def daughterboard_parts():
     """Passive eight-way pass-through: SP2 edge contacts to same-numbered 2x4 header pins."""
     nets = {
-        "1": "SP2_3V3", "2": "GND", "3": "SP2_INT", "4": "SP2_CLK",
-        "5": "SP2_GC_OUT", "6": "SP2_GC_IN", "7": "SP2_CS", "8": "GND",
+        "1": "SP2_3V3", "2": "SP2_GND_CONTACT_2", "3": "SP2_INT", "4": "SP2_CLK",
+        "5": "SP2_GC_OUT", "6": "SP2_GC_IN", "7": "SP2_CS", "8": "SP2_GND_CONTACT_8",
     }
     return [
         dict(ref="J1", lib_id="AllTheFish_SP2:SP2_EdgeFinger", value="SP2 edge fingers",
