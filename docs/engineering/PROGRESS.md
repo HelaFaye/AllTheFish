@@ -849,3 +849,12 @@ Added a second, separately pinned emulator path without changing the HW-747 plat
 Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) was updated to match the active board architecture in draft PR #6. Direct SD-on-SP2 and the `A5 5A 5C 03` OOB sideband are retained as rejected historical audit material, not active requirements. The active P0 list now covers physical connector orientation, SP2 3.3 V capacity/inrush, EXI slave timing and transport, SDMMC/storage, network/storage arbitration, antenna/bay RF, Swiss device-handler integration, I2SPI power domains, and the separate physical HW-747 Phase A/B and SPI-capture workstreams.
 
 Top-level README, PLAN, ENGINEER_HANDOFF and root AGENTS summaries were synchronized. Older dated progress entries remain as historical snapshots and are not rewritten.
+## SP2 EXI CI follow-up — artifact execution-bit fix — 2026-12-19
+
+Board validation [50467439190](https://github.com/HelaFaye/AllTheFish/actions/runs/50467439190) passed on current PR head `3b410efa0b07867dcf13e2d6f173455ef62c4686`: 22 Phase A tests, blank 38-pad record, four SP2 design tests, placement geometry and generated-study reproducibility.
+
+The first ESP-IDF 6.1.1 SP2 fixture attempt ([run 50467068151](https://github.com/HelaFaye/AllTheFish/actions/runs/50467068151), job `sp2-exi-emulation`) failed before compilation: the downloaded QEMU artifact had normalized `firmware/exi-slave/build.sh` to a non-executable file, so direct invocation returned exit code 126 (`Permission denied`). The upstream git tree records that script as mode `100755`; artifact extraction is the boundary where its executable bit was lost.
+
+**Fix:** platform workflow commit `3b410efa0b07867dcf13e2d6f173455ef62c4686` now invokes the downloaded fixture builder through `sh` instead of executing the path directly. The separate QEMU build jobs succeeded on the corrected path, but the current PR-head workflow [50467439204](https://github.com/HelaFaye/AllTheFish/actions/runs/50467439204) remains queued at the dependent container jobs. Do not claim the fixture compiled or its six synthetic reads passed until that exact run completes.
+
+The failure was an artifact file-mode issue, not yet evidence of an ESP-IDF v6.1.1 source/API incompatibility. The subsequent compile may expose further compatibility work; inspect its exact compiler output if it fails.
