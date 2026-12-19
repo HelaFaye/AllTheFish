@@ -1052,3 +1052,30 @@ after the render is reviewed.
 
 No PCB DRC is claimed: the PCB source is an envelope/placement study without routing. Physical
 SP2 connector, supply/inrush, EXI timing, RF, clearances, SDMMC and Swiss gates remain open.
+
+## Continuation handoff — KiCad netlist mismatch corrected; current CI pending — 2026-12-19
+
+**Repository / branch:** `HelaFaye/AllTheFish`, `claude/sp2-board-design`  
+**PR:** [#6](https://github.com/HelaFaye/AllTheFish/pull/6), open/draft  
+**Source fix:** [`d827735acaff567f763ce5c78f052bbd4eecc1e2`](https://github.com/HelaFaye/AllTheFish/commit/d827735acaff567f763ce5c78f052bbd4eecc1e2)
+
+### Diagnosis and correction
+
+Board run [50507722506](https://github.com/HelaFaye/AllTheFish/actions/runs/50507722506) failed in the KiCad netlist contract step. The exported KiCad 9.0.9 board netlist omitted `#FLG01.1`, `#FLG02.1`, `#FLG03.1` because the three power flags are deliberately `on_board no`. The real pins on GND, SP2_3V3 and VDD3P3 matched the net table. The job exited before ERC and image export; do not infer an ERC result from that run.
+
+The implementation retains the three schematic-only `PWR_FLAG` symbols and their net labels for ERC. The generator and `nets.json` now describe the physical/on-board netlist only; the regression suite checks that the ERC flags remain correctly instantiated and mapped but are excluded from the board netlist. `check_schematic.py`, `hardware/sp2-board/README.md` and root `AGENTS.md` document the contract. No net wiring, electrical pin types, ERC severities or no-connect behavior were weakened.
+
+### Current verification
+
+- [QEMU patch workflow 50507578349](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507578349): passed on QEMU PR #6 current head, including patch application, build and qtests.
+- [QEMU firmware workflow 50507539704](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507539704): QEMU build, `meshcore-bare` and `t-display-s3` passed at last inspection. Dedicated `exi-slave` is still queued; other unrelated jobs were in progress or queued. Poll before changing PR draft status.
+- [AllTheFish platform run 50507722508](https://github.com/HelaFaye/AllTheFish/actions/runs/50507722508): all listed build and firmware emulation jobs passed on the earlier docs head, including repeated synthetic SP2 EXI reads; this uses the previously pinned emulator revision, not the proposed PR revision.
+- Current-head reruns after the source correction are queued: [board 50509106091](https://github.com/HelaFaye/AllTheFish/actions/runs/50509106091), [platform 50509106049](https://github.com/HelaFaye/AllTheFish/actions/runs/50509106049).
+
+### Next actions
+
+1. Poll board run 50509106091. Confirm the netlist comparison passes, inspect all ERC findings, and confirm PDF/SVG exports and artifact upload. Do not set ERC thresholds or declare the schematic electrically signed off merely because the job completes.
+2. Poll platform run 50509106049; it must continue to preserve the existing separate HW-747 baseline and the independently pinned SP2 EXI emulator fixture.
+3. Poll QEMU `exi-slave` job in run 50507539704. Keep QEMU PR #6 draft until its own fixture and required current-head checks pass.
+4. Do not update `firmware/sp2-exi/qemu_esp32.commit` until QEMU PR #6 is merged and the resulting master revision passes the AllTheFish ESP-IDF v6.1.1 fixture.
+5. Keep Issue #1 and all physical SP2 connector, supply/inrush, EXI timing/electrical, RF, SDMMC, Swiss and PCB-routing blockers open. The PCB remains a mechanical placement study, not a fabrication-ready design.
