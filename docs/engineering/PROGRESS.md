@@ -1115,3 +1115,11 @@ This checkpoint changes only the mechanical donor investigation and design docum
 - Added [hardware/sp2-board/donor-inspection.md](../../hardware/sp2-board/donor-inspection.md), a worksheet for photos, dimensions, eight continuity paths, interconnect orientation/retention and DOL-001 clearance. All fields for the owner's actual V1.3 remain unmeasured.
 - Confirmed PR-head software checks on `47983c5ecb32536db4aae06bc9d5a88a02ce3761`: board run [50544659165](https://github.com/HelaFaye/AllTheFish/actions/runs/50544659165) passed; platform run [50544659174](https://github.com/HelaFaye/AllTheFish/actions/runs/50544659174) passed all four jobs. The synthetic SP2 fixture completed 24 reads at 27 MHz and 24 at 1 MHz; the separate HW-747 ESP32-S3 QEMU boot/memory smoke passed. These do not qualify donor continuity, physical fit, power/inrush, RF or real EXI timing.
 - Next: photograph and measure the actual V1.3; verify each contact-to-header path with the adapter unpowered and disconnected; then build the dimensioned perpendicular-board assembly. Keep the curved/arc clearance unallocated. Do not route or fabricate yet.
+
+
+## 2026-12-19 — Pro 2.0 board-to-board connector package review
+
+- The public Pro 2.0 BOM names Amphenol EconoStik `10129382-908002BLF` for the right-angle male 2×4 header and Samtec `SSW-104-22-F-D-VS-K-TR` for the female 2×4 SMT socket.
+- Amphenol's product page specifies 2.54 mm pitch, 5.84 mm mating length, 2.29 mm tail, and no retention feature. The Samtec socket's official page confirms the 2.54 mm pitch; its distributor specification lists 8.51 mm insulation height. These package dimensions help define a reference assembly, but neither part is confirmed on the owner's V1.3.
+- Design implication: if the donor uses the same non-retained header, provide a mechanical support/load path separate from the solder joints. The socket housing height is not automatically the PCB-to-PCB gap; determine this from the exact mating drawing and the physical parts.
+- Added this check to the [donor-inspection worksheet](../../hardware/sp2-board/donor-inspection.md). No connector fit, V1.3 BOM, retention strength, or mechanical qualification is claimed.

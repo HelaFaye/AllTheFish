@@ -99,6 +99,15 @@ No donor circuit or CAD data is copied into AllTheFish. Record that attribution 
 upstream design files or substantial geometry are later adapted. The exact V1.3 specimen
 remains unidentified beyond the owner's product label until photos and measurements are taken.
 
+The Pro 2.0 BOM names an Amphenol `10129382-908002BLF` right-angle 2×4 header and a
+Samtec `SSW-104-22-F-D-VS-K-TR` 2×4 SMT socket. Amphenol specifies 5.84 mm mating length,
+2.29 mm tail, and no retention feature; the Samtec socket's distributor listing gives an
+8.51 mm insulator height. These are reference BOM parts only, not confirmed contents of the
+owner's V1.3. If the same unlatched header is used, a separate mechanical load path must carry
+insertion/extraction forces; do not rely on the connector solder joints alone. The socket housing
+height is not automatically the board-to-board gap; see the donor worksheet for the required
+part drawing and physical checks.
+
 ## 3. The SP2 interface (from SD2SP2)
 
 **How the GameCube addresses SP2, from Swiss** ([emukidid/swiss-gc](https://github.com/emukidid/swiss-gc)

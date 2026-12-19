@@ -50,6 +50,16 @@ Measure both boards with calipers on the actual specimen. Do not choose a mating
 
 The upstream repository's LICENSE is MIT and carries the notice `Copyright (c) 2019 citrus300psi`. No upstream CAD file or circuit is copied into this worksheet. Should geometry or design files later be adapted, preserve the required notice and record exactly which source revision and portions were reused.
 
+### 2.3 Interconnect component dimensions and retention
+
+The Pro 2.0 BOM names these specific parts for its inner/outer board joint:
+- Inner-board right-angle male header: [Amphenol EconoStik 10129382-908002BLF](https://www.amphenol-cs.com/product/10129382908002blf.html), 8 positions, 2×4 at 2.54 mm pitch. Amphenol lists 5.84 mm mating length, 2.29 mm tail length, and **no retention feature**.
+- Outer-board female socket: [Samtec SSW-104-22-F-D-VS-K-TR](https://www.samtec.com/products/ssw-104-22-f-d-vs-k), 8 positions, 2×4 at 2.54 mm pitch, SMT. The distributor specification lists an 8.51 mm insulation height; confirm the exact configured part and drawing before using it in a mechanical model.
+
+These are parts named by the Pro 2.0 BOM, not confirmed components on the owner's V1.3. If the actual V1.3 uses the same parts, the Amphenol header's lack of a retention feature means the electrical connector must not be the only structure resisting insertion/extraction loads. Provide a separate mechanical load path after the DOL-001 envelope is measured. Do not assume the Samtec socket's housing height is the board-to-board gap; model the actual mating geometry and verify with the physical parts.
+
+Manufacturer references: [Amphenol part specifications](https://www.amphenol-cs.com/product/10129382908002blf.html) and [Samtec SSW family/product data](https://www.samtec.com/products/ssw-104-22-f-d-vs-k). The specifications do not prove that these components are installed in the in-hand V1.3.
+
 ## 3. In-hand V1.3 inspection checklist
 
 Before inspection: remove the adapter from the console, remove the microSD card, and keep the assembly unpowered and disconnected. Do not desolder, bend, file, or otherwise modify the donor during identification.
@@ -76,6 +86,7 @@ Before inspection: remove the adapter from the console, remove the microSD card,
 | 2×4 header pitch and orientation | Public reference is 2.54 mm; verify physical unit | Not measured |
 | Board-to-board included angle | Nominal design intent is perpendicular | Not measured |
 | Connector engagement depth / exposed pin length | New main-board socket height and mechanical support | Not measured |
+| Interconnect part numbers / housing height | Check against the Pro 2.0 BOM parts; do not assume the V1.3 uses them | Not identified |
 | Overall assembly width, height and projection | DOL-001 bay envelope | Not measured |
 | Arc/curved clearance extent and height | Preserve future-use volume | Not measured |
 
@@ -85,14 +96,14 @@ With the adapter unpowered and disconnected, measure each edge contact to the co
 
 | Edge contact | Expected header pad from Pro 2.0 inner CAD | Measured resistance / meter display | Result |
 |---:|---:|---|---|
-| 1 | J1-1 | Not measured | Open |
-| 2 | J1-2 | Not measured | Open |
-| 3 | J1-3 | Not measured | Open |
-| 4 | J1-4 | Not measured | Open |
-| 5 | J1-5 | Not measured | Open |
-| 6 | J1-6 | Not measured | Open |
-| 7 | J1-7 | Not measured | Open |
-| 8 | J1-8 | Not measured | Open |
+| 1 | J1-1 | Not measured | Pending |
+| 2 | J1-2 | Not measured | Pending |
+| 3 | J1-3 | Not measured | Pending |
+| 4 | J1-4 | Not measured | Pending |
+| 5 | J1-5 | Not measured | Pending |
+| 6 | J1-6 | Not measured | Pending |
+| 7 | J1-7 | Not measured | Pending |
+| 8 | J1-8 | Not measured | Pending |
 
 Also check for unintended shorts between adjacent edge contacts and between header pins. Record the meter make/model, mode, raw display, probe points, and test date with the photographs. "Open" in this worksheet means not yet tested; it is not an electrical-open finding.
 

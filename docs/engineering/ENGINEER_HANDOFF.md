@@ -1331,3 +1331,23 @@ remains open and draft; this work is research/documentation only. Do not merge a
 5. Only after those data exist, model the two perpendicular PCBs and choose whether to retain the
    donor's right-angle interconnect. Keep AllTheFish's original unified-slave circuit architecture;
    do not copy the donor's SD-card circuit.
+
+
+## Additional R&D — Pro 2.0 interconnect component package — 2026-12-19
+
+The Pro 2.0 BOM names the Amphenol EconoStik `10129382-908002BLF` right-angle male header and
+Samtec `SSW-104-22-F-D-VS-K-TR` female socket. Amphenol's official page lists a 5.84 mm mating
+length, 2.29 mm tail and no retention feature. Samtec's official product page confirms the 2.54 mm
+pitch; the distributor listing reports 8.51 mm insulator height. These are Pro 2.0 BOM references,
+not confirmed V1.3 donor components.
+
+**Mechanical consequence:** if this header is used, connector engagement alone is not a proven
+retention strategy. The horizontal main board needs an independent support/load path so insertion
+and extraction forces are not borne only by the header/socket solder joints. Do not equate the
+socket housing height with the assembled board separation; use the exact part drawing and
+measure the physical mating stack.
+
+Reference: [Amphenol EconoStik](https://www.amphenol-cs.com/product/10129382908002blf.html),
+[Samtec SSW](https://www.samtec.com/products/ssw-104-22-f-d-vs-k),
+and [distributor dimensions](https://www.digikey.com/en/products/detail/samtec-inc/SSW-104-22-F-D-VS-K-TR/7892510).
+No part on the in-hand V1.3 has been identified, and no retention or mechanical test has been run.
