@@ -29,8 +29,11 @@ def kicad_nets(path):
 
 
 def main():
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("usage: check_schematic.py NETLIST [EXPECTED_NETS_JSON]")
     got = kicad_nets(sys.argv[1])
-    want = json.load(open(os.path.join(HERE, "nets.json")))
+    expected_path = sys.argv[2] if len(sys.argv) == 3 else os.path.join(HERE, "nets.json")
+    want = json.load(open(expected_path))
     problems = []
     named = {k.lstrip("/"): v for k, v in got.items() if not k.startswith("unconnected-") and not k.startswith("Net-(")}
     for net, pins in want.items():
