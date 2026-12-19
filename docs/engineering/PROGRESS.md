@@ -831,3 +831,15 @@ The prior SP2 RF workflow was KiCad plus `placement_study.py` for mechanical geo
 A related trace-level tool exists in the companion qemu_esp32 repository at [`kicad/rfcheck.py`](https://github.com/HelaFaye/qemu_esp32/blob/4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8/kicad/rfcheck.py). It wraps circuitRF to inspect routed traces and stackup-based impedance/layout concerns; it is not a full-wave antenna solver and has not been run against this SP2 envelope because no routed PCB stackup exists.
 
 OpenEMS is considered a possible optional future antenna/enclosure simulation tool, not adopted or integrated. Its useful point would be investigating the 2.4 GHz antenna, small ground plane and nearby GameCube metal once their 3D geometry/materials are measured. It is premature before those inputs exist and cannot replace VNA/OTA testing. Do not add it to CI or treat its output as a hardware qualification result.
+## SP2 EXI-slave fixture in the existing platform workflow — 2026-12-19
+
+Added a second, separately pinned emulator path without changing the HW-747 platform baseline:
+
+- `firmware/sp2-exi/qemu_esp32.commit` pins qemu_esp32 commit `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`, which adds the GP-SPI slave model and `esp32s3.exi-host`.
+- `.github/workflows/platform-bringup.yml` now builds that QEMU revision in its own job, then builds and runs the companion `firmware/exi-slave` fixture using the repository's pinned ESP-IDF v6.1.1 container. The previous `firmware/hw747-platform/qemu_esp32.commit` and its master-only QEMU qualification job remain unchanged.
+- The fixture is fetched from the pinned qemu_esp32 commit rather than copied, and remains synthetic: 8-byte header/status, polled ready line, 512/1024-byte generated payload, and six reads at 27 MHz in instruction-counted QEMU virtual time.
+- `firmware/sp2-exi/README.md` explains that QEMU's `spi=2` means ESP32-S3 GP-SPI2, whereas Swiss identifies GameCube SP2 as EXI channel 2/device 0. These are different address spaces.
+
+**Pending:** PR-head platform workflow result for the new two-job path. The external fixture's original upstream CI passed with ESP-IDF v5.5.6; this new job is intended to test compatibility with ESP-IDF v6.1.1.
+
+**Limits:** no production AllTheFish command protocol is frozen; no SDMMC or Wi-Fi/BBA firmware is included; unarmed-slave and post-buffer responses remain emulator assumptions; the virtual turnaround is not silicon timing. No physical EXI, 27 MHz output delay, CS/SCLK edge, board power, connector, RF, Swiss handler or storage compatibility claim is made.
