@@ -54,6 +54,9 @@ by a tool.
 The board-validation workflow also runs the official KiCad CLI **9.0.9** container, pinned by
 manifest digest. Its `sp2-schematic-erc` job exports a KiCad netlist and compares it with
 `nets.json`, runs schematic ERC, and uploads a fresh PDF plus SVG render alongside the report.
+The job builds complete global symbol and footprint tables from the image's installed
+stock-library directories and preflights every library nickname referenced by the schematic
+before invoking KiCad; it does not copy an arbitrary template table.
 The net table represents on-board component pins; schematic-only ERC markers such as the three
 `PWR_FLAG` symbols remain connected for ERC but are intentionally omitted from the exported
 board netlist because they are marked `on_board no`.

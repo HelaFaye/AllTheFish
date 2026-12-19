@@ -69,37 +69,15 @@ jobs:
           VERSION="$(kicad-cli version)"
           printf 'KiCad CLI: %s\n' "$VERSION"
           test "$VERSION" = "9.0.9"
-      - name: Configure KiCad system and project library tables
+      - name: Configure deterministic KiCad 9 stock and project library tables
         shell: bash
         run: |
-          CONFIG="$KICAD_CONFIG_HOME/9.0"
-          mkdir -p "$CONFIG"
-          SYM_TEMPLATE="$(find /usr/share/kicad -type f -name sym-lib-table -print -quit)"
-          FP_TEMPLATE="$(find /usr/share/kicad -type f -name fp-lib-table -print -quit)"
-          test -s "$SYM_TEMPLATE"
-          test -s "$FP_TEMPLATE"
-          test -d "$KICAD9_SYMBOL_DIR"
-          test -d "$KICAD9_FOOTPRINT_DIR"
-          cp "$SYM_TEMPLATE" "$CONFIG/sym-lib-table"
-          cp "$FP_TEMPLATE" "$CONFIG/fp-lib-table"
-          python3 - "$CONFIG/sym-lib-table" "$CONFIG/fp-lib-table" "$GITHUB_WORKSPACE" <<'PY'
-          import sys
-          from pathlib import Path
-
-          sym_table, fp_table, workspace = map(Path, sys.argv[1:])
-          entries = (
-              (sym_table, f'(lib (name "AllTheFish_SP2") (type "KiCad") (uri "{workspace / "hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sym"}") (options "") (descr "AllTheFish SP2 project symbols"))'),
-              (fp_table, f'(lib (name "AllTheFish_SP2") (type "KiCad") (uri "{workspace / "hardware/sp2-board/AllTheFish_SP2.pretty"}") (options "") (descr "AllTheFish SP2 project footprints"))'),
-          )
-          for table, entry in entries:
-              source = table.read_text(encoding="utf-8")
-              if '(lib (name "AllTheFish_SP2")' in source:
-                  continue
-              close = source.rfind(")")
-              if close < 0:
-                  raise SystemExit(f"invalid KiCad library table: {table}")
-              table.write_text(source[:close] + "  " + entry + "\n" + source[close:], encoding="utf-8")
-          PY
+          python3 hardware/sp2-board/schematic/configure_kicad_libraries.py \
+            --symbol-dir "$KICAD9_SYMBOL_DIR" \
+            --footprint-dir "$KICAD9_FOOTPRINT_DIR" \
+            --config-dir "$KICAD_CONFIG_HOME/9.0" \
+            --workspace "$GITHUB_WORKSPACE" \
+            --schematic hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch
       - name: Export KiCad netlist, run ERC, and render schematic
         shell: bash
         run: |

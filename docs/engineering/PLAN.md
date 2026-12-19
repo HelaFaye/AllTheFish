@@ -10,9 +10,11 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 ## KiCad schematic validation bootstrap — 2026-12-19
 
 The existing board-validation workflow now has a separate SP2 schematic job using the official
-`kicad/kicad:9.0.9` image pinned by manifest digest. It verifies the CLI version, exports the
-KiCad netlist and checks it against `hardware/sp2-board/schematic/nets.json`, runs ERC, exports a
-fresh PDF and SVG, and uploads those files plus the report. ERC is initially **report-only**:
+`kicad/kicad:9.0.9` image pinned by manifest digest. It verifies the CLI version, generates complete global symbol/footprint library tables from
+the pinned image's stock-library directories, and preflights every library nickname referenced
+by the schematic. It then exports the KiCad netlist and checks it against
+`hardware/sp2-board/schematic/nets.json`, runs ERC, exports a fresh PDF and SVG, and uploads
+those files plus the report. ERC is initially **report-only**:
 inspect the full result and classify findings before setting blocking severity thresholds. A
 green job at this stage means the tool ran and artifacts were generated, not that ERC is clean.
 
