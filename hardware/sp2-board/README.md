@@ -54,6 +54,9 @@ by a tool.
 The board-validation workflow also runs the official KiCad CLI **9.0.9** container, pinned by
 manifest digest. Its `sp2-schematic-erc` job exports a KiCad netlist and compares it with
 `nets.json`, runs schematic ERC, and uploads a fresh PDF plus SVG render alongside the report.
+The net table represents on-board component pins; schematic-only ERC markers such as the three
+`PWR_FLAG` symbols remain connected for ERC but are intentionally omitted from the exported
+board netlist because they are marked `on_board no`.
 ERC is deliberately **report-only during this first review pass**: a successful job confirms
 that KiCad parsed and checked the schematic and produced artifacts; it does not mean the report
 contains zero violations. Review the report before converting any severity to a blocking gate.
