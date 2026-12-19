@@ -1,7 +1,7 @@
 {
-  "schema_version": 2,
-  "status": "two-sheet logical schematic contract; physical SD2SP TF V1.3 identity, orientation, continuity, dimensions, connector selection and mating remain unverified",
-  "purpose": "Defines the provisional eight-conductor logical interface between a passive SP2 insertion daughterboard and the AllTheFish horizontal mainboard. The KiCad connector symbol uses an odd/even two-column pin-number convention only; it is not a physical viewing-side or footprint drawing.",
+  "schema_version": 3,
+  "status": "two-sheet schematic plus public-CAD daughterboard reuse analysis; physical SD2SP TF V1.3 identity, orientation, continuity, dimensions, connector mating and fit remain unverified",
+  "purpose": "Defines the provisional eight-conductor SP2 interface. Mainboard net names describe AllTheFish circuit connectivity; daughterboard_net names preserve one independent contact-to-header path per contact, including separate ground contacts 2 and 8.",
   "source_revisions": {
     "donor": {
       "repository": "silverstee1/SD2SP2-Pro",
@@ -19,8 +19,8 @@
     }
   },
   "assembly_partition": {
-    "daughterboard": "Vertical insertion board: J1 is the SP2 edge-finger contact set and J2 is an abstract 2x4 header. Its separate schematic/netlist contract connects each J1 contact one-to-one to the same-numbered J2 pin. This is passive logical topology only; no physical connector orientation or routed copper geometry is specified.",
-    "mainboard": "Horizontal board: J1 is an abstract 2x4 receptacle symbol whose pin numbers 1-8 connect to the specified AllTheFish nets. No physical connector family, footprint, pitch, row spacing, pin-1 viewing side or retention model is selected.",
+    "daughterboard": "Vertical insertion board: J1 is the SP2 edge-finger contact set and J2 is an abstract 2x4 header. The netlist contract preserves eight independent same-numbered contact-to-header paths. Contacts 2 and 8 remain separate local ground-return conductors on the daughterboard, matching the public Pro inner-board PCB; both join the mainboard GND plane at the mainboard receptacle. This is logical topology only, not a selected connector or routed AllTheFish PCB.",
+    "mainboard": "Horizontal board: J1 is an abstract 2x4 receptacle; its pins 2 and 8 both join the mainboard GND net. No physical connector family, footprint, pitch, row spacing, pin-1 viewing side or retention model is selected.",
     "main_circuit": "ESP32-S3FH4R2 is the only SP2 device. microSD is attached to the ESP32-S3 by 4-bit SDMMC on the mainboard."
   },
   "connector_map": [
@@ -31,7 +31,8 @@
       "function": "3.3 V supply from console",
       "direction": "console_to_mainboard",
       "donor_pin_name": "+3.3",
-      "notes": "Raw SP2 input rail; must enter the mainboard load-switch input. It is not the post-switch +3V3 rail."
+      "notes": "Raw SP2 input rail; must enter the mainboard load-switch input. It is not the post-switch +3V3 rail.",
+      "daughterboard_net": "SP2_3V3"
     },
     {
       "pin": 2,
@@ -40,7 +41,8 @@
       "function": "Ground return",
       "direction": "return",
       "donor_pin_name": "GND",
-      "notes": "Use as a ground return."
+      "notes": "Use as a ground return. The passive daughterboard preserves this as a separate local pass-through net; it joins mainboard GND at the receptacle.",
+      "daughterboard_net": "SP2_GND_CONTACT_2"
     },
     {
       "pin": 3,
@@ -54,7 +56,8 @@
         "ref": "U1",
         "pin": "19",
         "gpio": "GPIO14"
-      }
+      },
+      "daughterboard_net": "SP2_INT"
     },
     {
       "pin": 4,
@@ -68,7 +71,8 @@
         "pin": "17",
         "gpio": "GPIO12"
       },
-      "notes": "Clock input to ESP32-S3 GP-SPI slave."
+      "notes": "Clock input to ESP32-S3 GP-SPI slave.",
+      "daughterboard_net": "SP2_CLK"
     },
     {
       "pin": 5,
@@ -82,7 +86,8 @@
         "pin": "16",
         "gpio": "GPIO11"
       },
-      "notes": "Name by console direction to avoid the SD-card-side DI/DO ambiguity."
+      "notes": "Name by console direction to avoid the SD-card-side DI/DO ambiguity.",
+      "daughterboard_net": "SP2_GC_OUT"
     },
     {
       "pin": 6,
@@ -96,7 +101,8 @@
         "pin": "18",
         "gpio": "GPIO13"
       },
-      "notes": "Name by console direction to avoid the SD-card-side DI/DO ambiguity."
+      "notes": "Name by console direction to avoid the SD-card-side DI/DO ambiguity.",
+      "daughterboard_net": "SP2_GC_IN"
     },
     {
       "pin": 7,
@@ -110,7 +116,8 @@
         "pin": "15",
         "gpio": "GPIO10"
       },
-      "notes": "Chip-select input to ESP32-S3 GP-SPI slave."
+      "notes": "Chip-select input to ESP32-S3 GP-SPI slave.",
+      "daughterboard_net": "SP2_CS"
     },
     {
       "pin": 8,
@@ -119,7 +126,8 @@
       "function": "Ground return",
       "direction": "return",
       "donor_pin_name": "GND",
-      "notes": "Second ground return."
+      "notes": "Second ground return. The passive daughterboard preserves this as a separate local pass-through net; it joins mainboard GND at the receptacle.",
+      "daughterboard_net": "SP2_GND_CONTACT_8"
     }
   ],
   "power_path": {
@@ -182,7 +190,10 @@
     "Board thickness, finger bevel, insertion depth, DOL-001 fit and reserved curved clearance envelope.",
     "SP2 3.3 V source impedance/current limit/inrush and real EXI signal timing.",
     "The two schematic sheets validate logical net assignments only; the daughterboard sheet does not describe routed trace geometry, copper-layer assignment or board-to-board mechanical geometry.",
-    "The abstract connector symbol's odd/even two-column drawing is a schematic numbering convention and does not establish physical pin-1 location or viewing side."
+    "The abstract connector symbol's odd/even two-column drawing is a schematic numbering convention and does not establish physical pin-1 location or viewing side.",
+    "The public Pro inner-board references use a 1.6 mm thickness value in PCB metadata while their README specifies ordering the inner board at 1.2 mm; actual SD2SP TF V1.3 thickness is unmeasured.",
+    "The public Pro inner-board edge-finger pad-face assignment is opposite the current AllTheFish V1.2a-derived footprint assignment; physical V1.3 viewing-side and copper-face orientation are unverified.",
+    "The public Pro inner-board PCB keeps contact 2 GND and contact 8 as separate 1:1 conductors; actual V1.3 continuity and where contact 8 is joined to ground are unverified."
   ],
   "connector_selection_rule": "Do not reuse Pro 2.0 outer J2 footprint or BOM socket as a matched pair: the Pro 2.0 inner Amphenol male header has 2.54 mm row spacing, the named Samtec SSW-DVS recommended land pattern has 1.78 mm row spacing, and embedded outer J2 pad centers are 5.04 mm apart. The new mainboard and daughterboard schematic sheets use footprint-free abstract connector symbols. Select a connector pair only after exact manufacturer drawings and physical specimen evidence establish mating geometry and mechanical retention.",
   "schematic_artifacts": {
@@ -201,5 +212,10 @@
       "header_symbol": "SP2_2x4_LogicalConnector",
       "header_footprint": null
     }
+  },
+  "reference_layout_analysis": {
+    "document": "hardware/sp2-board/study/daughterboard-reference-layout.md",
+    "data": "hardware/sp2-board/study/daughterboard-reference-layout.json",
+    "note": "Compares the published first-generation and Pro 2.0 inner-board PCB files. The analysis records source geometry and routing statistics without copying either unverified board outline or copper layout into AllTheFish."
   }
 }
