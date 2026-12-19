@@ -1,13 +1,86 @@
 # AllTheFish engineering progress
 
-**Last updated:** 2026-12-15  
+**Last updated:** 2026-12-19  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
-**Mainline integration:** PR #2 merged at `a68bf983bd7ab96f76351f82d16f35c907c8093d`; PR #3 result-scope hardening merged at `2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`; PR #4 capture-profile status separation merged at `400f4d7e3c61297355e2bdc977fd29a871c771d3`  
-**Active branch:** `main`  
+**Mainline integration:** PRs #2–#4 merged as recorded below; PR #5 guidance correction merged at `f328a571a26899a9eae6a7e6eab6b01f21f9e216`  
+**Active work branch:** `claude/sp2-board-design` (preliminary board concept; not merged)  
 **Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2), [#3 — vector result scope](https://github.com/HelaFaye/AllTheFish/pull/3), and [#4 — capture-profile status separation](https://github.com/HelaFaye/AllTheFish/pull/4) — merged  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
 
 > The entries below are a chronological engineering log. Older PR/branch statuses are historical snapshots; the authoritative current state is recorded in the final merge closeout section.
+
+## 2026-12-19 — KiCad bootstrap passes; ERC symbol warnings classified
+
+- The first corrected-bootstrap run [50512963195](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963195) on head `0a30dc904bf70555d80491009d1f7c936022a96e` passed `validate-hw-747` but failed in the KiCad preflight before netlist/ERC/rendering. The cause was the footprint-property regex requiring an immediate closing parenthesis, whereas KiCad properties continue with `(at ...)` and `(effects ...)` children.
+- Fixed the parser in [3e8c454](https://github.com/HelaFaye/AllTheFish/commit/3e8c454774efde4d6ab38a78eb4e3621407f021d) and updated its fixture in [2364397](https://github.com/HelaFaye/AllTheFish/commit/23643977fe4c31336ba9cf9745ee84cd3ff12677). The fixture now uses real KiCad property syntax and includes an empty footprint field.
+- Exact corrected-head board workflow [50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664) passed both jobs: `validate-hw-747` (22 Phase A tests, blank 38-pad record and placement validation) and the KiCad 9.0.9 job. Preflight configured 223 stock symbol libraries and 155 stock footprint libraries; all 4 referenced symbol and 10 footprint nicknames resolved.
+- The exported netlist contains 33 nets and 143 pins; `check_schematic.py` reports exact agreement with `hardware/sp2-board/schematic/nets.json`. The report has **0 errors and 2 warnings**, both `lib_symbol_mismatch`: Y1 (`Device:Crystal_GND24`) and J2 (`Connector:Micro_SD_Card`). The fresh PDF and SVG were uploaded as [artifact 17320612997](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664/artifacts/17320612997).
+- Compared both embedded symbol snapshots with the official KiCad `kicad-symbols` 9.0.9 tag. J2's nine pin numbers, names, types and positions match; its embedded library copy differs in metadata/graphics, including the older HTTP datasheet field. Y1 retains the same pin numbers and exported net assignments, but the embedded drawing exposes pins 2 and 4 separately, whereas the tagged stock symbol places both GND pins together and hides pin 4. The export confirms Y1 pins 2 and 4 are both on GND, pin 1 is on `/XTAL_N`, and pin 3 is on `/XTAL_P_Y`. Do not auto-update these embedded copies without reviewing the placement/wiring impact; retain the two ERC warnings and report-only policy for now.
+- The one-page A3 landscape PDF and SVG were inspected from the artifact; the page frame/title block and drawing contents render without visible clipping. The page remains explicitly labelled PRELIMINARY and is not a fabrication/layout qualification.
+- Corrected-head platform workflow [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) completed successfully on code-test head `23643977fe4c31336ba9cf9746fca4a0`. Both QEMU builders, HW-747 boot/memory smoke, and the ESP-IDF v6.1.1 SP2 fixture passed. The SP2 fixture completed 24 two-phase reads at 27 MHz and 24 at 1 MHz, all `ok`, through status `a7f11700`. This validates the corrected AllTheFish branch with the existing pinned QEMU revision, not a future QEMU PR #6 merge. No PCB DRC, physical EXI, RF, inrush or hardware qualification is implied.
+
+## 2026-12-19 — Earlier platform runtime workflow completes successfully
+
+- Earlier platform run [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143) completed successfully on branch head `0a30dc904bf70555d80491009d1f7c936022a96e`. This is before the KiCad footprint-parser correction; the firmware and platform workflow code were not changed by that parser fix.
+- `hw747-platform` passed its ESP-IDF firmware build and QEMU boot/memory smoke. The log reports the ESP32-S3 SuperMini model booted, 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM tests passed, and the internal DMA heap test passed. This is emulator-only, not a physical board boot.
+- `sp2-exi-emulation` passed with ESP-IDF v6.1.1 and the separately pinned QEMU revision `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8` from `firmware/sp2-exi/qemu_esp32.commit`. It completed 24 two-phase reads at 27 MHz and 24 at 1 MHz; every read reported `ok`, the status sequence advanced from `a7f10000` through `a7f11700`, and the fixture reported `exi-slave: all reads ok` at both rates.
+- Artifact [17320833915](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143/artifacts/17320833915) uploaded 73 files (about 26.5 MB). The artifact action reported four non-blocking `ENTRYNOTSUPPORTED` packaging warnings; both runtime jobs and the overall workflow nevertheless completed successfully.
+- Corrected-head platform workflow [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619), on code-test head `23643977fe4c31336ba9cf9746fca4a0`, completed successfully. Its `hw747-platform` and `sp2-exi-emulation` runtime jobs both passed; the latter completed 24 reads at 27 MHz and 24 at 1 MHz. This is the exact corrected-head runtime validation, with the existing pinned QEMU revision.
+- No physical SP2/GameCube transaction, timing, power, RF or board qualification is inferred. The downstream QEMU pin remains `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`; do not change it until qemu_esp32 PR #6 is merged and the exact merged SHA passes the downstream fixture.
+
+## 2026-12-19 — QEMU EXI model follow-ups and integration boundary
+
+The corrected AllTheFish platform workflow [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619)
+is green on the corrected board-work head: both QEMU builders, HW-747 runtime and ESP-IDF v6.1.1
+SP2 runtime passed. The SP2 fixture completed 24 two-phase reads at 27 MHz and 24 at 1 MHz,
+all successful through status `a7f11700`. It used the existing QEMU pin
+`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`; this is not a test of a future QEMU merge SHA.
+
+Upstream QEMU companion work is split into three stacked PRs:
+- [qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6): GP-SPI slave mode plus
+  test-side EXI host. Open, non-draft, mergeable, prior full patch/build/qtest and firmware
+  workflows passed. Parent PR; review/merge first.
+- [qemu_esp32 PR #7](https://github.com/HelaFaye/qemu_esp32/pull/7): linked GDMA descriptors and
+  pending-reset/re-arm qtests. Open, non-draft, mergeable, stacked on #6. Workflow
+  [50516495342](https://github.com/HelaFaye/qemu_esp32/actions/runs/50516495342) passed all five
+  EXI-host tests, including reset response `ok 1 11 t=8001`.
+- [qemu_esp32 PR #8](https://github.com/HelaFaye/qemu_esp32/pull/8): GPIO matrix peripheral input
+  routing substrate. Open, draft, mergeable, stacked on #7. Code patch commit
+  `4e1e37b03f876f1c931520c2fb71f415da90cc55` passed the ordered patch application, QEMU build and
+  configured QTests in [50529153897](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529153897).
+  The added test passed: `ok 9 /xtensa/esp32s3/gpio/peripheral_input_matrix`; all five EXI-host
+  qtests also passed, including chained GDMA and pending-reset/re-arm. The same patch/build/QTest
+  suite passed on the prior documentation head in [50529397605](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529397605).
+
+PR #8's companion firmware and legacy compatibility checks are still being exercised. On code
+head `4e1e37b`, firmware-in-QEMU run
+[50529153900](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529153900) had the QEMU,
+EXI-slave, T-Display-S3, Wi-Fi-start, T-Deck, MeshCore-bare and GPIO-validation jobs passed;
+`gbagate` and `fault-injection` were still running at the last inspection. Legacy ESP-IDF 4.1
+run [50529393561](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529393561) passed on
+documentation head `d6479179`. The later legacy run
+[50529735075](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529735075) also completed
+successfully on documentation head `2c3be5c`.
+
+Latest QEMU PR #8 documentation head:
+`9b0ae3df95801ab3ef40963e6906ac2cec423ae1`. Its fresh current-head checks are active:
+- patch/build/QTests [50530153855](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530153855)
+- secondary Espressif QEMU build/test [50530148442](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148442)
+- firmware in QEMU [50530148427](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148427)
+- legacy ESP-IDF 4.1 [50530148448](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148448)
+
+All older non-superseded runs remain in GitHub history and were not cancelled. Keep PR #8 a draft
+until the latest exact-head checks finish and the results are reviewed. The GPIO matrix implementation
+is emulator-only: combinational pad/constant/inversion/FUN_IE routing. Direct IO_MUX bypass, APB
+synchronizer timing, a GP-SPI bit/edge slave state machine, slave-side SPI waveforms, GameCube EXI
+channel arbitration/DMA and physical timing remain unimplemented or unqualified.
+
+**Integration order:** review/merge QEMU PR #6 first; retarget/revalidate PR #7 on `master`, then
+merge #7; finally retarget/revalidate PR #8 on `master`. Only after PR #6 is merged should the
+separate AllTheFish `firmware/sp2-exi/qemu_esp32.commit` be changed to the exact resulting master
+SHA and the ESP-IDF v6.1.1 SP2 fixture rerun. No PRs have been merged; the current AllTheFish pin
+remains unchanged.
+
 
 ## Historical repository checkpoint before the GPIO-assessment PR
 
@@ -590,6 +663,194 @@ No board was flashed. No actual HW-747 Phase A/B evidence, SPI-slave transaction
 4. Add repeated queues, sequence/drop counters, DMA boundaries and fault recovery only after the physical one-shot result and analyzer trace are independently reviewed.
 5. Do not connect the GameCube host or begin snooper behavior, PCB release or fabrication while Issue #1 blockers remain unresolved.
 
+## Board design started — unified-slave architecture — 2026-12-15
+
+### Decisions (owner)
+
+- **Architecture:** the ESP32-S3 is the only device on SP2, with the microSD card on its own
+  SDMMC bus and Wi-Fi BBA emulation. This comes from a second supplied handoff (PDF, not
+  committed).
+- **Module:** ESP32-S3-MINI-1-N4R2 with a PCB antenna.
+- **Fit:** the board must fit under the SP2 cover.
+
+These are recorded with their consequences in [board-design.md](board-design.md). One conflict
+is flagged there: the module plus a microSD socket plus an antenna keep-out may not fit under the
+cover, and a PCB antenna there may be detuned. Bay measurements are listed to settle it.
+
+### Changes
+
+- `docs/engineering/board-design.md` (new): the design record. It covers decisions, the SP2 pin
+  map, proposed pins, power, timing evidence, what the supplied handoff claims that is unverified,
+  and next steps.
+- `hardware/sp2-board/`: the KiCad footprint `SP2_EdgeFinger_SD2SP2`, its README, and SD2SP2's
+  MIT notice.
+- PLAN.md: G5 redefined from "SD-safe control transport" to "SP2 interface and transport"; G7's
+  exit no longer requires the stock SD2SP2/Swiss read path; Phase D noted. ENGINEER_HANDOFF.md:
+  the direction change.
+
+### Evidence
+
+- **SD2SP2 V1.2a**, read from the HelaFaye fork at `37001af`:
+  - The netlist gives contact 1 `+3.3`, 2/8 `GND`, 3 `INT`, 4 `CLK`, 5 `DI`, 6 `DO`, 7 `CS`.
+  - Contacts 5 and 6 are named from the card's side, the opposite of the labels in
+    ENGINEER_HANDOFF §4.1; the wiring agrees (5 → card CMD, 6 → card DAT0).
+  - The edge footprint is 8 pads, 1.5 × 7 mm, 1.0 mm pitch, alternating F.Cu/B.Cu, on a 9 mm
+    finger between 2 × 7 mm slots, on a 1.2 mm board.
+- **The new footprint** was moved into SD2SP2's coordinates by a script, and every pad (position,
+  size, copper side) and every Edge.Cuts point matched V1.2a exactly. KiCad 7.0.11
+  `kicad-cli fp export svg` loads and plots it. Deliberate difference: no paste on the contacts.
+- **ESP32-S3-MINI-1 & MINI-1U Datasheet v1.7:**
+  - -N4R2 contains the ESP32-S3FH4R2; it measures 15.4 × 20.5 × 2.4 mm (MINI-1U:
+    15.4 × 15.4 × 2.4).
+  - Supply 3.0–3.6 V. Peak current: 355 mA for Wi-Fi TX (802.11b 1 Mbps, 20.5 dBm), 340 mA for
+    BLE at 20 dBm.
+  - IO26 is used by the PSRAM on -N4R2. The default function of GPIO33–37 is set by eFuse.
+  - EN RC recommended at 10 kΩ / 1 µF.
+- **ESP-IDF SPI Slave Driver (ESP32-S3, latest), read 2026-12-15:**
+  - Slaves operate "at up to 60 MHz", and the GPIO matrix behaves like IO_MUX at 40 MHz or below.
+  - No slave output-delay figure is given.
+  - Espressif recommends a handshake line.
+  - DMA buffers must be word-aligned, with lengths a multiple of 4.
+
+### Not done, and unverified
+
+- No console was measured. The connector orientation, bay size, SP2 supply capacity, INT
+  pull-up and EXI timing are all open.
+- No schematic exists; the pin choices in board-design.md §4 are proposals.
+- The MINI-1's antenna keep-out guidance (ESP32-S3 Hardware Design Guidelines) is not yet read.
+- AllTheFish has no licence file. The footprint carries SD2SP2's MIT notice in
+  `hardware/sp2-board/LICENSE.SD2SP2`.
+
+### Revision, same day — SD2SP2's outline is the fit; bare FH4R2
+
+**Owner's decisions:**
+
+- SD2SP2's outline "is designed to fit". Its outside face is kept clear on purpose, and vias
+  follow V1.2a's rules.
+- The ESP32-S3 is a bare FH4R2 with a chip antenna.
+
+**Findings:**
+
+- **V1.2a's faces:** its silkscreen marks F "INSIDE" and B "OUTSIDE"; all its parts are on F.
+  The older `Kicad/` revision had C1 on B.
+- **Near the inserting edge on V1.2a:**
+  - vias (17) and tracks on both faces stop at y 116.25, 3.75 mm from the edge;
+  - ground pours on both faces fill to 0.71 mm from the edge;
+  - the socket's pads reach 3.04 mm from it.
+  This corrects an earlier statement in this session that nothing but the contacts is within
+  3.75 mm.
+- **Labels:** SD2SP2's silkscreen labels contact 5 `DO` and 6 `DI` (the console's view); its
+  netlist names them `/DI` and `/DO` (the card's view).
+- **Why the module was dropped:** the largest free area in the outline is about
+  20.75 × 12.5 mm, so neither the MINI-1 (15.4 × 20.5 mm) nor the MINI-1U (15.4 × 15.4 mm) fits.
+
+**Added:**
+
+- `hardware/sp2-board/AllTheFish_SP2.kicad_pcb`: the mechanical envelope.
+- `Molex_1050270001_SD2SP2.kicad_mod`: the microSD socket.
+- The face-rule keep-outs.
+
+**Checked:** KiCad 7.0.11 loads and plots the envelope. Its exported Gerbers match V1.2a for all
+18 pad names in position, size and copper side.
+
+**Not checked:** the keep-outs were not checked by a DRC run, since KiCad 7's command line has
+none.
+
+### Placement study — 2026-12-15
+
+**Question:** do the bare FH4R2 and the parts Espressif requires around it fit SD2SP2's outline,
+on the inside face only? The answer, with the drawing, is in
+[board-design.md §7](board-design.md#7-placement-study-2026-12-15).
+
+**Sources:**
+
+- Espressif *ESP32-S3 Hardware Design Guidelines*: the schematic checklist and the PCB layout
+  chapter, source commit `8f537c0`.
+- *ESP32-S3 Series Datasheet* v2.2:
+  - the QFN56 pin layout;
+  - VDD_SPI = 3.3 V for FH4R2;
+  - the FH4R2's exposed pad, 5.6–5.8 mm (Figure 7-2, read from the rendered page).
+- KiCad library courtyards: `kicad-footprints` at `eccfd9e`.
+
+**Result:** the part groups (175 mm² of courtyards in 221 mm² of blocks) fit, with space to
+spare. The limits are elsewhere:
+
+1. CLK and GC_IN arrive on the outside face and need a via row between the chip and the
+   contacts. The study reserves 0.9 mm for it, which pushes the chip and crystal up to the top
+   edge.
+2. The antenna's ground clearance is unknown. Vendor datasheets are not reachable from this
+   session's network. The arrangement gives 5.2 × 3.7 mm, or up to about 10 × 3.5 mm along the
+   top edge. The ground plane is small, so expect detuning.
+3. VDD3P3_RTC's capacitor and USB's series resistors can't sit at their pins.
+4. Nothing fits between the chip and the contacts besides the via row.
+
+**Changed:** the microSD pins move to GPIO33–38, on the side facing the socket. GPIO2/4–8 sat
+on the far side and would cross the EXI lines.
+
+**Checked:** `placement_study.py` reports no overlaps, and KiCad 7.0.11 loads and plots the
+study board.
+
+**Not checked:** no routing, and no RF figures.
+
+### Antenna corner from Johanson's datasheet — 2026-12-15
+
+With `www.johansontechnology.com` allowed, I read the *2450AT18A100E-AEC* detail specification
+(12/22/2017):
+
+- 3.2 × 1.6 × 1.3 mm, 50 Ω; 0.5 dBi peak gain.
+- Characterised in a 6.5 × 6.5 mm ground-free corner, beside 39.5 × 20 mm of ground.
+- Pi match on the evaluation board: 1.0 pF shunt, 3.9 nH series, 2.7 nH shunt. Johanson says
+  values on other boards will differ.
+
+I also read the *2450AT43F0100* sheet (4/22/2016): 6.0 × 2.0 mm, 2.1 dBi peak.
+
+**Changes to the study:**
+
+- The antenna gets a 6.5 × 6.5 mm corner, replacing the earlier unknown 5.2 × 3.7 mm.
+- The antenna match and the EN/GPIO0/UART block move out of that corner.
+- A new check fails if any other block enters it.
+- `placement_study.py` reports no overlaps.
+
+The vendor PDFs are cited, not committed.
+
+## Swiss research and a preliminary schematic — 2026-12-15
+
+### Swiss, at `bb71b93`
+
+- `getExiDeviceByLocation` maps Serial Port 2 to **EXI channel 2, device 0**; SP1 is channel 0,
+  device 2. The architecture handoff's address for SP2 is SP1's.
+- `getExiInterruptByLocation` gives SP2 **no interrupt** (`EXI_CHANNEL_MAX`). Swiss already
+  supports a network adapter in SP2 with that same "no interrupt", so the protocol must poll a
+  status read, and INT is optional.
+- SD2SP2 runs at `EXI_SPEED32MHZ`. The real SCLK at that setting is not measured.
+- A GitHub search for other SP-port hardware (ETH2GC and others) returned server errors, so it's
+  still to do.
+
+### Schematic
+
+`hardware/sp2-board/schematic/`, rendered as `docs/engineering/img/sp2-schematic-preliminary.*`;
+the board design record covers it (§8).
+
+- Generated with KiCad 7.0.9 symbols and a project ESP32-S3FH4R2 symbol, drawn from datasheet
+  v2.2.
+- 54 parts on 33 nets.
+- `check_schematic.py` compares KiCad's exported netlist with the net table and matches all 143
+  pins. A deliberately moved pin is caught.
+- There is no full ERC: KiCad 7's command line has none.
+
+### Emulation
+
+qemu_esp32's patch 0044 (on its branch `claude/determined-cray-ubv8bw`, commit `4ebff77`) adds:
+
+- GP-SPI slave mode;
+- an EXI host on a chardev, standing in for the GameCube;
+- `firmware/exi-slave`, whose two-phase reads pass end to end with ESP-IDF v5.5.6's
+  `spi_slave`.
+
+This repository's qemu_esp32 pin (`4732746`) predates it. The firmware rules here that call the
+GP-SPI model master-only hold for that pin. Moving the pin would let the capture experiment run
+in QEMU; that's a separate step, with CI.
+
 ## AGENTS.md maintenance — 2026-12-15
 
 Documentation only; no firmware, hardware, workflow or validator change.
@@ -606,3 +867,221 @@ Also checked, unchanged:
 - Each GitHub Action's pinned SHA matches its commented release tag: checkout v7.0.1, setup-python v7.1.0, cache v6.1.0, upload-artifact v7.0.2 and download-artifact v8.0.2.
 
 Noted, not acted on: the qemu_esp32 pin `47327463992ef6c4ba9dcc6154a21c6148a943ff` is a valid `master` commit carrying Espressif QEMU patches 0001–0030. It is 46 commits behind that repository's work head, which adds patches 0031–0043 (pin waveforms for UART/RMT/LEDC/SPI/I2C, the logic analyzer's drive/pull wires, a UART receive-timeout fix). Moving the pin needs the platform workflow's QEMU rebuild and its QEMU smoke run to pass; it isn't needed until this firmware wants those models.
+
+## Schematic design review — TPS22917 CT timing-capacitor correction — 2026-12-19
+
+**Work branch:** `claude/sp2-board-design`. This is an engineering correction to the preliminary concept, not a frozen or released design.
+
+A review of the generated schematic found C2 connected from U2.4 (CT) to GND. The selected load switch is TI TPS22917DBV. TI's datasheet §9.3.2 specifies a capacitor from CT to VIN for adjustable output slew rate. U2.1 is VIN on `SP2_3V3`; therefore C2 must connect from `SW_CT` to `SP2_3V3`, not GND. C2's value remains TBD; no slew rate or inrush result is inferred. Source: [TI TPS22917 datasheet, §9.3.2](https://www.ti.com/lit/ds/symlink/tps22917.pdf#page=15).
+
+**Changed:**
+- `schematic/gen_schematic.py`, `AllTheFish_SP2.kicad_sch` and `nets.json` now agree on C2 pin 2 returning to VIN.
+- Added `test_schematic_design_rules.py` to compare generator connections with the checked-in net table and guard the TPS22917 CT/VIN mapping and generated schematic labels.
+- Extended `.github/workflows/validate-board.yml` to run the schematic regression tests and the placement-study geometry/reproducibility check when SP2 board files or the design record change.
+- Updated the board design record, engineering plan, handoff and README to distinguish the unified-slave architecture from the superseded direct-SD/sideband proposal.
+
+**Validation:** board workflow [50466563651](https://github.com/HelaFaye/AllTheFish/actions/runs/50466563651) passed on branch head `deab6577ccf75ac6e389312278ccea5911d0b555`: 22 Phase A tests, blank 38-pad record validation, four SP2 schematic/design tests (including the C2 CT-to-VIN and three-0402 placement checks), placement geometry and generated-board reproducibility. The corrected aggregate placement report is 178.5 mm² of courtyard area in 214.2 mm² of group blocks, with a 0.94 mm U1-to-contact-top gap; the script reports no overlaps. The KiCad schematic PDF/PNG remain earlier renders and are explicitly stale until regenerated from the corrected schematic. A full ERC/DRC has not been run.
+
+**Not established:** SP2 rail capacity, inrush/droop, physical connector orientation, board/bay clearance, SPI slave output timing at 27/32 MHz, RF performance, PCB routing, fabrication readiness, physical EXI behavior or Swiss compatibility. G5/G8 and Issue #1 remain open.
+
+The latest placement-study output supersedes the 2026-12-15 aggregate estimate of 175 mm² in 221 mm². The power-entry correction raises the sum to 178.5 mm² in 214.2 mm²; the placement rectangles remain area-budget abstractions, not individual part placement or routing.
+
+
+## Placement-study cross-check — power-entry courtyard accounting — 2026-12-19
+
+A second source-to-placement review compared the power-entry parts in `schematic/gen_schematic.py` with `study/placement_study.py`. The study's power-entry group previously counted one 0402, but the schematic has three: D1's TVS, C1's 1 µF input bypass and C2's CT timing capacitor. C3/C4 are two 0805 bulk placeholders, C5 is 0603, and U2 is the SOT-23-6 switch.
+
+**Correction:** the group now counts three 0402 courtyards. Its part-courtyard area rises from 24.2 mm² to 27.5 mm² inside the 34.7 mm² block. This remains an area-budget estimate only; it does not place or route the individual parts.
+
+**Regression:** `test_power_entry_placement_accounts_for_all_0402_parts` now checks the group count against the known schematic population. The existing workflow runs this with the source/net checks, then regenerates the placement-study board and requires no generated diff.
+
+**Still open:** individual part placement, actual routing, via/fab rules, antenna performance, SP2 current/transient behavior and mechanical measurements.
+
+## RF tooling assessment — 2026-12-19
+
+The prior SP2 RF workflow was KiCad plus `placement_study.py` for mechanical geometry/courtyards, Espressif/Johanson/SD2SP2 reference documents for antenna and layout constraints, and a planned VNA/range check on the actual board in the console. None of those produce a simulated antenna pattern or S11 result.
+
+A related trace-level tool exists in the companion qemu_esp32 repository at [`kicad/rfcheck.py`](https://github.com/HelaFaye/qemu_esp32/blob/4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8/kicad/rfcheck.py). It wraps circuitRF to inspect routed traces and stackup-based impedance/layout concerns; it is not a full-wave antenna solver and has not been run against this SP2 envelope because no routed PCB stackup exists.
+
+OpenEMS is considered a possible optional future antenna/enclosure simulation tool, not adopted or integrated. Its useful point would be investigating the 2.4 GHz antenna, small ground plane and nearby GameCube metal once their 3D geometry/materials are measured. It is premature before those inputs exist and cannot replace VNA/OTA testing. Do not add it to CI or treat its output as a hardware qualification result.
+## SP2 EXI-slave fixture in the existing platform workflow — 2026-12-19
+
+Added a second, separately pinned emulator path without changing the HW-747 platform baseline:
+
+- `firmware/sp2-exi/qemu_esp32.commit` pins qemu_esp32 commit `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`, which adds the GP-SPI slave model and `esp32s3.exi-host`.
+- `.github/workflows/platform-bringup.yml` now builds that QEMU revision in its own job, then builds and runs the companion `firmware/exi-slave` fixture using the repository's pinned ESP-IDF v6.1.1 container. The previous `firmware/hw747-platform/qemu_esp32.commit` and its master-only QEMU qualification job remain unchanged.
+- The fixture is fetched from the pinned qemu_esp32 commit rather than copied, and remains synthetic: 8-byte header/status, polled ready line, 512/1024-byte generated payload, and six reads at 27 MHz in instruction-counted QEMU virtual time.
+- `firmware/sp2-exi/README.md` explains that QEMU's `spi=2` means ESP32-S3 GP-SPI2, whereas Swiss identifies GameCube SP2 as EXI channel 2/device 0. These are different address spaces.
+
+**Pending:** PR-head platform workflow result for the new two-job path. The external fixture's original upstream CI passed with ESP-IDF v5.5.6; this new job is intended to test compatibility with ESP-IDF v6.1.1.
+
+**Limits:** no production AllTheFish command protocol is frozen; no SDMMC or Wi-Fi/BBA firmware is included; unarmed-slave and post-buffer responses remain emulator assumptions; the virtual turnaround is not silicon timing. No physical EXI, 27 MHz output delay, CS/SCLK edge, board power, connector, RF, Swiss handler or storage compatibility claim is made.
+
+## P0 tracker realigned to unified-slave architecture — 2026-12-19
+
+Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) was updated to match the active board architecture in draft PR #6. Direct SD-on-SP2 and the `A5 5A 5C 03` OOB sideband are retained as rejected historical audit material, not active requirements. The active P0 list now covers physical connector orientation, SP2 3.3 V capacity/inrush, EXI slave timing and transport, SDMMC/storage, network/storage arbitration, antenna/bay RF, Swiss device-handler integration, I2SPI power domains, and the separate physical HW-747 Phase A/B and SPI-capture workstreams.
+
+Top-level README, PLAN, ENGINEER_HANDOFF and root AGENTS summaries were synchronized. Older dated progress entries remain as historical snapshots and are not rewritten.
+## SP2 EXI CI follow-up — artifact execution-bit fix — 2026-12-19
+
+Board validation [50467439190](https://github.com/HelaFaye/AllTheFish/actions/runs/50467439190) passed on current PR head `3b410efa0b07867dcf13e2d6f173455ef62c4686`: 22 Phase A tests, blank 38-pad record, four SP2 design tests, placement geometry and generated-study reproducibility.
+
+The first ESP-IDF 6.1.1 SP2 fixture attempt ([run 50467068151](https://github.com/HelaFaye/AllTheFish/actions/runs/50467068151), job `sp2-exi-emulation`) failed before compilation: the downloaded QEMU artifact had normalized `firmware/exi-slave/build.sh` to a non-executable file, so direct invocation returned exit code 126 (`Permission denied`). The upstream git tree records that script as mode `100755`; artifact extraction is the boundary where its executable bit was lost.
+
+**Fix:** platform workflow commit `3b410efa0b07867dcf13e2d6f173455ef62c4686` now invokes the downloaded fixture builder through `sh` instead of executing the path directly. The separate QEMU build jobs succeeded on the corrected path. The initial retry [50467439204](https://github.com/HelaFaye/AllTheFish/actions/runs/50467439204) later completed successfully: the fixture compiled under ESP-IDF v6.1.1 and all six synthetic two-phase reads passed. The expanded 48-read result and full workflow reruns are recorded in the later entries below.
+
+The failure was an artifact file-mode issue, not yet evidence of an ESP-IDF v6.1.1 source/API incompatibility. The subsequent compile may expose further compatibility work; inspect its exact compiler output if it fails.
+## SP2 EXI synthetic-read CI passes ESP-IDF 6.1.1 — 2026-12-19
+
+Platform workflow [50467439204](https://github.com/HelaFaye/AllTheFish/actions/runs/50467439204) completed successfully on head `3b410efa0b07867dcf13e2d6f173455ef62c4686`; all four jobs passed, including `sp2-exi-emulation` and the separate `hw747-platform` baseline. The new synthetic fixture built with the repository's exact ESP-IDF v6.1.1 pin and ran six two-phase reads at 27 MHz through the separately pinned GP-SPI2/EXI-host model.
+
+Captured result:
+- Six reads passed, alternating one and two 512-byte sectors (512/1024-byte payloads); the firmware-reported full descriptor lengths matched 6/6.
+- Status bytes began `a7 f1`; sequence byte progressed from 0 through 5; the ready/interrupt line asserted before payload and released afterward.
+- Reported turnaround ranged from 38.3 to 59.8 µs in QEMU instruction-counted virtual time. This is emulator time, not ESP32-S3 silicon latency or an EXI timing margin.
+- Terminal output: `exi-slave: all reads ok`.
+
+**Expanded gate passed:** platform run [50468354180](https://github.com/HelaFaye/AllTheFish/actions/runs/50468354180) completed the `sp2-exi-emulation` job successfully on head `4cacc4d5c90f2d4c72f52171d189bf492144bc4e`. The strengthened checker passed 24 reads at 27 MHz and 24 at 1 MHz (48 total), alternating 512/1024-byte payloads; it asserted sequence bytes 0x00–0x17 and state byte 0 for every read, verified every payload and ready-line assertion/release, and confirmed full-length firmware reports 24/24 for each sweep. The terminal result for both sweeps was `exi-slave: all reads ok`. At 27 MHz, reported virtual turnaround varied approximately 38–226 µs; at 1 MHz it was approximately 38–59 µs. These are QEMU instruction-counted virtual-time figures, not hardware timing measurements.
+
+The documentation/head rerun [50468405570](https://github.com/HelaFaye/AllTheFish/actions/runs/50468405570) subsequently completed all four jobs successfully on head `dd661707e8c657b74288045198838ebc8abca2ce`; details are recorded below.
+
+All these results are QEMU/software protocol evidence only. No physical EXI output delay, electrical levels, connector/power behavior, board signal integrity, SDMMC, Wi-Fi/BBA or Swiss interoperability is established.
+## Full platform workflow passes on docs head — 2026-12-19
+
+Platform workflow [50468405570](https://github.com/HelaFaye/AllTheFish/actions/runs/50468405570) completed with all four jobs successful on head `dd661707e8c657b74288045198838ebc8abca2ce`. This includes the same 48-read SP2 EXI test (24 reads each at 27 MHz and 1 MHz with sequence/state/payload/ready/length assertions) and the separate HW-747 ESP-IDF build plus default-profile QEMU startup/memory smoke. The HW-747 QEMU result remains software startup evidence only, not physical qualification.
+
+At this checkpoint, feature head `42453bfbecde07a2fe85be01e4c997171541a8f8` was documentation-only newer than the tested workflow logic; its board validator [50468664586](https://github.com/HelaFaye/AllTheFish/actions/runs/50468664586) passed, and platform run [50468664608](https://github.com/HelaFaye/AllTheFish/actions/runs/50468664608) had both QEMU build stages passed. The branch has since advanced through documentation-only updates to `c91489ddb1642dde2596d757af1a4e747a3d14ce`; its board validator [50468872462](https://github.com/HelaFaye/AllTheFish/actions/runs/50468872462) passed, and platform run [50468872476](https://github.com/HelaFaye/AllTheFish/actions/runs/50468872476) is rerunning the same platform gates.
+
+## Latest unified-slave SP2 CI and KiCad ERC bootstrap — 2026-12-19
+
+Platform workflow [50469032821](https://github.com/HelaFaye/AllTheFish/actions/runs/50469032821)
+completed successfully on head `e7b981528125d2f3f275c1058a75d7e15e033b7f`. All four jobs passed,
+including the ESP-IDF v6.1.1 synthetic SP2 EXI fixture (48 two-phase reads across 27 MHz and
+1 MHz) and the separate HW-747 firmware build plus QEMU startup/memory smoke. This is software
+and emulator evidence only; it does not qualify EXI silicon timing or either physical board.
+
+Board validation [50469032825](https://github.com/HelaFaye/AllTheFish/actions/runs/50469032825)
+also passed on that exact head: 22 Phase A tests, 38-pad blank-record validation, four SP2
+schematic/design tests, placement geometry and generated-study reproducibility.
+
+A first KiCad command-line review has now been added to the existing
+`.github/workflows/validate-board.yml` workflow. The new job pins the official KiCad 9.0.9 image
+by manifest digest, verifies the CLI version, exports the KiCad netlist and checks it against
+`nets.json`, runs schematic ERC, and exports fresh PDF/SVG renders for artifact review. ERC is
+intentionally report-only on this initial pass. A passing job must not be described as a clean
+ERC until the full report has been inspected; no PCB DRC is claimed because the SP2 PCB is still
+only a mechanical envelope / placement study and has no routed electrical design.
+
+The updated current-head board workflow [50469495237](https://github.com/HelaFaye/AllTheFish/actions/runs/50469495237)
+and platform workflow [50469495254](https://github.com/HelaFaye/AllTheFish/actions/runs/50469495254)
+were queued on head `64e57c3fa9af84318661bf45b73fe60cdf804f94` during this update. Their results
+must be checked before calling the new KiCad job operational.
+
+**Still open:** inspect and classify ERC findings; decide and encode blocking severity only after
+review; refresh committed schematic visuals only after review; retain all physical G2/G5–G8
+blockers and Issue #1. No hardware measurements or qualification are implied.
+
+## KiCad CI trial fixes and latest-head queue — 2026-12-19
+
+The first two KiCad-job attempts identified environment integration issues, not schematic findings:
+- Run [50469495237](https://github.com/HelaFaye/AllTheFish/actions/runs/50469495237) failed during checkout/post-checkout because the official image's default unprivileged user could not write the GitHub runner-command mount (`EACCES`). The job now explicitly runs as container UID/GID 0.
+- Run [50469625387](https://github.com/HelaFaye/AllTheFish/actions/runs/50469625387) then passed checkout and exact KiCad CLI version verification (`9.0.9`), exported the netlist, but failed because that image has `python3` and no `python` alias. The workflow now calls `python3` for the existing checker. ERC did not run on this attempt.
+
+On current branch head `2bde2d155f1a9fe63b6976f517f7b3d8ee667542`, board run
+[50469739485](https://github.com/HelaFaye/AllTheFish/actions/runs/50469739485) has its
+`validate-hw-747` job **passed** (all existing pin, Phase A, source/net and placement checks);
+the dedicated KiCad ERC/render job is still **queued**. Platform run
+[50469739480](https://github.com/HelaFaye/AllTheFish/actions/runs/50469739480) is also still
+queued. Keep these pending until actual terminal results and logs are read.
+
+No ERC violation count, clean-ERC result, PDF/SVG artifact review or PCB DRC result is asserted.
+The job uses report-only ERC; once its current run executes, inspect the report and the generated
+renders before changing the schematic, setting severity gates or replacing historical images.
+
+## KiCad schematic-only ERC marker netlist correction — 2026-12-19
+
+Board validation [50507722506](https://github.com/HelaFaye/AllTheFish/actions/runs/50507722506) reached the KiCad 9.0.9 export/check step and failed because the expected net table included three `PWR_FLAG` reference pins (`#FLG01.1`, `#FLG02.1`, `#FLG03.1`) that the exported board netlist omitted. The log showed the remaining physical pins on GND, SP2_3V3 and VDD3P3 matched; the only differences were those three schematic-only markers, each explicitly `on_board no`. The job stopped before ERC and PDF/SVG export, so this run provides no ERC result.
+
+The schematic markers are retained: they annotate the external SP2_3V3 source, the filtered VDD3P3 rail and common GND for ERC; they are not physical BOM/PCB components. The fix keeps them in the schematic but makes the intended netlist view represent only physical/on-board pins:
+- `gen_schematic.py` no longer adds `#FLG*` marker pins to the exported-netlist expectation;
+- `nets.json` was regenerated with those three non-board references omitted;
+- `test_schematic_design_rules.py` still checks each marker's library ID, pin/net assignment and schematic reference, and now asserts that it is excluded from the board net table;
+- `check_schematic.py`, the board README and root AGENTS guidance now document the split.
+
+The source correction is committed on `claude/sp2-board-design` through [`d827735acaff567f763ce5c78f052bbd4eecc1e2`](https://github.com/HelaFaye/AllTheFish/commit/d827735acaff567f763ce5c78f052bbd4eecc1e2). No electrical connection, symbol pin type, ERC severity or workflow gate was suppressed or changed.
+
+Current-head reruns for this commit are queued: [Validate board definitions 50509106091](https://github.com/HelaFaye/AllTheFish/actions/runs/50509106091) and [HW-747 platform qualification 50509106049](https://github.com/HelaFaye/AllTheFish/actions/runs/50509106049). Inspect the KiCad netlist step, ERC report and render artifact in the board run before calling the check successful. Existing platform run [50507722508](https://github.com/HelaFaye/AllTheFish/actions/runs/50507722508) passed its QEMU platform and SP2 emulation jobs on the earlier docs head; it is not a new physical qualification result.
+
+In parallel, QEMU PR [#6](https://github.com/HelaFaye/qemu_esp32/pull/6) current-head patch CI [50507578349](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507578349) passed patch application, build and qtests. The firmware workflow [50507539704](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507539704) has its QEMU build, `meshcore-bare` and `t-display-s3` jobs passed; the dedicated `exi-slave` job remains queued at this checkpoint, while unrelated matrix jobs are still running/queued. Do not mark PR #6 ready until that dedicated job and the remaining required checks complete.
+
+**Limits unchanged:** QEMU virtual-time success does not establish ESP32-S3 silicon timing, physical EXI electrical behavior, PCB routing, SP2 power integrity, RF, SDMMC, Wi-Fi/BBA or Swiss compatibility. The SP2 PCB remains an unrouted placement study; Issue #1 and physical G2/G5–G8 blockers remain open.
+
+## Corrected KiCad netlist and SP2 platform rerun passed — 2026-12-19
+
+Current branch head `544d4c2c03e580a3247e5061b7ff39cbd1d42041` passed both current-head workflows:
+- Board validation [50509220605](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220605): `validate-hw-747` and the KiCad 9.0.9 schematic job both passed. Netlist export matches the expected physical/on-board pins; ERC report and fresh PDF/SVG outputs were uploaded as artifact [17318298322](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220605/artifacts/17318298322).
+- Platform qualification [50509220677](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220677): all four jobs passed, including the existing HW-747 firmware/QEMU startup smoke and the ESP-IDF v6.1.1 synthetic SP2 two-phase EXI fixture.
+
+The KiCad log reports **104 ERC messages: 0 errors, 104 warnings**. These are all library-resolution/configuration warnings: 52 `lib_symbol_issues` and 52 `footprint_link_issues`; the missing nicknames include standard libraries such as `Device`, `Connector`, `Power_Management`, `Resistor_SMD`, `TestPoint`, `Capacitor_SMD`, `Diode_SMD` and `Package_DFN_QFN`. The netlist comparison and PDF/SVG exports passed, but ERC is not warning-clean. The existing workflow uses `find ... -name sym-lib-table/fp-lib-table -print -quit` to choose a template; inspect the selected template and actual configuration paths, then use deterministic KiCad 9 stock tables (or equivalent explicit required entries) and preflight the expected nicknames. Do not suppress ERC severities or add fake physical components to hide library warnings.
+
+QEMU PR [#6](https://github.com/HelaFaye/qemu_esp32/pull/6) is also CI-green on head `3a6d59fecc08c2dccb43605c591b084c81f8aa09`: patch workflow [50507578349](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507578349) passed, and firmware workflow [50507539704](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507539704) passed all jobs, including `exi-slave` build and two-phase runtime. The earlier AllTheFish downstream test still used pin `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`; keep that pin unchanged until QEMU PR #6 is merged, then test the resulting exact master SHA under AllTheFish ESP-IDF v6.1.1 before updating it.
+
+**Non-claims:** current QEMU and KiCad CI results are software/connectivity/render evidence only. They do not qualify EXI silicon timing, electrical signal integrity, connector orientation, board power/inrush, RF, SDMMC, Wi-Fi/BBA, Swiss compatibility, routed PCB, or fabrication. AllTheFish PR #6 remains a preliminary concept and Issue #1 / physical G2/G5–G8 blockers remain open.
+
+
+## Deterministic KiCad library bootstrap and QEMU review readiness — 2026-12-19
+
+- Fixed the nondeterministic KiCad table-template selection in commit [`e3fe1cb`](https://github.com/HelaFaye/AllTheFish/commit/e3fe1cb53a58ad08df858e0519f7321e6db0cbf7). The old `find ... -print -quit` copied an arbitrary symbol/footprint table; the current KiCad report showed 104 library-lookup warnings (52 symbol and 52 footprint) and 0 ERC errors.
+- Added `hardware/sp2-board/schematic/configure_kicad_libraries.py`: builds sorted global KiCad 9 library tables from the pinned image's installed `*.kicad_sym` and `*.pretty` directories, adds the two project-local libraries, and preflights all library nicknames used by the actual schematic before KiCad runs.
+- Added three focused Python unit tests for complete stock/project tables, a missing stock library, and a missing project library. The existing board-validation unittest-discovery step runs them; the KiCad job invokes the configurator before netlist/ERC/render commands.
+- Updated root `AGENTS.md`, board README and this plan to make the deterministic bootstrap the required workflow.
+- Exact-head board validation [50512128709](https://github.com/HelaFaye/AllTheFish/actions/runs/50512128709) and platform validation [50512128708](https://github.com/HelaFaye/AllTheFish/actions/runs/50512128708) were queued on the new commit at this checkpoint; inspect terminal jobs and the new ERC report/artifact before recording a pass or warning count.
+- Reviewed QEMU PR [#6](https://github.com/HelaFaye/qemu_esp32/pull/6) at head `3a6d59fecc08c2dccb43605c591b084c81f8aa09`; patch/build/qtest, legacy ESP-IDF and firmware matrix runs are green. Marked it ready for review, not merged. The fixture explicitly remains a GP-SPI test master rather than a GameCube EXI controller, and its documented 0xFF/unarmed behavior is an assumption.
+- Keep `firmware/sp2-exi/qemu_esp32.commit` unchanged until PR #6 is merged and the exact resulting master SHA passes AllTheFish' ESP-IDF v6.1.1 fixture. Keep the HW-747 QEMU pin separate.
+- No physical board/EXI qualification, electrical or RF evidence, PCB DRC, or fabrication readiness is inferred. Issue #1 and physical G2/G5–G8 blockers remain open.
+
+
+## KiCad bootstrap test-fixture correction and artifact review — 2026-12-19
+
+- Local execution of the new configurator's unit suite found that the missing-symbol test removed the fixture's only stock symbol library. The configurator correctly failed at its earlier empty-directory guard, so the assertion was testing the wrong failure path.
+- Corrected the test fixture in commit [`7f6a3dd`](https://github.com/HelaFaye/AllTheFish/commit/7f6a3dde190fcaf63285ec09f171fd81024cf263) by keeping a second stock symbol library in the synthetic table while removing the specifically referenced `Device` nickname. The three local tests now pass.
+- Fresh exact-head CI for `7f6a3dd`: board run [50512832375](https://github.com/HelaFaye/AllTheFish/actions/runs/50512832375) and platform run [50512832349](https://github.com/HelaFaye/AllTheFish/actions/runs/50512832349). Both were queued at this checkpoint; use these runs, not the earlier `e3fe1cb` run, for final verification of the fixture correction.
+- Reviewed the prior rendered KiCad artifact [17318298322](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220605/artifacts/17318298322): it is a single A3 landscape sheet with the preliminary SP2 connector, power/RF groups, ESP32-S3 pin mapping, SD socket and test points. The full sheet shows no page-edge clipping or missing render. At overview scale labels are small, and the long J2 value text overlays the connector symbol body; consider repositioning labels during later drawing cleanup. This is presentation review only, not electrical validation. That report still reflects the pre-bootstrap configuration and its 104 lookup warnings.
+
+
+
+## QEMU PR #6 merge and exact-pin downstream gate — 2026-12-19
+
+- qemu_esp32 PR [#6](https://github.com/HelaFaye/qemu_esp32/pull/6) merged into `master` at
+  [`79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`](https://github.com/HelaFaye/qemu_esp32/commit/79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff). The QEMU master
+  branch was checked and resolved to this exact merge SHA. The merge-commit method preserves the
+  PR #6 head as an ancestor for its stacked follow-ups.
+- The complete stacked QEMU PR #8 head `9b0ae3df95801ab3ef40963e6906ac2cec423ae1` passed all
+  four current-head gates: patch/build/QTests [50530153855](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530153855),
+  secondary Espressif build [50530148442](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148442),
+  firmware matrix [50530148427](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148427)
+  (9/9 jobs), and legacy ESP-IDF 4.1 [50530148448](https://github.com/HelaFaye/qemu_esp32/actions/runs/50530148448).
+  The GPIO-matrix qtest and all five EXI-host qtests passed; the firmware matrix also passed
+  gbagate and fault-injection.
+- The SP2-specific pin `firmware/sp2-exi/qemu_esp32.commit` is now set to the exact merge SHA
+  `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`. The exact-pin guard in `.github/workflows/platform-bringup.yml` was updated
+  to the same SHA. The separate HW-747 pin
+  `firmware/hw747-platform/qemu_esp32.commit` was not changed.
+- AllTheFish board run [50530242577](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242577)
+  passed both jobs; netlist validation remained 33 nets / 143 pins and ERC reported 0 errors and
+  2 retained `lib_symbol_mismatch` warnings (Y1 and J2). Fresh PDF/SVG and ERC artifact:
+  [17327040815](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242577/artifacts/17327040815).
+- AllTheFish platform run [50530242589](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242589)
+  passed all four jobs, including 24 two-phase reads at 27 MHz and 24 at 1 MHz. That run still used
+  the earlier baseline pin `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`; it is not evidence for the newly merged QEMU SHA.
+  A new exact-SHA platform run is triggered by this pin/workflow update and must pass before the
+  merged revision is marked integrated.
+- QEMU PR #7 remains open/non-draft/mergeable on its stacked branch; PR #8 remains open/draft/mergeable
+  on its stacked branch. Do not advance the AllTheFish pin to either until their own merge/integration
+  step is reached.
+- Review follow-up: the test-side EXI host advertises `XFER_MAX=8192` bytes while its
+  `LINE_MAX_LEN=16384` command buffer also needs room for the command prefix and terminator.
+  An 8 KiB hexadecimal transfer therefore does not fit. The current fixture uses at most 1 KiB;
+  track a boundary fix/test before relying on the full advertised maximum.
+- No physical SP2/GameCube transaction, EXI timing, power/inrush, RF, SDMMC, Wi-Fi/BBA, Swiss,
+  routed-PCB, DRC, fabrication or HW-747 Phase A/B qualification is claimed.

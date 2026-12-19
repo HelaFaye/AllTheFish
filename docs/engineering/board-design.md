@@ -1,0 +1,342 @@
+# AllTheFish SP2 board — design record
+
+**Started:** 2026-12-15
+**Status:** concept and requirements; a mechanical envelope board exists. No schematic is frozen
+and no layout exists. PCB layout and
+ordering stay blocked (gate G8 in [PLAN.md](PLAN.md)).
+**KiCad sources:** [`hardware/sp2-board/`](../../hardware/sp2-board/README.md)
+
+This records the board's design decisions, what each rests on, and what must be measured before
+they can be trusted. Facts carry their source. Proposals, estimates and open questions are labelled
+as such.
+
+## 1. Decisions (the owner's, 2026-12-15)
+
+| # | Decision | Basis |
+|---|---|---|
+| D1 | **Architecture: the ESP32-S3 is the only device on SP2.** The microSD card sits behind it on its own 4-bit SDMMC bus, and storage and Wi-Fi BBA traffic share SP2 through a framed command protocol. | The supplied handoff *"Unified ESP32-S3 SD Storage & Wireless BBA Bridge via GameCube Serial Port 2 (SP2)"* (PDF, received 2026-12-15; §1, §3, §4). |
+| D2 | **A bare ESP32-S3FH4R2 chip with a chip antenna** (revised the same day from an ESP32-S3-MINI-1-N4R2 module, which cannot fit in D3's outline). | The same chip as the HW-747 prototype: QFN56 7 × 7 mm, 4 MB flash and 2 MB PSRAM in the package, so the prototype's pin work carries over. The module was 15.4 × 20.5 mm (datasheet v1.7); the largest free area in D3's outline is about 20.75 × 12.5 mm (§3.2), so neither the MINI-1 nor the 15.4 × 15.4 mm MINI-1U fits. |
+| D3 | **SD2SP2 V1.2a's outline and face rules are the fit.** The board is 36.5 × 19.5 mm with SD2SP2's notch, finger and slots, 1.2 mm thick. All components go on the inside face (F); the outside face (B) carries no components. Vias and tracks follow SD2SP2 V1.2a: allowed on both faces, but none within 3.75 mm of the inserting edge. | The owner, 2026-12-15: SD2SP2's footprint "is designed to fit", and its outside face is kept clear on purpose. V1.2a's silkscreen marks F "THIS SIDE FACE INSIDE" and B "OUTSIDE", and all its parts are on F; the older revision under `Kicad/` had C1 on B. Measured from V1.2a's board file: vias and tracks reach y 116.25 on a board ending at y 120; ground pours on both faces fill to 0.71 mm from the edge; the socket's pads reach 3.04 mm from it. |
+
+### What D1 changes
+
+- **It replaces the earlier direction** of an SD2SP2-style card directly on SP2 plus a control
+  sideband. For this board, the SD-safe sideband problem ([initial-audit.md](initial-audit.md)
+  §4.2, gate G5) is no longer on the critical path: no SD card is on SP2, so no SP2 traffic can
+  reach a card's command parser. G5 is redefined in PLAN.md.
+- **Stock Swiss will not see the board as an SD2SP2.** It needs a Swiss fork with a device handler
+  for this protocol (handoff §5). Until that exists, the board is not a drop-in SD2SP2
+  replacement.
+- **SP2's INT contact becomes the ESP32-S3's,** where SD2SP2 ties it to the card's DAT2. Swiss
+  gives SP2 no interrupt (§3), so it's an optional handshake, and the protocol has to poll.
+- **The hard parts move to the ESP32-S3:** it must drive the console's input line correctly as an
+  SPI slave at the EXI clock, and turn commands round between phases (§5).
+
+### What D2 changes
+
+- **No module certification.** The radio's matching network, crystal and antenna are this board's
+  own design. Its RF performance and any regulatory compliance must be established for the board
+  itself.
+- **RF design work:**
+  - a 40 MHz crystal;
+  - the RF matching network;
+  - the chip antenna, its feed and its ground clearance;
+  - decoupling, following Espressif's *ESP32-S3 Hardware Design Guidelines* (not yet reviewed
+    here).
+  The HW-747 is a working FH4R2 board to compare against.
+- **The antenna's surroundings are the open risk.** It has to sit somewhere on this small board,
+  close to the microSD socket's metal shell, with the console's interior on the inside face. Its
+  range there is unknown until a board is measured in a console.
+
+## 2. What is still needed from the console
+
+D3 settles the outline. Still open, best measured on a DOL-001 with an SD2SP2 V1.2a fitted:
+
+1. **The tallest part the inside face can carry.** SD2SP2's socket is known to fit; anything taller
+   than it needs the clearance measured.
+2. **Metal near the board:** shields and chassis on the inside-face side, and their distance from
+   where the antenna would go.
+3. **Which way the finger's faces point,** confirmed against the physical connector. V1.2a's
+   silkscreen says F faces inside; checking it on a console closes that gate item.
+
+## 3. The SP2 interface (from SD2SP2)
+
+**How the GameCube addresses SP2, from Swiss** ([emukidid/swiss-gc](https://github.com/emukidid/swiss-gc)
+at `bb71b93`, `cube/swiss/source/devices/deviceHandler.c`):
+
+- **Serial Port 2 is EXI channel 2, device 0.** `getExiDeviceByLocation` maps
+  `LOC_SERIAL_PORT_2` there. Serial Port 1, the official Broadband Adapter's port, is channel 0,
+  device 2.
+  - The architecture handoff's "EXI Channel 0, Device 2" is SP1's address.
+  - It matters for the Swiss fork (which channel the device handler opens) and for BBA
+    emulation: retail games look for the adapter at SP1's address.
+- **Swiss gives SP2 no EXI interrupt.** `getExiInterruptByLocation` returns `EXI_CHANNEL_MAX`
+  for SP2; SP1's interrupt arrives on channel 2's line. Swiss already supports a network adapter
+  in SP2 (`bba_location` 2), and passes it that same "no interrupt".
+  - So **the protocol must work by polling a status read**. INT is optional, and is not the
+    data-ready interrupt the handoff assumes.
+  - Whether the SP2 connector's INT contact reaches any console input at all isn't established
+    here.
+- **Clock:** Swiss asks for `EXI_SPEED32MHZ` for an SD card in SD2SP2
+  (`cube/swiss/source/devices/fat/deviceHandler-FAT.c`). The SCLK frequency that setting
+  produces on SP2 isn't measured here; the handoff's 27 MHz is unconfirmed.
+
+Source: SD2SP2 V1.2a `gc_sp2.net` and `gc_sp2.kicad_pcb` ([citrus3000psi/SD2SP2](https://github.com/citrus3000psi/SD2SP2),
+MIT; read via the HelaFaye fork at `37001af`).
+
+| Contact | SD2SP2 net | Direction (console's view) | This board's net | Proposed ESP32-S3 pin |
+|---:|---|---|---|---|
+| 1 | `+3.3` | supply from console | `SP2_3V3` | via the power path (§4.2) |
+| 2 | `GND` | — | `GND` | — |
+| 3 | `INT` | input to console | `SP2_INT` | GPIO14, open drain |
+| 4 | `CLK` | output from console | `SP2_CLK` | GPIO12 (FSPICLK) |
+| 5 | `DI` | output from console | `SP2_GC_OUT` | GPIO11 (FSPID, slave data in) |
+| 6 | `DO` | input to console | `SP2_GC_IN` | GPIO13 (FSPIQ, slave data out) |
+| 7 | `CS` | output from console | `SP2_CS` | GPIO10 (FSPICS0) |
+| 8 | `GND` | — | `GND` | — |
+
+- **Naming.** SD2SP2 names contacts 5 and 6 from the card's side (`DI` is the card's data in).
+  [ENGINEER_HANDOFF.md](ENGINEER_HANDOFF.md) §4.1 labels them the other way round (5 `DO`, 6
+  `DI`), but both agree on the wiring: contact 5 → card CMD, contact 6 → card DAT0. This board
+  names them by direction from the console, `GC_OUT` and `GC_IN`, to avoid the ambiguity.
+- **Directions** follow from SD SPI mode, where the host drives CMD and the card drives DAT0. They
+  are not yet confirmed against the console's EXI hardware.
+- **The ESP32-S3 pins** are the SPI2 IO_MUX group the HW-747 work already uses
+  ([gpio-resource-assessment.md](gpio-resource-assessment.md)) and the handoff's §3 table. The
+  FH4R2 leaves GPIO9–GPIO14 free for this; the HW-747 brings them out.
+- **SD2SP2's own labels disagree with each other.** Its silkscreen names contact 5 `DO` and 6
+  `DI`, the console's view; its netlist names them `/DI` and `/DO`, the card's view. `GC_OUT` on
+  contact 5 matches the silkscreen.
+- **The footprint**, `SP2_EdgeFinger_SD2SP2`: geometry identical to SD2SP2 V1.2a, without solder
+  paste on the contacts. See the KiCad README for details and what is still unverified about
+  orientation.
+
+### 3.1 The mechanical envelope
+
+`hardware/sp2-board/AllTheFish_SP2.kicad_pcb` is not a layout. It holds:
+
+- SD2SP2 V1.2a's outline;
+- the SP2 finger (J1) at V1.2a's position;
+- the microSD socket (J2, Molex 105027-0001) at V1.2a's position and rotation, so the card is
+  reached exactly as on SD2SP2;
+- two keep-out areas carrying D3's rules: no components on B, and no vias within 3.75 mm of the
+  inserting edge.
+
+KiCad 7.0.11 exported Gerbers from it. All 18 pad names (finger and socket, with the socket's four
+shell pads) match SD2SP2 V1.2a's in position, size and copper side.
+
+### 3.2 The space left for everything else
+
+| Area | Size | Notes |
+|---|---|---|
+| Above the finger, left of the notch | x 63–83.75, y 100.5–113: about 20.75 × 12.5 mm | the largest; the ESP32-S3 goes here |
+| Left wing | x 63–72.5, y 113–120: 9.5 × 7 mm | no vias below y 116.25 |
+| Beside the notch | x 83.75–86.5, y 105.5–113: about 2.75 × 7.5 mm | between the finger area and the socket |
+| microSD socket | about x 86.5–98, y 105.5–117 | the card overhangs above the board |
+
+The ESP32-S3, its crystal, its RF match and antenna, decoupling, the power path and the microSD
+pull-ups must all fit in these areas, on F only.
+
+## 4. Proposed block design (not frozen)
+
+### 4.1 Signals
+
+| Function | Pins (proposal) | Notes |
+|---|---|---|
+| EXI slave (SPI2) | GPIO10 CS, 12 CLK, 11 in, 13 out | IO_MUX, as in §3 |
+| Interrupt/ready to console | GPIO14 | Open drain; **optional**. Swiss gives SP2 no interrupt (§3), so the protocol polls a status read; INT stays wired for a console that can see it, or for a bench host. Its pull-up (R6) is DNP until the console side is known. |
+| microSD, 4-bit SDMMC | GPIO33–38 (QFN pins 38–43) for CLK, CMD, D0–D3; order to suit layout | Revised by the placement study (§7). These pins are on the chip's side facing the socket. GPIO2 and 4–8, proposed earlier, are on the opposite side: every SD line would cross the EXI lines over 15–20 mm. For FH4R2, the chip datasheet (v2.2, Table 1-1) gives VDD_SPI = 3.3 V, so GPIO33–37 (powered from VDD_SPI) work at 3.3 V. Espressif's schematic checklist says in-package quad PSRAM "does not occupy GPIO33–GPIO37". The MINI-1 datasheet's note that their default function "is decided by eFuse bit" is still to confirm harmless at bring-up. The handoff proposed GPIO35–40; 39–40 are JTAG pins, avoided here. |
+| microSD pull-ups and damping | 10 kΩ on CMD and D0–D3; 22–33 Ω series on CLK | The handoff's values (§3), to check against the SD specification and Espressif's SDMMC guidance. |
+| Programming and console | USB D− GPIO19, D+ GPIO20; UART0 TXD0/RXD0; GPIO0 (boot); EN | Test pads, since nothing on the board is reachable once it's in the bay. |
+| Reset | EN with an RC delay | The MINI-1 datasheet recommends R = 10 kΩ, C = 1 µF, "adjusted based on the power-up timing"; to check against the chip's own datasheet. |
+
+### 4.2 Power (open, P0)
+
+- **The only supply is SP2 contact 1, 3.3 V.** Its current limit, source impedance and behaviour
+  when loaded are **unknown**.
+- **The load:** the MINI-1 datasheet (v1.7, the same FH4R2 chip on a module) gives a 355 mA peak for Wi-Fi transmit (802.11b, 1 Mbps,
+  20.5 dBm) and 340 mA for Bluetooth LE at 20 dBm, before the microSD card's own current.
+- **Required before the schematic is frozen:**
+  - Measure what SP2's 3.3 V rail can deliver: voltage under step loads up to at least the peak
+    above, and droop and recovery time.
+  - Size bulk capacitance from that measurement, not from the original handoff's figure, which the
+    audit found off by a factor of ten.
+  - Limit inrush. A large capacitor plugged into a live SP2 port can pull the console's 3.3 V rail
+    down; a load switch with a controlled rise is the likely answer, part not chosen.
+  - If the rail is marginal, a cap on Wi-Fi transmit power is a firmware lever, at a cost in range.
+- **ESD.** The edge contacts are exposed while the board is handled. Whether to add protection, and
+  its capacitance budget on a 27–32 MHz line, is open.
+
+## 5. Interface timing — what is and isn't established
+
+From the ESP-IDF *SPI Slave Driver* reference for the ESP32-S3 (latest docs, read 2026-12-15):
+
+- "The SPI slaves are designed to operate at up to 60 MHz." At 40 MHz or below, routing through
+  the GPIO matrix "will behave the same" as IO_MUX. The handoff's claim that IO_MUX is *required*
+  at 27–32 MHz is stronger than the documentation; IO_MUX is kept anyway for margin.
+- **Not documented:** how quickly the slave changes its data output after a clock edge. At 27 MHz
+  the console has about 18.5 ns per half period to sample `SP2_GC_IN`. Whether the ESP32-S3 output
+  is valid in time **must be measured** (PLAN Phase C).
+- Responses are CPU-handled "and there might be noticeable latency", and Espressif recommends a
+  separate handshake line. This supports the handoff's two-phase command protocol, with INT as the
+  handshake.
+- With DMA, buffers must be word-aligned and transfers a multiple of 4 bytes. The handoff's
+  8-byte header and 512-byte sectors fit; Ethernet frames must be padded to a multiple of 4.
+
+## 6. The supplied handoff — claims carried, and claims not yet verified
+
+**Carried into this design:** the unified-slave architecture, the SPI2 IO_MUX pins for EXI, the
+SDMMC microSD, the INT handshake, and the two-phase framing.
+
+**Corrected by Swiss's source (§3):** SP2 is EXI channel 2, device 0, not channel 0, device 2
+(that is SP1), and Swiss gives SP2 no interrupt.
+
+**Not verified, and not to be relied on until they are:**
+
+- EXI clock rates (27 MHz, 32 MHz in Swiss) and SD2SP2's 1.5–2.2 MB/s throughput figures.
+- The behaviour of Mario Kart: Double Dash!! and Kirby Air Ride on LAN.
+- The 15–25 µs turnaround figure.
+- The Swiss file and function names in §5.
+- The statement that BBA emulation cannot boot from a physical disc.
+
+The PDF itself is not committed to this repository; this section and §1 record what was taken
+from it.
+
+## 7. Placement study (2026-12-15)
+
+**Question:** do the bare FH4R2 and everything Espressif requires around it fit the free space of
+D3's outline, on the inside face only?
+
+**Method:** each part group is drawn as the sum of its KiCad library courtyards
+(`kicad-footprints` at `eccfd9e`), placed by hand. A script checks every block against the
+outline, finger, contacts, socket, the area under the card, and the other blocks. Nothing is
+routed. Files:
+
+- `hardware/sp2-board/study/placement_study.py` (run it to regenerate and re-check);
+- `hardware/sp2-board/study/placement-study.kicad_pcb`.
+
+The parts and values come from:
+
+- Espressif's *ESP32-S3 Hardware Design Guidelines*: the schematic checklist and the PCB layout
+  chapter, read 2026-12-15, source commit `8f537c0`;
+- the *ESP32-S3 Series Datasheet* v2.2 (pin layout; its section 7, Packaging).
+
+![Placement study](img/sp2-placement-study.png)
+
+| # | Block | Contents (courtyard area) | Placement reason |
+|---:|---|---|---|
+| 1 | U1 ESP32-S3FH4R2 | QFN56 7 × 7, EPAD 5.7 mm (68.2 mm²) | EXI pins 15–19 face the contacts; pin 1 (LNA_IN) faces the antenna |
+| 2 | Crystal | 40 MHz 2016, 2 load C, 24 nH series L; VDD3P3_CPU and VDDA caps (13.7 mm²) | XTAL pins 53/54 are top-left. The crystal goes ≥ 2 mm from them (guidelines) and as far from the antenna as the board allows |
+| 3 | RF match, chip side | CLC, 3 × 0201 (2.9 mm²) | "close to the pin in a zigzag" |
+| 4 | Antenna | Johanson 2450AT18A100, 3.2 × 1.6 × 1.3 mm (10.6 mm²), in a 6.5 × 6.5 mm corner free of copper on both layers | Johanson's evaluation-board arrangement. The top edge faces the bay opening, away from the connector and the socket's metal |
+| 5 | Antenna-side match and ESD | pi slots (shunt-series-shunt) + ESD, 4 × 0201 (3.9 mm²) | just outside the antenna's corner; Johanson recommends the pi slots |
+| 6 | RF supply | LC filter, 2 × 10 µF 0603, small caps (14.2 mm²) | VDD3P3 is pins 2–3, beside pin 1 |
+| 7 | EN, GPIO0, UART | EN RC, GPIO0 pull-up, 499 Ω on U0TXD (4.6 mm²) | CHIP_PU and GPIO0 are pins 4–5; placed top-centre, out of the antenna's corner |
+| 8 | Power entry | D1 TVS, C1 1 µF input bypass, U2 load switch, C2 CT timing capacitor, C3–C5 bulk (3 × 0402, switch, 0603 and 2 × 0805; 27.5 mm² courtyards) | Contact 1 (+3.3 V) is on the inside face; bulk and CT values wait for SP2 rail/slew measurements |
+| 9 | microSD and two supply caps | 5 pull-ups, CLK resistor, 0.1 µF, 10 µF; VDD_SPI and VDD3P3_RTC caps (14.8 mm²) | GPIO33–38 face the socket; VDD_SPI is pin 29 |
+| 10 | Test pads | 6 × 1.0 mm: 3V3, GND, EN, GPIO0, TXD, RXD | left wing, above the via-free strip |
+| 11 | Test pads | 2 × 1.0 mm: USB D−/D+ | left side |
+
+**Result (updated 2026-12-19):** the corrected blocks hold 178.5 mm² of courtyards in 214.2 mm² of blocks, inside the outline and
+clear of the finger, contacts, socket and card. There is unused space top-centre and at the left.
+Area is not what limits this board. These are:
+
+1. **The CLK and GC_IN vias.**
+   - Contacts 4 and 6 are on the outside face and must reach the chip on the inside face.
+   - The gaps between the inside-face contacts are 0.5 mm, too narrow for a via.
+   - Espressif wants unbroken ground on the bottom layer under the chip, so the vias can't go
+     under it.
+   - They have to sit in a row between the chip and the contacts. The study reserves 0.9 mm for
+     that row (a proposal, to confirm with the board maker's via rules). That pushes the chip and
+     crystal up against the top edge: the crystal block's courtyard is 0.1 mm from the edge.
+2. **The antenna corner.** From Johanson's *2450AT18A100E-AEC* detail specification
+   (12/22/2017; [johansontechnology.com](https://www.johansontechnology.com/datasheets/2450AT18A100/2450AT18A100.pdf)):
+   - The part is 3.2 × 1.6 × 1.3 mm, 50 Ω, with 0.5 dBi peak and −0.5 dBi average gain.
+   - It is characterised on an evaluation board in a **6.5 × 6.5 mm ground-free corner**, beside
+     39.5 × 20 mm of ground, fed by a 50 Ω line through a pi match. On that board the match is
+     1.0 pF shunt, 3.9 nH series and 2.7 nH shunt. Johanson says values on another board "will be
+     different".
+   - This study gives the antenna the same 6.5 × 6.5 mm corner, with no other block in it.
+   - The board's ground is comparable: 19.5 mm across, against the evaluation board's 20, and
+     about 30 mm of usable length, against 39.5.
+   - What is not comparable: the microSD card and socket shell, and the console's metal around
+     the bay. Espressif's module guidance asks for 15 mm to an enclosure, which the bay can't give.
+   - So plan on **tuning the pi match on the real board in a console** (a VNA, or Johanson's
+     paid tuning service), then range tests.
+3. **VDD3P3_RTC's capacitor can't sit at its pin.** Pin 20 is bottom-centre, where the via row
+   is; the capacitor goes in block 9, a few mm away.
+4. **USB's series resistors can't be "close to the chip"** as Espressif recommends: pins 25/26 sit
+   between the chip and the contacts. Proposal: program over UART0 with GPIO0 (both on test pads),
+   and treat USB as optional.
+5. **Nothing fits between the chip and the contacts** besides the via row. There is no room for
+   series resistors on the EXI lines there. An INT pull-up, if the console lacks one, goes in
+   block 8 or 9.
+
+### RF analysis tools and evidence boundary
+
+The current RF workflow has three distinct levels:
+
+- **KiCad and `placement_study.py`:** KiCad holds the board geometry and schematic. The Python study checks mechanical outline/keep-outs and sums library courtyard areas. It is not an electromagnetic simulation and produces no S11, efficiency, gain, radiation-pattern or enclosure-detuning result.
+- **Trace analysis:** the companion [`qemu_esp32/kicad/rfcheck.py`](https://github.com/HelaFaye/qemu_esp32/blob/4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8/kicad/rfcheck.py) wraps [circuitRF](https://github.com/potatobeanradio/circuitRF) for quasi-static trace cross-sections, characteristic impedance and layout review (coupling, return paths, edge copper and ground vias), with a stackup-based trace-capacitance estimate. It requires a saved PCB stackup and routed traces. It has **not** been run on this SP2 envelope, which currently has no routed traces or defined production stackup; it does not model the chip antenna or GameCube chassis.
+- **Antenna/enclosure analysis:** no full-wave solver (OpenEMS, HFSS, CST or equivalent) is integrated into AllTheFish. OpenEMS is a possible optional study for antenna/feed/ground-plane interaction with measured console metal geometry, but it requires a trustworthy 3D model, material properties, feed/port definition and mesh convergence. It is not a prerequisite for the present schematic review and should not become a routine CI dependency.
+- **Physical RF validation:** the antenna matching network is intended to remain tunable (DNP/0 Ω placeholders) and be characterized with a VNA and range/OTA testing on the assembled board in the console. Simulation does not replace that measurement.
+
+For now, do not claim RF performance from the placement study. First settle board/bay geometry and stackup; use circuitRF after routing for feed/trace integrity, and consider OpenEMS only when the antenna/enclosure geometry is sufficiently measured to justify the model.
+
+## 8. Preliminary schematic (2026-12-15)
+
+`hardware/sp2-board/schematic/` holds the schematic. It's a concept to review, not a design to
+lay out. ([PDF](img/sp2-schematic-preliminary.pdf))
+
+![Preliminary schematic](img/sp2-schematic-preliminary.png)
+
+**How it's built:**
+
+- `gen_schematic.py` writes the KiCad 7 schematic from a net table in the script. Symbols come
+  from KiCad's library at tag `7.0.9`, plus a project library (`AllTheFish_SP2.kicad_sym`). That
+  library holds the ESP32-S3FH4R2, drawn from the datasheet v2.2 pin table, and the SP2 finger.
+- Connections are net labels on the pin ends. Unused chip pins carry no-connect marks.
+- `check_schematic.py` compares the netlist KiCad exports with the net table: 33 nets, 143 pins.
+  It passes, and it fails when a pin is moved between nets (tested).
+
+**What's in it** (54 parts):
+
+| Block | Parts | Basis |
+|---|---|---|
+| SP2 | J1, contacts as SD2SP2 | §3 |
+| Power entry | D1 TVS; C1 1 µF; U2 TPS22917DBV load switch (ON tied high; C2 from CT to VIN sets adjustable output slew rate per TI datasheet); C3–C5 bulk | ESD and 10 µF at the entry (Espressif checklist). A switch limits SP2's inrush. The switch is a candidate part; C2–C4 values wait for the SP2 measurement |
+| RF supply | L1 (≥ 500 mA, value TBD) + C6/C7 10 µF + C8 to VDD3P3 (pins 2, 3) | the checklist's LC filter, one 10 µF per pin |
+| Other supplies | 0.1 µF each on VDDA, VDD3P3_RTC, VDD3P3_CPU; 0.1 + 1 µF on VDD_SPI | the checklist. VDD_SPI is the chip's output (3.3 V on FH4R2), not tied to +3V3 |
+| Crystal | Y1 40 MHz ±10 ppm (2016); L3 24 nH series on XTAL_P; C16/C17 load, TBD | the checklist; load caps tuned on the board |
+| RF | C11/L2/C12 chip-side CLC (1.2–1.8 pF, 2.0–3.0 nH); C18/L4/C19 antenna pi (DNP, 0 Ω); D2 RF ESD; AE1 2450AT18A100 | the checklist's values. Shunt-series-shunt is inferred from "CLC". Johanson's pi slots are tuned on the built board |
+| EN, boot, console | R1/C20 10 kΩ/1 µF on CHIP_PU; R2 10 kΩ GPIO0 pull-up; R3 499 Ω on U0TXD; R4/R5 22 Ω USB (optional) | the checklist |
+| SP2 signals | CS GPIO10, console out GPIO11, CLK GPIO12, console in GPIO13, INT GPIO14; R6 INT pull-up DNP | §3, §4.1 |
+| microSD | J2 Molex 105027-0001; GPIO33–38 for D1, D0, CLK, CMD, D3, D2 (order to suit layout); R7 33 Ω on CLK; R8–R12 10 kΩ pull-ups; C21/C22 | §4.1, §7 |
+| Test pads | TP1–TP8: 3V3, GND, EN, BOOT, TXD, RXD, D−, D+ | programming over UART0 with GPIO0 |
+
+The TPS22917 CT timing capacitor is wired from U2 pin 4 (CT) to U2 pin 1 (VIN, `SP2_3V3`). TI specifies a capacitor from CT to VIN for adjustable output slew rate; it is not a capacitor to ground. C2 remains TBD until the required slew rate and SP2 supply/inrush measurements are reviewed. See [TI TPS22917 datasheet, §9.3.2](https://www.ti.com/lit/ds/symlink/tps22917.pdf#page=15). The checked-in schematic PDF/PNG are earlier renders and are stale with respect to this correction; regenerate them from the corrected `.kicad_sch` before using the visuals for design review.
+
+KiCad ERC identified three `power_pin_not_driven` messages on the external SP2 3.3 V input, the ESP32 `VDD3P3` rail after ferrite L1, and the common GND return. The generator now places schematic-only `PWR_FLAG` markers on those three nets: these document the expected supply origin across the board connector/filter and the shared return for ERC. They do **not** assert that the console rail can supply the design's peak current, that the power path is sized correctly, or that the board has been power-tested. The CI run also exposed missing library tables in the container; the job now loads the KiCad system libraries and the project's custom symbol/footprint libraries so those environment warnings can be separated from design findings.
+
+**Left open, deliberately:**
+
+- the TBD values (C2–C4, L1, C16/C17, the antenna pi);
+- the TVS parts;
+- GPIO45 and GPIO46, left to their internal pulls. GPIO45 also selects VDD_SPI's voltage, which
+  needs checking against the FH4R2's eFuse setting at bring-up;
+- whether INT is fitted at all.
+
+## 9. Next steps, in order
+
+1. The inside-face height limit and the metal around the antenna (§2).
+2. SP2 power measurement (§4.2), with an instrumented console and a programmable load, never the
+   board itself first.
+3. Phase C slave timing (PLAN.md), extended to 27 and 32 MHz with the console's input-timing
+   requirement once known.
+4. Schematic: a preliminary one exists (§8). Next: review it, settle the TBD values from the
+   measurements above, and run a full ERC in KiCad 8 or later (KiCad 7's command line has none).
+5. Antenna: §7's corner now uses Johanson's numbers. Still to do: choose this part or another
+   (the 6 × 2 mm 2450AT43F0100 has more gain and needs more room), then tune the match on a built
+   board in a console.
+6. Confirm via sizes and edge clearance with the intended board maker, and the via row in §7 (1).
+7. Layout, only after G8's prerequisites.
