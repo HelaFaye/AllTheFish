@@ -1258,3 +1258,27 @@ No physical EXI timing, console compatibility, SP2 power/inrush, connector fit, 
 2. After that exact-SHA gate passes, retarget PR #7 to `master`. Verify that the effective diff contains only patch 0045 / linked-GDMA and reset tests, run the updated-base workflows, then merge using a merge commit.
 3. Retarget PR #8 to `master` after #7 merges. Verify its effective diff is only the GPIO-matrix follow-up, rerun the exact-base checks, and only then mark it ready for review/merge.
 4. Update the AllTheFish pin again only after a later QEMU PR is merged and its exact resulting SHA is explicitly validated with the ESP-IDF v6.1.1 SP2 fixture.
+
+
+## Handoff — SD2SP TF V1.3 donor inspection — 2026-12-19
+
+The owner identifies the adapter in hand as **SD2SP TF V1.3**. It is likely the SD2SP2 Pro V1.3 / Bitfunx-style two-board adapter, not the single-board SD2SP2 Nano. Product photographs show the general right-angle arrangement. The actual specimen has not yet been independently inspected, so treat that identification as provisional.
+
+### Proposed reuse strategy
+
+Investigate reusing the owner's vertical SP2 insertion PCB as a donor/temporary module and build a new AllTheFish horizontal main PCB around it. Keep the AllTheFish unified-slave architecture and SD2SP2-derived mating geometry. Do not copy the donor's direct-SD electrical circuit. The SD2SP2 Pro 2.0 CAD is secondary reference only if the actual V1.3 specimen differs.
+
+The public `silverstee1/SD2SP2-Pro` source includes first-generation Inner/Outer KiCad boards:
+- inner PCB: 1.2 mm specified, SD2SP2 edge fingers and a 2×4 2.54 mm right-angle male header;
+- outer PCB: 2.0 mm specified, microSD circuit and mating 2×4 female socket.
+This source is a useful mechanical reference, but do not assume that the in-hand V1.3 specimen exactly matches those files.
+
+### Required physical inspection
+
+1. Photograph both faces, all version markings and the assembled right-angle interconnect.
+2. Measure the vertical board thickness/bevel, edge contacts, insertion depth, and 2×4 header pitch/orientation.
+3. Continuity-map all eight edge contacts to the eight header pins on the actual specimen. Resolve the donor CAD's SD-centric DI/DO names against AllTheFish's console-direction names before designing the new main-board socket.
+4. Check the header/socket engagement and mechanical support. Avoid making solder joints carry insertion loads without a separate retention path.
+5. Keep the curved SP2-bay arc and adjacent clearance reserved for possible future use; do not place components, tracks or board material there until the full 3D envelope is measured in a DOL-001.
+
+Do not modify the donor board or fabricate an adapter as a substitute for inspection. No new board geometry, electrical claims, EXI timing evidence or fabrication approval is implied by this handoff.
