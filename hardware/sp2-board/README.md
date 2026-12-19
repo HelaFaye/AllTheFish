@@ -35,6 +35,15 @@ function is not identified. The footprint is not checked against Molex's current
 
 ## Checks
 
+The lightweight source/net regression and placement geometry checks can be run from the repository root:
+
+```sh
+python -m unittest discover -s hardware/sp2-board/schematic -p 'test_*.py' -v
+python hardware/sp2-board/study/placement_study.py
+```
+
+The second command regenerates the study board; CI also requires that the generated file remain unchanged. These checks are not KiCad ERC/DRC and do not validate electrical behavior.
+
 KiCad 7.0.11 loads the board and the library. Gerbers exported from the envelope board were
 compared pad by pad with SD2SP2 V1.2a's board file: all 18 pad names (both footprints, including
 the socket's four shell pads) match in position, size and copper side.
