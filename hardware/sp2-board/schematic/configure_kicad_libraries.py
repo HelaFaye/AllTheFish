@@ -9,7 +9,8 @@ from pathlib import Path
 PROJECT_SYMBOL_LIBRARY = Path("hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sym")
 PROJECT_FOOTPRINT_LIBRARY = Path("hardware/sp2-board/AllTheFish_SP2.pretty")
 LIB_ID_RE = re.compile(r'\(lib_id\s+"([^"]+)"\)')
-FOOTPRINT_RE = re.compile(r'\(property\s+"Footprint"\s+"([^"]*)"\)')
+# KiCad property nodes include trailing position/effects children after the value.
+FOOTPRINT_RE = re.compile(r'\(property\s+"Footprint"\s+"([^"]*)"')
 
 
 def quote_sexpr(value: str) -> str:
