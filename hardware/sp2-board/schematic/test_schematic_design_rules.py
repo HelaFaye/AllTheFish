@@ -46,6 +46,21 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertNotIn("C2.2", self.net_table.get("GND", []))
         self.assertIn("C2.2", self.net_table["SP2_3V3"])
 
+    def test_erc_power_flags_mark_external_and_conditioned_supply_nets(self):
+        flags = {
+            "#FLG01": "SP2_3V3",  # external source at SP2 contact 1
+            "#FLG02": "VDD3P3",   # filtered ESP32 supply after L1
+            "#FLG03": "GND",      # common power return
+        }
+        for ref, net in flags.items():
+            with self.subTest(ref=ref):
+                self.assertEqual(self.parts[ref]["lib_id"], "AllTheFish_SP2:PWR_FLAG")
+                self.assertEqual(self.parts[ref]["pins"], {"1": net})
+                self.assertIn(f"{ref}.1", self.net_table[net])
+                self.assertIn(f'(property "Reference" "{ref}"', self.schematic)
+        self.assertIn('(symbol (lib_id "AllTheFish_SP2:PWR_FLAG")', self.schematic)
+        self.assertIn('(in_bom no) (on_board no)', self.schematic)
+
     def test_power_entry_placement_accounts_for_all_0402_parts(self):
         group = next(
             row for row in PLACEMENT_STUDY.GROUPS
