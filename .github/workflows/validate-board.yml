@@ -53,6 +53,8 @@ jobs:
     container:
       # Official KiCad CLI image; 9.0.9 manifest digest pins the exact Linux/amd64 image.
       image: kicad/kicad:9.0.9@sha256:cef4a572df1465b98fa63cdac88780e0f8d39f03c5493434802bcd92f62123fb
+      # GitHub's mounted runner-command files are owned by root; the image's default kicad user cannot write them.
+      options: --user 0:0
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
