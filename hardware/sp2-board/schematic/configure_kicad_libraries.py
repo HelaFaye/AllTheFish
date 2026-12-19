@@ -35,16 +35,21 @@ def discover_footprint_libraries(directory: Path) -> dict[str, Path]:
     return libraries
 
 
-def referenced_nicknames(schematic: Path) -> tuple[set[str], set[str]]:
-    if not schematic.is_file():
-        raise ValueError(f"Schematic is missing: {schematic}")
-    source = schematic.read_text(encoding="utf-8")
-    symbols = {v.split(":", 1)[0] for v in LIB_ID_RE.findall(source) if ":" in v}
-    footprints = {v.split(":", 1)[0] for v in FOOTPRINT_RE.findall(source) if ":" in v}
+def referenced_nicknames(schematics: Path | list[Path]) -> tuple[set[str], set[str]]:
+    if isinstance(schematics, Path):
+        schematics = [schematics]
+    symbols: set[str] = set()
+    footprints: set[str] = set()
+    for schematic in schematics:
+        if not schematic.is_file():
+            raise ValueError(f"Schematic is missing: {schematic}")
+        source = schematic.read_text(encoding="utf-8")
+        symbols.update(v.split(":", 1)[0] for v in LIB_ID_RE.findall(source) if ":" in v)
+        footprints.update(v.split(":", 1)[0] for v in FOOTPRINT_RE.findall(source) if ":" in v)
     if not symbols:
-        raise ValueError(f"No library symbol references found in {schematic}")
+        raise ValueError("No library symbol references found in the supplied schematics")
     if not footprints:
-        raise ValueError(f"No library footprint references found in {schematic}")
+        raise ValueError("No library footprint references found in the supplied schematics")
     return symbols, footprints
 
 
@@ -62,7 +67,7 @@ def render_table(kind: str, libraries: dict[str, Path]) -> str:
 
 
 def configure_tables(symbol_dir: Path, footprint_dir: Path, config_dir: Path,
-                     workspace: Path, schematic: Path) -> dict[str, int]:
+                     workspace: Path, schematics: Path | list[Path]) -> dict[str, int]:
     symbols = discover_symbol_libraries(symbol_dir)
     footprints = discover_footprint_libraries(footprint_dir)
     project_symbol = (workspace / PROJECT_SYMBOL_LIBRARY).resolve()
@@ -76,7 +81,7 @@ def configure_tables(symbol_dir: Path, footprint_dir: Path, config_dir: Path,
 
     symbols["AllTheFish_SP2"] = project_symbol
     footprints["AllTheFish_SP2"] = project_footprint
-    used_symbols, used_footprints = referenced_nicknames(schematic)
+    used_symbols, used_footprints = referenced_nicknames(schematics)
     missing_symbols = sorted(used_symbols - symbols.keys())
     missing_footprints = sorted(used_footprints - footprints.keys())
     if missing_symbols or missing_footprints:
@@ -114,7 +119,8 @@ def main() -> int:
     parser.add_argument("--footprint-dir", type=Path, required=True)
     parser.add_argument("--config-dir", type=Path, required=True)
     parser.add_argument("--workspace", type=Path, required=True)
-    parser.add_argument("--schematic", type=Path, required=True)
+    parser.add_argument("--schematic", type=Path, action="append", required=True,
+                        help="Schematic to preflight (repeat for multiple sheets)")
     args = parser.parse_args()
     try:
         counts = configure_tables(args.symbol_dir, args.footprint_dir, args.config_dir,
