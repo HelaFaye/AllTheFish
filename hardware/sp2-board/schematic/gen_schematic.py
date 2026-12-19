@@ -121,6 +121,26 @@ def project_symbols():
 %s
     )
   )''' % (font(), font(), "\n".join(pins)))
+    # A schematic-only power flag marks externally supplied/conditioned rails for ERC.
+    pinpos["PWR_FLAG"] = {"1": (0.0, 0.0)}
+    out.append("""  (symbol "PWR_FLAG" (power) (pin_numbers hide) (pin_names (offset 0) hide)
+    (in_bom no) (on_board no)
+    (property "Reference" "#FLG" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Value" "PWR_FLAG" (at 0 3.81 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Description" "ERC marker for an external or conditioned power source" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (symbol "PWR_FLAG_0_0"
+      (pin power_out line (at 0 0 90) (length 0) hide
+        (name "~" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+    )
+    (symbol "PWR_FLAG_0_1"
+      (polyline (pts (xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27))
+        (stroke (width 0) (type default)) (fill (type none)))
+    )
+  )""")
     out.append(')')
     return "\n".join(out) + "\n", pinpos
 
@@ -252,6 +272,16 @@ def parts():
     add("C21", "Device:C", "0.1uF", F_C0201, (355.6, 147.32), {"1": "+3V3", "2": "GND"}, "card")
     add("C22", "Device:C", "10uF", F_C0603, (365.76, 147.32), {"1": "+3V3", "2": "GND"}, "card")
 
+    # ERC source annotations: SP2 contact 1 is the board's external 3.3 V source;
+    # L1 feeds the filtered VDD3P3 rail; GND is the common return.
+    for ref, net, at in (
+        ("#FLG01", "SP2_3V3", (152.4, 241.3)),
+        ("#FLG02", "VDD3P3", (177.8, 241.3)),
+        ("#FLG03", "GND", (203.2, 241.3)),
+    ):
+        add(ref, "AllTheFish_SP2:PWR_FLAG", "PWR_FLAG", "", at, {"1": net},
+            "ERC source marker; no physical component", texts=((0, -1.905), (0, 3.81)))
+
     # Test pads: programming over UART0 with GPIO0 (USB optional)
     for k, (ref, net) in enumerate((("TP1", "+3V3"), ("TP2", "GND"), ("TP3", "CHIP_PU"), ("TP4", "BOOT"),
                                     ("TP5", "TXD"), ("TP6", "RXD"), ("TP7", "USB_DM"), ("TP8", "USB_DP"))):
@@ -307,11 +337,14 @@ def main():
         (rx, ry), (vx, vy) = p["texts"] or ((2.54, -6.35), (2.54, 6.35))
         props = [('Reference', p["ref"], (x0 + rx, y0 + ry)), ('Value', p["value"], (x0 + vx, y0 + vy)),
                  ('Footprint', p["fp"], (x0, y0)), ('Note', p["note"], (x0, y0))]
-        out.append('  (symbol (lib_id "%s") (at %.2f %.2f 0) (unit 1) (in_bom yes) (on_board yes) (dnp %s)'
-                   % (p["lib_id"], x0, y0, "yes" if "DNP" in p["value"] else "no"))
+        is_power_flag = p["ref"].startswith("#FLG")
+        in_bom = "no" if is_power_flag else "yes"
+        on_board = "no" if is_power_flag else "yes"
+        out.append('  (symbol (lib_id "%s") (at %.2f %.2f 0) (unit 1) (in_bom %s) (on_board %s) (dnp %s)'
+                   % (p["lib_id"], x0, y0, in_bom, on_board, "yes" if "DNP" in p["value"] else "no"))
         out.append('    (uuid %s)' % uid(p["ref"]))
         for k, (name, val, (px, py)) in enumerate(props):
-            hide = " hide" if name in ("Footprint", "Note") or (name == "Value" and p["lib_id"].endswith("TestPoint")) else ""
+            hide = " hide" if name in ("Footprint", "Note") or (name == "Value" and p["lib_id"].endswith("TestPoint")) or (is_power_flag and name == "Reference") else ""
             out.append('    (property "%s" "%s" (at %.2f %.2f 0) (effects (font (size 1.27 1.27))%s))'
                        % (name, val.replace('"', "'"), px, py, hide))
         for num in pins:
