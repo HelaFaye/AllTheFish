@@ -49,7 +49,12 @@
       "function": "Optional interrupt/sideband",
       "direction": "mainboard_to_console_open_drain_if_used",
       "donor_pin_name": "INT",
-      "notes": "Carry provisionally. Swiss reports no SP2 EXI interrupt; R6 10 kΩ pull-up is DNP pending host-side electrical confirmation."
+      "notes": "Carry provisionally. Swiss reports no SP2 EXI interrupt; R6 10 kΩ pull-up is DNP pending host-side electrical confirmation.",
+      "mcu": {
+        "ref": "U1",
+        "pin": "19",
+        "gpio": "GPIO14"
+      }
     },
     {
       "pin": 4,

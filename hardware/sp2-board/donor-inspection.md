@@ -96,6 +96,22 @@ orientation before mapping console-side DI/DO names or designing the mating asse
 Source files: [original SD2SP2 V1.2a board](https://github.com/HelaFaye/SD2SP2/blob/37001af/V1.2a/gc_sp2.kicad_pcb),
 [Pro 2.0 Inner PCB](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb),
 and [AllTheFish edge-finger PCB footprint](https://github.com/HelaFaye/AllTheFish/blob/a79b6bc969c1a81fd86bc9936900de21d1b498bb/hardware/sp2-board/AllTheFish_SP2.kicad_pcb).
+### 2.5 Inner schematic confirms the logical pin-number mapping
+
+The Pro 2.0 inner schematic defines P1 as `SerialPort` and J1 as a generic 2×4 odd/even
+connector. The schematic wires P1 pins 1–8 directly and in order to J1 pins 1–8. P1's named
+functions are `+3.3`, `GND`, `INT`, `CLK`, `DO`, `DI`, `CS`, `GND`. This is a
+schematic-level cross-check of the same-numbered mapping already seen in the PCB nets; it is not
+continuity evidence from the commercial V1.3.
+
+The current AllTheFish schematic and `hardware/sp2-board/schematic/nets.json` assign its
+edge contacts J1:1–8 to `SP2_3V3`, GND, `SP2_INT`, `SP2_CLK`, `SP2_GC_OUT`,
+`SP2_GC_IN`, `SP2_CS`, GND. The new mainboard can therefore use a **provisional same-number
+2×4 pin contract** without guessing at signal order. The exact connector part, female footprint,
+mating axis, physical pin-1 marker, viewing side and actual V1.3 continuity remain open. See
+[split-board-interface.md](split-board-interface.md) and its machine-readable
+[split-board-interface.json](schematic/split-board-interface.json).
+
 ## 3. In-hand V1.3 inspection checklist
 
 Before inspection: remove the adapter from the console, remove the microSD card, and keep the assembly unpowered and disconnected. Do not desolder, bend, file, or otherwise modify the donor during identification.

@@ -25,6 +25,7 @@ class SchematicDesignRules(unittest.TestCase):
     def setUpClass(cls):
         cls.parts = {part["ref"]: part for part in GENERATOR.parts()}
         cls.net_table = json.loads((HERE / "nets.json").read_text(encoding="utf-8"))
+        cls.interface = json.loads((HERE / "split-board-interface.json").read_text(encoding="utf-8"))
         cls.schematic = (HERE / "AllTheFish_SP2.kicad_sch").read_text(encoding="utf-8")
 
     def test_net_table_matches_generator(self):
@@ -35,6 +36,26 @@ class SchematicDesignRules(unittest.TestCase):
                     expected.setdefault(net, []).append(f'{part["ref"]}.{pin}')
         expected = {net: sorted(pins) for net, pins in sorted(expected.items())}
         self.assertEqual(self.net_table, expected)
+
+    def test_split_board_interface_contacts_match_current_schematic(self):
+        for row in self.interface["connector_map"]:
+            with self.subTest(pin=row["pin"]):
+                self.assertEqual(row["pin"], row["contact"])
+                self.assertIn(f'J1.{row["contact"]}', self.net_table[row["net"]])
+                if row.get("mcu"):
+                    self.assertIn(
+                        f'{row["mcu"]["ref"]}.{row["mcu"]["pin"]}',
+                        self.net_table[row["net"]],
+                    )
+
+    def test_split_board_power_path_matches_current_schematic(self):
+        switch = self.parts["U2"]
+        self.assertEqual(switch["pins"]["1"], "SP2_3V3")  # VIN
+        self.assertEqual(switch["pins"]["3"], "SP2_3V3")  # ON enabled from VIN
+        self.assertEqual(switch["pins"]["4"], "SW_CT")    # CT
+        self.assertEqual(switch["pins"]["5"], "")         # QOD intentionally disabled
+        self.assertEqual(switch["pins"]["6"], "+3V3")     # VOUT
+        self.assertEqual(self.parts["C2"]["pins"], {"1": "SW_CT", "2": "SP2_3V3"})
 
     def test_tps22917_ct_capacitor_is_referenced_to_vin(self):
         switch = self.parts["U2"]

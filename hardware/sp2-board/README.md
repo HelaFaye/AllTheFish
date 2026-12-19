@@ -29,6 +29,19 @@ generation Inner/Outer boards and is the nearest public mechanical source. Pro 2
 secondary reference only if needed. Neither project's SD-card circuit/layout is to be copied.
 See [board-design.md](../../docs/engineering/board-design.md) and the [SD2SP TF V1.3 donor-inspection worksheet](donor-inspection.md). The worksheet records the exact public-CAD reference revision, the eight-contact/header map, the Pro 2.0 INT omission and its stackup discrepancy; it deliberately leaves all in-hand V1.3 measurements unfilled.
 
+## Schematic-derived split-board interface
+
+The Pro 2.0 inner schematic and the current AllTheFish schematic define a provisional
+same-numbered 1–8 connector contract. The pin mapping, power path, data-direction naming,
+mainboard/daughterboard partition and unresolved connector selection are documented in
+[split-board-interface.md](split-board-interface.md). The contract is machine-readable in
+[schematic/split-board-interface.json](schematic/split-board-interface.json) and checked against
+the AllTheFish net table by `test_schematic_design_rules.py`.
+
+This allows schematic-level progress without a photograph or caliper session, but it does not
+qualify the in-hand V1.3 or select a physical mating connector. Do not reuse Pro 2.0 outer J2's
+socket footprint/BOM as a matched pair.
+
 ## Contents
 
 | Path | What it is |
