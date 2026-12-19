@@ -1103,3 +1103,15 @@ The open SD2SP2 Pro source repository `silverstee1/SD2SP2-Pro` contains a first-
 - Preserve the curved SP2-bay arc and adjacent clearance as reserved space; leave it unallocated until a DOL-001 envelope is measured.
 
 This checkpoint changes only the mechanical donor investigation and design documentation. The board remains unrouted/unqualified; no electrical, EXI timing or physical-fit result is inferred.
+
+
+## 2026-12-19 — SD2SP TF V1.3 public donor-CAD audit
+
+- Inspected `silverstee1/SD2SP2-Pro` master at `ea0657616986a5dfb90fe1a38fafc9c63941c21b`. The repository contains first-generation Inner/Outer KiCad projects and a separate Pro 2.0 Inner/Outer project; product name/version alone does not prove the owner's V1.3 is identical to either CAD generation.
+- In the Pro 2.0 inner PCB, edge-finger contacts 1–8 share nets one-to-one with the same-numbered pads of its 2×4 right-angle header J1. This is a source-derived reference map, not a measurement of the commercial V1.3.
+- In the Pro 2.0 outer PCB, female socket J2 pad 3 is unconnected. Treat this as the original SD-card design's INT omission, not as an AllTheFish requirement. The new AllTheFish main-board interconnect must explicitly decide whether to carry the optional `SP2_INT` line.
+- The Pro README states 1.2 mm inner and 2.0 mm outer board thicknesses; the inspected Pro 2.0 KiCad PCB files instead carry a nominal 1.6 mm thickness field and 1.51 mm dielectric with 0.035 mm copper on each side. This source discrepancy is recorded; no physical board thickness is inferred.
+- The Pro repository's LICENSE is MIT and carries `Copyright (c) 2019 citrus300psi`. No Pro CAD or circuit has been copied into AllTheFish. If any files or substantial geometry are adapted later, preserve the notice and record the exact source scope.
+- Added [hardware/sp2-board/donor-inspection.md](../../hardware/sp2-board/donor-inspection.md), a worksheet for photos, dimensions, eight continuity paths, interconnect orientation/retention and DOL-001 clearance. All fields for the owner's actual V1.3 remain unmeasured.
+- Confirmed PR-head software checks on `47983c5ecb32536db4aae06bc9d5a88a02ce3761`: board run [50544659165](https://github.com/HelaFaye/AllTheFish/actions/runs/50544659165) passed; platform run [50544659174](https://github.com/HelaFaye/AllTheFish/actions/runs/50544659174) passed all four jobs. The synthetic SP2 fixture completed 24 reads at 27 MHz and 24 at 1 MHz; the separate HW-747 ESP32-S3 QEMU boot/memory smoke passed. These do not qualify donor continuity, physical fit, power/inrush, RF or real EXI timing.
+- Next: photograph and measure the actual V1.3; verify each contact-to-header path with the adapter unpowered and disconnected; then build the dimensioned perpendicular-board assembly. Keep the curved/arc clearance unallocated. Do not route or fabricate yet.

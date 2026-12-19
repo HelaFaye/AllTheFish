@@ -77,6 +77,28 @@ The intended physical assembly is **two separate PCBs at a right angle**:
 
 The next mechanical model must show both PCB solids, their actual/selected interconnect, the SP2 insertion/mating envelope, the reserved curved clearance volume and the measured console/bay surfaces. The current one-board envelope and 2D placement study do not yet represent this assembly.
 
+### Public donor-CAD audit — 2026-12-19
+
+The detailed, versioned source comparison and the blank physical inspection tables are in
+[hardware/sp2-board/donor-inspection.md](../../hardware/sp2-board/donor-inspection.md).
+
+The inspected [SD2SP2 Pro 2.0 inner-board CAD](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb)
+shows all eight edge-finger contacts connected one-to-one to same-numbered pads on its 2×4
+right-angle header. The matching Pro 2.0 outer-board J2 socket leaves pad 3 unconnected. This is
+the donor's SD-card implementation, not an AllTheFish requirement: keep `SP2_INT` optional and
+make an explicit design decision for the new main board rather than inheriting the donor's NC.
+
+**Stackup source discrepancy:** the Pro README specifies 1.2 mm inner / 2.0 mm outer, while both
+Pro 2.0 KiCad PCB files contain a nominal 1.6 mm thickness field and 1.51 mm dielectric stackup
+with 0.035 mm copper on each side. These are conflicting reference records, not physical
+measurements. The in-hand V1.3 must be measured; no thickness, bevel, header engagement or
+retention assumption is approved from these files.
+
+The Pro project is MIT-licensed with the upstream notice `Copyright (c) 2019 citrus300psi`.
+No donor circuit or CAD data is copied into AllTheFish. Record that attribution if any
+upstream design files or substantial geometry are later adapted. The exact V1.3 specimen
+remains unidentified beyond the owner's product label until photos and measurements are taken.
+
 ## 3. The SP2 interface (from SD2SP2)
 
 **How the GameCube addresses SP2, from Swiss** ([emukidid/swiss-gc](https://github.com/emukidid/swiss-gc)

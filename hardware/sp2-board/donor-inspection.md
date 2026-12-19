@@ -1,0 +1,114 @@
+# SD2SP TF V1.3 donor inspection
+
+**Date:** 2026-12-19  
+**Status:** public-reference CAD audit complete; the owner's physical specimen has not yet been inspected or measured.  
+**Workstream:** AllTheFish unified-slave SP2 hardware, G5.
+
+This worksheet keeps reference-CAD facts separate from measurements of the adapter in hand. Fill the measured columns only from the actual, unpowered, disconnected unit. Do not infer V1.3 construction from a seller photograph or from a different Pro revision.
+
+## 1. Design intent
+
+The candidate reuse strategy is to retain the physical vertical SP2 insertion PCB as a temporary/donor module and design a new AllTheFish horizontal main PCB around it. The boards remain perpendicular. AllTheFish's unified-slave architecture remains authoritative: the ESP32-S3 is the only SP2 device and the microSD card is behind it on SDMMC. Do not copy the donor's direct-SD circuit or its component placement.
+
+Keep the curved/arc-shaped SP2-bay feature and adjacent clearance volume unallocated for possible future use. No part, track, via, mounting feature, or board outline may consume that reserved region until its three-dimensional shape and height are measured against a DOL-001. The arc is a design reserve, not a present component requirement.
+
+## 2. Public reference source audit
+
+Reviewed upstream repository: [silverstee1/SD2SP2-Pro](https://github.com/silverstee1/SD2SP2-Pro), master at `ea0657616986a5dfb90fe1a38fafc9c63941c21b` (2025-06-08).
+
+The repository contains more than one generation:
+- First-generation KiCad projects: [Kicad/Inner](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b/Kicad/Inner) and [Kicad/Outer](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b/Kicad/Outer).
+- Pro 2.0 KiCad projects: [2.0 Inner](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Inner) and [2.0 Outer](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Outer).
+- The 2.0 project includes an assembly STEP file under `Kicad/Outer/`.
+
+The current upstream README describes the Pro 2.0 manufacturing arrangement as a 1.2 mm inner board (ENIG minimum) and a 2.0 mm outer board. Its BOM describes a 2×4, 2.54 mm right-angle male header on the inner board and a matching 2×4 female socket on the outer board. These are upstream design claims, not measurements of the owner's V1.3.
+
+### 2.1 Inner-board contact-to-header mapping in the inspected Pro 2.0 CAD
+
+In `SD2SP2-Pro 2.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb`, each of the eight SP2 edge-contact pads is on the same named net as the same-numbered pad of the 2×4 header J1. This confirms a one-to-one electrical mapping in that reference CAD:
+
+| SP2 contact | Reference function (AllTheFish / console perspective) | Inner-board J1 pad | In-hand V1.3 continuity |
+|---:|---|---:|---|
+| 1 | +3.3 V from console | 1 | Not measured |
+| 2 | GND | 2 | Not measured |
+| 3 | INT (optional) | 3 | Not measured |
+| 4 | CLK, console to device | 4 | Not measured |
+| 5 | Data, console to ESP32-S3 (`SP2_GC_OUT`) | 5 | Not measured |
+| 6 | Data, ESP32-S3 to console (`SP2_GC_IN`) | 6 | Not measured |
+| 7 | CS, console to device | 7 | Not measured |
+| 8 | GND | 8 | Not measured |
+
+Contact numbers, not the strings DI/DO, are the safe cross-reference. SD-card-side and console-side naming conventions are reversed for the two data signals in different source files and silkscreens. Use the authoritative AllTheFish console-direction map in [board-design.md §3](../../docs/engineering/board-design.md), then prove the physical path on the actual donor.
+
+The public Pro 2.0 outer-board socket J2 has pad 3 marked unconnected in its PCB/schematic. That is a property of the donor's SD-card design; it is not an instruction to leave AllTheFish's corresponding contact unconnected. Preserve the optional `SP2_INT` decision in the AllTheFish design and explicitly route, test-pad, or omit it only after reviewing the actual donor and the protocol requirements. Swiss does not provide an SP2 EXI interrupt, so the current protocol remains polling-based regardless.
+
+### 2.2 Stackup discrepancy — do not use as a fabrication assumption
+
+The upstream README specifies 1.2 mm inner / 2.0 mm outer board thicknesses. The inspected Pro 2.0 KiCad PCB files instead carry a nominal `(thickness 1.6)` field and a stackup with 1.51 mm dielectric plus 0.035 mm copper on each side. The general thickness field/stackup is CAD metadata; neither value proves the finished board thickness. The disagreement must be resolved against the actual V1.3 board or its manufacturing specification.
+
+Measure both boards with calipers on the actual specimen. Do not choose a mating socket, retention feature, insertion depth, board bevel, or main-board height from the README or CAD stackup alone.
+
+The upstream repository's LICENSE is MIT and carries the notice `Copyright (c) 2019 citrus300psi`. No upstream CAD file or circuit is copied into this worksheet. Should geometry or design files later be adapted, preserve the required notice and record exactly which source revision and portions were reused.
+
+## 3. In-hand V1.3 inspection checklist
+
+Before inspection: remove the adapter from the console, remove the microSD card, and keep the assembly unpowered and disconnected. Do not desolder, bend, file, or otherwise modify the donor during identification.
+
+### 3.1 Photograph
+
+- [ ] Whole adapter, component side.
+- [ ] Whole adapter, reverse side.
+- [ ] Edge-on side profile showing the 90-degree board relationship and connector engagement.
+- [ ] Close-up of every version/date/brand marking.
+- [ ] Close-up of the insertion fingers and board bevel.
+- [ ] Close-up of the 2×4 interconnect, including the pin-1 marker / square pad if visible.
+- [ ] Photograph with a ruler or calipers in frame for scale.
+
+### 3.2 Dimensions to measure
+
+| Measurement | Reference / purpose | Actual V1.3 value |
+|---|---|---|
+| Vertical insertion PCB thickness | Compare with connector and any published specification | Not measured |
+| Horizontal carrier PCB thickness | Main-board envelope only; not assumed reusable | Not measured |
+| Edge-finger width and contact pitch | Compare with SD2SP2 V1.2a baseline | Not measured |
+| Exposed finger length and board bevel | Insertion/mating engagement | Not measured |
+| Insertion depth / stop position | Console-side fit | Not measured |
+| 2×4 header pitch and orientation | Public reference is 2.54 mm; verify physical unit | Not measured |
+| Board-to-board included angle | Nominal design intent is perpendicular | Not measured |
+| Connector engagement depth / exposed pin length | New main-board socket height and mechanical support | Not measured |
+| Overall assembly width, height and projection | DOL-001 bay envelope | Not measured |
+| Arc/curved clearance extent and height | Preserve future-use volume | Not measured |
+
+### 3.3 Continuity record
+
+With the adapter unpowered and disconnected, measure each edge contact to the corresponding header pin. First identify pin 1 from a square pad, silkscreen, or manufacturer marking; do not infer header orientation from a photograph alone.
+
+| Edge contact | Expected header pad from Pro 2.0 inner CAD | Measured resistance / meter display | Result |
+|---:|---:|---|---|
+| 1 | J1-1 | Not measured | Open |
+| 2 | J1-2 | Not measured | Open |
+| 3 | J1-3 | Not measured | Open |
+| 4 | J1-4 | Not measured | Open |
+| 5 | J1-5 | Not measured | Open |
+| 6 | J1-6 | Not measured | Open |
+| 7 | J1-7 | Not measured | Open |
+| 8 | J1-8 | Not measured | Open |
+
+Also check for unintended shorts between adjacent edge contacts and between header pins. Record the meter make/model, mode, raw display, probe points, and test date with the photographs. "Open" in this worksheet means not yet tested; it is not an electrical-open finding.
+
+## 4. Reuse decision gate
+
+The vertical donor PCB is reusable only after all of the following are checked on the actual V1.3:
+1. All eight contact-to-header paths and their orientation match the intended contact-number map.
+2. Finger geometry, thickness, bevel, insertion depth and mating faces are compatible with the GameCube SP2 connector.
+3. The 2×4 interconnect pitch, pin-1 orientation, socket engagement and available clearance are measured.
+4. The horizontal main-board envelope can be designed without consuming the reserved arc volume.
+5. A retention/load path prevents insertion and removal forces from being carried solely by electrical solder joints.
+
+If any of these differ, update the donor strategy from actual measurements rather than forcing the public CAD geometry to fit. The donor's original outer SD-card circuit is not part of AllTheFish.
+
+## 5. Evidence boundary and next action
+
+Public CAD proves only the connectivity and construction represented by that specific reference revision. It does not establish that the commercial `SD2SP TF V1.3` specimen matches it. No physical dimensions, continuity paths, console clearance, power behavior, RF performance, EXI timing or compatibility are qualified by this document.
+
+**Next action:** inspect and photograph the owner's adapter, complete the continuity/dimension tables above, and then create the dimensioned two-board assembly using the measured donor geometry. Keep the curved/arc reserve as an unallocated 3D clearance volume throughout that work.

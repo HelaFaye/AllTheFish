@@ -1282,3 +1282,52 @@ This source is a useful mechanical reference, but do not assume that the in-hand
 5. Keep the curved SP2-bay arc and adjacent clearance reserved for possible future use; do not place components, tracks or board material there until the full 3D envelope is measured in a DOL-001.
 
 Do not modify the donor board or fabricate an adapter as a substitute for inspection. No new board geometry, electrical claims, EXI timing evidence or fabrication approval is implied by this handoff.
+
+
+## R&D update — SD2SP TF V1.3 public donor-CAD audit — 2026-12-19
+
+**Current AllTheFish branch/head before this documentation update:** `claude/sp2-board-design` /
+`47983c5ecb32536db4aae06bc9d5a88a02ce3761`. PR [#6](https://github.com/HelaFaye/AllTheFish/pull/6)
+remains open and draft; this work is research/documentation only. Do not merge as a consequence of this update.
+
+### Source-backed findings
+
+- Public reference reviewed: [silverstee1/SD2SP2-Pro](https://github.com/silverstee1/SD2SP2-Pro)
+  at `ea0657616986a5dfb90fe1a38fafc9c63941c21b`. It holds both first-generation and Pro 2.0
+  Inner/Outer KiCad projects, plus a Pro 2.0 assembly STEP model.
+- The inspected Pro 2.0 inner PCB maps each SP2 edge contact pad 1–8 directly to the same-numbered
+  2×4 right-angle header J1 pad. Use this as a provisional continuity worksheet only.
+- The Pro 2.0 outer J2 female socket leaves position 3 unconnected. That reflects its direct-SD
+  circuit; do not copy this omission without separately deciding AllTheFish `SP2_INT` handling.
+- README mechanical specs (1.2 mm inner / 2.0 mm outer) conflict with the Pro 2.0 KiCad files'
+  nominal 1.6 mm thickness field / 1.51 mm dielectric stackup. Require measurements from the
+  owner's actual V1.3; no thickness or connector-height assumption is approved.
+- The public repository LICENSE is MIT, `Copyright (c) 2019 citrus300psi`. No Pro CAD or circuit
+  files were copied. Preserve attribution if substantial source geometry is ever adapted.
+
+### Current evidence and caveats
+
+- The owner identifies the physical product as `SD2SP TF V1.3`; its exact PCB revision is not
+  proven to equal Pro 1.x or Pro 2.0 source files.
+- The eight same-numbered contact/header connections are CAD-derived, not physically measured.
+- [Board validation 50544659165](https://github.com/HelaFaye/AllTheFish/actions/runs/50544659165)
+  and [platform validation 50544659174](https://github.com/HelaFaye/AllTheFish/actions/runs/50544659174)
+  passed on prior PR head `47983c5...`. Platform fixture: 24 two-phase reads at 27 MHz and
+  24 at 1 MHz; separate HW-747 QEMU boot/memory smoke also passed. These are emulated software
+  results only.
+- Board is still an unrouted concept. No physical continuity, connector fit, DOL-001 clearance,
+  power/inrush, RF, EXI silicon timing, Swiss integration, PCB DRC, or fabrication result exists.
+
+### Ordered next work
+
+1. Use [hardware/sp2-board/donor-inspection.md](../../hardware/sp2-board/donor-inspection.md)
+   to photograph both board faces and the edge-on assembly; capture markings and pin-1 orientation.
+2. With the adapter unpowered and disconnected, continuity-map all eight edge contacts to the
+   2×4 header and check for unintended shorts. Record raw meter displays and probe points.
+3. Measure insertion PCB and carrier thickness, finger/bevel/insertion geometry, header pitch,
+   connector engagement, board angle and the complete assembly envelope.
+4. Measure the DOL-001 bay, including the reserved curved/arc volume. Keep that volume unallocated
+   for possible future use.
+5. Only after those data exist, model the two perpendicular PCBs and choose whether to retain the
+   donor's right-angle interconnect. Keep AllTheFish's original unified-slave circuit architecture;
+   do not copy the donor's SD-card circuit.

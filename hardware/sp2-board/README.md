@@ -27,7 +27,7 @@ to match AllTheFish's console-direction signal names.
 The open [SD2SP2 Pro KiCad source](https://github.com/silverstee1/SD2SP2-Pro) documents first-
 generation Inner/Outer boards and is the nearest public mechanical source. Pro 2.0 remains a
 secondary reference only if needed. Neither project's SD-card circuit/layout is to be copied.
-See [board-design.md](../../docs/engineering/board-design.md).
+See [board-design.md](../../docs/engineering/board-design.md) and the [SD2SP TF V1.3 donor-inspection worksheet](donor-inspection.md). The worksheet records the exact public-CAD reference revision, the eight-contact/header map, the Pro 2.0 INT omission and its stackup discrepancy; it deliberately leaves all in-hand V1.3 measurements unfilled.
 
 ## Contents
 
