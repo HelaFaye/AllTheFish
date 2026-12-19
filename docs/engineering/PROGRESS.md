@@ -878,3 +878,32 @@ All these results are QEMU/software protocol evidence only. No physical EXI outp
 Platform workflow [50468405570](https://github.com/HelaFaye/AllTheFish/actions/runs/50468405570) completed with all four jobs successful on head `dd661707e8c657b74288045198838ebc8abca2ce`. This includes the same 48-read SP2 EXI test (24 reads each at 27 MHz and 1 MHz with sequence/state/payload/ready/length assertions) and the separate HW-747 ESP-IDF build plus default-profile QEMU startup/memory smoke. The HW-747 QEMU result remains software startup evidence only, not physical qualification.
 
 At this checkpoint, feature head `42453bfbecde07a2fe85be01e4c997171541a8f8` was documentation-only newer than the tested workflow logic; its board validator [50468664586](https://github.com/HelaFaye/AllTheFish/actions/runs/50468664586) passed, and platform run [50468664608](https://github.com/HelaFaye/AllTheFish/actions/runs/50468664608) had both QEMU build stages passed. The branch has since advanced through documentation-only updates to `c91489ddb1642dde2596d757af1a4e747a3d14ce`; its board validator [50468872462](https://github.com/HelaFaye/AllTheFish/actions/runs/50468872462) passed, and platform run [50468872476](https://github.com/HelaFaye/AllTheFish/actions/runs/50468872476) is rerunning the same platform gates.
+
+## Latest unified-slave SP2 CI and KiCad ERC bootstrap — 2026-12-19
+
+Platform workflow [50469032821](https://github.com/HelaFaye/AllTheFish/actions/runs/50469032821)
+completed successfully on head `e7b981528125d2f3f275c1058a75d7e15e033b7f`. All four jobs passed,
+including the ESP-IDF v6.1.1 synthetic SP2 EXI fixture (48 two-phase reads across 27 MHz and
+1 MHz) and the separate HW-747 firmware build plus QEMU startup/memory smoke. This is software
+and emulator evidence only; it does not qualify EXI silicon timing or either physical board.
+
+Board validation [50469032825](https://github.com/HelaFaye/AllTheFish/actions/runs/50469032825)
+also passed on that exact head: 22 Phase A tests, 38-pad blank-record validation, four SP2
+schematic/design tests, placement geometry and generated-study reproducibility.
+
+A first KiCad command-line review has now been added to the existing
+`.github/workflows/validate-board.yml` workflow. The new job pins the official KiCad 9.0.9 image
+by manifest digest, verifies the CLI version, exports the KiCad netlist and checks it against
+`nets.json`, runs schematic ERC, and exports fresh PDF/SVG renders for artifact review. ERC is
+intentionally report-only on this initial pass. A passing job must not be described as a clean
+ERC until the full report has been inspected; no PCB DRC is claimed because the SP2 PCB is still
+only a mechanical envelope / placement study and has no routed electrical design.
+
+The updated current-head board workflow [50469495237](https://github.com/HelaFaye/AllTheFish/actions/runs/50469495237)
+and platform workflow [50469495254](https://github.com/HelaFaye/AllTheFish/actions/runs/50469495254)
+were queued on head `64e57c3fa9af84318661bf45b73fe60cdf804f94` during this update. Their results
+must be checked before calling the new KiCad job operational.
+
+**Still open:** inspect and classify ERC findings; decide and encode blocking severity only after
+review; refresh committed schematic visuals only after review; retain all physical G2/G5–G8
+blockers and Issue #1. No hardware measurements or qualification are implied.
