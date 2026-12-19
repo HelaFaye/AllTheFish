@@ -106,6 +106,8 @@ The pinned qemu_esp32 SPI2/3 model is master-only. QEMU may test the default-off
 > 4. Specify and test the two-phase framed command transport, status polling (Swiss gives SP2 no interrupt), reset, truncation, retry and unarmed-slave behavior.
 > 5. Validate the microSD path independently on SDMMC, including initialization, 1-bit/4-bit mode, card-detect/absence, reset recovery and sustained reads.
 > 6. Keep network/BBA traffic and storage arbitration explicit; test fairness, backpressure, timeout and fault isolation.
+
+> **Emulated software check:** the pinned companion QEMU fixture at `firmware/sp2-exi/qemu_esp32.commit` exercises a synthetic two-phase read through GP-SPI slave mode and the `esp32s3.exi-host`. AllTheFish CI builds that fixture with ESP-IDF v6.1.1. It validates the sample transport path only; it does not freeze the command protocol or qualify physical timing/electrical behavior.
 >
 > Historical proposal (not active): direct microSD on SP2 with an OOB `A5 5A 5C 03` preamble. Keep the preamble rejected; the earlier audit explains why.
 
