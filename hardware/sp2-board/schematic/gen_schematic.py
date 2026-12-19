@@ -145,7 +145,7 @@ def project_symbols():
     (symbol "SP2_2x4_LogicalConnector_1_1"
 %s
     )
-  )''' % (font(), font(), "\\n".join(pins)))
+  )''' % (font(), font(), "\n".join(pins)))
 
     # A schematic-only power flag marks externally supplied/conditioned rails for ERC.
     pinpos["PWR_FLAG"] = {"1": (0.0, 0.0)}
@@ -341,8 +341,8 @@ def write_daughterboard_schematic(sym_text, own_pins):
     lib_blocks, pins_of = {}, {}
     for part in parts:
         name = part["lib_id"].split(":")[1]
-        i = sym_text.index('\\n  (symbol "%s"' % name) + 1
-        block = sym_text[i:sym_text.index('\\n  )', i) + 4]
+        i = sym_text.index('\n  (symbol "%s"' % name) + 1
+        block = sym_text[i:sym_text.index('\n  )', i) + 4]
         lib_blocks[part["lib_id"]] = block.replace(
             '(symbol "%s"' % name, '(symbol "%s"' % part["lib_id"], 1
         )
@@ -360,7 +360,7 @@ def write_daughterboard_schematic(sym_text, own_pins):
         '  )', '  (lib_symbols'
     ]
     for block in lib_blocks.values():
-        out.append("    " + block.replace("\\n", "\\n  "))
+        out.append("    " + block.replace("\n", "\n  "))
     out.append('  )')
     nets = {}
     for part in parts:
@@ -398,7 +398,7 @@ def write_daughterboard_schematic(sym_text, own_pins):
                        % (net, x, y, angle, justify,
                           uid("daughterboard", part["ref"], "label", number)))
     out.extend(['  (sheet_instances (path "/" (page "1")))', ')'])
-    open(os.path.join(HERE, "AllTheFish_SP2_Daughterboard.kicad_sch"), "w").write("\\n".join(out) + "\\n")
+    open(os.path.join(HERE, "AllTheFish_SP2_Daughterboard.kicad_sch"), "w").write("\n".join(out) + "\n")
     json.dump({name: sorted(pins) for name, pins in sorted(nets.items())},
               open(os.path.join(HERE, "daughterboard-nets.json"), "w"), indent=1)
 
