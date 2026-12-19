@@ -55,6 +55,32 @@ The older pass is useful integration evidence but does not qualify the new QEMU 
 Artifact-zip packaging emitted four non-blocking unsupported-entry warnings despite successful
 runtime jobs; artifact [17320833915](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143/artifacts/17320833915).
 
+## 2026-12-19 — QEMU companion-model integration order
+
+The corrected AllTheFish platform gate [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619)
+is green on the current board-work branch using existing pinned QEMU revision
+`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`: both emulator builders, HW-747 runtime, and
+the ESP-IDF v6.1.1 SP2 fixture passed (24 two-phase reads at 27 MHz plus 24 at 1 MHz).
+This is not a test of the pending qemu_esp32 PR revisions.
+
+Upstream integration must proceed serially because the PRs are stacked:
+1. [qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6) — GP-SPI slave and
+   byte-framed EXI test host; ready for review, prior patch/build/qtest and firmware gates passed.
+2. [qemu_esp32 PR #7](https://github.com/HelaFaye/qemu_esp32/pull/7) — chained GDMA and
+   pending-reset/re-arm qtests; ready for review, stacked on #6, workflow
+   [50516495342](https://github.com/HelaFaye/qemu_esp32/actions/runs/50516495342) passed.
+3. [qemu_esp32 PR #8](https://github.com/HelaFaye/qemu_esp32/pull/8) — GPIO matrix
+   peripheral-input substrate; draft, stacked on #7, current head
+   `4e1e37b03f876f1c931520c2fb71f415da90cc55`. Current run
+   [50529153897](https://github.com/HelaFaye/qemu_esp32/actions/runs/50529153897) has passed
+   dependency and host-tool stages and entered QEMU Build; qtests have not run. Do not mark
+   ready-for-review until its exact-head build and qtests pass.
+
+Do not change `firmware/sp2-exi/qemu_esp32.commit` yet. After PR #6 merge, set it to the exact
+resulting master SHA and rerun the downstream v6.1.1 SP2 fixture. Then retarget/revalidate PR #7
+on master, merge it, and finally retarget/revalidate PR #8. No physical GameCube EXI timing or
+hardware qualification follows from these software checks.
+
 ## Firmware report-scope hardening — 2026-12-02
 
 - PR [#3](https://github.com/HelaFaye/AllTheFish/pull/3) merged at [`2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`](https://github.com/HelaFaye/AllTheFish/commit/2c2f251c81fa5d43cc438e094c34dd70eb4fbb94), from PR head `d568044ba81602ae994af6226d5d3a50b79ab75f`.
