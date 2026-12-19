@@ -55,6 +55,11 @@ jobs:
       image: kicad/kicad:9.0.9@sha256:cef4a572df1465b98fa63cdac88780e0f8d39f03c5493434802bcd92f62123fb
       # GitHub's mounted runner-command files are owned by root; the image's default kicad user cannot write them.
       options: --user 0:0
+    env:
+      HOME: /root
+      KICAD_CONFIG_HOME: /root/.config/kicad/9.0
+      KICAD9_SYMBOL_DIR: /usr/share/kicad/symbols
+      KICAD9_FOOTPRINT_DIR: /usr/share/kicad/footprints
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,6 +69,37 @@ jobs:
           VERSION="$(kicad-cli version)"
           printf 'KiCad CLI: %s\n' "$VERSION"
           test "$VERSION" = "9.0.9"
+      - name: Configure KiCad system and project library tables
+        shell: bash
+        run: |
+          CONFIG="$KICAD_CONFIG_HOME"
+          mkdir -p "$CONFIG"
+          SYM_TEMPLATE="$(find /usr/share/kicad -type f -name sym-lib-table -print -quit)"
+          FP_TEMPLATE="$(find /usr/share/kicad -type f -name fp-lib-table -print -quit)"
+          test -s "$SYM_TEMPLATE"
+          test -s "$FP_TEMPLATE"
+          test -d "$KICAD9_SYMBOL_DIR"
+          test -d "$KICAD9_FOOTPRINT_DIR"
+          cp "$SYM_TEMPLATE" "$CONFIG/sym-lib-table"
+          cp "$FP_TEMPLATE" "$CONFIG/fp-lib-table"
+          python3 - "$CONFIG/sym-lib-table" "$CONFIG/fp-lib-table" "$GITHUB_WORKSPACE" <<'PY'
+          import sys
+          from pathlib import Path
+
+          sym_table, fp_table, workspace = map(Path, sys.argv[1:])
+          entries = (
+              (sym_table, f'(lib (name "AllTheFish_SP2") (type "KiCad") (uri "{workspace / "hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sym"}") (options "") (descr "AllTheFish SP2 project symbols"))'),
+              (fp_table, f'(lib (name "AllTheFish_SP2") (type "KiCad") (uri "{workspace / "hardware/sp2-board/AllTheFish_SP2.pretty"}") (options "") (descr "AllTheFish SP2 project footprints"))'),
+          )
+          for table, entry in entries:
+              source = table.read_text(encoding="utf-8")
+              if '(lib (name "AllTheFish_SP2")' in source:
+                  continue
+              close = source.rfind(")")
+              if close < 0:
+                  raise SystemExit(f"invalid KiCad library table: {table}")
+              table.write_text(source[:close] + "  " + entry + "\n" + source[close:], encoding="utf-8")
+          PY
       - name: Export KiCad netlist, run ERC, and render schematic
         shell: bash
         run: |
