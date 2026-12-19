@@ -1415,3 +1415,18 @@ outer J2 as the new main-board footprint.
 - Canonical documents: [split-board-interface.md](../../hardware/sp2-board/split-board-interface.md) and [split-board-interface.json](../../hardware/sp2-board/schematic/split-board-interface.json).
 
 The contract is **schematic-derived only**. The retail V1.3 may differ from Pro 2.0. Still unverified: physical contact-to-header continuity, pin-1 location/viewing side, copper-face orientation, component identity, connector row pitch/mating axis, retention, board separation, finger dimensions, console fit, SP2 supply/inrush, and real EXI timing. Do not fabricate or select the new female socket from Pro 2.0 J2.
+
+
+## Two-sheet SP2 schematic continuation — 2026-12-19
+
+The logical interface is now represented by separate schematic sheets instead of showing the SP2 edge-finger symbol mounted on the mainboard.
+
+- Mainboard: hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch uses an abstract 2×4 receptacle symbol for J1. Pin numbers 1–8 retain their AllTheFish net assignments; J1 has no selected footprint.
+- Daughterboard: hardware/sp2-board/schematic/AllTheFish_SP2_Daughterboard.kicad_sch shows the SP2 edge finger as J1 and an abstract same-numbered 2×4 header as J2. daughterboard-nets.json is its separate expected-net contract and records one-to-one J1-to-J2 pin nodes. It is not a routed layout and does not specify trace geometry.
+- Generator: hardware/sp2-board/schematic/gen_schematic.py writes both schematic sheets, the project symbol library, and both netlist JSON files.
+- CI: validate-board.yml preflights both sheets, exports both KiCad netlists, compares each with its own JSON contract, and produces report-only ERC plus PDF/SVG artifacts for each.
+- The abstract connector's odd/even two-column pin-numbering is only a logical symbol convention. It does not specify which side is viewed, physical pin-1 location, pitch, row spacing, connector type, mating direction or footprint.
+- The daughterboard remains passive copper topology. Do not add donor microSD/SD-SPI/OR-gate circuits. The horizontal mainboard retains ESP32-S3 as sole SP2 EXI device and microSD on 4-bit SDMMC.
+- Exact-head board CI for this two-sheet revision is pending. Previous board run [50549319253](https://github.com/HelaFaye/AllTheFish/actions/runs/50549319253) validates the previous one-sheet head only. Platform run [50549319254](https://github.com/HelaFaye/AllTheFish/actions/runs/50549319254) passed all four software/emulator jobs on that earlier head.
+- Continue with two-sheet source tests and KiCad CLI netlist/ERC/render checks. Review both rendered sheets and warnings. Keep PR #6 draft and do not merge or release a PCB.
+- Physical V1.3 identity, pin-1 orientation, eight continuity paths, connector family/mating/retention, board thickness/bevel, mechanical support, reserved arc, SP2 rail/inrush, EXI timing, RF and Swiss compatibility all remain unverified.
