@@ -171,6 +171,30 @@ MIT; read via the HelaFaye fork at `37001af`).
   paste on the contacts. See the KiCad README for details and what is still unverified about
   orientation.
 
+### 3.0.1 Schematic-derived split-board interface
+
+The Pro 2.0 inner schematic directly wires donor SerialPort P1 pins 1–8 to 2×4 connector J1
+pins 1–8. The AllTheFish schematic/net contract maps its edge-finger J1 contacts to the
+same-numbered SP2 nets and ESP32-S3 pins. This gives us a provisional logical contract for
+the two-board assembly: the vertical daughterboard passes contacts 1–8 to the same-numbered
+male-header pins; the horizontal mainboard's matched female receptacle connects those
+positions to the nets above. The data directions remain named from the console's perspective:
+contact 5 `SP2_GC_OUT`, contact 6 `SP2_GC_IN`.
+
+The daughterboard remains passive: no copied microSD or SD-SPI/OR-gate circuitry. The mainboard
+keeps the ESP32-S3 as the sole SP2 device and the microSD behind it on 4-bit SDMMC. Contact 1
+carries raw `SP2_3V3` to the mainboard load switch, not the post-switch `+3V3` rail. Contact 3
+`SP2_INT` is carried provisionally but optional; Swiss has no SP2 interrupt, and R6's pull-up is
+DNP pending electrical evidence. Contact 2 and 8 are both GND.
+
+The complete pin table, exact source revisions and machine-readable contract live in
+[hardware/sp2-board/split-board-interface.md](../../hardware/sp2-board/split-board-interface.md)
+and [split-board-interface.json](../../hardware/sp2-board/schematic/split-board-interface.json).
+A regression test is being added against the current AllTheFish net table. This resolves logical
+pin numbering only. It does not resolve physical V1.3 continuity, pin-1 orientation, mating
+connector, row spacing, mating axis, retention, board separation or console fit. The Pro 2.0 J2
+footprint/BOM discrepancy remains a reason not to adopt that female connector.
+
 ### 3.1 The mechanical envelope
 
 `hardware/sp2-board/AllTheFish_SP2.kicad_pcb` is not a layout. It holds:

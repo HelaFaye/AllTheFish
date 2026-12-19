@@ -1400,3 +1400,18 @@ before confirming which side faces inside/outside or adapting the header.
 
 The connector BOM/footprint conflict documented above remains unresolved; do not use Pro 2.0's
 outer J2 as the new main-board footprint.
+
+
+## R&D update — schematic-derived split-board contract — 2026-12-19
+
+**Logical pin numbering is now specified without assuming physical measurements.**
+
+- Pro 2.0 Inner schematic: donor SerialPort P1 pins 1–8 wire directly to 2×4 male-header J1 pins 1–8 in numerical order.
+- AllTheFish schematic/net contract: current edge-finger J1 pins 1–8 are `SP2_3V3`, GND, `SP2_INT`, `SP2_CLK`, `SP2_GC_OUT`, `SP2_GC_IN`, `SP2_CS`, GND. MCU endpoints: U1 pin 15 GPIO10 CS; pin 16 GPIO11 GC_OUT; pin 17 GPIO12 CLK; pin 18 GPIO13 GC_IN; pin 19 GPIO14 INT.
+- This defines a provisional passive daughterboard: each edge finger connects to the same-numbered pin of its right-angle male header. The mainboard's matched female socket routes the same pin numbers to the AllTheFish main circuit.
+- Contact 1 carries raw `SP2_3V3` to the mainboard load-switch input. U2 TPS22917DBV has VIN1 / ON3 on raw SP2_3V3, CT4 via C2 to VIN, QOD5 open, and VOUT6 on `+3V3`. This matches TI's DBV pin table/CT wiring; it is not a power qualification.
+- Contact 3 INT is kept in the logical contract but remains optional; R6 10 kΩ pull-up is DNP and Swiss offers no SP2 interrupt. Firmware must work by polling.
+- Keep the donor's microSD/SD-SPI/OR-gate circuit out of the daughterboard. The AllTheFish mainboard's microSD is behind the ESP32-S3 on 4-bit SDMMC.
+- Canonical documents: [split-board-interface.md](../../hardware/sp2-board/split-board-interface.md) and [split-board-interface.json](../../hardware/sp2-board/schematic/split-board-interface.json).
+
+The contract is **schematic-derived only**. The retail V1.3 may differ from Pro 2.0. Still unverified: physical contact-to-header continuity, pin-1 location/viewing side, copper-face orientation, component identity, connector row pitch/mating axis, retention, board separation, finger dimensions, console fit, SP2 supply/inrush, and real EXI timing. Do not fabricate or select the new female socket from Pro 2.0 J2.

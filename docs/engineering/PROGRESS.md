@@ -1146,3 +1146,16 @@ This checkpoint changes only the mechanical donor investigation and design docum
 - The original V1.2a PCB and AllTheFish board metadata state 1.2 mm thickness; Pro 2.0 PCB metadata states 1.6 mm despite the Pro README's 1.2 mm inner-board recommendation. This reinforces the earlier source discrepancy.
 - This is a positive CAD-provenance check for the AllTheFish contact dimensions, not physical evidence about the commercial SD2SP TF V1.3. No finish, bevel, insertion depth, connector wear, face orientation or mating condition is verified.
 - Added a source/geometry comparison to the [donor-inspection worksheet](../../hardware/sp2-board/donor-inspection.md) and the main board-design record. Keep the donor's actual markings and unpowered continuity map authoritative.
+
+
+## 2026-12-19 — Schematic-derived split-board pin contract
+
+- The Pro 2.0 Inner schematic's SerialPort P1 pins 1–8 are wired directly to the same-numbered 2×4 header J1 pins 1–8.
+- The AllTheFish schematic/net contract maps its edge-finger J1 contacts 1–8 to `SP2_3V3`, GND, `SP2_INT`, `SP2_CLK`, `SP2_GC_OUT`, `SP2_GC_IN`, `SP2_CS`, GND. U1 pins 15/16/17/18/19 carry CS/GC_OUT/CLK/GC_IN/INT respectively (GPIO10/11/12/13/14).
+- Defined the provisional two-board logical partition: passive vertical insertion daughterboard (edge fingers to same-numbered male-header pins); horizontal mainboard (same-numbered receptacle pins to the AllTheFish nets, ESP32-S3 and 4-bit SDMMC storage).
+- Preserved console-direction names: contact 5 is console-to-ESP32-S3 (`SP2_GC_OUT`); contact 6 is ESP32-S3-to-console (`SP2_GC_IN`). Donor DI/DO labels vary by card-side/console-side convention.
+- Documented the mainboard power path: contact 1 is raw `SP2_3V3`; TPS22917 U2 has VIN pin 1 and ON pin 3 tied to it, CT pin 4 via C2 to VIN, QOD pin 5 left open, and VOUT pin 6 as `+3V3`. This matches TI's DBV pin table and CT-to-VIN requirement; it remains a candidate circuit, not a rail/inrush qualification.
+- Contact 3 / `SP2_INT` is carried provisionally, but optional; Swiss has no SP2 EXI interrupt. R6's 10 kΩ pull-up remains DNP pending host electrical evidence.
+- Added [split-board-interface.md](../../hardware/sp2-board/split-board-interface.md) and machine-readable [split-board-interface.json](../../hardware/sp2-board/schematic/split-board-interface.json). Physical V1.3 identity, orientation, continuity, connector fit/retention, dimensions and console fit remain unverified.
+- The Pro 2.0 male/female connector footprint conflict remains open. Do not reuse Pro 2.0 outer J2 as the new mainboard footprint.
+- The curved/arc reserve remains unallocated.
