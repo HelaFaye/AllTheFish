@@ -51,6 +51,18 @@ the socket's four shell pads) match in position, size and copper side.
 KiCad 7's command line has no DRC (it arrived in KiCad 8), so the keep-outs are not yet checked
 by a tool.
 
+The board-validation workflow also runs the official KiCad CLI **9.0.9** container, pinned by
+manifest digest. Its `sp2-schematic-erc` job exports a KiCad netlist and compares it with
+`nets.json`, runs schematic ERC, and uploads a fresh PDF plus SVG render alongside the report.
+ERC is deliberately **report-only during this first review pass**: a successful job confirms
+that KiCad parsed and checked the schematic and produced artifacts; it does not mean the report
+contains zero violations. Review the report before converting any severity to a blocking gate.
+The committed images under `docs/engineering/img/` remain historical renders until replaced
+from a reviewed current output.
+
+No PCB DRC is claimed for this concept. The checked-in PCB is a mechanical envelope / placement
+study, not a routed electrical board; a DRC run on it would not establish routing or manufacturability.
+
 ## The SP2 edge finger
 
 Derived from [SD2SP2](https://github.com/citrus3000psi/SD2SP2) V1.2a, `V1.2a/gc_sp2.kicad_pcb`
