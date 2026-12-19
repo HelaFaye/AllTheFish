@@ -38,9 +38,12 @@ uploaded with four non-blocking unsupported-entry packaging warnings. This run i
 the older pinned emulator, not the current qemu_esp32 PR #6 revision.
 
 Corrected-head platform workflow
-[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) has both QEMU
-builder jobs green; its HW-747 and SP2 runtime jobs remain queued. It is the exact corrected-head
-runtime gate. The QEMU dependency status is:
+[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) completed
+successfully on head `23643977fe4c31336ba9cf9746fca4a0`. Both QEMU builders and both runtime jobs
+passed. The SP2 fixture used ESP-IDF v6.1.1 with the existing pin
+`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8` and completed 24 two-phase reads at 27 MHz and
+24 at 1 MHz, all `ok`, ending at status `a7f11700`. This validates the corrected AllTheFish
+branch, not a future QEMU PR #6 merge SHA. The QEMU dependency status is:
 - [qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6) is open, non-draft and ready
   for review; its original patch/build/qtest and firmware workflows passed.
 - [qemu_esp32 PR #7](https://github.com/HelaFaye/qemu_esp32/pull/7) is now also ready for review,
