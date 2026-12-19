@@ -1140,3 +1140,19 @@ Review scope: ESP32-S3 GP-SPI slave behavior plus a test-side GP-SPI master and 
 2. Do not merge QEMU PR #6 without review. After a merge, fetch the exact new master SHA and run AllTheFish' ESP-IDF v6.1.1 fixture on that revision before updating only `firmware/sp2-exi/qemu_esp32.commit`; leave the separate HW-747 pin untouched.
 3. Next upstream emulator PR should add aborted-transfer/reset-during-transaction recovery tests and GDMA descriptor-boundary/partial-transfer coverage. Add logic-analyzer visibility of GP-SPI slave CS/SCLK/MOSI/MISO separately after the state/descriptor cases are robust.
 4. Keep connector orientation, SP2 3.3 V supply/inrush, EXI electrical/timing, RF, SDMMC, Swiss integration, routed PCB and DRC as physical/open gates. The SP2 PCB is still an envelope/placement study, not a fabrication-ready design.
+
+
+## Follow-up — fixture correction, old render review, and current CI — 2026-12-19
+
+**Current code commit:** [`7f6a3dde190fcaf63285ec09f171fd81024cf263`](https://github.com/HelaFaye/AllTheFish/commit/7f6a3dde190fcaf63285ec09f171fd81024cf263)
+
+The missing-stock-library unit test originally removed the only test symbol library. This correctly triggered the configurator's "no *.kicad_sym libraries found" guard before the targeted missing-nickname check. The fixture was corrected to retain a second mock stock library while removing the referenced `Device` library. All three configurator unit tests pass locally.
+
+Fresh PR-head runs:
+- Board validation [50512832375](https://github.com/HelaFaye/AllTheFish/actions/runs/50512832375), including both `validate-hw-747` and `sp2-schematic-erc`.
+- Platform validation [50512832349](https://github.com/HelaFaye/AllTheFish/actions/runs/50512832349), including the HW-747 and separate SP2 EXI QEMU builds.
+Both were queued when this note was written. Poll these exact runs and inspect the new ERC output/artifact after completion.
+
+The previous render artifact [17318298322](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220605/artifacts/17318298322) was downloaded and reviewed. It contains one A3 landscape sheet. At full-page scale the schematic is visible with no page-edge clipping or missing render. The component labels are small at overview scale, and J2's long value string sits over the connector symbol body; consider adjusting value placement during later presentation cleanup. This is not an electrical review or physical qualification. The associated ERC report remains the old pre-bootstrap result (104 missing-library warnings, 0 errors).
+
+Do not declare the new KiCad preflight or ERC result clean until run 50512832375 completes and the exact new report is inspected. Keep ERC report-only and retain all physical blockers.
