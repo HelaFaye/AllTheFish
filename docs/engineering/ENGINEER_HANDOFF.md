@@ -1104,3 +1104,39 @@ The implementation retains the three schematic-only `PWR_FLAG` symbols and their
 4. After merge, fetch the exact new qemu_esp32 master SHA, update only the separate `firmware/sp2-exi/qemu_esp32.commit`, and rerun AllTheFish platform CI against it. Leave the HW-747 QEMU pin untouched.
 5. The next small upstream emulator contribution should expand transfer-abort/reset recovery and GDMA descriptor boundary/partial-transfer qtests; then add GP-SPI slave CS/SCLK/MOSI/MISO waveform visibility in the logic analyzer. Keep each PR small and source-backed.
 6. Keep physical AllTheFish blockers open: console connector orientation, 3.3 V supply/inrush, EXI I/O timing and electrical loading, SDMMC, RF, Swiss integration, and routed PCB/DRC. QEMU cannot resolve these.
+
+
+## Continuation — deterministic KiCad library bootstrap; QEMU PR ready for review — 2026-12-19
+
+**AllTheFish repository:** `HelaFaye/AllTheFish`, branch `claude/sp2-board-design`  
+**PR:** [#6](https://github.com/HelaFaye/AllTheFish/pull/6), open/draft at this checkpoint  
+**Commit:** [`e3fe1cb53a58ad08df858e0519f7321e6db0cbf7`](https://github.com/HelaFaye/AllTheFish/commit/e3fe1cb53a58ad08df858e0519f7321e6db0cbf7)
+
+### KiCad diagnosis and source change
+
+The prior KiCad 9.0.9 report from run [50509220605](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220605) contained 104 warnings and 0 errors. The job log showed these were missing stock library nicknames, not 104 separate schematic or electrical findings. The prior workflow selected the first matching `sym-lib-table` and `fp-lib-table` found anywhere under `/usr/share/kicad`, so the chosen templates were not deterministic and did not populate the referenced stock libraries.
+
+Commit `e3fe1cb`:
+- Adds `hardware/sp2-board/schematic/configure_kicad_libraries.py`, which generates complete sorted global tables from the pinned KiCad image's installed stock directories, includes the SP2 project symbol and footprint libraries, and fails before KiCad if any referenced nickname is absent.
+- Adds `test_configure_kicad_libraries.py` with three unit tests covering table generation and missing-library/project-library failures.
+- Replaces the arbitrary `find`-based workflow step with the configurator and updates `AGENTS.md`, `hardware/sp2-board/README.md`, and `docs/engineering/PLAN.md`.
+- Does not change schematic connectivity, ERC severity, symbol electrical types, or physical BOM/PCB markers. ERC remains report-only.
+
+### CI state at handoff
+
+- Board validation [50512128709](https://github.com/HelaFaye/AllTheFish/actions/runs/50512128709) and platform validation [50512128708](https://github.com/HelaFaye/AllTheFish/actions/runs/50512128708) were queued on the exact new head at the time this section was written. Poll all jobs, inspect the configurator preflight output and new ERC report, and record the warning/error counts only after examining the artifact.
+- Previous board pass [50509220605](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220605) established netlist match, PDF/SVG export, but 104 library warnings; artifact [17318298322](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220605/artifacts/17318298322).
+- Previous platform pass [50509220677](https://github.com/HelaFaye/AllTheFish/actions/runs/50509220677) passed all four jobs, including the ESP-IDF v6.1.1 synthetic two-phase SP2 fixture, on the prior documentation head.
+
+### QEMU upstream PR
+
+[HelaFaye/qemu_esp32 PR #6](https://github.com/HelaFaye/qemu_esp32/pull/6) is now **ready for review**, open and unmerged, at `3a6d59fecc08c2dccb43605c591b084c81f8aa09`. Its current-head patch workflow [50507578349](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507578349), legacy ESP-IDF run [50507539637](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507539637), QEMU patch push run [50507539686](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507539686), and firmware matrix [50507539704](https://github.com/HelaFaye/qemu_esp32/actions/runs/50507539704) all passed, including the `exi-slave` build and synthetic two-phase reads.
+
+Review scope: ESP32-S3 GP-SPI slave behavior plus a test-side GP-SPI master and QEMU qtests/ESP-IDF fixture. The test master does not emulate GameCube EXI channel arbitration, address decode, EXI DMA, console-side interrupt behavior or the physical bus. Unarmed-response and 0xFF fill assumptions are not TRM guarantees. QEMU timing is virtual time, not silicon MISO timing.
+
+### Next work
+
+1. Confirm current-head board/platform CI, review the new ERC report and fresh PDF/SVG, and update this handoff with actual results.
+2. Do not merge QEMU PR #6 without review. After a merge, fetch the exact new master SHA and run AllTheFish' ESP-IDF v6.1.1 fixture on that revision before updating only `firmware/sp2-exi/qemu_esp32.commit`; leave the separate HW-747 pin untouched.
+3. Next upstream emulator PR should add aborted-transfer/reset-during-transaction recovery tests and GDMA descriptor-boundary/partial-transfer coverage. Add logic-analyzer visibility of GP-SPI slave CS/SCLK/MOSI/MISO separately after the state/descriptor cases are robust.
+4. Keep connector orientation, SP2 3.3 V supply/inrush, EXI electrical/timing, RF, SDMMC, Swiss integration, routed PCB and DRC as physical/open gates. The SP2 PCB is still an envelope/placement study, not a fabrication-ready design.
