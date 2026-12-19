@@ -1432,3 +1432,14 @@ The logical interface is now represented by separate schematic sheets instead of
 - Platform run [50549319254](https://github.com/HelaFaye/AllTheFish/actions/runs/50549319254) passed all four software/emulator jobs on the previous software head. Keep its scope limited to software/emulation evidence.
 - Keep PR #6 draft. Continue with connector-neutral schematic development; do not select a footprint or release/merge a PCB until separately qualified.
 - Physical V1.3 identity, pin-1 orientation, eight continuity paths, connector family/mating/retention, board thickness/bevel, mechanical support, reserved arc, SP2 rail/inrush, EXI timing, RF and Swiss compatibility all remain unverified.
+
+
+## Passive daughterboard reuse reference and topology correction — 2026-12-19
+
+The public SD2SP2 Pro first-generation and Pro 2.0 inner-board PCB files were inspected at commit `ea0657616986a5dfb90fe1a38fafc9c63941c21b`. Each is a passive two-footprint inner board: an SP2 edge-finger set and a right-angle 2×4 through-hole male header. Both files route each edge contact to the same-numbered header pin. The extracted outline bounding box is 36.5 × 19.0 mm, with 2.54 mm header pitch, 1.5 × 7.0 mm finger pads at 1.0 mm pitch, 40 track segments and 19 GND stitching vias; there are no signal vias.
+
+**Important topology correction:** the public inner PCB keeps contact 2 on its `/GND` plane and contact 8 on a separate `Net-(J1-Pad8)` path. The AllTheFish daughterboard schematic previously shorted those returns together. It now preserves two independent insertion-board conductors, `SP2_GND_CONTACT_2` and `SP2_GND_CONTACT_8`. Both remain `GND` on the horizontal mainboard. The test suite now asserts this.
+
+The public board places P1 on B.Cu at 180° (odd pads B.Cu, even pads F.Cu), opposite to the current AllTheFish V1.2a-derived footprint convention. Both source PCBs say 1.6 mm in board metadata, while the project's README recommends a 1.2 mm inner board. First-generation and Pro 2.0 outline primitive counts differ (30 vs 38). These are reasons to inspect the actual V1.3; do not copy or manufacture from either source. Full source-derived metrics and route-layer table: `hardware/sp2-board/study/daughterboard-reference-layout.md`.
+
+Keep PR #6 draft. No daughterboard PCB layout has been made or selected. Physical V1.3 identity, continuity, finger thickness/bevel, pin-1 side, retention, connector fit, DOL-001 clearance, SP2 current/inrush and real EXI timing remain open. Keep the curved/arc reserve unallocated.
