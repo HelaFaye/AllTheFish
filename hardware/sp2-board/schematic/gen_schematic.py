@@ -357,7 +357,10 @@ def main():
             if not net:
                 out.append('  (no_connect (at %.2f %.2f) (uuid %s))' % (x, y, uid(p["ref"], "nc", num)))
                 continue
-            nets.setdefault(net, []).append("%s.%s" % (p["ref"], num))
+            # KiCad omits schematic-only ERC source markers (on_board=no) from its exported netlist.
+            # Keep them in the schematic for ERC, but compare only physical/on-board pins here.
+            if not is_power_flag:
+                nets.setdefault(net, []).append("%s.%s" % (p["ref"], num))
             ang = 180 if px < 0 else 0
             just = "right" if ang == 180 else "left"
             out.append('  (label "%s" (at %.2f %.2f %d) (effects (font (size 1.016 1.016)) (justify %s bottom)) (uuid %s))'
