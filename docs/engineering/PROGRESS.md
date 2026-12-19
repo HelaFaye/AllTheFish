@@ -843,3 +843,9 @@ Added a second, separately pinned emulator path without changing the HW-747 plat
 **Pending:** PR-head platform workflow result for the new two-job path. The external fixture's original upstream CI passed with ESP-IDF v5.5.6; this new job is intended to test compatibility with ESP-IDF v6.1.1.
 
 **Limits:** no production AllTheFish command protocol is frozen; no SDMMC or Wi-Fi/BBA firmware is included; unarmed-slave and post-buffer responses remain emulator assumptions; the virtual turnaround is not silicon timing. No physical EXI, 27 MHz output delay, CS/SCLK edge, board power, connector, RF, Swiss handler or storage compatibility claim is made.
+
+## P0 tracker realigned to unified-slave architecture — 2026-12-19
+
+Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) was updated to match the active board architecture in draft PR #6. Direct SD-on-SP2 and the `A5 5A 5C 03` OOB sideband are retained as rejected historical audit material, not active requirements. The active P0 list now covers physical connector orientation, SP2 3.3 V capacity/inrush, EXI slave timing and transport, SDMMC/storage, network/storage arbitration, antenna/bay RF, Swiss device-handler integration, I2SPI power domains, and the separate physical HW-747 Phase A/B and SPI-capture workstreams.
+
+Top-level README, PLAN, ENGINEER_HANDOFF and root AGENTS summaries were synchronized. Older dated progress entries remain as historical snapshots and are not rewritten.
