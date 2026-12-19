@@ -1,9 +1,9 @@
 # AllTheFish — Engineer Handoff
 
-**Date:** 2026-12-15  
+**Date:** 2026-12-19  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  
-**Stage:** PRs #2–#4 merged into `main`; Phase A evidence tooling and the default-off one-shot SPI2/SPI3 harness are integrated. PR #3 scopes the vector result; PR #4 separates capture-profile base smoke from platform qualification. Physical HW-747 identification/electrical qualification and all SPI runtime tests remain open; no schematic or PCB is validated  
+**Stage:** PRs #2–#5 merged into `main`; HW-747 Phase A evidence tooling and the default-off one-shot SPI2/SPI3 harness are integrated. A separate preliminary unified-slave SP2 board concept, mechanical envelope and un-frozen schematic are on `claude/sp2-board-design`. Physical HW-747/SP2 identification, power, SPI timing and RF qualification remain open; no schematic/PCB is released or physically validated  
 **Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2), [#3 — one-shot SPI capture result scope](https://github.com/HelaFaye/AllTheFish/pull/3), and [#4 — capture-profile status separation](https://github.com/HelaFaye/AllTheFish/pull/4) — merged  
 **Primary tracking issue:** [#1 — P0 interface and power blockers](https://github.com/HelaFaye/AllTheFish/issues/1)
 
@@ -17,9 +17,11 @@ This handoff is intended to let the next engineer continue without relying on ch
 
 AllTheFish is an experimental GameCube Serial Port 2 (SP2) expansion concept. The proposed system combines:
 
-1. An SP2-connected microSD storage path, intended to preserve compatibility with existing GameCube software and Swiss/SD2SP2 workflows.
-2. An ESP32-S3 coprocessor for network, Bluetooth and other services.
+1. A single ESP32-S3FH4R2 operating as the SPI/EXI slave on GameCube SP2 and exposing a framed command interface.
+2. A microSD card behind the ESP32-S3 on its own 4-bit SDMMC bus, with Wi-Fi BBA emulation also carried over SP2.
 3. An optional downstream I2SPI v3 chain.
+
+This unified-slave design is not a stock SD2SP2 device. Stock Swiss compatibility is not claimed; the board requires a Swiss device handler. The earlier direct-card-on-SP2 and SD-safe sideband proposal is historical for this architecture.
 
 The immediate objective is **not** to build the complete device. It is to prove the electrical interfaces and control transport, then build a minimal ESP32-S3 prototype that demonstrates independent data and control handling. Do not start production PCB layout while the P0 blockers remain open.
 
