@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "status": "public-CAD reference analysis only; not a V1.3 qualification and not an AllTheFish PCB layout",
+  "source": {
+    "repository": "silverstee1/SD2SP2-Pro",
+    "commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2019 citrus300psi",
+    "first_generation_inner": "Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb",
+    "pro_2_inner": "SD2SP2-Pro 2.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb",
+    "readme": "README.md",
+    "bom": "Kicad/Inner/jlcpcb/assembly/BOM-Gamecube_SD2SP2PRO.csv"
+  },
+  "shared_reference_geometry": {
+    "footprint_count": 2,
+    "footprints": [
+      {
+        "reference": "P1",
+        "role": "SP2 edge fingers",
+        "library_id": "gc_sp2:SP2_FootPrint",
+        "origin_mm": [
+          98.064286,
+          115.9
+        ],
+        "rotation_deg": 180,
+        "pads": 8,
+        "pad_size_mm": [
+          1.5,
+          7
+        ],
+        "contact_pitch_mm": 1,
+        "odd_contact_layer": "B.Cu",
+        "even_contact_layer": "F.Cu"
+      },
+      {
+        "reference": "J1",
+        "role": "2x4 right-angle male header",
+        "library_id": "Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Horizontal",
+        "origin_mm": [
+          77.160286,
+          116.25
+        ],
+        "rotation_deg": 90,
+        "pads": 8,
+        "pad_pitch_mm": [
+          2.54,
+          2.54
+        ],
+        "pad_size_mm": [
+          1.7,
+          1.7
+        ],
+        "drill_mm": 1
+      }
+    ],
+    "outline_bbox_mm": {
+      "xmin": 74.064286,
+      "xmax": 110.564286,
+      "ymin": 101,
+      "ymax": 120,
+      "width": 36.5,
+      "height": 19
+    },
+    "board_thickness_metadata_mm": 1.6,
+    "readme_recommended_inner_board_thickness_mm": 1.2,
+    "routing": {
+      "copper_segments": 40,
+      "ground_stitch_vias": 19,
+      "signal_vias": 0,
+      "via_size_mm": 0.8,
+      "via_drill_mm": 0.4
+    },
+    "pin_paths": [
+      {
+        "contact": 1,
+        "header_pin": 1,
+        "public_net": "Net-(J1-Pad1)",
+        "mainboard_net": "SP2_3V3",
+        "daughterboard_local_net": "SP2_3V3",
+        "layer": "B.Cu",
+        "track_width_mm": 1,
+        "segments": 8,
+        "approx_track_length_mm": 41.54
+      },
+      {
+        "contact": 2,
+        "header_pin": 2,
+        "public_net": "/GND",
+        "mainboard_net": "GND",
+        "daughterboard_local_net": "SP2_GND_CONTACT_2",
+        "layer": "ground_zone",
+        "track_width_mm": null,
+        "segments": 0,
+        "approx_track_length_mm": null
+      },
+      {
+        "contact": 3,
+        "header_pin": 3,
+        "public_net": "Net-(J1-Pad3)",
+        "mainboard_net": "SP2_INT",
+        "daughterboard_local_net": "SP2_INT",
+        "layer": "B.Cu",
+        "track_width_mm": 0.25,
+        "segments": 6,
+        "approx_track_length_mm": 29.82
+      },
+      {
+        "contact": 4,
+        "header_pin": 4,
+        "public_net": "Net-(J1-Pad4)",
+        "mainboard_net": "SP2_CLK",
+        "daughterboard_local_net": "SP2_CLK",
+        "layer": "F.Cu",
+        "track_width_mm": 0.25,
+        "segments": 5,
+        "approx_track_length_mm": 30.24
+      },
+      {
+        "contact": 5,
+        "header_pin": 5,
+        "public_net": "Net-(J1-Pad5)",
+        "mainboard_net": "SP2_GC_OUT",
+        "daughterboard_local_net": "SP2_GC_OUT",
+        "layer": "B.Cu",
+        "track_width_mm": 0.25,
+        "segments": 6,
+        "approx_track_length_mm": 21.92
+      },
+      {
+        "contact": 6,
+        "header_pin": 6,
+        "public_net": "Net-(J1-Pad6)",
+        "mainboard_net": "SP2_GC_IN",
+        "daughterboard_local_net": "SP2_GC_IN",
+        "layer": "F.Cu",
+        "track_width_mm": 0.25,
+        "segments": 5,
+        "approx_track_length_mm": 21.11
+      },
+      {
+        "contact": 7,
+        "header_pin": 7,
+        "public_net": "Net-(J1-Pad7)",
+        "mainboard_net": "SP2_CS",
+        "daughterboard_local_net": "SP2_CS",
+        "layer": "B.Cu",
+        "track_width_mm": 0.25,
+        "segments": 6,
+        "approx_track_length_mm": 13.45
+      },
+      {
+        "contact": 8,
+        "header_pin": 8,
+        "public_net": "Net-(J1-Pad8)",
+        "mainboard_net": "GND",
+        "daughterboard_local_net": "SP2_GND_CONTACT_8",
+        "layer": "F.Cu",
+        "track_width_mm": 0.25,
+        "segments": 4,
+        "approx_track_length_mm": 12.65
+      }
+    ],
+    "ground_plane": {
+      "net": "/GND",
+      "first_generation_layers": [
+        "F.Cu"
+      ],
+      "pro_2_layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "stitching_vias": 19
+    }
+  },
+  "variants": {
+    "first_generation": {
+      "board_thickness_metadata_mm": 1.6,
+      "edge_cuts_primitive_count": 30,
+      "ground_zone_layers": [
+        "F.Cu"
+      ]
+    },
+    "pro_2": {
+      "board_thickness_metadata_mm": 1.6,
+      "edge_cuts_primitive_count": 38,
+      "ground_zone_layers": [
+        "F.Cu",
+        "B.Cu"
+      ]
+    }
+  },
+  "electrical_observations": [
+    "Both public inner-board variants show only two footprints: the SP2 edge-finger set and a 2x4 right-angle through-hole male header.",
+    "In both variants, P1 contacts 1-8 connect one-to-one to J1 header pins 1-8.",
+    "Contact 2 is assigned to the GND plane; contact 8 is a separate routed net named Net-(J1-Pad8), not joined to /GND on the inner board.",
+    "The 19 board vias are GND-plane stitching vias; the eight contact-to-header paths use no signal vias.",
+    "Odd/even edge-contact copper-face assignment is mirrored relative to the current AllTheFish V1.2a-derived footprint: Pro inner P1 is on B.Cu at 180 degrees, with odd contacts on B.Cu and even contacts on F.Cu."
+  ],
+  "engineering_discrepancies": [
+    "The PCB metadata says 1.6 mm, while the public README recommends ordering the inside PCB at 1.2 mm. Do not choose either thickness for V1.3 without physical evidence.",
+    "First-generation and Pro 2.0 outline primitive counts differ (30 vs 38) despite identical bounding boxes and extracted connector placement/route statistics. Do not assume their contours are interchangeable.",
+    "The Pro 2.0 BOM names Amphenol 10129382-908002BLF-ND; the embedded inner PCB footprint is the generic KiCad horizontal 2x4 header. Verify the actual manufacturer's drawing against the component before use."
+  ],
+  "limits": [
+    "The source files establish only the exact public CAD revisions; they do not establish that the commercial SD2SP TF V1.3 matches either one.",
+    "No AllTheFish daughterboard PCB file, footprint, connector selection or mechanical envelope is created by this analysis.",
+    "The Pro 2.0 outer female socket BOM/footprint row-spacing discrepancy remains unresolved; do not pair it with the inner board without proof.",
+    "The curved/arc SP2-bay reserve remains unallocated."
+  ]
+}
