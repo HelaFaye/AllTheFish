@@ -4,6 +4,23 @@
 until the gates in [PLAN.md](../../docs/engineering/PLAN.md) have dispositions. The design
 record is [board-design.md](../../docs/engineering/board-design.md).
 
+## Intended physical assembly
+
+The owner-directed mechanical architecture is a **two-PCB right-angle assembly**: a thin vertical
+SP2 insertion/daughterboard carries the edge contacts; a separate horizontal main PCB carries the
+ESP32-S3 and the rest of the electronics. The boards are perpendicular and require a defined
+electrical/mechanical interconnect. The checked-in `AllTheFish_SP2.kicad_pcb` is still only the
+original single-board SP2 mechanical envelope; it does not yet model this two-board assembly.
+
+Keep the curved/arc-shaped SP2-bay feature and its adjacent clearance volume reserved and
+unallocated for possible future use. Do not place parts, route signals or expand the board into
+that volume until its shape and height are measured on a DOL-001. No dimensions are inferred.
+
+The original AllTheFish circuit architecture and SD2SP2-derived mating geometry remain the
+baseline. SD2SP2 Pro 2.0 is an optional mechanical precedent for the right-angle board/interconnect
+arrangement only, and should be borrowed selectively if needed rather than copied as a complete
+design. See the assembly direction in [board-design.md](../../docs/engineering/board-design.md).
+
 ## Contents
 
 | Path | What it is |
