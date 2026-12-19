@@ -33,10 +33,7 @@ PDF/SVG are in [artifact 17320612997](https://github.com/HelaFaye/AllTheFish/act
 The differences have been compared with the official KiCad 9.0.9 symbol tag: J2's pin mapping
 matches, while Y1's embedded copy uses a different visible arrangement for its two GND pins.
 These are retained as review warnings rather than suppressed or auto-updated. ERC remains
-report-only pending schematic-owner disposition. Corrected-head platform run
-[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) remains queued;
-the older [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143) is
-also still active and was not cancelled.
+report-only pending schematic-owner disposition. Corrected-head platform run [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) has now completed successfully: both QEMU builders, HW-747 runtime and SP2 EXI runtime passed. The SP2 fixture completed 24 two-phase reads at 27 MHz and 24 at 1 MHz with ESP-IDF v6.1.1 and the existing QEMU pin. The earlier run [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143) also passed, but it was on the pre-parser-fix head.
 No PCB DRC is claimed. The checked-in PCB is only a mechanical envelope / placement study, not a
 routed electrical design. G8 and physical release remain blocked by Issue #1 and the outstanding
 connector, power/inrush, EXI timing, RF and mechanical evidence.
@@ -50,8 +47,9 @@ completed successfully on pre-parser-fix head `0a30dc904bf70555d80491009d1f7c936
 The HW-747 firmware built and passed its ESP32-S3 model boot/memory smoke; the SP2 fixture
 passed 24 two-phase reads at 27 MHz and 24 at 1 MHz using the previous QEMU pin
 `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`. The exact corrected-head platform run
-[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) has both QEMU
-build jobs passed; its two runtime jobs remain queued. Do not change the downstream emulator pin
+[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) completed green
+on all four jobs, including HW-747 boot/memory smoke and the ESP-IDF v6.1.1 SP2 fixture (24 reads
+at 27 MHz and 24 at 1 MHz) using the existing QEMU pin. Do not change the downstream emulator pin
 until qemu_esp32 PR #6 is merged and the exact merge SHA passes the corrected-head fixture.
 The older pass is useful integration evidence but does not qualify the new QEMU PR revision.
 Artifact-zip packaging emitted four non-blocking unsupported-entry warnings despite successful
