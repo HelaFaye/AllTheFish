@@ -973,3 +973,8 @@ The expanded CI gate passed the SP2 job on [run 50468354180](https://github.com/
 The latest documentation/head rerun [50468405570](https://github.com/HelaFaye/AllTheFish/actions/runs/50468405570) is running the same gate on head `dd661707e8c657b74288045198838ebc8abca2ce`.
 
 Even a passing expanded run only validates the synthetic fixture against the emulator implementation. No EXI silicon timing, actual electrical signal, SPI/EXI edge shape, connector, power, SDMMC, Wi-Fi/BBA, GameCube/Swiss compatibility, or physical board behavior is proved.
+## Full platform workflow evidence — 2026-12-19
+
+Run [50468405570](https://github.com/HelaFaye/AllTheFish/actions/runs/50468405570) completed successfully on `dd661707e8c657b74288045198838ebc8abca2ce`, all four jobs green. The SP2 emulation job passed the 48-read, two-rate sequence/state/payload/ready/length check under ESP-IDF v6.1.1. The independent HW-747 platform job also passed its firmware build and default-profile QEMU startup/memory smoke. Neither result is physical board qualification or silicon EXI timing.
+
+Current PR head `42453bfbecde07a2fe85be01e4c997171541a8f8` is documentation-only newer than this tested workflow logic. Its board-validation run [50468664586](https://github.com/HelaFaye/AllTheFish/actions/runs/50468664586) passed. Its platform run [50468664608](https://github.com/HelaFaye/AllTheFish/actions/runs/50468664608) has both QEMU build jobs passed and the two ESP-IDF runtime jobs still in progress.
