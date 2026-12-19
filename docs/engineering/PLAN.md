@@ -18,6 +18,16 @@ those files plus the report. ERC is initially **report-only**:
 inspect the full result and classify findings before setting blocking severity thresholds. A
 green job at this stage means the tool ran and artifacts were generated, not that ERC is clean.
 
+The first corrected-bootstrap CI attempt, [50512963195](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963195),
+passed the separate `validate-hw-747` job but stopped in library preflight: the footprint-reference
+regex expected the property to end immediately after its value, whereas KiCad adds `(at ...)` and
+`(effects ...)` children. The parser and fixture were corrected in commits
+`3e8c454774efde4d6ab38a78eb4e3621407f021d` and
+`23643977fe4c31336ba9cf9745ee84cd3ff12677`. Corrected-head board and platform runs
+[50514586664](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586664) and
+[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) are queued;
+the bootstrap remains **unverified** until the board run passes and its ERC artifact is inspected.
+
 No PCB DRC is claimed. The checked-in PCB is only a mechanical envelope / placement study, not a
 routed electrical design. G8 and physical release remain blocked by Issue #1 and the outstanding
 connector, power/inrush, EXI timing, RF and mechanical evidence.
