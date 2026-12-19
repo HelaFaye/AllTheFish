@@ -43,6 +43,20 @@ connector, power/inrush, EXI timing, RF and mechanical evidence.
 
 
 
+## 2026-12-19 — Platform runtime evidence and corrected-head gate
+
+The older platform run [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143)
+completed successfully on pre-parser-fix head `0a30dc904bf70555d80491009d1f7c936022a96e`.
+The HW-747 firmware built and passed its ESP32-S3 model boot/memory smoke; the SP2 fixture
+passed 24 two-phase reads at 27 MHz and 24 at 1 MHz using the previous QEMU pin
+`4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`. The exact corrected-head platform run
+[50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) has both QEMU
+build jobs passed; its two runtime jobs remain queued. Do not change the downstream emulator pin
+until qemu_esp32 PR #6 is merged and the exact merge SHA passes the corrected-head fixture.
+The older pass is useful integration evidence but does not qualify the new QEMU PR revision.
+Artifact-zip packaging emitted four non-blocking unsupported-entry warnings despite successful
+runtime jobs; artifact [17320833915](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143/artifacts/17320833915).
+
 ## Firmware report-scope hardening — 2026-12-02
 
 - PR [#3](https://github.com/HelaFaye/AllTheFish/pull/3) merged at [`2c2f251c81fa5d43cc438e094c34dd70eb4fbb94`](https://github.com/HelaFaye/AllTheFish/commit/2c2f251c81fa5d43cc438e094c34dd70eb4fbb94), from PR head `d568044ba81602ae994af6226d5d3a50b79ab75f`.
