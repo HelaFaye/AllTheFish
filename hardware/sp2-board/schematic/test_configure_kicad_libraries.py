@@ -49,6 +49,11 @@ class ConfigureKiCadLibrariesTests(unittest.TestCase):
         self.assertEqual(counts["referenced_footprints"], 2)
 
     def test_missing_referenced_stock_library_fails_before_writing_tables(self):
+        # Keep another stock library so discovery succeeds and the targeted
+        # missing-nickname preflight is what this case exercises.
+        (self.symbols / "Connector.kicad_sym").write_text(
+            "(kicad_symbol_lib)", encoding="utf-8"
+        )
         (self.symbols / "Device.kicad_sym").unlink()
         with self.assertRaisesRegex(ValueError, "symbol nicknames: Device"):
             configure_tables(self.symbols, self.footprints, self.config,
