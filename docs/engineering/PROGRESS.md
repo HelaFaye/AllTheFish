@@ -19,6 +19,15 @@
 - The one-page A3 landscape PDF and SVG were inspected from the artifact; the page frame/title block and drawing contents render without visible clipping. The page remains explicitly labelled PRELIMINARY and is not a fabrication/layout qualification.
 - Corrected-head platform workflow [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619) remains queued. Earlier platform workflow [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143) has its two QEMU build jobs passed, HW-747 runtime in progress and SP2 EXI runtime queued. Both runs remain uncancelled. No PCB DRC, physical EXI, RF, inrush or hardware qualification is implied.
 
+## 2026-12-19 — Earlier platform runtime workflow completes successfully
+
+- Earlier platform run [50512963143](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143) completed successfully on branch head `0a30dc904bf70555d80491009d1f7c936022a96e`. This is before the KiCad footprint-parser correction; the firmware and platform workflow code were not changed by that parser fix.
+- `hw747-platform` passed its ESP-IDF firmware build and QEMU boot/memory smoke. The log reports the ESP32-S3 SuperMini model booted, 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM tests passed, and the internal DMA heap test passed. This is emulator-only, not a physical board boot.
+- `sp2-exi-emulation` passed with ESP-IDF v6.1.1 and the separately pinned QEMU revision `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8` from `firmware/sp2-exi/qemu_esp32.commit`. It completed 24 two-phase reads at 27 MHz and 24 at 1 MHz; every read reported `ok`, the status sequence advanced from `a7f10000` through `a7f11700`, and the fixture reported `exi-slave: all reads ok` at both rates.
+- Artifact [17320833915](https://github.com/HelaFaye/AllTheFish/actions/runs/50512963143/artifacts/17320833915) uploaded 73 files (about 26.5 MB). The artifact action reported four non-blocking `ENTRYNOTSUPPORTED` packaging warnings; both runtime jobs and the overall workflow nevertheless completed successfully.
+- Corrected-head platform workflow [50514586619](https://github.com/HelaFaye/AllTheFish/actions/runs/50514586619), on code-test head `23643977fe4c31336ba9cf9745ee84cd3ff12677`, has both QEMU build jobs successful; its `hw747-platform` and `sp2-exi-emulation` runtime jobs remain queued at this checkpoint. This newer run remains the exact corrected-head validation gate.
+- No physical SP2/GameCube transaction, timing, power, RF or board qualification is inferred. The downstream QEMU pin remains `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`; do not change it until qemu_esp32 PR #6 is merged and the exact merged SHA passes the downstream fixture.
+
 ## Historical repository checkpoint before the GPIO-assessment PR
 
 The live repository was inspected on 2026-12-02. At the start of this documentation update, PR #2 was open/draft, based on `main` at `499e2e6`, and its inspected head was `39e02ae`. It contained 10 commits and seven changed files. GitHub reported it mergeable, with no review submissions, inline review threads or PR comments.
