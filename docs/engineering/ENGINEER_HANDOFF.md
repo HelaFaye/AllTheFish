@@ -978,3 +978,49 @@ Even a passing expanded run only validates the synthetic fixture against the emu
 Run [50468405570](https://github.com/HelaFaye/AllTheFish/actions/runs/50468405570) completed successfully on `dd661707e8c657b74288045198838ebc8abca2ce`, all four jobs green. The SP2 emulation job passed the 48-read, two-rate sequence/state/payload/ready/length check under ESP-IDF v6.1.1. The independent HW-747 platform job also passed its firmware build and default-profile QEMU startup/memory smoke. Neither result is physical board qualification or silicon EXI timing.
 
 At this checkpoint, PR head `42453bfbecde07a2fe85be01e4c997171541a8f8` was documentation-only newer than this tested workflow logic; board validation [50468664586](https://github.com/HelaFaye/AllTheFish/actions/runs/50468664586) passed, and platform run [50468664608](https://github.com/HelaFaye/AllTheFish/actions/runs/50468664608) had both QEMU build jobs passed. The branch has since advanced through documentation-only updates to `c91489ddb1642dde2596d757af1a4e747a3d14ce`; its board validation [50468872462](https://github.com/HelaFaye/AllTheFish/actions/runs/50468872462) passed, while platform run [50468872476](https://github.com/HelaFaye/AllTheFish/actions/runs/50468872476) reruns the same firmware/QEMU gates.
+
+## Latest CI handoff — KiCad ERC bootstrap — 2026-12-19
+
+**Repository / branch:** `HelaFaye/AllTheFish`, `claude/sp2-board-design`; PR #6 remains open,
+draft and mergeable. Preserve the branch; do not merge or release the board.
+
+**Verified before the KiCad workflow addition:**
+- Platform run [50469032821](https://github.com/HelaFaye/AllTheFish/actions/runs/50469032821)
+  passed all four jobs on `e7b981528125d2f3f275c1058a75d7e15e033b7f`. The SP2 EXI job exercised
+  the synthetic ESP-IDF v6.1.1 fixture over 24 reads at each of 27 MHz and 1 MHz; the separate
+  HW-747 QEMU job passed its firmware build and software startup/memory smoke.
+- Board validation run [50469032825](https://github.com/HelaFaye/AllTheFish/actions/runs/50469032825)
+  passed on the same head: 22 Phase A tests, blank 38-pad record validation, four SP2 schematic
+  source/design tests, placement geometry and generated-study reproducibility.
+- The above are not physical EXI, connector, power, RF, mechanical, SDMMC, Wi-Fi/BBA or Swiss
+  compatibility evidence.
+
+**KiCad CI addition:** `.github/workflows/validate-board.yml` now defines a dedicated job using
+the official `kicad/kicad:9.0.9` image pinned to manifest digest
+`sha256:cef4a572df1465b98fa63cdac88780e0f8d39f03c5493434802bcd92f62123fb`. It checks the exact
+CLI version, exports a KiCad netlist and validates it against `nets.json`, writes the complete
+schematic ERC report, and exports fresh PDF/SVG renders as an Actions artifact. The first ERC
+pass is report-only. A successful job is not a zero-violation ERC claim; inspect the report
+before selecting error/warning thresholds or making ERC a blocking gate. Do not run or claim PCB
+DRC on the unrouted mechanical envelope as a design signoff.
+
+**Files updated:** `.github/workflows/validate-board.yml`, `hardware/sp2-board/README.md`,
+`AGENTS.md`, `docs/engineering/PLAN.md`, `docs/engineering/PROGRESS.md`, and this handoff.
+
+**Current-head verification queued at handoff update:** board workflow
+[50469495237](https://github.com/HelaFaye/AllTheFish/actions/runs/50469495237) and platform
+workflow [50469495254](https://github.com/HelaFaye/AllTheFish/actions/runs/50469495254), initially
+created for head `64e57c3fa9af84318661bf45b73fe60cdf804f94`. Subsequent documentation commits may
+cause additional runs; verify the latest run for the actual PR head before reporting results.
+
+**Next actions:**
+1. Poll the latest `Validate board definitions` run and inspect the new `sp2-schematic-erc`
+   job, including its exact KiCad version, netlist check, report, exports and artifact.
+2. If the container or CLI job fails, inspect the job log and correct the workflow without
+   weakening the pin or masking parser/erc findings.
+3. Inspect the ERC report, classify real electrical-rule issues versus intentional preliminary
+   design states, and make evidence-led schematic fixes. Then decide whether error severities can
+   become a blocking gate. Do not apply blanket exclusions or add no-connect/power markers merely
+   to silence findings.
+4. Keep committed PDF/PNG renders marked stale until current output is reviewed. Keep Issue #1
+   and G2/G5–G8 open; no PCB layout/fabrication or GameCube-host test is authorized by CI results.
