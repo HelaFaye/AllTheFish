@@ -122,21 +122,37 @@ jobs:
         run: |
           OUT="$RUNNER_TEMP/sp2-kicad"
           BOARD="hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb"
-          MODEL="$OUT/AllTheFish_SP2_J2_component.step"
-          kicad-cli pcb export step --output "$MODEL" --component-filter J2 --no-board-body "$BOARD"
-          python3 - "$MODEL" <<'PY'
+          BOARD_ONLY="$OUT/AllTheFish_SP2_Daughterboard_board_only.step"
+          WITH_J2="$OUT/AllTheFish_SP2_Daughterboard_board_plus_J2.step"
+          kicad-cli pcb export step --output "$BOARD_ONLY" --board-only "$BOARD"
+          kicad-cli pcb export step --output "$WITH_J2" --component-filter J2 "$BOARD"
+          python3 - "$BOARD_ONLY" "$WITH_J2" <<'PY'
           from pathlib import Path
           import sys
 
-          path = Path(sys.argv[1])
-          data = path.read_text(encoding="utf-8")
-          faces = data.count("ADVANCED_FACE(") + data.count("ADVANCED_FACE (")
-          points = data.count("CARTESIAN_POINT(") + data.count("CARTESIAN_POINT (")
-          if not data.startswith("ISO-10303-21;") or not data.rstrip().endswith("END-ISO-10303-21;"):
-              raise SystemExit("KiCad did not produce a valid STEP exchange file")
-          if faces < 50 or points < 200:
-              raise SystemExit(f"J2 model geometry was not exported: {faces} faces, {points} points")
-          print(f"J2 STEP export verified: {path.stat().st_size} bytes, {faces} faces, {points} points")
+          def inspect(path):
+              data = Path(path).read_text(encoding="utf-8")
+              if not data.startswith("ISO-10303-21;") or not data.rstrip().endswith("END-ISO-10303-21;"):
+                  raise SystemExit(f"Invalid STEP exchange file: {path}")
+              faces = data.count("ADVANCED_FACE(") + data.count("ADVANCED_FACE (")
+              points = data.count("CARTESIAN_POINT(") + data.count("CARTESIAN_POINT (")
+              return Path(path).stat().st_size, faces, points
+
+          board_size, board_faces, board_points = inspect(sys.argv[1])
+          full_size, full_faces, full_points = inspect(sys.argv[2])
+          face_delta = full_faces - board_faces
+          point_delta = full_points - board_points
+          if face_delta < 50 or point_delta < 200:
+              raise SystemExit(
+                  f"J2 STEP model not present in KiCad export: "
+                  f"face delta={face_delta}, point delta={point_delta}"
+              )
+          print(
+              "J2 STEP model resolved and exported: "
+              f"board-only={board_size} bytes/{board_faces} faces/{board_points} points; "
+              f"board+J2={full_size} bytes/{full_faces} faces/{full_points} points; "
+              f"J2 delta={face_delta} faces/{point_delta} points"
+          )
           PY
 
       - name: Upload KiCad ERC report and fresh schematic renders

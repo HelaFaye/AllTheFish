@@ -116,7 +116,7 @@ class AmphenolJ2StepModelTests(unittest.TestCase):
         self.assertTrue(STEP_PATH.is_file())
         self.assertFalse((BOARD_DIR / "s10129382-X08002XLF.stp").exists())
 
-    def test_project_file_anchors_kipjmod_to_the_board_directory(self):
+    def test_project_file_anchors_kiprjmod_to_the_board_directory(self):
         project = json.loads(PROJECT_PATH.read_text(encoding="utf-8"))
         self.assertEqual(
             project["meta"]["filename"],
