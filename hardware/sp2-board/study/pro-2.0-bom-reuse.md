@@ -8,7 +8,7 @@
 
 | Pro 2.0 BOM item | Donor MPN / order reference | AllTheFish same-role match | Disposition |
 |---|---|---|---|
-| Outer J2 female 2×4 socket | Samtec `SSW-104-22-F-D-VS-K-TR`; LCSC C5160819 | Mainboard J1 | **Selected and schematic-assigned.** Reuse exact Pro outer J2 stock KiCad footprint ID and pad numbering/orientation. Land pattern still requires manufacturer review. |
+| Outer J2 female 2×4 socket | Samtec `SSW-104-22-F-D-VS-K-TR`; LCSC C5160819 | Mainboard J1 | **Exact MPN and stock footprint ID selected/assigned per owner instruction; known land-pattern mismatch.** Pro copper is 5.04 mm / 3 × 1 mm; Samtec SSW-DVS Rev A recommends 6.10 mm / 2.54 × 1.27 mm. Preserve donor footprint assignment but block fabrication pending Samtec written acceptance or owner authorization to change it. |
 | Inner J1 male right-angle 2×4 header | Amphenol `10129382-908002BLF`; LCSC C492432 | Daughterboard J2 | **Selected and implemented.** Pro-derived pad geometry and supplier STEP model are integrated and regression-tested. |
 | Outer J3 microSD connector | Same Sky `MSD-4-A`; DigiKey `2223-MSD-4-ACT-ND`; README also lists LCSC C113206 | AllTheFish J2 microSD | **Preferred engineering candidate; lifecycle confirmation required.** Current AllTheFish Molex 105027-0001 entry is obsolete and should not be a new procurement choice. Same Sky's catalogue still lists the Pro MPN, but distributor lifecycle/stock signals conflict; do not production-lock it until Same Sky confirms availability. Reuse the Same Sky MPN only if lifecycle is confirmed, but do not copy the Pro embedded J3 footprint/C113206 metadata: donor identifiers and CAD disagree. Build a project footprint from the Same Sky recommended PCB-layout drawing and model the separate card-detect switch/cover ground explicitly before changing the generated schematic. |
 | Outer C1, 22 µF | Murata `GRM158R61A226ME15D`; DigiKey `490-GRM158R61A226ME15DCT-ND`; README lists LCSC C3845593 | AllTheFish C3/C4 are 22 µF bulk positions, currently 0805 and value/selection provisional | **Candidate only, not drop-in.** The donor part is 0402, 10 V X5R. Verify effective capacitance at the actual rail voltage, load-switch inrush/transient requirements, placement and assembly robustness before changing the 0805 positions. AllTheFish C1 is a 1 µF pre-switch part and is not the same role. |
@@ -65,3 +65,10 @@ Sources:
 3. Keep the Murata 22 µF MPN as a candidate; evaluate effective capacitance at 3.3 V and power transient/inrush before changing C3/C4 package or BOM.
 4. Do not add the Pro OR gate to the AllTheFish SDMMC design without a demonstrated matching signal function.
 5. Preserve all unresolved mechanical/electrical checks separately from CI, ERC and QEMU results. No physical or fabrication qualification is claimed.
+
+
+### Samtec female land-pattern mismatch — current disposition
+
+Samtec's official [SSW-DVS Rev A recommended PCB layout](https://suddendocs.samtec.com/prints/ssw-dvs.pdf) was visually inspected. The 8.64 mm callout is outside-edge span, and 1.78 mm is centreline-to-inner-pad-edge, yielding 6.10 mm between pad-row centres. Recommended pads are 2.54 × 1.27 mm on 2.54 mm pitch. Pro outer J2 has 5.04 mm row centres and 3 × 1 mm pads. Donor pad rows are 1.06 mm closer; donor pads are 0.46 mm longer and 0.27 mm narrower in the respective axes.
+
+The exact Pro MPN/stock-footprint assignment remains unchanged. The temporary 6.10 mm Samtec footprint was removed from active design to follow the Pro reuse direction, not because its dimensional interpretation was wrong. Fabrication is blocked until Samtec confirms in writing that the Pro donor pattern is acceptable for SSW-104-22-F-D-VS-K-TR, or the owner authorizes using the manufacturer-recommended copper pattern.
