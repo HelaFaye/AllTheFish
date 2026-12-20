@@ -299,7 +299,7 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertIsNone(harwin["evaluation_footprint"]["accepted_male_post_tolerance_mm"])
         self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
         footprint_path = (
-            HERE.parent.parent / "AllTheFish_SP2.pretty"
+            HERE.parent / "AllTheFish_SP2.pretty"
             / "Harwin_M20-7920442R_LAND_PATTERN_ONLY.kicad_mod"
         )
         footprint = footprint_path.read_text(encoding="utf-8")
