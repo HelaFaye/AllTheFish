@@ -586,7 +586,7 @@
         ],
         "note": "SSW-DVS drawing: 0.070 in centreline-to-inner-pad-edge clearance, 0.340 in overall row pad envelope, 0.050 in pad width and 0.100 in pitch. Pad centres are ±0.120 in (3.05 mm) from the centreline, giving 0.240 in (6.10 mm) row-centre spacing. Coordinates are rotated 90 degrees into KiCad local axes."
       },
-      "pin_numbering": "Samtec SSW series print Figure 4: pin 1 lower/right, pin 2 upper/right, numbering advances in alternating pairs toward the left. Coordinates are rotated 90 degrees into KiCad local axes.",
+      "pin_numbering": "Samtec SSW series print Figure 3: pin 1 lower/right, pin 2 upper/right, numbering advances in alternating pairs toward the left. Coordinates are rotated 90 degrees into KiCad local axes.",
       "footprint_status": "Manufacturer copper land pattern only; no housing outline, courtyard, process keepout or 3D model.",
       "accepted_square_male_pin_reference_mm": 0.64,
       "accepted_square_male_pin_tolerance_mm": null,

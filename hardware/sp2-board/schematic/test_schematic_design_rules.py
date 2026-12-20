@@ -75,6 +75,7 @@ class SchematicDesignRules(unittest.TestCase):
         female = pair["mainboard_female"]
         self.assertEqual(female["manufacturer"], "Samtec")
         self.assertEqual(female["part_number"], "SSW-104-22-F-D-VS-K-TR")
+        self.assertIn("Figure 3", female["pin_numbering"])
         self.assertEqual(female["entry_orientation"], "Top-entry / mating axis normal to the mainboard plane")
         self.assertEqual(female["contact_grid_pitch_mm"], [2.54, 2.54])
         self.assertTrue(female["physical_part_selected"])

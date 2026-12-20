@@ -1739,3 +1739,6 @@ The first J2-only KiCad STEP export identified the path issue: KiCad reported `F
 - KiCad 9.0.9 schematic/ERC and export job: passed. Mainboard ERC 0 errors / 2 warnings; daughterboard ERC 0 errors / 1 warning. Both are report-only findings, not hidden.
 - Existing daughterboard PCB DRC: 7 report-only findings, 0 unconnected pads, 0 footprint errors. The unplaced mainboard Samtec footprint is not covered by this DRC.
 - Platform QEMU workflow [50582033362](https://github.com/HelaFaye/AllTheFish/actions/runs/50582033362) had both build jobs passed; platform runtime and SP2 emulation were still running at last observation. No platform success is claimed yet.
+
+
+- Drawing reference correction: the Samtec series print's double-row number-layout illustration is Figure 3 (Figure 4 covers the locking-lead option). Corrected the schema/interface prose and added a test assertion; no pad coordinates or electrical nets changed.

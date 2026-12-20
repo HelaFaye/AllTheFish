@@ -1443,3 +1443,6 @@ The KiCad STEP export log identified that `KIPRJMOD` was unresolved because the 
 ### Current-head verification update — 2026-12-20
 
 Implementation commit `efe364da371ca0b03f815df4f00483a4437b5b79` passed board workflow [50582033354](https://github.com/HelaFaye/AllTheFish/actions/runs/50582033354). The SP2 schematic/reference suite ran 31 tests and passed, including `test_pro_bom_samtec_socket_uses_manufacturer_land_pattern`. KiCad 9.0.9 exported the mainboard/daughterboard netlists, ran ERC, generated renders, checked report-only daughterboard DRC and validated Amphenol J2 STEP export. Mainboard ERC: 0 errors / 2 warnings; daughterboard ERC: 0 errors / 1 warning. Daughterboard DRC: 7 report-only findings, 0 unconnected pads, 0 footprint errors. The Samtec footprint itself is schematic-referenced but not placed on a mainboard PCB, so this run does not establish its mainboard DRC or physical fit.
+
+
+- Drawing cross-check correction: Samtec SSW series print Figure 3, not Figure 4, is the double-row pin-number illustration; corrected the interface schema/prose and pinned the source reference in the regression test. Pad ordering remains 1/2, 3/4, 5/6, 7/8 along the four positions.
