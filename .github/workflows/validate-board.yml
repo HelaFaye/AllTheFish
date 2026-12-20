@@ -234,43 +234,29 @@ jobs:
                               for field in differing
                           )
                       )
-              # Exercise the exact comparator with only the library-relative pad
-              # rotations normalized in memory. Restore every angle before leaving
-              # this diagnostic; this test never writes the board.
+              # The committed board should already match each library footprint's
+              # footprint-relative pad rotations. Keep this probe read-only.
               library_angles = {
-                  safe_value(pad, "GetNumber"): pad.GetFPRelativeOrientation()
+                  safe_value(pad, "GetNumber"): safe_value(pad, "GetFPRelativeOrientation")
                   for pad in right_pads
               }
-              saved_angles = [
-                  (pad, pad.GetFPRelativeOrientation()) for pad in left_pads
-              ]
-              try:
-                  for pad in left_pads:
-                      number = safe_value(pad, "GetNumber")
-                      target_angle = library_angles[number]
-                      pad.SetFPRelativeOrientation(target_angle)
-                  normalized_mismatch = bool(
-                      footprint.FootprintNeedsUpdate(lib_footprint, 0x01)
-                  )
-                  print(
-                      f"  {ref} after in-memory library-relative angle normalization: "
-                      f"FootprintNeedsUpdate(DRC)={normalized_mismatch}"
-                  )
-              finally:
-                  for pad, original_angle in saved_angles:
-                      pad.SetFPRelativeOrientation(original_angle)
-
-              restored_mismatch = bool(
-                  footprint.FootprintNeedsUpdate(lib_footprint, 0x01)
-              )
-              print(
-                  f"  {ref} after restoring original in-memory angles: "
-                  f"FootprintNeedsUpdate(DRC)={restored_mismatch}"
-              )
-              if not mismatch or normalized_mismatch or not restored_mismatch:
+              for pad in left_pads:
+                  number = safe_value(pad, "GetNumber")
+                  board_angle = safe_value(pad, "GetFPRelativeOrientation")
+                  library_angle = library_angles.get(number)
+                  if board_angle != library_angle:
+                      raise SystemExit(
+                          f"{ref} pad {number}: relative angle {board_angle} "
+                          f"does not match library {library_angle}"
+                      )
+              if mismatch:
                   raise SystemExit(
-                      f"{ref}: relative-angle diagnosis did not reproduce cleanly"
+                      f"{ref}: KiCad still reports a library parity mismatch"
                   )
+              print(
+                  f"  {ref}: board/library relative pad angles match; "
+                  f"FootprintNeedsUpdate(DRC)=False"
+              )
               seen.add(ref)
 
           missing = set(expected) - seen
