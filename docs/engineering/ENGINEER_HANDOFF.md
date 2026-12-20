@@ -1685,7 +1685,7 @@ The 10129382 Rev E drawing shows both the inch callout `.025 ± .001 in SQ` and 
 
 - Model path: `hardware/sp2-board/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp` (DigiKey CAD model 7916132 for Amphenol EconoStik 10129382-908002BLF).
 - Added same model link and transform to the project footprint and embedded J2 footprint: rotation (0,0,180)°, unit scale, offset (6.4, −1.27, 2.415) mm.
-- Added `hardware/sp2-board/schematic/test_j2_3d_model.py`; extended existing KiCad 9 board-validation workflow to create an isometric 3D PNG artifact. Existing report-only DRC remains report-only.
+- Added `hardware/sp2-board/schematic/test_j2_3d_model.py`; extended existing KiCad 9 board-validation workflow to export J2 alone through KiCad STEP export and assert the output contains substantive BREP geometry. Existing report-only DRC remains report-only. The CLI raytraced PNG omitted components on this head (matching [KiCad issue #22811](https://gitlab.com/kicad/code/kicad/-/issues/22811)) and is not used as verification.
 - STEP tail-end grid maps to the existing eight drilled J2 pad centres; transformed model bounds are X −0.32…12.44 mm, Y −1.27…8.89 mm, Z −2.29…4.83 mm. This is a source-CAD coordinate alignment, not a measured assembly transform.
 
 ### Evidence limits and next work

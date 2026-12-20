@@ -117,13 +117,27 @@ jobs:
           cat "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
           test -s "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
 
-      - name: Render preliminary SP2 daughterboard 3D model
+      - name: Export and validate Amphenol J2 component STEP geometry
         shell: bash
         run: |
           OUT="$RUNNER_TEMP/sp2-kicad"
           BOARD="hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb"
-          kicad-cli pcb render --output "$OUT/AllTheFish_SP2_Daughterboard_3d.png" --width 1600 --height 900 --side top --rotate "45,0,45" --floor "$BOARD"
-          test -s "$OUT/AllTheFish_SP2_Daughterboard_3d.png"
+          MODEL="$OUT/AllTheFish_SP2_J2_component.step"
+          kicad-cli pcb export step --output "$MODEL" --component-filter J2 --no-board-body "$BOARD"
+          python3 - "$MODEL" <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path(sys.argv[1])
+          data = path.read_text(encoding="utf-8")
+          faces = data.count("ADVANCED_FACE(") + data.count("ADVANCED_FACE (")
+          points = data.count("CARTESIAN_POINT(") + data.count("CARTESIAN_POINT (")
+          if not data.startswith("ISO-10303-21;") or not data.rstrip().endswith("END-ISO-10303-21;"):
+              raise SystemExit("KiCad did not produce a valid STEP exchange file")
+          if faces < 50 or points < 200:
+              raise SystemExit(f"J2 model geometry was not exported: {faces} faces, {points} points")
+          print(f"J2 STEP export verified: {path.stat().st_size} bytes, {faces} faces, {points} points")
+          PY
 
       - name: Upload KiCad ERC report and fresh schematic renders
         if: always()
