@@ -1,5 +1,5 @@
 {
-  "schema_version": 5,
+  "schema_version": 6,
   "status": "owner-approved Pro-equivalent V1.3 working baseline; two-sheet schematic/net contracts established; physical assembly and production qualification remain open",
   "purpose": "Defines the provisional eight-conductor SP2 interface. Mainboard net names describe AllTheFish circuit connectivity; daughterboard_net names preserve one independent contact-to-header path per contact, including separate ground contacts 2 and 8.",
   "source_revisions": {
@@ -355,6 +355,80 @@
       "https://www.e-tec.cn/documents/pdfs/pcb-interconnect-products/PC-07a_79.pdf",
       "https://www.amphenol-cs.com/product/10129382908002blf.html",
       "https://suddendocs.samtec.com/prints/ssw.pdf"
-    ]
+    ],
+    "reference_placement_screen": {
+      "source": {
+        "repository": "silverstee1/SD2SP2-Pro",
+        "commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+        "pcb": "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
+        "j2_reference": "J2",
+        "j2_origin_mm": [
+          89.064,
+          65
+        ],
+        "neighbor_reference": "U1",
+        "u1_origin_mm": [
+          97.8408,
+          67.8039
+        ],
+        "u1_courtyard_bbox_mm": {
+          "xmin": 95.6408,
+          "xmax": 100.0408,
+          "ymin": 66.1039,
+          "ymax": 69.5039
+        },
+        "board_outline_bbox_mm": {
+          "xmin": 74.064286,
+          "xmax": 110.564286,
+          "ymin": 54.67,
+          "ymax": 101
+        },
+        "straight_upper_edge_y_mm": 54.67,
+        "chamfer_start_x_mm": 95.564286
+      },
+      "assumed_pad_geometry": {
+        "row_separation_mm": 13,
+        "pitch_along_each_row_mm": 2.54,
+        "positions_per_row": 4,
+        "pad_size_mm": [
+          1.02,
+          2.9
+        ],
+        "note": "2D pad-envelope screen only; pad axis assignment is being compared at two orientations."
+      },
+      "orientations": [
+        {
+          "id": "row_axis_x",
+          "pad_row_axis": "X",
+          "four_position_axis": "Y",
+          "pad_envelope_mm": {
+            "xmin": 82.054,
+            "xmax": 96.074,
+            "ymin": 59.74,
+            "ymax": 70.26
+          },
+          "u1_courtyard_overlap_mm": {
+            "x": 0.4332,
+            "y": 3.4
+          },
+          "disposition": "Intersects the U1 F.CrtYd by approximately 0.4332 mm in X over 3.4 mm in Y at the Pro J2 source center."
+        },
+        {
+          "id": "row_axis_y",
+          "pad_row_axis": "Y",
+          "four_position_axis": "X",
+          "pad_envelope_mm": {
+            "xmin": 83.804,
+            "xmax": 94.324,
+            "ymin": 58.49,
+            "ymax": 71.51
+          },
+          "u1_courtyard_clearance_x_mm": 1.3168,
+          "straight_upper_edge_clearance_mm": 3.82,
+          "disposition": "Avoids U1's F.CrtYd in the 2D pad envelope; keep only as a candidate orientation for a mating-transform/3D assembly study."
+        }
+      ],
+      "interpretation": "The rotated row-axis option is the next placement-study direction, conditional on consistently rotating the daughterboard's male 2x4 array without disturbing its SP2-finger transform. Neither orientation is a selected footprint or verified fit. The E-tec product-family table shows a 3D/IGES/STEP column but no visible download link for the 2.54 mm side-entry series; request the native model."
+    }
   }
 }

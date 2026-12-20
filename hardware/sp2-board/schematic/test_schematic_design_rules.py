@@ -100,6 +100,27 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
         self.assertFalse(self.interface["schematic_artifacts"]["daughterboard"]["header_footprint"])
 
+    def test_side_entry_candidate_placement_screen_preserves_both_orientations(self):
+        screen = self.interface["connector_candidate_pair"]["reference_placement_screen"]
+        self.assertEqual(screen["source"]["pcb"], "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb")
+        self.assertEqual(screen["source"]["j2_origin_mm"], [89.064, 65.0])
+        orientations = {row["id"]: row for row in screen["orientations"]}
+
+        along_x = orientations["row_axis_x"]
+        self.assertAlmostEqual(along_x["pad_envelope_mm"]["xmin"], 82.054)
+        self.assertAlmostEqual(along_x["pad_envelope_mm"]["xmax"], 96.074)
+        self.assertAlmostEqual(along_x["u1_courtyard_overlap_mm"]["x"], 0.4332, places=3)
+        self.assertAlmostEqual(along_x["u1_courtyard_overlap_mm"]["y"], 3.4, places=3)
+
+        along_y = orientations["row_axis_y"]
+        self.assertAlmostEqual(along_y["pad_envelope_mm"]["xmin"], 83.804)
+        self.assertAlmostEqual(along_y["pad_envelope_mm"]["xmax"], 94.324)
+        self.assertAlmostEqual(along_y["u1_courtyard_clearance_x_mm"], 1.3168, places=3)
+        self.assertAlmostEqual(along_y["straight_upper_edge_clearance_mm"], 3.82, places=3)
+        self.assertIn("assembly study", along_y["disposition"])
+        self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
+        self.assertFalse(self.interface["schematic_artifacts"]["daughterboard"]["header_footprint"])
+
     def test_mainboard_uses_abstract_receptacle_not_edge_finger(self):
         receptacle = self.parts["J1"]
         self.assertEqual(
