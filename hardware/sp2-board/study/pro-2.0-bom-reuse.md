@@ -48,10 +48,20 @@ Sources:
 - [Pro 2.0 pinned donor schematic/PCB](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b)
 - [74AHC1G32 manufacturer function](https://www.nexperia.com/products/analog-logic-ics/logic/gates/or-gates/series/74ahc1g32-74ahct1g32.html)
 
+
+
+### Same Sky MSD-4-A electrical and mechanical integration facts (datasheet Rev 1.02, 2024-11-01)
+
+- Rated contact current 0.5 A; rated voltage 30 V; maximum contact resistance 100 mΩ (measured at 20 mV / 100 mA); insulation resistance minimum 1,000 MΩ at 500 Vdc; withstand 100 Vac for one minute.
+- Manufacturer specifies 5,000 mating cycles typical, insertion force 10 N maximum and withdrawal force 0.5 N minimum (specified test rate 25 mm/min), operating range −40…+85 °C.
+- Package envelope is approximately 16.15 mm across and 14.75 mm in the top-view axis; height 1.80–2.00 mm. Card signal contacts are at 1.10 mm pitch. The recommended PCB layout contains nine signal/switch lands (CD plus contacts 8…1), four cover-ground lands, and two Ø1.00 mm mounting holes on 8.00 mm centres.
+- The datasheet explicitly distinguishes the card's DAT3/CD signal (pin 2) from a separate normally-open card-detect switch terminal (`CD`), and identifies a separate cover-ground (`GND`). The present generic KiCad `Connector:Micro_SD_Card` symbol has pins 1–8 plus pin 9 `SHIELD`; it does not represent a dedicated switch terminal. The legacy Molex-derived footprint also has one unnamed contact whose function is not established. Do not guess that this unnamed pad is Same Sky's CD switch or reuse its physical pad layout.
+- Same Sky's official resource pages currently provide neither a downloadable PCB footprint nor a downloadable 3D model for this MPN. The official datasheet's recommended PCB layout is the only manufacturer geometry source presently identified; the full drawing must be digitized/check-dimensioned before creating a project evaluation footprint. Do not place it on the mainboard until lifecycle, pad mapping, mechanical fit and switch handling are resolved.
+
 ## Next engineering actions
 
 1. Keep the exact Samtec/Amphenol connector pair already implemented.
-2. Replace the obsolete Molex microSD procurement baseline with Same Sky `MSD-4-A` only after the project footprint and correct card-detect/cover-ground pin model are implemented from the official datasheet.
+2. Replace the obsolete Molex microSD procurement baseline with Same Sky `MSD-4-A` only after Same Sky confirms lifecycle/replenishment, the drawing-derived evaluation footprint is dimension-checked, and the separate CD switch/cover-ground pin model is implemented. The current generic SD symbol is incomplete for the dedicated switch contact.
 3. Keep the Murata 22 µF MPN as a candidate; evaluate effective capacitance at 3.3 V and power transient/inrush before changing C3/C4 package or BOM.
 4. Do not add the Pro OR gate to the AllTheFish SDMMC design without a demonstrated matching signal function.
 5. Preserve all unresolved mechanical/electrical checks separately from CI, ERC and QEMU results. No physical or fabrication qualification is claimed.

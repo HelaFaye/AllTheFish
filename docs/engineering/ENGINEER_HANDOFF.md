@@ -1837,3 +1837,8 @@ Next: complete the Same Sky mechanical footprint and explicit switch/ground symb
 
 
 **MicroSD supply caveat:** Same Sky `MSD-4-A` is the Pro 2.0 README MPN and the preferred functional candidate, but its lifecycle is not settled. Same Sky's catalogue lists it; Ecco reports supplier discontinuation and Future Electronics shows stock but no factory stock. Seek written manufacturer lifecycle/replenishment confirmation before locking the part. The datasheet pinout/land pattern can guide a project-owned evaluation footprint, but no final placement or production BOM decision should precede lifecycle and fit confirmation.
+
+
+### Same Sky MSD-4-A microSD implementation boundary
+
+The Pro BOM's Same Sky `MSD-4-A` candidate is not a footprint drop-in. The official datasheet calls out 8 card-signal contacts, a distinct normally-open CD switch terminal, and a cover-ground terminal; recommended land pattern has nine signal/switch lands, four cover-ground lands and two Ø1.00 mm mounting holes at 8.00 mm centres. Electrical limits: 0.5 A rated current, 30 V, 100 mΩ max contact resistance, 5,000 typical cycles, 10 N max insertion and 0.5 N min withdrawal, −40…+85 °C. Current generic `Connector:Micro_SD_Card` symbol has only pins 1–8 plus SHIELD, and the inherited Molex footprint's unnamed contact is not identified. Do not treat that unnamed contact as Same Sky CD. The manufacturer's online CAD resource links currently return no PCB footprint or 3D model; derive a provisional project evaluation footprint from the official drawing after Same Sky confirms lifecycle/replenishment. Keep it unplaced/unassigned until the drawing dimensions and actual switch mapping are verified.
