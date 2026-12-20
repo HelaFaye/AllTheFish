@@ -387,3 +387,8 @@ Owner confirmed: **mainboard female 2×4 headers; daughterboard male right-angle
 Initial implementation is now `hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb`, derived from pinned Pro 2.0 inner-board CAD. It uses donor BOM male header Amphenol EconoStik `10129382-908002BLF`, with manufacturer's 1.02 ± 0.08 mm recommended hole size and 2.54 mm hole-grid pitch. The 1.7 mm copper land and generic body/courtyard graphics remain inherited KiCad source-footprint choices; no exact Amphenol CAD/STEP imported. Working 1.2 mm / ENIG-minimum inner board follows donor README, not Pro PCB's conflicting 1.6 mm metadata.
 
 This closes only the initial passive insertion-board CAD baseline task. It does not close donor specimen continuity/orientation, side-entry female mating/tolerance, connector engagement/retention, 3D mechanical, DOL-001/arc clearance, power/inrush, EXI electrical timing, RF, SDMMC or physical qualification. Horizontal mainboard female remains unselected. No fabrication release is authorized.
+
+
+## 2026-12-19 — J2 pad-centre datum
+
+The provisional Amphenol J2 pad matrix is now represented as a board-coordinate datum in `hardware/sp2-board/schematic/split-board-interface.json`. This provides the eight 1:1 mating pin centres and offsets relative to the J1 edge-finger origin for future connector/assembly work. It is not a female placement or a perpendicular-board transform. Add female aperture/land transforms only after selecting a manufacturer-qualified side-entry candidate; do not infer mainboard XY from the daughterboard-relative offsets.

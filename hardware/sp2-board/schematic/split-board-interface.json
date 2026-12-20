@@ -218,7 +218,8 @@
       "header_part_number": "10129382-908002BLF",
       "pcb": "hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb",
       "edge_finger_footprint": "AllTheFish_SP2:SP2_EdgeFinger_Pro2",
-      "design_status": "preliminary donor-derived PCB exists; physical specimen, assembly, female mate and fab release remain unverified"
+      "design_status": "preliminary donor-derived PCB exists; physical specimen, assembly, female mate and fab release remain unverified",
+      "mating_datum": "hardware/sp2-board/schematic/split-board-interface.json#daughterboard_mating_datum"
     }
   },
   "reference_layout_analysis": {
@@ -364,7 +365,58 @@
       "post_cross_section_metric_callout_mm": [
         0.61,
         0.67
-      ]
+      ],
+      "manufacturer_dimensions": {
+        "drawing": "10129382 Rev E",
+        "drawing_url": "https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf",
+        "product_url": "https://www.amphenol-cs.com/product/10129382908002blf.html",
+        "product_configuration": "8-position, 2-row, right-angle through-hole male header; 2.54 mm pitch; -002 mating/tail variant",
+        "body_width_mm": 4.83,
+        "body_width_basis": "DIM V on sheet 1 of 2 of drawing 10129382 Rev E.",
+        "overall_length_mm": null,
+        "overall_length_note": "DIM U varies with position count and is not explicitly assigned a numeric overall length for the 8-position option; note 6 states OAL does not exceed 25.4 mm across this product family.",
+        "mating_projection_mm": 5.84,
+        "mating_projection_tolerance_mm": 0.2,
+        "solder_tail_length_mm": 2.29,
+        "solder_tail_length_tolerance_mm": 0.25,
+        "bend_dimension_mm": 1.52,
+        "post_square_metric_nominal_mm": 0.64,
+        "post_square_metric_tolerance_mm": 0.03,
+        "post_square_metric_interval_mm": [
+          0.61,
+          0.67
+        ],
+        "post_square_inch_callout_in": [
+          0.025,
+          0.001
+        ],
+        "post_square_inch_converted_interval_mm": [
+          0.6096,
+          0.6604
+        ],
+        "header_grid_pitch_mm": 2.54,
+        "header_grid_pitch_tolerance_mm": 0.08,
+        "recommended_hole_diameter_mm": 1.02,
+        "recommended_hole_diameter_tolerance_mm": 0.08,
+        "pin_retention_before_reflow_kg_min": 0.9,
+        "pin_retention_note": "Pin retention in either direction before reflow; not a mating-pair withdrawal force or board-level retention rating.",
+        "materials": {
+          "housing": "High-temperature black thermoplastic, UL94-V0",
+          "pins": "Copper alloy"
+        },
+        "drawing_status": "Released, revision E, printed 2024-01-26",
+        "native_3d_model": {
+          "formats": [
+            "STP",
+            "PRT",
+            "IGES"
+          ],
+          "availability": "Listed on Amphenol product page; download requires sign-in. Linked public DigiKey/SnapMagic ZIP download was attempted but could not be retrieved in this environment; no model imported.",
+          "product_page_requires_login": true,
+          "model_imported": false
+        },
+        "footprint_geometry_status": "Current 1.7 mm copper pad size and generic body/courtyard outline remain donor-derived provisional geometry, not Amphenol-approved land or housing geometry. Replace/validate the outline with native CAD before final mechanical placement, DRC and fabrication."
+      }
     },
     "rejected_orientation_candidates": [
       {
@@ -624,5 +676,192 @@
     "physical_validation": false,
     "vendor_3d_model_imported": false,
     "fabrication_release": false
+  },
+  "daughterboard_mating_datum": {
+    "datum_id": "SP2_DAUGHTERBOARD_J2_HEADER_ARRAY",
+    "status": "design-reference datum derived from current KiCad board placement; not a mating assembly measurement",
+    "source_board_path": "hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb",
+    "source_donor_repository": "silverstee1/SD2SP2-Pro",
+    "source_donor_commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+    "board_coordinate_system": {
+      "units": "mm",
+      "origin": "KiCad PCB origin",
+      "x_axis": "right on board drawing",
+      "y_axis": "down on board drawing"
+    },
+    "reference_footprints": {
+      "edge_finger": {
+        "reference": "J1",
+        "library_id": "AllTheFish_SP2:SP2_EdgeFinger_Pro2",
+        "origin_mm": [
+          98.064286,
+          115.9
+        ],
+        "rotation_deg": 180,
+        "role": "vertical insertion contact-edge datum"
+      },
+      "male_header": {
+        "reference": "J2",
+        "library_id": "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF",
+        "manufacturer": "Amphenol",
+        "part_number": "10129382-908002BLF",
+        "origin_mm": [
+          77.160286,
+          116.25
+        ],
+        "rotation_deg": 90,
+        "role": "male mating-pin datum"
+      }
+    },
+    "header_pad_matrix": {
+      "positions": 8,
+      "rows": 2,
+      "columns": 4,
+      "pitch_between_columns_mm": 2.54,
+      "pitch_between_rows_mm": 2.54,
+      "recommended_hole_diameter_mm": 1.02,
+      "recommended_hole_diameter_tolerance_mm": 0.08
+    },
+    "transform_from_header_footprint_local_to_board_mm": "x_board = 77.160286 + y_local; y_board = 116.25 - x_local (J2 is placed at +90 degrees in KiCad PCB coordinates).",
+    "transform_from_edge_finger_origin_mm": "x_relative_to_J1 = x_board - 98.064286; y_relative_to_J1 = y_board - 115.9.",
+    "pin_centres": [
+      {
+        "pin": 1,
+        "net": "SP2_3V3",
+        "local_mm": [
+          0,
+          0
+        ],
+        "board_xy_mm": [
+          77.160286,
+          116.25
+        ],
+        "relative_to_J1_mm": [
+          -20.904,
+          0.35
+        ]
+      },
+      {
+        "pin": 2,
+        "net": "SP2_GND_CONTACT_2",
+        "local_mm": [
+          2.54,
+          0
+        ],
+        "board_xy_mm": [
+          77.160286,
+          113.71
+        ],
+        "relative_to_J1_mm": [
+          -20.904,
+          -2.19
+        ]
+      },
+      {
+        "pin": 3,
+        "net": "SP2_INT",
+        "local_mm": [
+          0,
+          2.54
+        ],
+        "board_xy_mm": [
+          79.700286,
+          116.25
+        ],
+        "relative_to_J1_mm": [
+          -18.364,
+          0.35
+        ]
+      },
+      {
+        "pin": 4,
+        "net": "SP2_CLK",
+        "local_mm": [
+          2.54,
+          2.54
+        ],
+        "board_xy_mm": [
+          79.700286,
+          113.71
+        ],
+        "relative_to_J1_mm": [
+          -18.364,
+          -2.19
+        ]
+      },
+      {
+        "pin": 5,
+        "net": "SP2_GC_OUT",
+        "local_mm": [
+          0,
+          5.08
+        ],
+        "board_xy_mm": [
+          82.240286,
+          116.25
+        ],
+        "relative_to_J1_mm": [
+          -15.824,
+          0.35
+        ]
+      },
+      {
+        "pin": 6,
+        "net": "SP2_GC_IN",
+        "local_mm": [
+          2.54,
+          5.08
+        ],
+        "board_xy_mm": [
+          82.240286,
+          113.71
+        ],
+        "relative_to_J1_mm": [
+          -15.824,
+          -2.19
+        ]
+      },
+      {
+        "pin": 7,
+        "net": "SP2_CS",
+        "local_mm": [
+          0,
+          7.62
+        ],
+        "board_xy_mm": [
+          84.780286,
+          116.25
+        ],
+        "relative_to_J1_mm": [
+          -13.284,
+          0.35
+        ]
+      },
+      {
+        "pin": 8,
+        "net": "SP2_GND_CONTACT_8",
+        "local_mm": [
+          2.54,
+          7.62
+        ],
+        "board_xy_mm": [
+          84.780286,
+          113.71
+        ],
+        "relative_to_J1_mm": [
+          -13.284,
+          -2.19
+        ]
+      }
+    ],
+    "electrical_pairing": "Female mating contacts must align 1:1 to these male pin numbers; contacts 2 and 8 remain electrically separate on the daughterboard.",
+    "female_board_placement": "Not yet defined. The horizontal-board coordinate transform, chosen female socket's aperture-to-PCB-land transform and actual perpendicular-board mating pose remain open. Do not convert the J1-relative offsets directly into mainboard XY coordinates without a common assembly transform.",
+    "contact_axis": "The split-board architecture requires male posts to project parallel to the horizontal mainboard plane. The signed 3D unit vector and engagement datum remain unassigned until exact Amphenol native CAD or a fully dimensioned, reviewed side-view assembly is available.",
+    "validation_basis": "Pad centres are read from the embedded J2 footprint. Applying its origin and +90-degree rotation yields these board coordinates; the pin-1 and pins-3-through-8 coordinates coincide with route/zone connection locations. Pin 2 connects through the local ground zone rather than a routed track endpoint.",
+    "verification_limits": [
+      "CAD coordinate datum only, not physical measurement.",
+      "Female connector aperture spacing, land coordinates, engagement depth and body envelope are not selected.",
+      "No physical J1/J2 mating pose, DOL-001 clearance, retention analysis or fabrication release is implied."
+    ]
   }
 }

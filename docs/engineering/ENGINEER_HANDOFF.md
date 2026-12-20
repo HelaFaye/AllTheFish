@@ -1643,3 +1643,14 @@ The DRC was deliberately report-only, so a successful workflow step is not a cle
 ## Amphenol pin-size tolerance clarification — drawing Rev E
 
 The 10129382 Rev E drawing shows both the inch callout `.025 ± .001 in SQ` and its printed metric callout `0.64 ± 0.03 mm TYP`. The machine-readable interface now treats the explicit metric drawing interval as **0.61–0.67 mm** and keeps the inch-converted range **0.6096–0.6604 mm** as a separate reference. The rounded unit equivalents are not numerically identical; do not silently substitute one for the other. The selected provisional board footprint is unchanged. No female candidate publishes a verified accepted-pin tolerance range, so cross-vendor mating remains unqualified pending written supplier approval or tolerance-limit testing.
+
+
+## J2 male-header mating datum — 2026-12-19
+
+- Added `daughterboard_mating_datum` to `hardware/sp2-board/schematic/split-board-interface.json`. J2 origin = (77.160286, 116.25) mm at +90°; J1 edge-finger datum = (98.064286, 115.9) mm at 180°. The computed eight pad centres are now recorded in board XY and relative to J1, retaining the exact net assignment per pin.
+- Transform for the embedded KiCad J2 placement: `x_board = 77.160286 + y_local`; `y_board = 116.25 - x_local`. The resulting 2×4 mating grid is four columns along board +X and two rows along board −Y, each at 2.54 mm pitch. The coordinate datum is derived from the PCB footprint, not a physical measurement or board-to-board assembly pose.
+- Added `test_j2_mating_datum_matches_embedded_header_placement` to check all eight transformed pad centres and their nets against the embedded J2 footprint. The test runs in the existing board-validation workflow; its result is pending on this new head.
+- Transcribed additional manufacturer data from Amphenol 10129382 Rev E: body width 4.83 mm; variant -002 mating projection 5.84 ± 0.20 mm; solder tail 2.29 ± 0.25 mm; bend dimension 1.52 mm; 0.9 kg minimum pin retention in either direction before reflow. That pin-retention figure is not mated-pair withdrawal force or board-level retention.
+- DIM U is variable with position count and is not explicitly numerically assigned to the 8-position model; the drawing notes family OAL ≤25.4 mm. The local generic KiCad shell/courtyard is not accepted as the exact part envelope.
+- Amphenol lists STP/PRT/IGES model formats on its product page but requires sign-in. DigiKey's linked SnapMagic ZIP archives could not be retrieved in this environment, so no manufacturer solid was imported. The footprint's 1.7 mm lands, generic F.Fab/courtyard and absence of 3D remain explicitly provisional.
+- Female mainboard mating pattern and XY position remain unset. The J1-relative numbers must not be used as horizontal-mainboard XY until the perpendicular two-board assembly transform and female part's aperture-to-land transform are defined.

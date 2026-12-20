@@ -1,5 +1,6 @@
 """Regression tests for the source-derived passive daughterboard reference study."""
 import json
+import math
 import re
 import unittest
 from pathlib import Path
@@ -120,6 +121,46 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
             return {int(pin): net for pin, net in pairs}
 
         self.assertEqual(pad_net_map(edge), pad_net_map(header))
+
+    def test_j2_mating_datum_matches_embedded_header_placement(self):
+        contract = json.loads(
+            (HERE / "split-board-interface.json").read_text(encoding="utf-8")
+        )
+        datum = contract["daughterboard_mating_datum"]
+        board = BOARD.read_text(encoding="utf-8")
+        start = board.index(
+            '(footprint "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF"'
+        )
+        end = board.index('\n\t(footprint ', start + 1)
+        j2 = board[start:end]
+        origin = re.search(r'\(at ([\d.]+) ([\d.]+) ([\d.]+)\)', j2)
+        self.assertIsNotNone(origin)
+        ox, oy, rotation = map(float, origin.groups())
+        self.assertEqual(rotation, 90.0)
+        pads = re.findall(
+            r'\(pad "([1-8])" [^\n]*\n\s*\(at ([\d.]+) ([\d.]+) ([\d.]+)\)',
+            j2,
+        )
+        self.assertEqual(len(pads), 8)
+        recorded = {item["pin"]: item for item in datum["pin_centres"]}
+        self.assertEqual(set(recorded), set(range(1, 9)))
+        for pin_text, lx_text, ly_text, _pad_rotation in pads:
+            pin = int(pin_text)
+            lx, ly = float(lx_text), float(ly_text)
+            angle = math.radians(rotation)
+            # KiCad PCB Y increases downward; for this +90-degree placement:
+            gx = ox + lx * math.cos(angle) + ly * math.sin(angle)
+            gy = oy - lx * math.sin(angle) + ly * math.cos(angle)
+            expected = recorded[pin]["board_xy_mm"]
+            self.assertAlmostEqual(gx, expected[0], places=5)
+            self.assertAlmostEqual(gy, expected[1], places=5)
+            match = re.search(
+                rf'\(pad "{pin}"[\s\S]*?\(net \d+ "([^"]+)"\)', j2
+            )
+            self.assertIsNotNone(match)
+            self.assertEqual(recorded[pin]["net"], match.group(1))
+        self.assertEqual(datum["header_pad_matrix"]["pitch_between_columns_mm"], 2.54)
+        self.assertEqual(datum["header_pad_matrix"]["pitch_between_rows_mm"], 2.54)
 
 if __name__ == "__main__":
     unittest.main()
