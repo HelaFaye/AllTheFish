@@ -1395,24 +1395,21 @@ and [distributor dimensions](https://www.digikey.com/en/products/detail/samtec-i
 No part on the in-hand V1.3 has been identified, and no retention or mechanical test has been run.
 
 
-## R&D correction — Pro 2.0 BOM / J2 land-pattern conflict — 2026-12-19
+## Historical R&D correction — Pro 2.0 BOM / J2 land-pattern conflict — 2026-12-19 (superseded; drawing interpretation corrected 2026-12-20)
+
+> Retained for traceability. This section incorrectly called 1.78 mm the pad-row spacing and advised against Pro outer J2. In the Samtec SSW-DVS drawing, 1.78 mm is centreline-to-inner-pad-edge, 8.64 mm is outside-edge span, and the recommended row-centre spacing is 6.10 mm. The current owner-directed Pro footprint decision is recorded at the top of this handoff.
+
 
 A second interconnect check supersedes any prior suggestion that the Pro 2.0 BOM-listed female
 socket is a straightforward match for the embedded J2 footprint.
 
 - Pro 2.0 inner J1's KiCad generic 2×4 header footprint has 2.54 mm row spacing and 2.54 mm pitch.
   This agrees with the Amphenol 10129382 recommended 0.100 in square hole matrix.
-- The Samtec SSW-104-22-F-D-VS-K-TR BOM item is an SSW-DVS SMT socket whose official
-  recommended land pattern has 0.070 in (1.78 mm) row spacing and 0.100 in (2.54 mm) pitch
-  along each row.
+- The Samtec SSW-104-22-F-D-VS-K-TR is an SSW-DVS SMT socket. The 0.070 in (1.78 mm) callout is centreline-to-inner-pad-edge, not pad-row spacing. Samtec's recommended pad-row centres are 6.10 mm, with 2.54 × 1.27 mm lands and 2.54 mm pitch along each row.
 - Pro 2.0 outer J2 actually embeds generic KiCad
   PinSocket_2x04_P2.54mm_Vertical_SMD; its pad centers are x ±2.52 mm and y
   −3.81/−1.27/+1.27/+3.81 mm, so its rows are 5.04 mm apart.
-- The BOM Samtec recommended land pattern (1.78 mm row separation) and the actual J2 footprint
-  (5.04 mm row separation) conflict. The actual J2 footprint also conflicts with the Amphenol
-  header's 2.54 mm row separation. Treat the Pro 2.0 BOM/footprint combination as an apparent
-  upstream error or unresolved design discrepancy; do not adopt it as a compatible connector
-  set without a correction or direct physical proof.
+- The recommended Samtec land pattern (6.10 mm row centres / 2.54 × 1.27 mm) and the actual Pro J2 footprint (5.04 mm / 3 × 1 mm) conflict. Treat this as a known donor land-pattern mismatch, not proof that the retail V1.3 is defective. The exact Pro connector MPN pair and footprint assignment remain selected per owner instruction.
 - Samtec describes the SSW contact system as high-retention; Amphenol lists no retention feature
   for its male header. No mated assembly withdrawal-force value or assembly retention result was
   established.
@@ -1584,7 +1581,7 @@ Use Pro 2.0 inner-board CAD as the baseline where Pro variants differ:
 - contact 2 in the GND plane and contact 8 routed independently;
 - 1.2 mm / ENIG-minimum insertion PCB and 2.0 mm horizontal/outside PCB, following the Pro README's explicit manufacturing instruction.
 
-Resolve the Pro internal stackup conflict by using the README's explicit order specification as the provisional design value (1.2 mm inner); retain the Pro 2.0 KiCad metadata's 1.6 mm field as a recorded discrepancy. Do not reuse Pro 2.0 outer J2 or its named female BOM combination: its 5.04 mm footprint row spacing conflicts with the named Samtec 1.78 mm recommended land pattern and the Amphenol male's 2.54 mm row spacing. Select a coherent mainboard female connector independently and verify manufacturer mating data before fabrication.
+Resolve the Pro internal stackup conflict by using the README's explicit order specification as the provisional design value (1.2 mm inner); retain the Pro 2.0 KiCad metadata's 1.6 mm field as a recorded discrepancy. Historical instruction superseded 2026-12-20: the owner directed reuse of Pro outer J2 and the exact Samtec/Amphenol BOM pair. Keep that assignment and pad numbering, but fabrication is blocked until Samtec confirms Pro's 5.04 mm / 3 × 1 mm copper is acceptable, or the owner authorizes using Samtec's recommended 6.10 mm / 2.54 × 1.27 mm pattern.
 
 This owner-approved assumption enables the Pro-based passive daughterboard layout to proceed. It is not physical specimen measurement and does not close SP2 rail/inrush, EXI timing, RF, mainboard connector retention, DOL-001 clearance or reserved-arc clearance. Keep the curved/arc reserve unallocated. The donor worksheet is now for logging any owner-supplied override or later measured discrepancy, not a blocker to provisional design.
 
@@ -1592,10 +1589,12 @@ This owner-approved assumption enables the Pro-based passive daughterboard layou
 
 ## Owner connector-gender clarification — 2026-12-19
 
-The owner confirms: the **mainboard has female headers** and the **connector/daughterboard board has male headers**. This is fixed. The intended arrangement is the Pro-style right-angle male 2×4 daughterboard header mating into female 2×4 headers on the horizontal mainboard. Do not reopen connector gender or describe it as undecided. Select only the exact female series/part, footprint/land pattern, right-angle entry/orientation, mating height, insertion depth, retention and structural support. Do not reuse the mismatched Pro 2.0 outer J2/Samtec BOM combination. Continue Pro-based provisional layout; production release remains gated by connector mating/retention, power/inrush, EXI timing, RF and DOL-001/arc clearance.
+The owner confirms: the **mainboard has female headers** and the **connector/daughterboard board has male headers**. This gender assignment is fixed. The exact Pro BOM pair is now selected: Samtec SSW-104-22-F-D-VS-K-TR female on the mainboard using Pro outer J2's stock footprint ID, and Amphenol 10129382-908002BLF right-angle male on the daughterboard. The earlier instruction to avoid Pro outer J2 is superseded. Its 5.04 mm / 3 × 1 mm copper differs from Samtec's recommended 6.10 mm / 2.54 × 1.27 mm land pattern; retain Pro footprint per owner direction but block fabrication pending Samtec written acceptance or owner authorization to change it. Production release also remains gated by mating/retention, power/inrush, EXI timing, RF and DOL-001/arc clearance.
 
 
 ## Pre-merge review handoff — 2026-12-20
+
+> Historical review snapshot: connector statements below that say the female part is unselected or prohibit Pro outer J2 reuse are superseded by the current-status block at the top and the land-pattern addendum. Do not act on those dated recommendations.
 
 **Last reviewed functional/test head:** `3278b91b99cb8a56e11634d176cb07afe8c41bd9`. The later progress/plan/handoff-only commits do not change firmware, schematic, netlist, generator, workflow or tests. PR #6 targets `main`, is open/draft, and is technically mergeable. Comparison to current main was 204 commits ahead / 0 behind at review time. No independent review submission or inline review thread was present. No approval, ready-for-review transition or merge was performed.
 
@@ -1729,7 +1728,7 @@ The first J2-only KiCad STEP export identified the path issue: KiCad reported `F
 ### Changes in this continuation
 
 - Adopted the exact SD2SP2 Pro 2.0 BOM pair: mainboard/outside female Samtec `SSW-104-22-F-D-VS-K-TR`; daughterboard/inside male Amphenol `10129382-908002BLF`.
-- Reconciled the board geometry with Samtec's official SSW-DVS recommended land drawing. The earlier 1.78 mm interpretation was wrong: that is the centreline-to-inner-pad-edge dimension, not the full pad-row spacing. The resulting land pattern has 6.10 mm row-centre separation, 2.54 mm pitch along each row and 2.54 × 1.27 mm pads.
+- Reconciled the board geometry with Samtec's official SSW-DVS recommended land drawing. The 1.78 mm callout is centreline-to-inner-pad-edge, not row spacing; 8.64 mm is outside-edge span. The recommended land pattern has 6.10 mm row-centre separation, 2.54 mm pitch along each row and 2.54 × 1.27 mm pads. This differs from Pro outer J2's 5.04 mm / 3 × 1 mm copper, which remains assigned per owner instruction but is not manufacturer-qualified.
 - Added `hardware/sp2-board/AllTheFish_SP2.pretty/Samtec_SSW-104-22-F-D-VS-K-TR.kicad_mod` as a copper-land-pattern-only footprint. It intentionally has no housing outline, courtyard, vendor STEP model or exact assembly pose.
 - Updated `gen_schematic.py` and generated mainboard schematic J1 to use the selected Samtec MPN and custom footprint property. This is a schematic assignment only; there is still no mainboard PCB placement.
 - Corrected root `AGENTS.md`, board README/interface spec, machine-readable interface schema (v11), board-design record and G5 plan row. Removed the side-entry Harwin/E-tec/Würth candidate decision from the current interface schema. The legacy Harwin evaluation file remains unassigned and is not an active option.
