@@ -24,10 +24,9 @@ This handoff is intended to let the next engineer continue without relying on ch
 
 ### Connector candidate disposition
 
-- Pro 2.0 BOM identifies Samtec SSW-104-22-F-D-VS-K-TR female and Amphenol EconoStik 10129382-908002BLF male. Published mating grid is nominally 2.54 × 2.54 mm. The Samtec SSW-DVS print's 1.78 mm is the recommended SMT tail-pad row spacing, not mating-contact spacing.
-- Pro 2.0 outer J2's generic KiCad footprint has 5.04 mm pad-row spacing and does not match the Samtec recommended SMD land pattern. Do not copy it.
-- Pair status is candidate-only: no confirmed Amphenol/Samtec cross-vendor mating approval/test, verified mainboard entry orientation, contact engagement, insertion depth, stack height, extraction/retention force or standoff geometry. Keep schematic_artifacts footprints null and production part unselected. Add a separate structural load path; do not rely on solder joints alone.
-- The earlier 1.78 mm-as-mating-grid interpretation has been corrected in donor inspection, split-board interface, JSON, and board README; a focused source-contract regression protects the distinction.
+- The perpendicular-board geometry needs a side-entry female because the Amphenol right-angle male pins project parallel to the horizontal mainboard. The Pro 2.0 BOM-listed Samtec SSW -VS is top-entry; SSW -D-RA only bends solder tails while retaining top-facing socket apertures. Neither is a demonstrated mate for this arrangement.
+- Leading female candidate: E-tec BS2-008-R390-55, dual-row 8-contact SMT side-entry, 2.54 mm contact grid, gold plated, dual-beam contact and pin stop. E-tec PC-07a page 79 explicitly states acceptance of 0.64 mm square pins; nominally matches the Amphenol 10129382-908002BLF male's 0.635 mm square pins. E-tec dual-row pad rows are 13.00 mm apart with 2.54 mm pitch along rows; connector height 6.10 mm above board and 12.00 mm overall depth. It is a dimensional candidate only, not a certified/physically tested cross-vendor pair.
+- Keep both footprints unset and selected part fields empty until E-tec order code and CAD are confirmed, 13 mm pad spread/body envelope is checked, 5.84 mm Amphenol mating projection is reconciled with E-tec engagement depth, contact forces/resistance are measured, and mechanical retention/load path is designed. The old Pro outer J2 generic footprint has 5.04 mm pad rows and must not be reused.
 
 ### Merge and release gates
 

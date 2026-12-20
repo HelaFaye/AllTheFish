@@ -66,21 +66,34 @@ class SchematicDesignRules(unittest.TestCase):
 
     def test_candidate_connector_pair_geometry_is_provisional_and_not_assigned(self):
         candidate = self.interface["connector_candidate_pair"]
-        self.assertEqual(candidate["status"], "candidate_only_not_selected_or_approved")
+        self.assertEqual(
+            candidate["status"],
+            "leading_dimensional_candidate_only_not_selected_or_approved",
+        )
 
         female = candidate["mainboard_female"]
-        self.assertEqual(female["part_number"], "SSW-104-22-F-D-VS-K-TR")
+        self.assertEqual(female["manufacturer"], "E-tec Interconnect")
+        self.assertEqual(female["part_number"], "BS2-008-R390-55")
+        self.assertIn("side-entry", female["configuration"])
         self.assertEqual(female["mating_pitch_mm"], 2.54)
         self.assertEqual(female["mating_row_spacing_mm"], 2.54)
-        self.assertEqual(
-            female["recommended_smt_land_pattern"]["row_spacing_mm"], 1.78
-        )
+        self.assertEqual(female["accepted_square_male_pin_max_mm"], [0.64, 0.64])
+        self.assertEqual(female["board_land_pattern"]["pad_pitch_along_row_mm"], 2.54)
+        self.assertEqual(female["board_land_pattern"]["pad_row_spacing_mm"], 13.0)
+        self.assertEqual(female["dual_row_height_above_pcb_mm"], 6.1)
+        self.assertFalse(female["footprint_assigned"])
+        self.assertFalse(female["physical_part_selected"])
 
         male = candidate["daughterboard_male"]
         self.assertEqual(male["part_number"], "10129382-908002BLF")
         self.assertEqual(male["mating_pitch_mm"], 2.54)
         self.assertEqual(male["mating_row_spacing_mm"], 2.54)
-        self.assertEqual(male["post_cross_section_nominal_mm"], [0.64, 0.64])
+        self.assertEqual(male["post_cross_section_nominal_mm"], [0.635, 0.635])
+        self.assertFalse(male["footprint_assigned"])
+
+        rejected = {row["part_number"]: row for row in candidate["rejected_orientation_candidates"]}
+        self.assertIn("top-entry", rejected["SSW-104-22-F-D-VS-K-TR"]["reason"])
+        self.assertIn("top-facing", rejected["SSW-104-22-F-D-RA"]["reason"])
 
         old_outer = candidate["pro_2_0_outer_j2_embedded_footprint"]
         self.assertEqual(old_outer["pad_row_spacing_mm"], 5.04)

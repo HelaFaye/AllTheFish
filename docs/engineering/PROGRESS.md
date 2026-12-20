@@ -10,6 +10,16 @@
 > The entries below are a chronological engineering log. Older PR/branch statuses are historical snapshots; the authoritative current state is recorded in the final merge closeout section.
 
 
+## 2026-12-19 — exact-head CI green; side-entry connector geometry corrected
+
+- Exact PR tip `209834af0f66c1b193bf31129f169f16bfea2845` passed Board workflow [50569016235](https://github.com/HelaFaye/AllTheFish/actions/runs/50569016235) (2/2 jobs) and Platform workflow [50569016263](https://github.com/HelaFaye/AllTheFish/actions/runs/50569016263) (4/4 jobs). The connector-contract test passed; the schematic test suite ran 23 tests, HW-747/Phase-A ran 22 tests. Mainboard/daughterboard netlists: 33/143 and 8/16. Mainboard ERC 0 errors / 2 report-only symbol-library mismatch warnings; daughterboard ERC 0/0. EXI emulator returned all 24 reads OK at 27 MHz and 24 at 1 MHz. HW-747 QEMU platform smoke passed.
+- Connector orientation review rejected the earlier Samtec SSW recommendation. The BOM-listed SSW -VS is top-entry; SSW -D-RA bends the solder tails while socket apertures remain top-facing. Neither is established as suitable for the perpendicular board geometry.
+- New leading candidate: E-tec BS2-008-R390-55, eight-contact dual-row 2.54 mm SMT side-entry female header. The E-tec manufacturer sheet (PC-07a page 79) explicitly states that it accepts 0.64 mm square pins; dual row has 2.54 mm contact pitch, a 13.00 mm SMT pad-row separation, 6.10 mm height above PCB and 12.00 mm overall depth. This is nominally aligned with the Amphenol 10129382-908002BLF 0.635 mm square male pins and 2.54 mm grid. This remains a dimensional candidate, not approved/physically tested cross-vendor mating.
+- Updated donor audit, interface document, JSON schema to v5, regression test, board README, plan and handoff. Schematic footprints and selected part fields remain unset. Added requirements to obtain E-tec native CAD and check 13 mm pad land width, body depth, insertion engagement vs 5.84 mm Amphenol projection, contact force/resistance, mechanical retention and a separate structural load path.
+- Merge disposition remains unchanged: independent technical review and explicit acceptance of preliminary-only baseline are required; no fabrication/hardware release claims; P0 Issue #1 stays open.
+
+
+
 ## 2026-12-19 — PR #6 exact-head CI and connector BOM reconciliation
 
 - Rechecked live PR #6, Issue #1, the open-PR list, reviews, inline review threads and PR comments. PR #6 is the repository's only open PR; it remains draft and mergeable at `375dba1b501d7fff62a2870bfca6bc167db945b6`. It is 216 commits ahead / 0 behind the current live `main` (`7ce9eec9867897593d200c3f645c908695ae2f5c`), with 37 changed files. No independent approval, review submission, inline thread or conversation comment exists. Issue #1 remains open.
