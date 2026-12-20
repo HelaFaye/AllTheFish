@@ -62,136 +62,58 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertIn("male", daughterboard["J2"]["value"].lower())
         self.assertEqual(self.interface["schematic_artifacts"]["mainboard"]["connector_gender"], "female")
         self.assertEqual(self.interface["schematic_artifacts"]["daughterboard"]["header_gender"], "male")
-        self.assertIn('(property "Value" "female 2x4 receptacle (TBD)"', self.schematic)
+        self.assertIn('(property "Value" "Samtec SSW-104-22-F-D-VS-K-TR (female 2x4)"', self.schematic)
         self.assertIn('(property "Value" "Amphenol EconoStik 10129382-908002BLF (male right-angle 2x4)"', self.daughterboard_schematic)
 
-    def test_candidate_connector_pair_geometry_is_provisional_and_not_assigned(self):
-        candidate = self.interface["connector_candidate_pair"]
-        self.assertEqual(
-            candidate["status"],
-            "leading_dimensional_candidate_only_not_selected_or_approved",
-        )
 
-        female = candidate["mainboard_female"]
-        self.assertEqual(female["manufacturer"], "E-tec Interconnect")
-        self.assertEqual(female["part_number"], "BS2-008-R390-55")
-        self.assertIn("side-entry", female["configuration"])
-        self.assertEqual(female["mating_pitch_mm"], 2.54)
-        self.assertEqual(female["mating_row_spacing_mm"], 2.54)
-        self.assertEqual(female["accepted_square_male_pin_reference_mm"], 0.64)
+
+
+
+    def test_pro_bom_samtec_socket_uses_manufacturer_land_pattern(self):
+        pair = self.interface["connector_reference_pair"]
+        self.assertEqual(pair["status"], "owner_selected_pro_bom_reference_pair_not_mating_qualified")
+        female = pair["mainboard_female"]
+        self.assertEqual(female["manufacturer"], "Samtec")
+        self.assertEqual(female["part_number"], "SSW-104-22-F-D-VS-K-TR")
+        self.assertEqual(female["entry_orientation"], "Top-entry / mating axis normal to the mainboard plane")
+        self.assertEqual(female["contact_grid_pitch_mm"], [2.54, 2.54])
+        self.assertTrue(female["physical_part_selected"])
+        self.assertTrue(female["footprint_assigned_to_schematic"])
+        self.assertFalse(female["footprint_placed_on_mainboard_pcb"])
         self.assertIsNone(female["accepted_square_male_pin_tolerance_mm"])
-        self.assertIn("does not publish", female["acceptance_tolerance_note"])
-        self.assertEqual(female["board_land_pattern"]["pad_pitch_along_row_mm"], 2.54)
-        self.assertEqual(female["board_land_pattern"]["pad_row_spacing_mm"], 13.0)
-        self.assertEqual(female["dual_row_height_above_pcb_mm"], 6.1)
-        self.assertFalse(female["footprint_assigned"])
-        self.assertFalse(female["physical_part_selected"])
-
-        male = candidate["daughterboard_male"]
-        self.assertEqual(male["part_number"], "10129382-908002BLF")
-        self.assertEqual(male["mating_pitch_mm"], 2.54)
-        self.assertEqual(male["mating_row_spacing_mm"], 2.54)
-        self.assertEqual(male["post_cross_section_nominal_mm"], [0.64, 0.64])
-        self.assertEqual(male["post_dimension_drawing_inch"], [0.025, 0.001])
-        self.assertAlmostEqual(male["post_tolerance_mm"], 0.03)
-        self.assertEqual(male["post_dimension_drawing_metric_mm"], [0.64, 0.03])
-        self.assertEqual(male["post_cross_section_metric_callout_mm"], [0.61, 0.67])
-        self.assertAlmostEqual(male["post_tolerance_from_inch_callout_mm"], 0.0254)
-        self.assertEqual(male["post_cross_section_from_inch_callout_mm"], [0.6096, 0.6604])
-        self.assertTrue(male["footprint_assigned"])
-        self.assertEqual(male["footprint_id"], "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF")
-        self.assertTrue(male["preliminary_design_part"])
-        self.assertFalse(male["physical_part_selected"])
-        self.assertEqual(male["recommended_hole_diameter_mm"], 1.02)
-        self.assertEqual(male["recommended_hole_diameter_tolerance_mm"], 0.08)
-
-        rejected = {row["part_number"]: row for row in candidate["rejected_orientation_candidates"]}
-        self.assertIn("top-entry", rejected["SSW-104-22-F-D-VS-K-TR"]["reason"])
-        self.assertIn("top-facing", rejected["SSW-104-22-F-D-RA"]["reason"])
-
-        old_outer = candidate["pro_2_0_outer_j2_embedded_footprint"]
-        self.assertEqual(old_outer["pad_row_spacing_mm"], 5.04)
-        self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
-        self.assertEqual(self.interface["schematic_artifacts"]["daughterboard"]["header_footprint"], "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF")
-        self.assertEqual(self.interface["schematic_artifacts"]["daughterboard"]["header_part_number"], "10129382-908002BLF")
-        self.assertEqual(self.interface["schematic_artifacts"]["daughterboard"]["pcb"], "hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb")
-
-    def test_side_entry_candidate_placement_screen_preserves_both_orientations(self):
-        screen = self.interface["connector_candidate_pair"]["reference_placement_screen"]
-        self.assertEqual(screen["source"]["pcb"], "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb")
-        self.assertEqual(screen["source"]["j2_origin_mm"], [89.064, 65.0])
-        orientations = {row["id"]: row for row in screen["orientations"]}
-
-        along_x = orientations["row_axis_x"]
-        self.assertAlmostEqual(along_x["pad_envelope_mm"]["xmin"], 82.054)
-        self.assertAlmostEqual(along_x["pad_envelope_mm"]["xmax"], 96.074)
-        self.assertAlmostEqual(along_x["u1_courtyard_overlap_mm"]["x"], 0.4332, places=3)
-        self.assertAlmostEqual(along_x["u1_courtyard_overlap_mm"]["y"], 3.4, places=3)
-
-        along_y = orientations["row_axis_y"]
-        self.assertAlmostEqual(along_y["pad_envelope_mm"]["xmin"], 83.804)
-        self.assertAlmostEqual(along_y["pad_envelope_mm"]["xmax"], 94.324)
-        self.assertAlmostEqual(along_y["u1_courtyard_clearance_x_mm"], 1.3168, places=3)
-        self.assertAlmostEqual(along_y["straight_upper_edge_clearance_mm"], 3.82, places=3)
-        self.assertIn("assembly study", along_y["disposition"])
-        self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
-
-    def test_wurth_right_angle_socket_is_side_entry_alternative_not_qualified(self):
-        alternatives = self.interface["alternative_side_entry_candidates"]
-        wurth = next(row for row in alternatives if row["part_number"] == "610108249221")
-        self.assertEqual(
-            wurth["status"],
-            "parallel_side_entry_candidate_not_selected_or_approved",
-        )
-        self.assertEqual(wurth["positions"], 8)
-        self.assertEqual(wurth["mounting"], "SMT")
-        self.assertIn("side-entry", wurth["contact_entry"])
-        self.assertEqual(wurth["contact_pitch_mm"], 2.54)
-        self.assertEqual(wurth["mounting_hole_diameter_mm"], 1.4)
-        self.assertEqual(wurth["overall_length_mm"], 10.66)
-        self.assertEqual(wurth["housing_height_mm"], 8.5)
-        self.assertTrue(wurth["cad_available"]["step"])
-        self.assertTrue(wurth["cad_available"]["iges"])
-        self.assertIsNone(wurth["accepted_square_male_pin_reference_mm"])
-        self.assertIsNone(wurth["accepted_square_male_pin_tolerance_mm"])
-        self.assertIn("not a published", wurth["profile_dimension_note"])
-        self.assertFalse(wurth["footprint_assigned"])
-        self.assertFalse(wurth["physical_part_selected"])
-        self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
-
-    def test_harwin_m20_side_entry_socket_is_first_evaluation_candidate_only(self):
-        harwin = self.interface["preferred_side_entry_evaluation_candidate"]
-        self.assertEqual(harwin["manufacturer"], "Harwin")
-        self.assertEqual(harwin["part_number"], "M20-7920442R")
-        self.assertEqual(
-            harwin["status"],
-            "best_documented_form_factor_candidate_for_evaluation_only_not_selected_or_approved",
-        )
-        self.assertIn("Side Entry", harwin["entry_style"])
-        self.assertEqual(harwin["configuration"], "4+4 position (8 contact), double-row, right-angle/horizontal, SMT female receptacle")
-        self.assertEqual(harwin["mating_pin_size_reference_mm"], [0.64, 0.64])
-        self.assertIsNone(harwin["accepted_male_pin_tolerance_mm"])
-        self.assertEqual(harwin["contact_pitch_mm"], 2.54)
-        self.assertEqual(harwin["mating_row_spacing_mm"], 2.54)
-        land = harwin["recommended_pcb_land_pattern"]
-        self.assertEqual(land["pad_row_spacing_mm"], 5.50)
+        self.assertFalse(female["native_3d_model"]["imported"])
+        land = female["land_pattern"]
         self.assertEqual(land["pad_pitch_along_row_mm"], 2.54)
-        self.assertEqual(land["typical_pad_size_mm"], [2.0, 1.0])
-        self.assertEqual(harwin["dimensions_mm"]["height_above_pcb"], 5.0)
-        self.assertEqual(harwin["mechanical"]["insertion_force_max_n_per_contact"], 1.96)
-        self.assertEqual(harwin["mechanical"]["withdrawal_force_min_n_per_contact"], 0.29)
-        self.assertEqual(harwin["mechanical"]["durability_mating_operations"], 300)
-        self.assertIn("not the mated-pair", harwin["mechanical"]["contact_retention_note"])
-        self.assertFalse(harwin["footprint_assigned"])
-        self.assertFalse(harwin["physical_part_selected"])
-        self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
+        self.assertEqual(land["pad_row_centres_separation_mm"], 6.10)
+        self.assertEqual(land["pad_size_mm"], [2.54, 1.27])
+        self.assertEqual(len(land["pad_centres_kicad_mm"]), 8)
+        old_outer = pair["pro_2_0_outer_j2_embedded_footprint"]
+        self.assertEqual(old_outer["pad_row_spacing_mm"], 5.04)
+        self.assertEqual(old_outer["pad_size_mm"], [3.0, 1.0])
+        self.assertIn("Do not reuse", old_outer["disposition"])
+        self.assertEqual(self.parts["J1"]["fp"], self.interface["schematic_artifacts"]["mainboard"]["footprint"])
+        self.assertIn('(property "Footprint" "AllTheFish_SP2:Samtec_SSW-104-22-F-D-VS-K-TR"', self.schematic)
+        footprint_path = HERE.parent / "AllTheFish_SP2.pretty" / "Samtec_SSW-104-22-F-D-VS-K-TR.kicad_mod"
+        footprint = footprint_path.read_text(encoding="utf-8")
+        pads = re.findall(r'\(pad "([1-8])" smd rect \(at (-?[0-9.]+) (-?[0-9.]+)\) \(size ([0-9.]+) ([0-9.]+)\)', footprint)
+        actual = {int(n):(float(x),float(y),float(sx),float(sy)) for n,x,y,sx,sy in pads}
+        expected = {
+            1:(3.05,-3.81,2.54,1.27), 2:(-3.05,-3.81,2.54,1.27),
+            3:(3.05,-1.27,2.54,1.27), 4:(-3.05,-1.27,2.54,1.27),
+            5:(3.05,1.27,2.54,1.27), 6:(-3.05,1.27,2.54,1.27),
+            7:(3.05,3.81,2.54,1.27), 8:(-3.05,3.81,2.54,1.27)
+        }
+        self.assertEqual(actual, expected)
+        self.assertIn("LAND PATTERN ONLY", footprint)
+        self.assertNotIn("(model ", footprint)
+        self.assertNotIn("F.CrtYd", footprint)
 
     def test_mainboard_uses_abstract_receptacle_not_edge_finger(self):
         receptacle = self.parts["J1"]
         self.assertEqual(
             receptacle["lib_id"], "AllTheFish_SP2:SP2_2x4_LogicalConnector"
         )
-        self.assertEqual(receptacle["fp"], "")
+        self.assertEqual(receptacle["fp"], "AllTheFish_SP2:Samtec_SSW-104-22-F-D-VS-K-TR")
         self.assertIn(
             '(lib_id "AllTheFish_SP2:SP2_2x4_LogicalConnector")', self.schematic
         )
@@ -284,35 +206,6 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertNotIn('(label "GND" (at 88.90 120.65 0)', self.schematic)
 
 
-    def test_harwin_evaluation_land_pattern_is_exactly_unassigned_and_drawn(self):
-        harwin = self.interface["preferred_side_entry_evaluation_candidate"]
-        self.assertFalse(harwin["footprint_assigned"])
-        self.assertFalse(harwin["physical_part_selected"])
-        self.assertFalse(harwin["evaluation_footprint_assigned"])
-        self.assertEqual(
-            harwin["evaluation_footprint"]["library_id"],
-            "AllTheFish_SP2:Harwin_M20-7920442R_LAND_PATTERN_ONLY",
-        )
-        self.assertEqual(harwin["evaluation_footprint"]["row_separation_mm"], 5.5)
-        self.assertEqual(harwin["evaluation_footprint"]["row_pitch_mm"], 2.54)
-        self.assertEqual(harwin["evaluation_footprint"]["pad_size_typical_mm"], [1.0, 2.0])
-        self.assertIsNone(harwin["evaluation_footprint"]["accepted_male_post_tolerance_mm"])
-        self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
-        footprint_path = (
-            HERE.parent / "AllTheFish_SP2.pretty"
-            / "Harwin_M20-7920442R_LAND_PATTERN_ONLY.kicad_mod"
-        )
-        footprint = footprint_path.read_text(encoding="utf-8")
-        pads = re.findall(
-            r'\(pad "([AB][1-4])" smd rect\s+\(at (-?[\d.]+) (-?[\d.]+)\)\s+\(size 1 2\)',
-            footprint,
-        )
-        self.assertEqual(len(pads), 8)
-        self.assertEqual({float(x) for _, x, _ in pads}, {-3.81, -1.27, 1.27, 3.81})
-        self.assertEqual({float(y) for _, _, y in pads}, {-2.75, 2.75})
-        self.assertIn("LAND PATTERN ONLY", footprint)
-        self.assertNotIn("(model ", footprint)
-        self.assertNotIn("F.CrtYd", footprint)
 
 if __name__ == "__main__":
     unittest.main()

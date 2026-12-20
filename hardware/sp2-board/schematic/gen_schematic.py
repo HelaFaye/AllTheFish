@@ -219,11 +219,12 @@ def parts():
     add("U1", "AllTheFish_SP2:ESP32-S3FH4R2", "ESP32-S3FH4R2", "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm",
         (215.9, 139.7), esp, texts=((0, -72.39), (0, -69.85)))
 
-    # Mainboard connector gender is fixed; exact female part and physical orientation remain TBD.
-    add("J1", "AllTheFish_SP2:SP2_2x4_LogicalConnector", "female 2x4 receptacle (TBD)", "",
+    # The SD2SP2 Pro 2.0 BOM specifies this exact mainboard female socket.
+    add("J1", "AllTheFish_SP2:SP2_2x4_LogicalConnector", "Samtec SSW-104-22-F-D-VS-K-TR (female 2x4)",
+        "AllTheFish_SP2:Samtec_SSW-104-22-F-D-VS-K-TR",
         (60.96, 60.96), {"1": "SP2_3V3", "2": "GND", "3": "SP2_INT", "4": "SP2_CLK", "5": "SP2_GC_OUT",
                          "6": "SP2_GC_IN", "7": "SP2_CS", "8": "GND"},
-        "Female mainboard connector; exact part/footprint and board-entry orientation remain TBD. Abstract pin numbering only.",
+        "SD2SP2 Pro 2.0 BOM female socket; vertical SMT / top-entry. Manufacturer SSW-DVS land pattern is in the project library; pin-1 assembly transform, native housing CAD and mating qualification remain open.",
         texts=((0, -13.97), (0, 13.97)))
 
     # Power entry: ESD, a load switch with a controlled rise, bulk after it

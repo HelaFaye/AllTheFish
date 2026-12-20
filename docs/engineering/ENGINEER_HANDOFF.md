@@ -1709,3 +1709,23 @@ The first J2-only KiCad STEP export identified the path issue: KiCad reported `F
 - PCB DRC remains report-only: 7 findings (2 copper-to-edge clearances, 1 starved contact-2 ground thermal, 2 embedded/library footprint mismatches and 2 silkscreen text-height warnings), 0 unconnected pads and 0 footprint errors. These findings are not waived by the STEP-model work.
 - KiCad 9.0.9 CLI raytraced preview omitted components on this branch (same symptom as [upstream issue #22811](https://gitlab.com/kicad/code/kicad/-/issues/22811)); it is not used as proof. The board-vs-board-plus-J2 STEP BREP delta is the actual model-resolution evidence.
 - Remaining: generic donor-derived 1.7 mm copper lands and 2D F.Fab/SilkS/courtyard are not manufacturer-qualified; no mainboard female is selected; cross-vendor tolerance, engagement, contact life, common perpendicular-board pose, retention, DOL-001/curved-bay clearance and physical fit remain open. Model redistribution terms remain unverified. No fabrication or hardware qualification is claimed; PR #6 remains draft and Issue #1 remains open.
+
+
+## 2026-12-19 handoff — Pro BOM Samtec female connector implemented as land pattern
+
+**Repository/branch:** `HelaFaye/AllTheFish`, `claude/sp2-board-design`; PR #6 remains open/draft. Parent head before this continuation: `f45cda6929505e8c6aeaa19f0f40501348e9d56a`.
+
+### Changes in this continuation
+
+- Adopted the exact SD2SP2 Pro 2.0 BOM pair: mainboard/outside female Samtec `SSW-104-22-F-D-VS-K-TR`; daughterboard/inside male Amphenol `10129382-908002BLF`.
+- Reconciled the board geometry with Samtec's official SSW-DVS recommended land drawing. The earlier 1.78 mm interpretation was wrong: that is the centreline-to-inner-pad-edge dimension, not the full pad-row spacing. The resulting land pattern has 6.10 mm row-centre separation, 2.54 mm pitch along each row and 2.54 × 1.27 mm pads.
+- Added `hardware/sp2-board/AllTheFish_SP2.pretty/Samtec_SSW-104-22-F-D-VS-K-TR.kicad_mod` as a copper-land-pattern-only footprint. It intentionally has no housing outline, courtyard, vendor STEP model or exact assembly pose.
+- Updated `gen_schematic.py` and generated mainboard schematic J1 to use the selected Samtec MPN and custom footprint property. This is a schematic assignment only; there is still no mainboard PCB placement.
+- Corrected root `AGENTS.md`, board README/interface spec, machine-readable interface schema (v11), board-design record and G5 plan row. Removed the side-entry Harwin/E-tec/Würth candidate decision from the current interface schema. The legacy Harwin evaluation file remains unassigned and is not an active option.
+
+### Evidence and remaining work
+
+- Manufacturer documentation: Samtec SSW product/series print and SSW-DVS recommended land pattern; Amphenol 10129382 Rev E male post drawing. The Pro pinned README/BOM names both exact MPNs.
+- No manufacturer 3D STEP for the Samtec part has been imported. No generic KiCad socket solid is represented as exact vendor geometry.
+- Samtec's reviewed print does not establish an accepted minimum/maximum Amphenol post tolerance; obtain written confirmation or perform controlled tolerance-limit mating tests. Confirm pin-1 pose and complete board-to-board transform in a common 3D assembly, then verify engagement, insertion/withdrawal force, contact resistance/cycles, clearances and independent structural retention.
+- No physical donor verification, mainboard PCB placement, DOL-001 clearance, fabrication approval or hardware qualification is claimed. Keep PR #6 draft and Issue #1 open.
