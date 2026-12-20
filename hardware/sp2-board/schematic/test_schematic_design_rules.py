@@ -96,7 +96,7 @@ class SchematicDesignRules(unittest.TestCase):
         )
         source_fp = female["footprint_source"]
         self.assertEqual(source_fp["library_id"], female["footprint_id"])
-        self.assertEqual(source_fp["board_reference"], "J2")
+        self.assertEqual(source_fp["bom_designator"], "J2")
         self.assertEqual(source_fp["pad_row_spacing_mm"], 5.04)
         self.assertEqual(source_fp["pad_centres"], [[1, 2.52, -3.81], [2, -2.52, -3.81], [3, 2.52, -1.27], [4, -2.52, -1.27], [5, 2.52, 1.27], [6, -2.52, 1.27], [7, 2.52, 3.81], [8, -2.52, 3.81]])
         self.assertNotIn("land_pattern", female)
