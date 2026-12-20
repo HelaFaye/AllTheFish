@@ -1761,7 +1761,7 @@ The first J2-only KiCad STEP export identified the path issue: KiCad reported `F
 - Reuse Pro outer J2 stock footprint ID `Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD`. Pinned Pro embedded footprint pad geometry: 3 × 1 mm pads, 2.54 mm along-row pitch, 5.04 mm row spacing. Do not maintain the earlier custom 6.10 mm / 2.54 × 1.27 mm Samtec footprint; it has been removed.
 - Mainboard logical J1 schematic now references the Pro stock footprint. The mainboard PCB is not placed yet.
 - Daughterboard keeps the Pro-derived male header hole/pad geometry and the supplier-provided Amphenol STEP model. The source design's stock male-header footprint remains the geometry baseline.
-- Samtec SSW series Figure 4 is the pin-01/pin-02 polarization-location view. Preserve Pro numbering and board orientation.
+- Correction to the earlier drawing reference: Samtec SSW series print sheet 3 Figure 3 identifies polarization location; Figure 4 is the locking-lead option. Preserve Pro outer J2 numbering and board orientation.
 - Current CI is pending on this new connector-reuse head. Prior successful board/QEMU runs only validate their own earlier commits; do not carry their pass status onto this head.
 - Remaining: create common two-board 3D assembly from the Pro datum; verify pin-1, insertion/engagement, contact resistance/force/cycles, separate structural retention, console clearances and actual physical mating. The Pro's generic KiCad VRML is not a manufacturer STEP model. Keep PR #6 draft; no production/fabrication qualification.
 
@@ -1785,3 +1785,34 @@ The first J2-only KiCad STEP export identified the path issue: KiCad reported `F
 - Current artifacts: board ERC/renders [17349376817](https://github.com/HelaFaye/AllTheFish/actions/runs/50584979438/artifacts/17349376817); EXI emulation [17349007392](https://github.com/HelaFaye/AllTheFish/actions/runs/50584979432/artifacts/17349007392); HW-747 QEMU image [17349267346](https://github.com/HelaFaye/AllTheFish/actions/runs/50584979432/artifacts/17349267346); HW-747 platform [17348794976](https://github.com/HelaFaye/AllTheFish/actions/runs/50584979432/artifacts/17348794976).
 - Pinned Pro visual/mechanical sources: [assembly photograph](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/Assets/assembly.jpeg) and [installed side view](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/Assets/side.jpg) provide qualitative orientation/console context. [Outer-board STEP export](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/Kicad/Outer/Gamecube_SD2SP2PRO-Gamecube_SD2SP2PRO.step) is only the Pro outer-board assembly reference, not a combined two-board STEP. They do not establish AllTheFish measurements, full 3D alignment or physical clearance. Pro repository license is MIT; no source binary/CAD asset has been copied into AllTheFish.
 - Remaining: no mainboard PCB placement or common two-board AllTheFish 3D assembly, pin-1 transform, physical mating, engagement/contact performance, independent retention or DOL-001/arc clearance. Keep PR #6 draft; no fabrication/hardware qualification.
+
+
+## 2026-12-20 handoff — exact Pro connector pair and source datums
+
+**Repository/branch:** `HelaFaye/AllTheFish`, `claude/sp2-board-design`; PR #6 remains open/draft; Issue #1 remains open. The owner directed use of the exact SD2SP2 Pro 2.0 BOM connector parts and existing footprint/model assignments.
+
+### Selected donor parts and current implementation
+
+- Mainboard female: Samtec `SSW-104-22-F-D-VS-K-TR`, Pro 2.0 outer J2, LCSC C5160819. Mainboard schematic J1 uses `Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD`, matching the stock library ID embedded on Pro outer J2. No mainboard PCB placement yet.
+- Daughterboard male: Amphenol `10129382-908002BLF`, Pro 2.0 inner J1, LCSC C492432. AllTheFish daughterboard J2 retains the Pro-derived pad layout and supplier-distributed STEP integration.
+- Pinned donor revision: `silverstee1/SD2SP2-Pro@ea0657616986a5dfb90fe1a38fafc9c63941c21b`; source Pro 2.0 outer/inner PCB paths are recorded in `hardware/sp2-board/schematic/split-board-interface.json`.
+
+### Female land and mating datums — do not conflate
+
+The Pro outer J2 instance is at (89.064, 65) mm, rotation 0°, with eight 3 × 1 mm SMT pads. Their row centres are 5.04 mm apart. This is the **solder-land row spacing** in the embedded KiCad footprint, not the Samtec socket's mating-aperture row pitch. The SSW double-row mating grid is 2.54 × 2.54 mm. The donor copper pattern is retained per owner direction but requires review against Samtec's [SSW-DVS recommended PCB layout](https://suddendocs.samtec.com/prints/ssw-dvs.pdf) before fabrication. The assigned Pro model path is the generic KiCad VRML `PinSocket_2x04_P2.54mm_Vertical_SMD.wrl`, not exact Samtec vendor CAD.
+
+Samtec SSW series print sheet 3 Figure 3 identifies polarization location; Figure 4 is the locking-lead option. Preserve pin-numbering/orientation from Pro outer J2. Do not claim Figure 4 is a pin-number diagram.
+
+### Changes in this continuation
+
+- Schema v14 updates `hardware/sp2-board/schematic/split-board-interface.json` with the correct source file paths, female board origin/orientation, MPN/footprint, solder-land centres, model assignment, separate mating-grid pitch, and explicit remaining land-pattern review.
+- `test_schematic_design_rules.py` and `test_daughterboard_reference_layout.py` regress the Pro BOM identity, model/footprint reuse, source placement, pad data, land-vs-mating-grid semantics and SSW drawing reference.
+- Updated `hardware/sp2-board/study/daughterboard-reference-layout.md`, board README, split-board interface, engineering design record/plan/progress, and root AGENTS to remove stale statements that the female remained unselected or that the Pro outer J2 was excluded.
+
+### Next steps / boundaries
+
+1. Re-run both existing workflows on the actual updated branch head; inspect logs/artifacts and do not carry forward the earlier `245558dc` results as current-head evidence.
+2. Review the inherited Pro SMT lands against Samtec's SSW-DVS drawing; keep donor copper untouched until discrepancies are understood and owner-approved.
+3. Build a common two-board 3D assembly from a grounded pin-1/polarization datum; the two boards' individual KiCad coordinate systems cannot be combined directly.
+4. Check engagement depth, post acceptance, contact resistance/force/cycles, independent retention, component clearance and DOL-001/curved-arc envelope.
+5. Keep physical qualification, real EXI timing, power/inrush, RF and Swiss compatibility separate from software/QEMU/EDA evidence. No fabrication/production release is authorized.
