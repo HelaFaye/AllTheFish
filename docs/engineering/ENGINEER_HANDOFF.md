@@ -1729,3 +1729,13 @@ The first J2-only KiCad STEP export identified the path issue: KiCad reported `F
 - No manufacturer 3D STEP for the Samtec part has been imported. No generic KiCad socket solid is represented as exact vendor geometry.
 - Samtec's reviewed print does not establish an accepted minimum/maximum Amphenol post tolerance; obtain written confirmation or perform controlled tolerance-limit mating tests. Confirm pin-1 pose and complete board-to-board transform in a common 3D assembly, then verify engagement, insertion/withdrawal force, contact resistance/cycles, clearances and independent structural retention.
 - No physical donor verification, mainboard PCB placement, DOL-001 clearance, fabrication approval or hardware qualification is claimed. Keep PR #6 draft and Issue #1 open.
+
+
+### CI result for the connector implementation commit
+
+- Implementation commit `efe364da371ca0b03f815df4f00483a4437b5b79` — board workflow [50582033354](https://github.com/HelaFaye/AllTheFish/actions/runs/50582033354) completed successfully.
+- SP2 schematic/reference tests: **31 passed**, including the new Samtec footprint/MPN/pad geometry regression.
+- HW-747 record validator: **22 passed**.
+- KiCad 9.0.9 schematic/ERC and export job: passed. Mainboard ERC 0 errors / 2 warnings; daughterboard ERC 0 errors / 1 warning. Both are report-only findings, not hidden.
+- Existing daughterboard PCB DRC: 7 report-only findings, 0 unconnected pads, 0 footprint errors. The unplaced mainboard Samtec footprint is not covered by this DRC.
+- Platform QEMU workflow [50582033362](https://github.com/HelaFaye/AllTheFish/actions/runs/50582033362) had both build jobs passed; platform runtime and SP2 emulation were still running at last observation. No platform success is claimed yet.
