@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "status": "owner-approved Pro-equivalent V1.3 working baseline; two-sheet schematic/net contracts established; physical assembly and production qualification remain open",
   "purpose": "Defines the provisional eight-conductor SP2 interface. Mainboard net names describe AllTheFish circuit connectivity; daughterboard_net names preserve one independent contact-to-header path per contact, including separate ground contacts 2 and 8.",
   "source_revisions": {
@@ -186,7 +186,7 @@
     "The owner-approved Pro-equivalence is a design assumption, not a physical measurement of the retail V1.3 specimen.",
     "Exact eight-contact continuity on the physical V1.3 has not been measured; use the Pro 2.0 one-to-one paths as the working baseline and verify before fabrication if the specimen is available.",
     "The Pro 2.0 P1 placement is the provisional daughterboard face/orientation reference; actual physical insertion direction and pin-1 viewing side have not been measured on the retail specimen.",
-    "The exact mainboard female 2x4 connector part, footprint/land pattern, board-entry orientation, mating stack, insertion depth, retention force and structural support remain to be selected.",
+    "A provisional candidate pair has been identified (Samtec SSW-104-22-F-D-VS-K-TR female and Amphenol 10129382-908002BLF male), but cross-vendor mating, entry orientation, engagement, mating stack, retention and mechanical support are not qualified; no connector footprint is assigned.",
     "Board thickness/bevel, insertion depth, full DOL-001 fit and reserved curved clearance have not been physically qualified; use the Pro README's 1.2 mm inner / 2.0 mm outer working stackup.",
     "SP2 3.3 V source impedance/current limit/inrush and real EXI signal timing remain unmeasured.",
     "The two schematic sheets validate logical net assignments only; the daughterboard sheet does not describe routed trace geometry, copper-layer assignment or board-to-board mechanical geometry.",
@@ -195,7 +195,7 @@
     "The legacy V1.2a-derived single-board edge-finger footprint uses odd F.Cu/even B.Cu. The new Pro 2.0 split-board daughterboard baseline requires P1 on B.Cu at 180 degrees (odd B.Cu/even F.Cu); the future daughterboard PCB placement must intentionally implement that orientation.",
     "The Pro inner-board default keeps contact 2 on the GND plane and contact 8 as a separate routed return to header pin 8; no routed AllTheFish daughterboard PCB exists yet."
   ],
-  "connector_selection_rule": "Connector gender and board assignment are fixed: right-angle male 2x4 header on the vertical daughterboard; female 2x4 headers on the horizontal mainboard. Do not reuse Pro 2.0 outer J2 or its mismatched Samtec BOM/footprint. Select the exact mainboard female part/footprint against the Pro inner male-header 2.54 x 2.54 mm matrix and correct right-angle board-entry orientation using the manufacturer's land pattern/mating stack. Verify retention and mechanical support before fabrication; this selection does not block provisional logical/design work.",
+  "connector_selection_rule": "Connector gender and board assignment are fixed: right-angle male 2x4 header on the vertical daughterboard; female 2x4 receptacle on the horizontal mainboard. Samtec SSW-104-22-F-D-VS-K-TR plus Amphenol EconoStik 10129382-908002BLF is recorded only as a dimensional candidate pair. Keep the physical part and footprint assignments null until cross-vendor mating, entry orientation, engagement, mating stack height, retention and mechanical support are verified. Do not reuse the Pro 2.0 outer J2 generic KiCad footprint; its 5.04 mm pad-row spacing differs from the Samtec SSW-DVS 1.78 mm recommended SMT land-pattern row spacing. The 1.78 mm land-pattern dimension is not the 2.54 mm mating-contact grid.",
   "schematic_artifacts": {
     "mainboard": {
       "schematic": "hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch",
@@ -272,5 +272,63 @@
     "source_discrepancy": "Pro 2.0 PCB thickness metadata is 1.6 mm; its README explicitly instructs ordering a 1.2 mm inner PCB. Use 1.2 mm as the working value and retain 1.6 mm as a source discrepancy.",
     "excluded_reference": "Do not reuse Pro 2.0 outer J2 or the mismatched Samtec female BOM/footprint combination.",
     "scope": "Authorizes provisional daughterboard geometry/layout. Does not authorize consuming the curved/arc reserve, fabrication, ordering or production/hardware qualification."
+  },
+  "connector_candidate_pair": {
+    "status": "candidate_only_not_selected_or_approved",
+    "mainboard_female": {
+      "manufacturer": "Samtec",
+      "part_number": "SSW-104-22-F-D-VS-K-TR",
+      "configuration": "8-position, double-row, vertical-entry SMT receptacle",
+      "mating_pitch_mm": 2.54,
+      "mating_row_spacing_mm": 2.54,
+      "recommended_smt_land_pattern": {
+        "along_row_pitch_mm": 2.54,
+        "row_spacing_mm": 1.78,
+        "note": "The 1.78 mm dimension is SMT tail-pad row spacing, not the mating-contact row spacing."
+      },
+      "footprint_assigned": false
+    },
+    "daughterboard_male": {
+      "manufacturer": "Amphenol",
+      "part_number": "10129382-908002BLF",
+      "series": "EconoStik",
+      "configuration": "8-position, double-row, right-angle through-hole male header",
+      "mating_pitch_mm": 2.54,
+      "mating_row_spacing_mm": 2.54,
+      "post_cross_section_nominal_mm": [
+        0.64,
+        0.64
+      ],
+      "post_tolerance_mm": 0.03,
+      "variant_002_mating_length_mm": 5.84,
+      "variant_002_tail_length_mm": 2.29,
+      "recommended_hole_grid_mm": [
+        2.54,
+        2.54
+      ],
+      "recommended_hole_diameter_nominal_mm": 1.02,
+      "footprint_assigned": false
+    },
+    "pro_2_0_outer_j2_embedded_footprint": {
+      "source_footprint": "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
+      "pad_row_spacing_mm": 5.04,
+      "pad_pitch_along_row_mm": 2.54,
+      "disposition": "Do not reuse as the SSW-DVS recommended land pattern; this is a footprint mismatch, not proof of incompatible mating grids."
+    },
+    "mating_assessment": "The published nominal grid and 0.025 in square-post/socket interface make this a credible dimensional candidate. Samtec has not been shown to qualify this exact Amphenol part as a cross-vendor mate, and no physical pair test has been performed.",
+    "retention_and_support": "Amphenol lists no connector-level retention feature. Samtec recommends board-to-board stand-offs for robust assemblies. Provide a separate structural load path and verify mated-pair withdrawal/retention; do not rely on solder joints alone.",
+    "unresolved": [
+      "Exact cross-vendor mating compatibility and contact stability.",
+      "Mainboard entry orientation relative to the right-angle daughterboard header.",
+      "Actual insertion depth, contact engagement, mating stack height and overall assembly envelope.",
+      "Mated-pair withdrawal/retention force and required standoff/support geometry.",
+      "Correct production footprint/land pattern and verified 3D model."
+    ],
+    "source_urls": [
+      "https://www.samtec.com/products/ssw-104-22-f-d-vs-k",
+      "https://suddendocs.samtec.com/prints/ssw.pdf",
+      "https://suddendocs.samtec.com/prints/ssw-dvs.pdf",
+      "https://www.amphenol-cs.com/product/10129382908002blf.html"
+    ]
   }
 }
