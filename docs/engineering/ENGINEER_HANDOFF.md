@@ -12,6 +12,33 @@ This handoff is intended to let the next engineer continue without relying on ch
 > **Direction change, 2026-12-15.** The owner chose the unified-slave architecture from a second supplied handoff (*Unified ESP32-S3 SD Storage & Wireless BBA Bridge via GameCube SP2*): the ESP32-S3 is the only device on SP2, with the microSD card behind it on SDMMC and Wi-Fi BBA emulation. They also chose a bare ESP32-S3FH4R2 with a chip antenna, the HW-747's chip. A module was chosen first but cannot fit SD2SP2's outline, which is the board's fit: components on the inside face only, and no vias within 3.75 mm of the inserting edge. Board design starts in [board-design.md](board-design.md), with KiCad sources in `hardware/sp2-board/`. That makes the SD-safe sideband work (§4.2 below) historical for this board; G5 and G7 in [PLAN.md](PLAN.md) are redefined accordingly. Open P0 items: SP2 3.3 V capacity, ESP32-S3 slave output timing at the EXI clock, and the board's own RF design (no module certification). Swiss's source shows SP2 is EXI channel 2, device 0 (the handoff's channel 0, device 2 is SP1), with no interrupt, so the protocol must poll. A preliminary schematic is in board-design.md §8. qemu_esp32 now models the GP-SPI slave and an EXI host (its patch 0044, after this repository's pin) for emulated protocol tests.
 
 
+## Current pre-merge continuation checkpoint — 2026-12-19
+
+**Repository state:** `HelaFaye/AllTheFish`, branch `claude/sp2-board-design`, PR [#6](https://github.com/HelaFaye/AllTheFish/pull/6), exact head `721b05cd2d2154f135356e3076c6f872b3ab84fd`. Live `main` is `7ce9eec9867897593d200c3f645c908695ae2f5c`; comparison is 207 ahead / 0 behind. The PR has 37 changed files, is open/draft/mergeable, and is the only open PR. No independent review/approval, inline review threads or PR comments exist. Preserve the working tree and do not merge or mark ready until the independent review/scope gate is met.
+
+### Exact-head validation
+
+- Board workflow [50564813877](https://github.com/HelaFaye/AllTheFish/actions/runs/50564813877): both jobs passed (`validate-hw-747`; KiCad 9.0.9 SP2 schematic ERC/report/render).
+- Platform workflow [50564813853](https://github.com/HelaFaye/AllTheFish/actions/runs/50564813853): all four jobs passed (`build-qemu`, `build-sp2-exi-qemu`, `hw747-platform`, `sp2-exi-emulation`).
+- Functional/test head `3278b91b99cb8a56e11634d176cb07afe8c41bd9` carries the tested code; the three commits after it change only PLAN, PROGRESS and this handoff. Board run [50564078848](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078848) recorded 22 HW-747/Phase-A structural and 22 SP2 schematic/reference tests, 33 nets / 143 pins on the mainboard and 8 nets / 16 pins on the daughterboard. Mainboard ERC remains 0 errors / 2 report-only symbol-library mismatches (Y1 and J2); daughterboard ERC is 0/0. Both sheets render PDF/SVG.
+- Platform run [50564078663](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078663) passed the four QEMU/build/runtime jobs and the 48-read SP2 EXI synthetic test (24 at 27 MHz, 24 at 1 MHz). HW-747 default QEMU image boot/memory smoke passed. The opt-in capture image was compiled/linked but not booted. These are software/emulation checks, not physical hardware/EXI timing, RF or DMA qualification.
+
+### Connector candidate disposition
+
+- Pro 2.0 BOM identifies Samtec SSW-104-22-F-D-VS-K-TR female and Amphenol EconoStik 10129382-908002BLF male. Published mating grid is nominally 2.54 × 2.54 mm. The Samtec SSW-DVS print's 1.78 mm is the recommended SMT tail-pad row spacing, not mating-contact spacing.
+- Pro 2.0 outer J2's generic KiCad footprint has 5.04 mm pad-row spacing and does not match the Samtec recommended SMD land pattern. Do not copy it.
+- Pair status is candidate-only: no confirmed Amphenol/Samtec cross-vendor mating approval/test, verified mainboard entry orientation, contact engagement, insertion depth, stack height, extraction/retention force or standoff geometry. Keep schematic_artifacts footprints null and production part unselected. Add a separate structural load path; do not rely on solder joints alone.
+- The earlier 1.78 mm-as-mating-grid interpretation has been corrected in donor inspection, split-board interface, JSON, and board README; a focused source-contract regression protects the distinction.
+
+### Merge and release gates
+
+1. Obtain an independent technical review and explicit acceptance of PR #6 as a preliminary engineering/software baseline. No approval exists yet.
+2. Address review feedback and rerun board/platform checks on any resulting code change.
+3. Merge only with the preliminary scope stated explicitly; do not close Issue #1.
+4. Keep fabrication/hardware release blocked by unresolved connector mating/retention, DOL-001 and reserved-arc clearance, SP2 source/inrush, real EXI electrical timing/bus contention, RF, SDMMC, power/reset/fault behavior and Swiss integration. No routed AllTheFish daughterboard PCB or PCB DRC exists.
+
+Next code-side task: preserve the candidate-only connector record and tests; no connector footprint assignment or fabricated geometry should be inferred from the present evidence.
+
 ## Current continuation checkpoint — 2026-12-19
 
 The preliminary SP2 board concept remains in AllTheFish PR #6 and is not fabrication-ready.
