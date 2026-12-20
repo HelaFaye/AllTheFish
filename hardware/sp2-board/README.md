@@ -50,9 +50,9 @@ The owner-approved Pro-equivalence assumption allows preliminary daughterboard P
 
 | Path | What it is |
 |---|---|
-| `AllTheFish_SP2.kicad_pcb` | **Mechanical envelope, not a layout:** SD2SP2 V1.2a's outline, the finger (J1) and microSD socket (J2) at V1.2a's positions, and keep-outs for the face rules below |
+| `AllTheFish_SP2.kicad_pcb` | **Legacy mechanical envelope, not the split-board layout:** SD2SP2 V1.2a's outline, edge finger and legacy Molex microSD footprint at V1.2a positions, plus keep-outs for the face rules below |
 | `AllTheFish_SP2.pretty/SP2_EdgeFinger_SD2SP2.kicad_mod` | GameCube Serial Port 2 edge finger: 8 contacts and the finger's board outline |
-| `AllTheFish_SP2.pretty/Molex_1050270001_SD2SP2.kicad_mod` | microSD socket (Molex 105027-0001) as on SD2SP2 V1.2a |
+| `AllTheFish_SP2.pretty/Molex_1050270001_SD2SP2.kicad_mod` | **Historical only:** Molex 105027-0001 footprint inherited from SD2SP2 V1.2a; not the current schematic/procurement part |
 | `LICENSE.SD2SP2` | MIT notice for the geometry these are derived from |
 | `schematic/AllTheFish_SP2.kicad_sch`, `schematic/nets.json` | Horizontal mainboard schematic and SP2-receptacle/MCU/power/storage netlist contract |
 | `schematic/AllTheFish_SP2_Daughterboard.kicad_sch`, `schematic/daughterboard-nets.json` | Passive insertion daughterboard schematic: eight independent same-numbered edge-contact/header paths; contact 2 and contact 8 retain separate local ground-return nets |
@@ -72,14 +72,29 @@ These rules describe the checked-in single-board V1.2a-derived envelope only. Th
   forbids them.
 - Tracks and pours may use both faces, as on V1.2a. Its ground pours reach 0.71 mm from the edge.
 
-## The microSD socket
+## Legacy V1.2a Molex microSD footprint — historical envelope only
 
-Taken from V1.2a's board file, since the library footprint isn't in the repository. KiCad 5
-stores pad angles in absolute terms, so they were rebased to the footprint's own frame. The
-socket was then upgraded with `kicad-cli fp upgrade` (KiCad 7.0.11).
+The footprint below is retained solely as part of the original V1.2a-derived single-board
+mechanical-envelope artifact. It was taken from the V1.2a board file, rebased from absolute
+KiCad 5 pad angles into the footprint frame, then upgraded with `kicad-cli fp upgrade`
+(KiCad 7.0.11). It is not the selected microSD component in the current mainboard schematic
+and is not the procurement baseline. Its unnamed pad remains unidentified; do not infer that
+it implements the Same Sky card-detect switch or shell-ground terminal.
 
-Placed at V1.2a's (96.1, 110.3, 180°). One pad is unnamed in the source; it is kept, and its
-function is not identified. The footprint is not checked against Molex's current drawing.
+
+
+## Current mainboard microSD symbol — Same Sky MSD-4-A
+
+The current mainboard schematic uses the exact Same Sky `MSD-4-A` MPN from the pinned
+SD2SP2 Pro 2.0 README BOM. The project symbol explicitly models the eight card contacts,
+the separate normally-open card-detect switch (pin 9, net `SD_CD_SW`) and the cover-ground
+terminal (pin 10, GND). The switch net is reserved and is not yet routed to an MCU GPIO.
+
+The footprint assignment is deliberately blank. The legacy Molex footprint above and the
+Pro J3 embedded footprint/C113206 metadata are not interchangeable with this part. Before
+assigning a footprint or placing the socket, derive and dimension-check the complete Same Sky
+land pattern from its official drawing, including the switch, cover-ground lands and mounting
+holes. Do not claim mechanical or electrical qualification from the schematic symbol alone.
 
 ## Checks
 
