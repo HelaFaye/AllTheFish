@@ -69,52 +69,57 @@ class SchematicDesignRules(unittest.TestCase):
 
 
 
-    def test_pro_bom_samtec_socket_uses_manufacturer_land_pattern(self):
+    def test_pro_bom_connector_pair_reuses_existing_source_footprints(self):
         pair = self.interface["connector_reference_pair"]
-        self.assertEqual(pair["status"], "owner_selected_pro_bom_reference_pair_not_mating_qualified")
+        self.assertEqual(pair["status"], "owner_selected_exact_pro_bom_pair_not_physically_qualified")
+        source = pair["source"]
+        self.assertEqual(source["repository"], "silverstee1/SD2SP2-Pro")
+        self.assertEqual(source["commit"], "ea0657616986a5dfb90fe1a38fafc9c63941c21b")
+        self.assertEqual(
+            pair["mainboard_female"]["part_number"],
+            "SSW-104-22-F-D-VS-K-TR",
+        )
+        self.assertEqual(
+            pair["daughterboard_male"]["part_number"],
+            "10129382-908002BLF",
+        )
         female = pair["mainboard_female"]
-        self.assertEqual(female["manufacturer"], "Samtec")
-        self.assertEqual(female["part_number"], "SSW-104-22-F-D-VS-K-TR")
-        self.assertIn("Figure 3", female["pin_numbering"])
         self.assertEqual(female["entry_orientation"], "Top-entry / mating axis normal to the mainboard plane")
         self.assertEqual(female["contact_grid_pitch_mm"], [2.54, 2.54])
-        self.assertTrue(female["physical_part_selected"])
+        self.assertTrue(female["part_selected_from_pro_bom"])
         self.assertTrue(female["footprint_assigned_to_schematic"])
         self.assertFalse(female["footprint_placed_on_mainboard_pcb"])
-        self.assertIsNone(female["accepted_square_male_pin_tolerance_mm"])
-        self.assertFalse(female["native_3d_model"]["imported"])
-        land = female["land_pattern"]
-        self.assertEqual(land["pad_pitch_along_row_mm"], 2.54)
-        self.assertEqual(land["pad_row_centres_separation_mm"], 6.10)
-        self.assertEqual(land["pad_size_mm"], [2.54, 1.27])
-        self.assertEqual(len(land["pad_centres_kicad_mm"]), 8)
-        old_outer = pair["pro_2_0_outer_j2_embedded_footprint"]
-        self.assertEqual(old_outer["pad_row_spacing_mm"], 5.04)
-        self.assertEqual(old_outer["pad_size_mm"], [3.0, 1.0])
-        self.assertIn("Do not reuse", old_outer["disposition"])
-        self.assertEqual(self.parts["J1"]["fp"], self.interface["schematic_artifacts"]["mainboard"]["footprint"])
-        self.assertIn('(property "Footprint" "AllTheFish_SP2:Samtec_SSW-104-22-F-D-VS-K-TR"', self.schematic)
-        footprint_path = HERE.parent / "AllTheFish_SP2.pretty" / "Samtec_SSW-104-22-F-D-VS-K-TR.kicad_mod"
-        footprint = footprint_path.read_text(encoding="utf-8")
-        pads = re.findall(r'\(pad "([1-8])" smd rect \(at (-?[0-9.]+) (-?[0-9.]+)\) \(size ([0-9.]+) ([0-9.]+)\)', footprint)
-        actual = {int(n):(float(x),float(y),float(sx),float(sy)) for n,x,y,sx,sy in pads}
-        expected = {
-            1:(3.05,-3.81,2.54,1.27), 2:(-3.05,-3.81,2.54,1.27),
-            3:(3.05,-1.27,2.54,1.27), 4:(-3.05,-1.27,2.54,1.27),
-            5:(3.05,1.27,2.54,1.27), 6:(-3.05,1.27,2.54,1.27),
-            7:(3.05,3.81,2.54,1.27), 8:(-3.05,3.81,2.54,1.27)
-        }
-        self.assertEqual(actual, expected)
-        self.assertIn("LAND PATTERN ONLY", footprint)
-        self.assertNotIn("(model ", footprint)
-        self.assertNotIn("F.CrtYd", footprint)
+        self.assertEqual(
+            female["footprint_id"],
+            "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
+        )
+        source_fp = female["footprint_source"]
+        self.assertEqual(source_fp["library_id"], female["footprint_id"])
+        self.assertEqual(source_fp["board_reference"], "J2")
+        self.assertEqual(source_fp["pad_row_spacing_mm"], 5.04)
+        self.assertEqual(source_fp["pad_pitch_along_row_mm"], 2.54)
+        self.assertEqual(source_fp["pad_size_mm"], [3.0, 1.0])
+        self.assertEqual(len(source_fp["pad_centres"]), 8)
+        self.assertEqual(source_fp["model"], "KiCad generic VRML; not an exact Samtec vendor solid")
+        self.assertEqual(self.interface["schematic_artifacts"]["mainboard"]["footprint"], female["footprint_id"])
+        self.assertEqual(self.parts["J1"]["fp"], female["footprint_id"])
+        self.assertIn(
+            '(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD"',
+            self.schematic,
+        )
+        custom_fp = (
+            HERE.parent / "AllTheFish_SP2.pretty"
+            / "Samtec_SSW-104-22-F-D-VS-K-TR.kicad_mod"
+        )
+        self.assertFalse(custom_fp.exists(), "Do not substitute a custom footprint for the Pro BOM footprint.")
+
 
     def test_mainboard_uses_abstract_receptacle_not_edge_finger(self):
         receptacle = self.parts["J1"]
         self.assertEqual(
             receptacle["lib_id"], "AllTheFish_SP2:SP2_2x4_LogicalConnector"
         )
-        self.assertEqual(receptacle["fp"], "AllTheFish_SP2:Samtec_SSW-104-22-F-D-VS-K-TR")
+        self.assertEqual(receptacle["fp"], "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD")
         self.assertIn(
             '(lib_id "AllTheFish_SP2:SP2_2x4_LogicalConnector")', self.schematic
         )
