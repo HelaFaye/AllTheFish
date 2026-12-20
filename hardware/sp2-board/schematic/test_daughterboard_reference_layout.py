@@ -53,6 +53,42 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
         self.assertEqual(relative['header_origin_relative_to_edge_finger_origin_mm'], [-20.904, 0.35])
         self.assertAlmostEqual(relative['origin_to_origin_distance_mm'], 20.90693, places=5)
         self.assertIn('not a physical clearance', relative['note'])
+    def test_pro_outer_j2_female_connector_source_and_land_semantics(self):
+        pair = json.loads(
+            (HERE / "split-board-interface.json").read_text(encoding="utf-8")
+        )["connector_reference_pair"]
+        female = pair["mainboard_female"]
+        source = female["footprint_source"]
+        outer = pair["pro_2_0_outer_j2_embedded_footprint"]
+
+        self.assertEqual(female["part_number"], "SSW-104-22-F-D-VS-K-TR")
+        self.assertEqual(female["distributor_part_number"], "C5160819")
+        self.assertTrue(female["part_selected_from_pro_bom"])
+        self.assertTrue(female["footprint_assigned_to_schematic"])
+        self.assertFalse(female["footprint_placed_on_mainboard_pcb"])
+        self.assertEqual(
+            female["footprint_id"],
+            "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
+        )
+        self.assertEqual(
+            source["board_path"],
+            "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
+        )
+        self.assertEqual(source["bom_path"], "README.md")
+        self.assertEqual(source["bom_designator"], "J2")
+        self.assertEqual(source["board_placement_mm"], [89.064, 65])
+        self.assertEqual(source["board_placement_rotation_deg"], 0)
+        self.assertEqual(source["pad_size_mm"], [3, 1])
+        self.assertEqual(source["pad_pitch_along_row_mm"], 2.54)
+        self.assertEqual(source["solder_land_row_spacing_mm"], 5.04)
+        self.assertEqual(source["mating_aperture_grid_pitch_mm"], [2.54, 2.54])
+        self.assertIn("not the female socket", source["pad_row_spacing_semantics"])
+        self.assertIn("not exact Samtec vendor geometry", female["native_3d_model"]["source_status"])
+        self.assertEqual(source["model_path"], outer["model_path"])
+        self.assertEqual(outer["part_number"], female["part_number"])
+        self.assertEqual(outer["pad_centres"], source["pad_centres"])
+        self.assertEqual(len(source["pad_centres"]), 8)
+
     def test_all_eight_contact_paths_are_same_numbered(self):
         paths = self.geometry["pin_paths"]
         self.assertEqual(len(paths), 8)
