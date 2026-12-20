@@ -169,3 +169,18 @@ Machine-readable J2 pin centres are now recorded in `schematic/split-board-inter
 The exact Amphenol product page lists native STP, PRT and IGES models but requires sign-in. The linked DigiKey/SnapMagic ZIP download URLs could not be retrieved into this environment, so no manufacturer solid has been imported. The local 1.7 mm copper lands and body/courtyard outlines remain generic donor-derived KiCad geometry, not an Amphenol-qualified land pattern or housing envelope. Keep the female mainboard aperture/land pattern unselected until the native model, accepted post tolerance and common 3D assembly transform are available. Do not derive mainboard XY placement directly from the J1-relative coordinates without an assembly transform.
 
 Sources: [Amphenol 10129382 Rev E drawing](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf), [Amphenol product page](https://www.amphenol-cs.com/product/10129382908002blf.html), [DigiKey CAD models page](https://www.digikey.com/en/models/7916132).
+
+
+## Harwin M20-7920442R land-pattern-only evaluation
+
+A project-library artifact now captures only the manufacturer's recommended SMT land pattern for the first side-entry form-factor candidate, Harwin M20-7920442R:
+
+`AllTheFish_SP2.pretty/Harwin_M20-7920442R_LAND_PATTERN_ONLY.kicad_mod`
+
+From Harwin drawing M20-792R, sheet 3, the pattern is four contacts per row at 2.54 mm pitch, two rows separated by 5.50 mm (±0.05 mm), using typical 1.00 × 2.00 mm pads. The local coordinates are centred: X = −3.81, −1.27, +1.27, +3.81 mm; Y = −2.75 and +2.75 mm. The 5.50 mm PCB pad-row separation is not the same as the nominal 2.54 mm mating-aperture row pitch.
+
+This is deliberately a **land-pattern-only study footprint**. It contains eight pads with geometric placeholder labels A1–A4/B1–B4, not electrical connector pin numbers. It has no housing outline, courtyard, 3D model, confirmed aperture-to-pad mapping or pin-1 viewing orientation. It is not assigned to the mainboard schematic, not placed on the mainboard PCB, and does not mean Harwin has been selected. The interface keeps `footprint_assigned=false` and `physical_part_selected=false`.
+
+Harwin specifies a 0.64 mm square mating pin, but does not publish the accepted pin-size tolerance range. Amphenol Rev E gives 0.64 ± 0.03 mm TYP for J2, so nominal similarity does not establish the cross-vendor fit. Obtain written Harwin approval or tolerance-limit mating tests; import the full native CAD; confirm pin numbering, insertion depth, contact force/resistance/cycles, body clearance and a separate mechanical retention path before assigning a connector footprint or making a two-board assembly claim.
+
+Sources: [Harwin M20-7920442R product page](https://www.harwin.com/products/M20-7920442R), [Harwin M20-792R technical drawing / datasheet](https://content.harwin.com/asset/329b33e0-c659-44bb-96f0-1d1a2178afd8/DRG-02614-Technical-Drawing-Datasheet-M20-792R-pdf.pdf), [Amphenol 10129382 Rev E drawing](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf).

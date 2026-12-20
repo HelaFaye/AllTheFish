@@ -6,6 +6,7 @@ physical review; they protect the net-table generator against known wiring regre
 """
 import importlib.util
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -282,6 +283,36 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertIn('(label "SP2_3V3" (at 88.90 120.65 0)', self.schematic)
         self.assertNotIn('(label "GND" (at 88.90 120.65 0)', self.schematic)
 
+
+    def test_harwin_evaluation_land_pattern_is_exactly_unassigned_and_drawn(self):
+        harwin = self.interface["preferred_side_entry_evaluation_candidate"]
+        self.assertFalse(harwin["footprint_assigned"])
+        self.assertFalse(harwin["physical_part_selected"])
+        self.assertFalse(harwin["evaluation_footprint_assigned"])
+        self.assertEqual(
+            harwin["evaluation_footprint"]["library_id"],
+            "AllTheFish_SP2:Harwin_M20-7920442R_LAND_PATTERN_ONLY",
+        )
+        self.assertEqual(harwin["evaluation_footprint"]["row_separation_mm"], 5.5)
+        self.assertEqual(harwin["evaluation_footprint"]["row_pitch_mm"], 2.54)
+        self.assertEqual(harwin["evaluation_footprint"]["pad_size_typical_mm"], [1.0, 2.0])
+        self.assertIsNone(harwin["evaluation_footprint"]["accepted_male_post_tolerance_mm"])
+        self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
+        footprint_path = (
+            HERE.parent.parent / "AllTheFish_SP2.pretty"
+            / "Harwin_M20-7920442R_LAND_PATTERN_ONLY.kicad_mod"
+        )
+        footprint = footprint_path.read_text(encoding="utf-8")
+        pads = re.findall(
+            r'\(pad "([AB][1-4])" smd rect\s+\(at (-?[\d.]+) (-?[\d.]+)\)\s+\(size 1 2\)',
+            footprint,
+        )
+        self.assertEqual(len(pads), 8)
+        self.assertEqual({float(x) for _, x, _ in pads}, {-3.81, -1.27, 1.27, 3.81})
+        self.assertEqual({float(y) for _, _, y in pads}, {-2.75, 2.75})
+        self.assertIn("LAND PATTERN ONLY", footprint)
+        self.assertNotIn("(model ", footprint)
+        self.assertNotIn("F.CrtYd", footprint)
 
 if __name__ == "__main__":
     unittest.main()

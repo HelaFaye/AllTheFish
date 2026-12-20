@@ -392,3 +392,10 @@ This closes only the initial passive insertion-board CAD baseline task. It does 
 ## 2026-12-19 — J2 pad-centre datum
 
 The provisional Amphenol J2 pad matrix is now represented as a board-coordinate datum in `hardware/sp2-board/schematic/split-board-interface.json`. This provides the eight 1:1 mating pin centres and offsets relative to the J1 edge-finger origin for future connector/assembly work. It is not a female placement or a perpendicular-board transform. Add female aperture/land transforms only after selecting a manufacturer-qualified side-entry candidate; do not infer mainboard XY from the daughterboard-relative offsets.
+
+
+## 2026-12-19 — side-entry female land-pattern evaluation
+
+Harwin M20-7920442R is retained as the first form-factor candidate, not selected. A project-library artifact `Harwin_M20-7920442R_LAND_PATTERN_ONLY.kicad_mod` captures the M20-792R drawing's recommended SMT land grid (4+4, 2.54 mm along-row pitch, 5.50 mm row separation ±0.05 mm, 1.00 × 2.00 mm typical lands). Placeholder pad labels A1–A4/B1–B4 intentionally avoid asserting connector pin numbering. The artifact has no body/courtyard/3D model and is not assigned to the schematic or PCB.
+
+Next work is to obtain the manufacturer's full CAD, confirm the side-entry socket's aperture-to-land transform and pin numbering, prove the Amphenol 0.61–0.67 mm metric post range is acceptable, then model a two-board assembly and independent retention. Do not use this land-pattern-only file as a fabrication footprint.

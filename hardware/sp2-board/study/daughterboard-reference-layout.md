@@ -142,3 +142,12 @@ J2 pad centres derived from the embedded footprint and +90° placement:
 - Every pin's net and J1-relative offset are stored in `daughterboard_mating_datum` in the machine-readable interface.
 
 This is a 2D CAD datum only. The mainboard female's footprint placement requires the board-to-board 3D transform and the socket's aperture-to-land transform. Neither is frozen.
+
+
+## Harwin M20-7920442R evaluation land grid
+
+Harwin's M20-792R drawing sheet 3 gives a recommended PCB layout for the 4+4 side-entry receptacle: four pads per row at 2.54 mm pitch, two rows 5.50 mm apart (±0.05 mm), typical pad 1.00 × 2.00 mm. The project library contains a land-pattern-only footprint at `../AllTheFish_SP2.pretty/Harwin_M20-7920442R_LAND_PATTERN_ONLY.kicad_mod`.
+
+The pad centres are stored in a centred local frame: X = −3.81, −1.27, +1.27, +3.81 mm; Y = −2.75 and +2.75 mm. The labels A1–A4/B1–B4 are geometry placeholders, not connector pin numbers. The file has no housing/courtyard or 3D solid and is not assigned to the board. The 5.50 mm PCB pad-row separation must not be confused with the nominal 2.54 mm mating-aperture row pitch.
+
+The candidate remains unselected because Harwin does not publish accepted male-post size tolerance. The Amphenol J2 post is 0.64 ± 0.03 mm TYP; obtain written Harwin approval or complete tolerance-limit mating tests, and import native CAD, before converting the study into an assignable footprint.

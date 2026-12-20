@@ -1,5 +1,5 @@
 {
-  "schema_version": 9,
+  "schema_version": 10,
   "status": "owner-approved Pro-equivalent V1.3 working baseline; donor-derived preliminary routed insertion-daughterboard PCB and schematic/net contracts established; physical assembly and production qualification remain open",
   "purpose": "Defines the provisional eight-conductor SP2 interface. Mainboard net names describe AllTheFish circuit connectivity; daughterboard_net names preserve one independent contact-to-header path per contact, including separate ground contacts 2 and 8.",
   "source_revisions": {
@@ -636,13 +636,64 @@
       "Use the Harwin-recommended SMT footprint with 5.50 mm pad-row spacing; do not reuse the Pro 2.0 generic 5.04 mm row-spacing J2 footprint.",
       "Verify the Amphenol 5.84 mm mating projection against the Harwin socket's contact engagement depth and hard stop.",
       "Test insertion/withdrawal force and contact resistance for all eight contacts at tolerance limits and across the intended mating-cycle life.",
-      "Validate board-to-board retention and an independent structural load path; per-contact connector forces do not qualify console-level mounting."
+      "Validate board-to-board retention and an independent structural load path; per-contact connector forces do not qualify console-level mounting.",
+      "A manufacturer-dimensioned, unassigned SMT land-pattern-only footprint is provided for 2D placement study. Its A1–B4 pad labels are placeholders; do not assign it to the schematic or use it for fabrication until pin numbering/viewing orientation, mating acceptance tolerance, native housing CAD, engagement and full assembly transform are verified."
     ],
     "source_urls": [
       "https://www.harwin.com/products/M20-7920442R",
       "https://content.harwin.com/asset/329b33e0-c659-44bb-96f0-1d1a2178afd8/DRG-02614-Technical-Drawing-Datasheet-M20-792R-pdf.pdf",
       "https://cdn.harwin.com/pdfs/C001XX_M20_Series_Connectors.pdf"
-    ]
+    ],
+    "evaluation_footprint": {
+      "library_id": "AllTheFish_SP2:Harwin_M20-7920442R_LAND_PATTERN_ONLY",
+      "path": "hardware/sp2-board/AllTheFish_SP2.pretty/Harwin_M20-7920442R_LAND_PATTERN_ONLY.kicad_mod",
+      "status": "unassigned land-pattern-only evaluation artifact; not a production footprint",
+      "source_drawing": "Harwin M20-792R.pdf, sheet 3 of 4, recommended PCB layout",
+      "source_drawing_url": "https://content.harwin.com/asset/329b33e0-c659-44bb-96f0-1d1a2178afd8/DRG-02614-Technical-Drawing-Datasheet-M20-792R-pdf.pdf",
+      "row_pitch_mm": 2.54,
+      "row_separation_mm": 5.5,
+      "row_separation_tolerance_mm": 0.05,
+      "pad_size_typical_mm": [
+        1,
+        2
+      ],
+      "pad_size_orientation": "1.00 mm across each row, 2.00 mm along the row-separation axis",
+      "recommended_layout_geometry": {
+        "columns_per_row": 4,
+        "rows": 2,
+        "column_centres_x_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ],
+        "row_centres_y_mm": [
+          -2.75,
+          2.75
+        ]
+      },
+      "pad_labels": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "pad_numbering_note": "A/B labels are intentional geometric placeholders, not connector pin numbers. Pin-1 viewing orientation and aperture-to-land mapping are not established by this land-pattern-only artifact.",
+      "housing_outline_imported": false,
+      "courtyard_defined": false,
+      "three_d_model_imported": false,
+      "female_aperture_grid_mm": [
+        2.54,
+        2.54
+      ],
+      "accepted_male_post_tolerance_mm": null,
+      "physical_part_selected": false
+    },
+    "evaluation_footprint_assigned": false
   },
   "daughterboard_pcb": {
     "path": "hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb",
