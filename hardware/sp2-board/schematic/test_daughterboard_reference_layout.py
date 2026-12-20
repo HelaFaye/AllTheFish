@@ -94,7 +94,7 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
 
     def test_preliminary_daughterboard_pcb_uses_donor_header_and_preserves_net_contract(self):
         board = BOARD.read_text(encoding="utf-8")
-        self.assertIn('(general (thickness 1.2))', board)
+        self.assertRegex(board, r'\\(general\\s+\\(thickness 1\\.2\\)')
         self.assertIn('(copper_finish "ENIG")', board)
         self.assertIn("PRELIMINARY - NOT FOR FABRICATION", board)
         self.assertIn("Copyright (c) 2019 citrus300psi", board)
