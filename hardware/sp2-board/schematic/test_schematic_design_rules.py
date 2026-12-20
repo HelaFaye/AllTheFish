@@ -102,7 +102,7 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertEqual(source_fp["pad_row_spacing_semantics"], "Centre-to-centre spacing of the two SMT solder-land rows in the embedded Pro J2 footprint; this is not the female socket's mating-aperture row pitch.")
         self.assertEqual(source_fp["mating_aperture_grid_pitch_mm"], [2.54, 2.54])
         self.assertEqual(source_fp["solder_land_row_spacing_mm"], 5.04)
-        self.assertIn("against Samtec's current SSW-DVS recommended PCB layout before fabrication", source_fp["smt_land_pattern_review"])
+        self.assertIn("KNOWN MISMATCH", source_fp["smt_land_pattern_review"])
         self.assertEqual(source_fp["model_path"], "${KICAD6_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x04_P2.54mm_Vertical_SMD.wrl")
         self.assertEqual(source_fp["pad_centres"], [[1, 2.52, -3.81], [2, -2.52, -3.81], [3, 2.52, -1.27], [4, -2.52, -1.27], [5, 2.52, 1.27], [6, -2.52, 1.27], [7, 2.52, 3.81], [8, -2.52, 3.81]])
         self.assertNotIn("land_pattern", female)

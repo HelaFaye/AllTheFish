@@ -121,7 +121,7 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
         self.assertEqual(female["drawing_reference"]["polarization_location"], "Sheet 3, Figure 3")
         self.assertEqual(female["drawing_reference"]["locking_lead_option"], "Sheet 2, Figure 4")
         self.assertIn("Generic KiCad VRML", female["model_status"])
-        self.assertTrue(any("review against Samtec" in item for item in self.data["limits"]))
+        self.assertTrue(any("known Samtec SSW-DVS copper mismatch" in item for item in self.data["limits"]))
 
     def test_all_eight_contact_paths_are_same_numbered(self):
         paths = self.geometry["pin_paths"]
