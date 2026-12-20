@@ -1568,3 +1568,13 @@ The official MSD-4-A datasheet specifies a 0.5 A rated current, 30 V rated volta
 - Exact source head `f91352652ad1247b1c82708ca26fc639e702834d`: board workflow [50593363647](https://github.com/HelaFaye/AllTheFish/actions/runs/50593363647) passed both jobs, including the new generator regression and KiCad 9.0.9 validation. Platform workflow [50593363610](https://github.com/HelaFaye/AllTheFish/actions/runs/50593363610) has both pinned QEMU builds passed; SP2 EXI and HW-747 QEMU runtime jobs were still running at this log update.
 - Keep the generator test in the standard source/design regression suite. The generated symbol's correct checked-in state is not a substitute for verifying reproducibility from the generator.
 - No physical hardware, mating, EXI timing, power, RF, console clearance or fabrication qualification is claimed. PR #6 remains open/draft; Issue #1 remains open.
+
+
+## 2026-12-20 — latest-head validation and README correction
+
+- Verified PR #6 head `11e115b0f5e20d95af9611321c1aa2db7b7bbca9`; it remains open, draft and technically mergeable. Issue #1 remains open.
+- Board workflow [50593542639](https://github.com/HelaFaye/AllTheFish/actions/runs/50593542639) passed both jobs: HW-747 inventory/Phase-A and SP2 source/design checks; KiCad 9.0.9 validation/render, report-only daughterboard DRC and Amphenol STEP export completed successfully.
+- Platform workflow [50593542636](https://github.com/HelaFaye/AllTheFish/actions/runs/50593542636): both QEMU build jobs passed using restored caches, and SP2 EXI emulation passed. The HW-747 firmware build/runtime job was still in progress at the time of this update; do not record full platform success until it completes.
+- Audited the Same Sky generator and regression: the generator joins ten distinct pin expressions with actual newline separators; the test checks ten `(pin ...)` expressions and rejects a literal backslash-n separator.
+- Found root README's current-status block still pinned to `f18a450` and old CI runs. Updated it to `11e115b` and the actual workflow state. Refreshed the current-head validation statements in PLAN and ENGINEER_HANDOFF as well.
+- Hardware gates remain unchanged: Samtec land-pattern acceptance/owner disposition, Same Sky footprint and physical drawing review, CD-switch routing, power/inrush, common two-board pose, engagement/retention, DOL-001/arc clearance, real EXI timing, RF and physical qualification. No fabrication or physical qualification is claimed.
