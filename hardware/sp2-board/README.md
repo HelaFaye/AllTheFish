@@ -44,7 +44,7 @@ mainboard/daughterboard partition and unresolved connector selection are documen
 [schematic/split-board-interface.json](schematic/split-board-interface.json) and checked against
 the AllTheFish net table by `test_schematic_design_rules.py`.
 
-The owner-approved Pro-equivalence assumption allows provisional daughterboard PCB geometry/routing to proceed without a photograph or caliper session. The mainboard is female and the daughterboard is male. Select the exact female 2×4 headers and footprint for the male 2.54 × 2.54 mm matrix; do not reuse Pro 2.0 outer J2's mismatched socket footprint/BOM as a matched pair. The assumption does not qualify electrical behavior, DOL-001 clearance, retention or fabrication readiness.
+The owner-approved Pro-equivalence assumption allows preliminary daughterboard PCB geometry/routing without photographs or calipers. Reuse the exact Pro BOM connector pair and source footprint assignments: Amphenol 10129382-908002BLF right-angle male on the vertical daughterboard and Samtec SSW-104-22-F-D-VS-K-TR vertical-SMT/top-entry female on the horizontal mainboard. Mainboard schematic J1 uses the stock KiCad footprint ID `Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD` embedded on Pro outer J2. Do not substitute Harwin/E-tec/Würth connectors or custom footprint geometry absent a documented need and owner approval. This does not qualify actual mating, electrical behavior, DOL-001 clearance, retention or fabrication readiness.
 
 ## Contents
 
@@ -141,7 +141,7 @@ copyright 2019 citrus300psi; see `LICENSE.SD2SP2`.
 
 ## Fixed interconnect gender
 
-The vertical daughterboard uses the Pro BOM's Amphenol right-angle male 2×4 header and retains the Pro inner-board male-header footprint/pad layout with the supplier STEP model integrated. The horizontal mainboard uses the Pro BOM's Samtec SSW-104-22-F-D-VS-K-TR vertical-SMT/top-entry female socket and the same stock KiCad footprint ID used by Pro outer J2. The exact MPN pair and footprint references are fixed;
+The vertical daughterboard uses the Pro BOM's Amphenol right-angle male 2×4 header and retains the Pro inner-board male-header footprint/pad layout with the supplier STEP model integrated. The horizontal mainboard uses the Pro BOM's Samtec SSW-104-22-F-D-VS-K-TR vertical-SMT/top-entry female socket and the same stock KiCad footprint ID used by Pro outer J2. The exact MPN pair and footprint references are fixed. Mainboard PCB placement, common 3D mating transform, pin-1 pose, engagement and independent retention remain open.
 
 
 ## Preliminary donor-derived insertion daughterboard PCB — 2026-12-19
@@ -150,14 +150,14 @@ A first-pass routed insertion-board PCB now lives at `AllTheFish_SP2_Daughterboa
 
 Amphenol drawing 10129382 Rev E recommends a 2.54 mm grid and Ø1.02 ± 0.08 mm finished holes. The copied generic KiCad header footprint's 1.7 mm copper pads, body/courtyard graphics and pin-1 visual treatment are not Amphenol-approved land/housing geometry; the generic 3D model is deliberately omitted. Working board thickness is 1.2 mm with ENIG minimum per donor README. This updates inherited Pro 2.0 1.6 mm CAD metadata to the explicit README order instruction and models a 1.11 mm core with 35 µm copper per side (nominal 1.20 mm before fab tolerances). Verify with the chosen fabricator before release.
 
-This is a preliminary source-derived CAD baseline, **not** a verified copy of the owner's retail SD2SP TF V1.3. It has no physical donor continuity/measurement evidence; the DigiKey-distributed Amphenol J2 STEP model is now integrated and its eight terminal-end centres are regression-checked against the 2×4 pad grid. Cross-vendor mainboard female mating proof, a complete 3D/DOL-001 assembly clearance result and production fabrication review remain open. The Samtec SSW-104-22-F-D-VS-K-TR is selected as the Pro BOM reference and its manufacturer land-pattern-only footprint is assigned to mainboard schematic J1, but it is not placed on a mainboard PCB. Housing/courtyard geometry, vendor 3D model, common assembly pose, cross-vendor mating, retention, curved/arc clearance and physical fit remain open. No hardware, fit, timing, power or fabrication qualification is claimed.
+This is a preliminary source-derived CAD baseline, **not** a verified copy of the owner's retail SD2SP TF V1.3. It has no physical donor continuity/measurement evidence; the DigiKey-distributed Amphenol J2 STEP model is integrated and its eight terminal-end centres are regression-checked against the 2×4 pad grid. The mainboard schematic uses the Pro BOM Samtec SSW-104-22-F-D-VS-K-TR and reuses the stock KiCad footprint ID embedded on Pro outer J2. No mainboard PCB placement or complete two-board assembly exists yet. Actual mating, common 3D/DOL-001 clearance, independent retention and fabrication review remain open. Curved/arc reserve remains unallocated. No hardware, fit, timing, power or fabrication qualification is claimed.
 
 Source: [pinned Pro 2.0 PCB](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb), [donor README/BOM](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/README.md), [Amphenol drawing 10129382 Rev E](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf), [Amphenol product page](https://www.amphenol-cs.com/product/10129382908002blf.html). Reused source is MIT; retain `hardware/sp2-board/LICENSE.SD2SP2` and its required notice.
 
 
 ## Amphenol pin-size tolerance clarification — drawing Rev E
 
-The 10129382 Rev E drawing shows both the inch callout `.025 ± .001 in SQ` and its printed metric callout `0.64 ± 0.03 mm TYP`. The machine-readable interface now treats the explicit metric drawing interval as **0.61–0.67 mm** and keeps the inch-converted range **0.6096–0.6604 mm** as a separate reference. The rounded unit equivalents are not numerically identical; do not silently substitute one for the other. The selected provisional board footprint is unchanged. No female candidate publishes a verified accepted-pin tolerance range, so cross-vendor mating remains unqualified pending written supplier approval or tolerance-limit testing.
+The Pro BOM specifies the Samtec/Amphenol pair, but the reviewed Samtec material does not publish a minimum/maximum accepted post-size window for the cross-vendor combination. Keep actual mating and engagement qualification open until verified by supplier confirmation or controlled physical testing.
 
 
 ## J2 male-header mating datum — 2026-12-19

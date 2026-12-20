@@ -92,7 +92,7 @@ Exact-code-head board workflow [50554451539](https://github.com/HelaFaye/AllTheF
 
 ## Connector gender clarified by owner — 2026-12-19
 
-The horizontal mainboard carries the Pro BOM's Samtec SSW-104-22-F-D-VS-K-TR vertical-SMT/top-entry female 2×4 socket; the vertical daughterboard carries the Pro BOM's Amphenol 10129382-908002BLF right-angle male 2×4. The MPN pair is selected as reference. The SSW-DVS manufacturer land-pattern-only footprint is assigned to schematic J1, but mainboard PCB placement, housing/courtyard, common 3D pose, contact tolerance, mating performance and retention remain open. Do not copy the donor's generic outer J2 copper pattern.
+The horizontal mainboard carries the Pro BOM's Samtec SSW-104-22-F-D-VS-K-TR vertical-SMT/top-entry female 2×4 socket and reuses Pro outer J2's stock KiCad footprint `Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD`; the vertical daughterboard carries the Pro BOM's Amphenol 10129382-908002BLF right-angle male 2×4. Mainboard PCB placement and the common 3D transform remain open.
 
 
 ## Preliminary donor-derived insertion daughterboard PCB — 2026-12-19
@@ -101,7 +101,7 @@ A first-pass routed insertion-board PCB now lives at `AllTheFish_SP2_Daughterboa
 
 Amphenol drawing 10129382 Rev E recommends a 2.54 mm grid and Ø1.02 ± 0.08 mm finished holes. The copied generic KiCad header footprint's 1.7 mm copper pads, body/courtyard graphics and pin-1 visual treatment are not Amphenol-approved land/housing geometry; the generic 3D model is deliberately omitted. Working board thickness is 1.2 mm with ENIG minimum per donor README. This updates inherited Pro 2.0 1.6 mm CAD metadata to the explicit README order instruction and models a 1.11 mm core with 35 µm copper per side (nominal 1.20 mm before fab tolerances). Verify with the chosen fabricator before release.
 
-This is a preliminary source-derived CAD baseline, **not** a verified copy of the owner's retail SD2SP TF V1.3. It has no physical donor continuity/measurement evidence, no verified Amphenol native STEP model, no cross-vendor mainboard female mating proof, no assembled 3D/DOL-001 clearance result and no production fabrication review. The Pro BOM Samtec female part and SSW-DVS land-pattern-only footprint are selected/assigned at schematic level; no mainboard PCB placement, vendor 3D model or mating qualification exists. Curved/arc reserve remains unallocated. No hardware, fit, timing, power or fabrication qualification is claimed.
+The Pro BOM Samtec female part and Pro stock KiCad footprint are selected/assigned at schematic level; no mainboard PCB placement or exact Samtec vendor STEP model exists.
 
 Source: [pinned Pro 2.0 PCB](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb), [donor README/BOM](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/README.md), [Amphenol drawing 10129382 Rev E](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf), [Amphenol product page](https://www.amphenol-cs.com/product/10129382908002blf.html). Reused source is MIT; retain `hardware/sp2-board/LICENSE.SD2SP2` and its required notice.
 
@@ -117,7 +117,7 @@ The provisional J2 part is Amphenol EconoStik `10129382-908002BLF` (8-position, 
 
 Machine-readable J2 pin centres are now recorded in `schematic/split-board-interface.json` as `daughterboard_mating_datum`. J2 is placed at (77.160286, 116.25) mm at +90°; J1 edge-finger datum is (98.064286, 115.9) mm at 180°. Applying the KiCad transform places the 2×4 pad array at 2.54 mm pitch on both axes. Each pin centre is recorded in PCB XY and relative to J1, with its net. This defines the daughterboard pin array for future female placement; it is not a 3D mating pose.
 
-The exact Amphenol product page lists native STP, PRT and IGES models but requires sign-in. The linked DigiKey/SnapMagic ZIP download URLs could not be retrieved into this environment, so no manufacturer solid has been imported. The local 1.7 mm copper lands and body/courtyard outlines remain generic donor-derived KiCad geometry, not an Amphenol-qualified land pattern or housing envelope. The Samtec manufacturer land pattern is selected and assigned to the mainboard schematic; the native housing model, accepted post tolerance and common 3D assembly transform remain unavailable. Do not derive mainboard XY placement directly from the J1-relative coordinates without an assembly transform.
+The Pro stock Samtec footprint is selected and assigned to the mainboard schematic;
 
 Sources: [Amphenol 10129382 Rev E drawing](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf), [Amphenol product page](https://www.amphenol-cs.com/product/10129382908002blf.html), [DigiKey CAD models page](https://www.digikey.com/en/models/7916132).
 

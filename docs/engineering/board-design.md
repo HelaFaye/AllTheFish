@@ -65,7 +65,7 @@ The intended physical assembly is **two separate PCBs at a right angle**:
 
 - The thin SP2 insertion/daughterboard carries the SD2SP2-derived edge-finger contacts and stands vertically in the GameCube SP2 connector.
 - The main electronics PCB sits horizontally in the console bay, perpendicular to the insertion board. It carries the ESP32-S3, microSD/SDMMC, RF, power and supporting circuitry.
-- The Pro 2.0 BOM pair is now specified: Amphenol 10129382-908002BLF right-angle male on the vertical daughterboard and Samtec SSW-104-22-F-D-VS-K-TR top-entry female on the horizontal mainboard. The manufacturer SSW-DVS land pattern is assigned as a schematic footprint property. Common 3D assembly, pin-1 transform, insertion depth, loading and independent retention still require review before placement or fabrication.
+- The Pro 2.0 BOM pair is now specified: Amphenol 10129382-908002BLF right-angle male on the vertical daughterboard and Samtec SSW-104-22-F-D-VS-K-TR top-entry female on the horizontal mainboard. Mainboard J1 uses the same stock footprint ID as Pro outer J2 (`Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD`). Common 3D assembly, pin-1 transform, insertion depth, loading and independent retention still require review before placement or fabrication.
 
 **Reserved curved clearance:** preserve the arc-shaped feature and its adjacent clearance volume around the SP2 bay/assembly as an unallocated future-use region. Do not consume it with components, routing, mounting features or a revised board outline merely because it appears empty. Its exact origin, radius, extent and height have not been dimensioned against a physical DOL-001; keep it as a provisional reserved envelope until measured. No future component or function is assumed.
 
@@ -428,7 +428,7 @@ KiCad ERC identified three `power_pin_not_driven` messages on the external SP2 3
 
 The owner has explicitly directed that the retail SD2SP TF V1.3 be treated as like the SD2SP2 Pro unless they say otherwise. This replaces the previous design policy that treated Pro 1.x/2.0 equivalence as an unresolved blocker. Use the Pro 2.0 inner board as the default daughterboard CAD basis. Default parameters: eight 1.5 × 7.0 mm edge contacts at 1.0 mm pitch; Pro 2.0 P1 face assignment/placement (B.Cu at 180°, odd B.Cu/even F.Cu); right-angle 2×4 male header on a 2.54 × 2.54 mm matrix; 1:1 contact paths; contact 2 on ground plane, contact 8 separate; 1.2 mm inner and 2.0 mm outer board thickness per the Pro README, ENIG minimum.
 
-The Pro 2.0 KiCad inner-board thickness field still says 1.6 mm; use the README's explicit "must be ordered" specification as the provisional design value and retain the contradiction in the study. The Pro 2.0 outer female BOM/footprint mismatch is not adopted; select the exact mainboard female 2×4 headers/footprint for the daughterboard's male 2.54 × 2.54 mm matrix; connector gender is fixed by owner direction. This owner assumption enables preliminary daughterboard layout without specimen photos or calipers. It does not close rail/inrush, EXI timing, RF, mating-pair verification, mechanical retention, DOL-001 clearance or physical release gates. Keep the curved/arc reserve unallocated.
+The Pro 2.0 outer BOM/footprint is the selected baseline: reuse its exact Samtec MPN and stock footprint ID;
 
 
 
