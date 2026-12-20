@@ -117,7 +117,7 @@ jobs:
           cat "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
           test -s "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
 
-      - name: Diagnose embedded/project-library footprint parity through KiCad Python API
+      - name: Verify embedded/project-library footprint parity with KiCad Python API
         shell: bash
         run: |
           python3 - <<'PY'
@@ -143,129 +143,39 @@ jobs:
               nickname = str(lib_id.GetLibNickname())
               name = str(lib_id.GetLibItemName())
               if nickname != "AllTheFish_SP2" or name != expected[ref]:
-                  raise SystemExit(
-                      f"{ref}: unexpected library ID {nickname}:{name}"
-                  )
+                  raise SystemExit(f"{ref}: unexpected library ID {nickname}:{name}")
 
-              lib_footprint = pcbnew.FootprintLoad(str(library_path), name, True)
-              if lib_footprint is None:
+              lib_fp = pcbnew.FootprintLoad(str(library_path), name, True)
+              if lib_fp is None:
                   raise SystemExit(f"{ref}: failed to load {name} from {library_path}")
 
-              # KiCad 9.0.9 defines BOARD_ITEM::COMPARE_FLAGS::DRC as 0x01.
-              mismatch = bool(footprint.FootprintNeedsUpdate(lib_footprint, 0x01))
-              print(
-                  f"KiCad Python parity probe: {ref} {nickname}:{name}: "
-                  f"FootprintNeedsUpdate(DRC)={mismatch}"
-              )
+              board_pads = {str(p.GetNumber()): p for p in footprint.Pads()}
+              library_pads = {str(p.GetNumber()): p for p in lib_fp.Pads()}
+              if board_pads.keys() != library_pads.keys():
+                  raise SystemExit(f"{ref}: board/library pad-number sets differ")
 
-              def safe_value(obj, method):
-                  fn = getattr(obj, method, None)
-                  if not callable(fn):
-                      return "<unavailable>"
-                  try:
-                      value = fn()
-                      if hasattr(value, "AsDegrees"):
-                          return round(value.AsDegrees(), 6)
-                      if hasattr(value, "Seq"):
-                          return int(value.Seq())
-                      if hasattr(value, "x") and hasattr(value, "y"):
-                          return (value.x, value.y)
-                      return str(value)
-                  except Exception as exc:
-                      return f"<{type(exc).__name__}: {exc}>"
-
-              fp_fields = (
-                  "GetAttributes", "GetNetTiePadGroups", "GetLocalClearance",
-                  "GetLocalSolderMaskMargin", "GetLocalSolderPasteMargin",
-                  "GetLocalSolderPasteMarginRatio", "GetLocalZoneConnection",
-              )
-              for field in fp_fields:
-                  print(
-                      f"  {ref}.{field}: "
-                      f"board={safe_value(footprint, field)} "
-                      f"library={safe_value(lib_footprint, field)}"
-                  )
-
-              def collection(obj, method):
-                  fn = getattr(obj, method, None)
-                  if not callable(fn):
-                      return None
-                  try:
-                      return list(fn())
-                  except Exception:
-                      return None
-
-              for method in ("Pads", "GraphicalItems", "Zones"):
-                  left = collection(footprint, method)
-                  right = collection(lib_footprint, method)
-                  print(
-                      f"  {ref}.{method}: "
-                      f"board={None if left is None else len(left)} "
-                      f"library={None if right is None else len(right)}"
-                  )
-
-              left_pads = collection(footprint, "Pads") or []
-              right_pads = collection(lib_footprint, "Pads") or []
-              right_by_number = {
-                  safe_value(pad, "GetNumber"): pad for pad in right_pads
-              }
-              pad_fields = (
-                  "GetPadToDieLength", "GetFPRelativePosition", "GetNumber",
-                  "GetRemoveUnconnected", "GetKeepTopBottom", "GetLayerSet",
-                  "GetAttribute", "GetProperty", "GetFPRelativeOrientation",
-                  "GetDrillShape", "GetDrillSize", "GetShape", "GetSize",
-                  "GetDelta", "GetOffset",
-              )
-              for pad in sorted(left_pads, key=lambda item: safe_value(item, "GetNumber")):
-                  number = safe_value(pad, "GetNumber")
-                  other = right_by_number.get(number)
-                  if other is None:
-                      print(f"  {ref}.pad[{number}]: missing from library object")
-                      continue
-                  differing = [
-                      field for field in pad_fields
-                      if safe_value(pad, field) != safe_value(other, field)
-                  ]
-                  if differing:
-                      print(
-                          f"  {ref}.pad[{number}] differing getters: "
-                          + ", ".join(
-                              f"{field}={safe_value(pad, field)} vs {safe_value(other, field)}"
-                              for field in differing
-                          )
-                      )
-              # The committed board should already match each library footprint's
-              # footprint-relative pad rotations. Keep this probe read-only.
-              library_angles = {
-                  safe_value(pad, "GetNumber"): safe_value(pad, "GetFPRelativeOrientation")
-                  for pad in right_pads
-              }
-              for pad in left_pads:
-                  number = safe_value(pad, "GetNumber")
-                  board_angle = safe_value(pad, "GetFPRelativeOrientation")
-                  library_angle = library_angles.get(number)
-                  angular_delta = abs(
-                      (float(board_angle) - float(library_angle) + 180.0) % 360.0
-                      - 180.0
-                  )
-                  if angular_delta > 1e-6:
+              for number, pad in board_pads.items():
+                  board_angle = pad.GetFPRelativeOrientation().AsDegrees()
+                  library_angle = library_pads[number].GetFPRelativeOrientation().AsDegrees()
+                  delta = abs((board_angle - library_angle + 180.0) % 360.0 - 180.0)
+                  if delta > 1e-6:
                       raise SystemExit(
-                          f"{ref} pad {number}: relative angle {board_angle} "
+                          f"{ref} pad {number}: relative rotation {board_angle} "
                           f"does not match library {library_angle} modulo 360"
                       )
-              if mismatch:
-                  raise SystemExit(
-                      f"{ref}: KiCad still reports a library parity mismatch"
-                  )
+
+              if footprint.FootprintNeedsUpdate(lib_fp, 0x01):
+                  raise SystemExit(f"{ref}: KiCad reports a library footprint mismatch")
+
               print(
-                  f"  {ref}: board/library relative pad angles match; "
-                  f"FootprintNeedsUpdate(DRC)=False"
+                  f"{ref} {nickname}:{name}: "
+                  f"{len(board_pads)} pads match; FootprintNeedsUpdate(DRC)=False"
               )
               seen.add(ref)
 
           missing = set(expected) - seen
           if missing:
-              raise SystemExit("Parity probe did not find footprints: " + ", ".join(sorted(missing)))
+              raise SystemExit("Missing footprint instances: " + ", ".join(sorted(missing)))
           PY
 
       - name: Export and validate Amphenol J2 component STEP geometry
