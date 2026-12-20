@@ -213,7 +213,7 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
                 pad2 = pad_block(source, 2, 3)
                 self.assertIn('(size 1.7 1.7)', pad2)
                 self.assertIn('(drill 1.02)', pad2)
-                self.assertIn('(thermal_bridge_angle 45)', pad2)
+                self.assertIn('(thermal_bridge_angle 22.5)', pad2)
 
         self.assertIn('(net 8 "SP2_GND_CONTACT_2")', pad_block(embedded, 2, 3))
         self.assertRegex(embedded, r'\(pad "8"[\s\S]*?\(net 7 "SP2_GND_CONTACT_8"\)')
