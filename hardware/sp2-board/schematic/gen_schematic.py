@@ -517,14 +517,15 @@ def main():
             if not is_power_flag:
                 nets.setdefault(net, []).append("%s.%s" % (p["ref"], num))
             label_x = x
-            # Give the reserved Same Sky card-detect net a short explicit wire stub.
-            # This keeps the isolated switch terminal represented as a named net while
-            # ensuring KiCad ERC sees the label attached to a wire rather than dangling.
+            # Keep the reserved card-detect net visible without assigning it to an MCU GPIO.
+            # Anchor its local label on the interior of a short, grid-aligned wire stub;
+            # anchoring at the stub endpoint did not clear KiCad 9.0.9 label_dangling ERC.
             if p["lib_id"] == "AllTheFish_SP2:SameSky_MSD-4-A" and num == "9":
-                label_x = round(x + 2.54, 2)
+                wire_end_x = round(x + 2.54, 2)
+                label_x = round(x + 1.27, 2)
                 out.append('  (wire (pts (xy %.2f %.2f) (xy %.2f %.2f)) '
                            '(stroke (width 0) (type default)) (uuid %s))'
-                           % (x, y, label_x, y, uid(p["ref"], "wire", num)))
+                           % (x, y, wire_end_x, y, uid(p["ref"], "wire", num)))
             ang = 180 if px < 0 else 0
             just = "right" if ang == 180 else "left"
             out.append('  (label "%s" (at %.2f %.2f %d) (effects (font (size 1.016 1.016)) (justify %s bottom)) (uuid %s))'
