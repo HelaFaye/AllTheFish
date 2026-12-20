@@ -157,6 +157,87 @@ jobs:
                   f"KiCad Python parity probe: {ref} {nickname}:{name}: "
                   f"FootprintNeedsUpdate(DRC)={mismatch}"
               )
+
+              def safe_value(obj, method):
+                  fn = getattr(obj, method, None)
+                  if not callable(fn):
+                      return "<unavailable>"
+                  try:
+                      value = fn()
+                      if hasattr(value, "AsDegrees"):
+                          return round(value.AsDegrees(), 6)
+                      if hasattr(value, "Seq"):
+                          return int(value.Seq())
+                      if hasattr(value, "x") and hasattr(value, "y"):
+                          return (value.x, value.y)
+                      return str(value)
+                  except Exception as exc:
+                      return f"<{type(exc).__name__}: {exc}>"
+
+              fp_fields = (
+                  "GetAttributes", "GetNetTiePadGroups", "GetLocalClearance",
+                  "GetLocalSolderMaskMargin", "GetLocalSolderPasteMargin",
+                  "GetLocalSolderPasteMarginRatio", "GetLocalZoneConnection",
+              )
+              for field in fp_fields:
+                  print(
+                      f"  {ref}.{field}: "
+                      f"board={safe_value(footprint, field)} "
+                      f"library={safe_value(lib_footprint, field)}"
+                  )
+
+              def collection(obj, method):
+                  fn = getattr(obj, method, None)
+                  if not callable(fn):
+                      return None
+                  try:
+                      return list(fn())
+                  except Exception:
+                      return None
+
+              for method in ("Pads", "GraphicalItems", "Zones"):
+                  left = collection(footprint, method)
+                  right = collection(lib_footprint, method)
+                  print(
+                      f"  {ref}.{method}: "
+                      f"board={None if left is None else len(left)} "
+                      f"library={None if right is None else len(right)}"
+                  )
+
+              left_pads = collection(footprint, "Pads") or []
+              right_pads = collection(lib_footprint, "Pads") or []
+              right_by_number = {
+                  safe_value(pad, "GetNumber"): pad for pad in right_pads
+              }
+              pad_fields = (
+                  "GetPadToDieLength", "GetFPRelativePosition", "GetNumber",
+                  "GetRemoveUnconnected", "GetKeepTopBottom", "GetLayerSet",
+                  "GetAttribute", "GetProperty", "GetFPRelativeOrientation",
+                  "GetDrillShape", "GetDrillSize", "GetShape", "GetSize",
+                  "GetDelta", "GetOffset",
+              )
+              for pad in sorted(left_pads, key=lambda item: safe_value(item, "GetNumber")):
+                  number = safe_value(pad, "GetNumber")
+                  other = right_by_number.get(number)
+                  if other is None:
+                      print(f"  {ref}.pad[{number}]: missing from library object")
+                      continue
+                  differing = [
+                      field for field in pad_fields
+                      if safe_value(pad, field) != safe_value(other, field)
+                  ]
+                  if differing:
+                      print(
+                          f"  {ref}.pad[{number}] differing getters: "
+                          + ", ".join(
+                              f"{field}={safe_value(pad, field)} vs {safe_value(other, field)}"
+                              for field in differing
+                          )
+                      )
+              print(
+                  f"  KiCad Python API reporter classes: "
+                  f"{[item for item in dir(pcbnew) if 'REPORTER' in item.upper()]}"
+              )
               seen.add(ref)
 
           missing = set(expected) - seen
