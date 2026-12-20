@@ -15,7 +15,7 @@ Mainboard schematic J1 assigns the project footprint AllTheFish_SP2:Samtec_SSW-1
 
 The custom footprint is land-pattern-only and has no housing outline, courtyard or 3D body. It is not yet placed on a mainboard PCB. Samtec's accepted-post tolerance for the cross-vendor Amphenol/Samtec pair remains unpublished in the reviewed documentation; obtain written Samtec confirmation for Amphenol's 0.61–0.67 mm post interval or perform controlled mating tests. The common 3D pose, pin-1 alignment, engagement, contact performance, mechanical retention, clearance, power/inrush, EXI timing, RF and physical hardware gates remain open. Do not claim manufacturing or hardware qualification.
 
-Latest implementation: 8a559ea31593e6c26c78067e2fe3bf34bd2edd85 includes the correction that Samtec series print Figure 3 is the double-row pin-number illustration; the schematic/land-pattern tests are running on this head. PR #6 remains open and draft; Issue #1 remains open.
+Latest implementation: 8a559ea31593e6c26c78067e2fe3bf34bd2edd85 includes the correction that Samtec series print Figure 3 is the double-row pin-number illustration; the board workflow passed 31 SP2 reference tests including Figure 3 numbering; platform QEMU builds passed and runtime jobs were still running at last poll. PR #6 remains open and draft; Issue #1 remains open.
 
 ## Historical connector candidate study — Harwin M20 side-entry (superseded 2026-12-20)
 

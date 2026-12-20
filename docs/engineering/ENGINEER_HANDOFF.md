@@ -1742,3 +1742,10 @@ The first J2-only KiCad STEP export identified the path issue: KiCad reported `F
 
 
 - Drawing reference correction: the Samtec series print's double-row number-layout illustration is Figure 3 (Figure 4 covers the locking-lead option). Corrected the schema/interface prose and added a test assertion; no pad coordinates or electrical nets changed.
+
+
+### Current validation on connector-source correction
+
+- Samtec pin-numbering illustration is Figure 3 in the official SSW series print; Figure 4 is the locking-lead option. Corrected the schema/prose and added the Figure 3 source-reference regression.
+- Board run [50582531732](https://github.com/HelaFaye/AllTheFish/actions/runs/50582531732) passed; 31 SP2 schematic/reference tests and 22 HW-747 record tests passed. Mainboard ERC 0 errors / 2 warnings; daughterboard ERC 0 errors / 1 warning; existing daughterboard DRC 7 report-only findings, 0 unconnected pads, 0 footprint errors.
+- Platform run [50582531736](https://github.com/HelaFaye/AllTheFish/actions/runs/50582531736) had both build jobs pass; HW-747 platform and SP2 EXI runtime jobs were still running at last check. The preceding exact-head platform run [50582166120](https://github.com/HelaFaye/AllTheFish/actions/runs/50582166120) passed all four jobs.

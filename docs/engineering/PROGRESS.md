@@ -1446,3 +1446,12 @@ Implementation commit `efe364da371ca0b03f815df4f00483a4437b5b79` passed board wo
 
 
 - Drawing cross-check correction: Samtec SSW series print Figure 3, not Figure 4, is the double-row pin-number illustration; corrected the interface schema/prose and pinned the source reference in the regression test. Pad ordering remains 1/2, 3/4, 5/6, 7/8 along the four positions.
+
+
+### Samtec numbering-source correction CI — 2026-12-20
+
+- Source commit `8a559ea31593e6c26c78067e2fe3bf34bd2edd85` corrected the Samtec SSW-series numbering reference to **Figure 3** (Figure 4 is the locking-lead option) and added a regression assertion that the interface schema cites Figure 3.
+- Exact-head board run [50582531732](https://github.com/HelaFaye/AllTheFish/actions/runs/50582531732) passed both jobs. The SP2 schematic/reference unit suite passed **31 tests**; the HW-747 validator passed **22 tests**. KiCad 9.0.9 completed schematic exports/ERC, report-only daughterboard DRC and J2 STEP export.
+- Mainboard ERC: 0 errors / 2 report-only warnings. Daughterboard ERC: 0 errors / 1 report-only warning. Daughterboard DRC: 7 report-only findings, 0 unconnected pads and 0 footprint errors. No mainboard PCB placement exists, so there is no mainboard DRC result.
+- Exact-head platform run [50582531736](https://github.com/HelaFaye/AllTheFish/actions/runs/50582531736): both QEMU build jobs passed; `hw747-platform` and `sp2-exi-emulation` remained in progress at last poll. The preceding platform run [50582166120](https://github.com/HelaFaye/AllTheFish/actions/runs/50582166120) subsequently passed all four jobs. Both are software/emulation evidence only.
+- A docs-only follow-up at `bf04a43deff1e8d98e87595978786b0cb5c28663` updates the plan and board-design status; its own fresh workflows were queued when checked.
