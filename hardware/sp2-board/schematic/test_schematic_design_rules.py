@@ -126,6 +126,29 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
         self.assertFalse(self.interface["schematic_artifacts"]["daughterboard"]["header_footprint"])
 
+    def test_wurth_right_angle_socket_is_side_entry_alternative_not_qualified(self):
+        alternatives = self.interface["alternative_side_entry_candidates"]
+        wurth = next(row for row in alternatives if row["part_number"] == "610108249221")
+        self.assertEqual(
+            wurth["status"],
+            "parallel_side_entry_candidate_not_selected_or_approved",
+        )
+        self.assertEqual(wurth["positions"], 8)
+        self.assertEqual(wurth["mounting"], "SMT")
+        self.assertIn("side-entry", wurth["contact_entry"])
+        self.assertEqual(wurth["contact_pitch_mm"], 2.54)
+        self.assertEqual(wurth["mounting_hole_diameter_mm"], 1.4)
+        self.assertEqual(wurth["overall_length_mm"], 10.66)
+        self.assertEqual(wurth["housing_height_mm"], 8.5)
+        self.assertTrue(wurth["cad_available"]["step"])
+        self.assertTrue(wurth["cad_available"]["iges"])
+        self.assertIsNone(wurth["accepted_square_male_pin_reference_mm"])
+        self.assertIsNone(wurth["accepted_square_male_pin_tolerance_mm"])
+        self.assertIn("not a published", wurth["profile_dimension_note"])
+        self.assertFalse(wurth["footprint_assigned"])
+        self.assertFalse(wurth["physical_part_selected"])
+        self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
+
     def test_mainboard_uses_abstract_receptacle_not_edge_finger(self):
         receptacle = self.parts["J1"]
         self.assertEqual(

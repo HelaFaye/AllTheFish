@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
   "status": "owner-approved Pro-equivalent V1.3 working baseline; two-sheet schematic/net contracts established; physical assembly and production qualification remain open",
   "purpose": "Defines the provisional eight-conductor SP2 interface. Mainboard net names describe AllTheFish circuit connectivity; daughterboard_net names preserve one independent contact-to-header path per contact, including separate ground contacts 2 and 8.",
   "source_revisions": {
@@ -195,7 +195,7 @@
     "The legacy V1.2a-derived single-board edge-finger footprint uses odd F.Cu/even B.Cu. The new Pro 2.0 split-board daughterboard baseline requires P1 on B.Cu at 180 degrees (odd B.Cu/even F.Cu); the future daughterboard PCB placement must intentionally implement that orientation.",
     "The Pro inner-board default keeps contact 2 on the GND plane and contact 8 as a separate routed return to header pin 8; no routed AllTheFish daughterboard PCB exists yet."
   ],
-  "connector_selection_rule": "Connector gender/board assignment are owner-fixed: right-angle male 2x4 header on the vertical daughterboard; side-entry female 2x4 receptacle on the horizontal mainboard. The leading dimensional candidate is E-tec BS2-008-R390-55 with Amphenol EconoStik 10129382-908002BLF. E-tec manufacturer drawing states 2.54 mm dual-row side-entry pitch and acceptance of 0.64 mm square pins; Amphenol male posts are nominally 0.635 mm square on a 2.54 x 2.54 mm grid. This does not certify the cross-vendor pair. E-tec dual-row SMT pad rows are 13.00 mm apart (2.54 mm pad pitch along the rows), dual-row height is 6.10 mm above PCB, and housing envelope must be checked. Keep physical part and footprints null until order configuration, native CAD, insertion depth, contact force, cross-vendor mating, clearance, retention and structural support are verified. Do not use the Pro 2.0 generic J2 footprint. Samtec SSW -VS is top-entry; SSW -D-RA has right-angle tails but top-facing socket apertures, so neither is a demonstrated side-entry solution for the perpendicular-board assembly.",
+  "connector_selection_rule": "Connector gender/board assignment are owner-fixed: right-angle male 2x4 header on the vertical daughterboard; side-entry female 2x4 receptacle on the horizontal mainboard. The leading dimensional candidate is E-tec BS2-008-R390-55 with Amphenol EconoStik 10129382-908002BLF. E-tec manufacturer drawing states 2.54 mm dual-row side-entry pitch and acceptance of 0.64 mm square pins; Amphenol male posts are nominally 0.635 mm square on a 2.54 x 2.54 mm grid. This does not certify the cross-vendor pair. E-tec dual-row SMT pad rows are 13.00 mm apart (2.54 mm pad pitch along the rows), dual-row height is 6.10 mm above PCB, and housing envelope must be checked. Keep physical part and footprints null until order configuration, native CAD, insertion depth, contact force, cross-vendor mating, clearance, retention and structural support are verified. Do not use the Pro 2.0 generic J2 footprint. Samtec SSW -VS is top-entry; SSW -D-RA has right-angle tails but top-facing socket apertures, so neither is a demonstrated side-entry solution for the perpendicular-board assembly. A parallel side-entry candidate exists: Würth Elektronik WR-PHD 610108249221, with manufacturer STEP/IGES CAD and mounting holes; its datasheet does not state the accepted male post size/tolerance, so do not promote it without Würth confirmation or test evidence.",
   "schematic_artifacts": {
     "mainboard": {
       "schematic": "hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch",
@@ -441,5 +441,52 @@
       ],
       "interpretation": "The rotated row-axis option is the next placement-study direction, conditional on consistently rotating the daughterboard's male 2x4 array without disturbing its SP2-finger transform. Neither orientation is a selected footprint or verified fit. The E-tec product-family table shows a 3D/IGES/STEP column but no visible download link for the 2.54 mm side-entry series; request the native model."
     }
-  }
+  },
+  "alternative_side_entry_candidates": [
+    {
+      "manufacturer": "Würth Elektronik",
+      "series": "WR-PHD",
+      "part_number": "610108249221",
+      "status": "parallel_side_entry_candidate_not_selected_or_approved",
+      "configuration": "8-position, double-row, SMT right-angle PCB socket header",
+      "contact_entry": "Horizontal side-entry shown in manufacturer mating cross-section",
+      "mounting": "SMT",
+      "positions": 8,
+      "contact_pitch_mm": 2.54,
+      "nominal_mating_row_spacing_mm": 2.54,
+      "overall_length_mm": 10.66,
+      "housing_height_mm": 8.5,
+      "housing_height_tolerance_mm": 0.2,
+      "mounting_hole_diameter_mm": 1.4,
+      "mounting_hole_count": 2,
+      "profile_contact_dimension_mm": [
+        0.64,
+        0.4
+      ],
+      "profile_contact_dimension_tolerance_mm": 0.08,
+      "profile_dimension_note": "The datasheet labels this as a PIN profile dimension in the side view. It is not a published accepted male mating-pin aperture or tolerance range.",
+      "accepted_square_male_pin_reference_mm": null,
+      "accepted_square_male_pin_tolerance_mm": null,
+      "cad_available": {
+        "three_d_pdf": true,
+        "iges": true,
+        "step": true
+      },
+      "mating_assessment": "The mating drawing shows horizontal side-entry sockets and a double-row 8-position SMT header. The datasheet does not state an accepted square male-post size/tolerance or confirm the Amphenol 10129382-908002BLF. Obtain written Würth confirmation or perform physical tolerance-limit mating tests.",
+      "footprint_assigned": false,
+      "physical_part_selected": false,
+      "unresolved": [
+        "Verify actual mating row spacing and pin entry geometry from the STEP model and controlled drawing.",
+        "Obtain explicit accepted male-pin size/tolerance from Würth, particularly for Amphenol 0.025 ± 0.001 in square posts.",
+        "Check the 10.66 mm overall length, 8.50 ± 0.20 mm housing height and two Ø1.40 mm mounting holes in the Pro-based 2D/3D assembly.",
+        "Measure insertion and withdrawal force, contact resistance, and mating-cycle stability.",
+        "Verify whether the mounting holes provide sufficient mechanical retention or require separate support."
+      ],
+      "source_urls": [
+        "https://www.we-online.com/en/components/products/em/connectors/board-to-board_connectors/wr-phd_pin_header_socket_header/wr-phd_pin_header_socket_header_2_54mm",
+        "https://www.we-online.com/components/products/datasheet/6101xx249221.pdf",
+        "https://www.digikey.de/en/products/detail/w%C3%BCrth-elektronik/610108249221/5047534"
+      ]
+    }
+  ]
 }
