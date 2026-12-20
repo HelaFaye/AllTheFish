@@ -970,7 +970,7 @@
 			)
 		)
 		(pad "1" thru_hole rect
-			(at 0 0 90)
+			(at 0 0 180)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -981,7 +981,7 @@
 			(uuid "27b32d30-a0e6-48e4-8f63-c61987047d29")
 		)
 		(pad "2" thru_hole oval
-			(at 2.54 0 90)
+			(at 2.54 0 180)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -992,7 +992,7 @@
 			(uuid "40415c49-a61c-4fd6-a3e4-d55a8f8b8c4e")
 		)
 		(pad "3" thru_hole oval
-			(at 0 2.54 90)
+			(at 0 2.54 180)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -1003,7 +1003,7 @@
 			(uuid "bead2789-cf29-4cdd-ad3a-a7fd6922e223")
 		)
 		(pad "4" thru_hole oval
-			(at 2.54 2.54 90)
+			(at 2.54 2.54 180)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -1014,7 +1014,7 @@
 			(uuid "d5ad3607-7629-4f44-bfe3-a3b510cd5b14")
 		)
 		(pad "5" thru_hole oval
-			(at 0 5.08 90)
+			(at 0 5.08 180)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -1025,7 +1025,7 @@
 			(uuid "cb5eb8e7-f7ba-4f62-8bfe-a6dd2b84605e")
 		)
 		(pad "6" thru_hole oval
-			(at 2.54 5.08 90)
+			(at 2.54 5.08 180)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -1036,7 +1036,7 @@
 			(uuid "79e1811e-908a-4ac6-a9ea-8cf4bbc9a51d")
 		)
 		(pad "7" thru_hole oval
-			(at 0 7.62 90)
+			(at 0 7.62 180)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -1047,7 +1047,7 @@
 			(uuid "d1dfde70-d9fc-446f-93d2-31e0ac9baaa9")
 		)
 		(pad "8" thru_hole oval
-			(at 2.54 7.62 90)
+			(at 2.54 7.62 180)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -1132,7 +1132,7 @@
 		
 		(attr smd board_only exclude_from_pos_files exclude_from_bom)
 		(pad "1" smd rect
-			(at 0 0 180)
+			(at 0 0 0)
 			(size 1.5 7)
 			(layers "B.Cu" "B.Paste" "B.Mask")
 			(net 1 "SP2_3V3")
@@ -1141,7 +1141,7 @@
 			(uuid "3230db71-e343-4ca7-bfe8-9565703f0c4c")
 		)
 		(pad "2" smd rect
-			(at 1 0 180)
+			(at 1 0 0)
 			(size 1.5 7)
 			(layers "F.Cu" "F.Paste" "F.Mask")
 			(net 8 "SP2_GND_CONTACT_2")
@@ -1150,7 +1150,7 @@
 			(uuid "3eade326-98e9-4f73-9969-c3de1dd20284")
 		)
 		(pad "3" smd rect
-			(at 2 0 180)
+			(at 2 0 0)
 			(size 1.5 7)
 			(layers "B.Cu" "B.Paste" "B.Mask")
 			(net 2 "SP2_INT")
@@ -1159,7 +1159,7 @@
 			(uuid "c424557c-de60-43fc-9d3b-22dc03bfab6a")
 		)
 		(pad "4" smd rect
-			(at 3 0 180)
+			(at 3 0 0)
 			(size 1.5 7)
 			(layers "F.Cu" "F.Paste" "F.Mask")
 			(net 3 "SP2_CLK")
@@ -1168,7 +1168,7 @@
 			(uuid "10466cba-b45a-4266-a3b7-e58a54c85068")
 		)
 		(pad "5" smd rect
-			(at 4 0 180)
+			(at 4 0 0)
 			(size 1.5 7)
 			(layers "B.Cu" "B.Paste" "B.Mask")
 			(net 4 "SP2_GC_OUT")
@@ -1177,7 +1177,7 @@
 			(uuid "e85479a1-246b-4094-ab2f-e2441217b8b6")
 		)
 		(pad "6" smd rect
-			(at 5 0 180)
+			(at 5 0 0)
 			(size 1.5 7)
 			(layers "F.Cu" "F.Paste" "F.Mask")
 			(net 5 "SP2_GC_IN")
@@ -1186,7 +1186,7 @@
 			(uuid "c9fd8097-4fd2-4bf4-ae2b-c6dd4fdd0ad6")
 		)
 		(pad "7" smd rect
-			(at 6 0 180)
+			(at 6 0 0)
 			(size 1.5 7)
 			(layers "B.Cu" "B.Paste" "B.Mask")
 			(net 6 "SP2_CS")
@@ -1195,7 +1195,7 @@
 			(uuid "b282f0ec-ccbe-4072-9792-7cf3291c0003")
 		)
 		(pad "8" smd rect
-			(at 7 0 180)
+			(at 7 0 0)
 			(size 1.5 7)
 			(layers "F.Cu" "F.Paste" "F.Mask")
 			(net 7 "SP2_GND_CONTACT_8")
