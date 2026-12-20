@@ -89,6 +89,33 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
         self.assertEqual(outer["pad_centres"], source["pad_centres"])
         self.assertEqual(len(source["pad_centres"]), 8)
 
+    def test_pro_2_0_outer_j2_reference_preserves_donor_footprint_and_separate_datums(self):
+        female = self.data["pro_2_0_outer_connector_reference"]
+        self.assertEqual(female["reference"], "J2")
+        self.assertEqual(female["part_number"], "SSW-104-22-F-D-VS-K-TR")
+        self.assertEqual(female["distributor_part_number"], "LCSC C5160819")
+        self.assertEqual(
+            female["board_path"],
+            "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
+        )
+        self.assertEqual(female["board_origin_mm"], [89.064, 65])
+        self.assertEqual(female["board_rotation_deg"], 0)
+        self.assertEqual(
+            female["footprint_id"],
+            "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
+        )
+        self.assertEqual(female["mating_grid"]["pitch_mm"], [2.54, 2.54])
+        lands = female["embedded_smt_solder_lands"]
+        self.assertEqual(lands["pad_size_mm"], [3, 1])
+        self.assertEqual(lands["pad_pitch_along_row_mm"], 2.54)
+        self.assertEqual(lands["row_spacing_mm"], 5.04)
+        self.assertIn("not the female socket", lands["row_spacing_semantics"])
+        self.assertEqual(len(lands["pad_centres"]), 8)
+        self.assertEqual(female["drawing_reference"]["polarization_location"], "Sheet 3, Figure 3")
+        self.assertEqual(female["drawing_reference"]["locking_lead_option"], "Sheet 2, Figure 4")
+        self.assertIn("Generic KiCad VRML", female["model_status"])
+        self.assertTrue(any("compare them against Samtec" in item for item in self.data["limits"]))
+
     def test_all_eight_contact_paths_are_same_numbered(self):
         paths = self.geometry["pin_paths"]
         self.assertEqual(len(paths), 8)
