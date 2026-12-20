@@ -1,13 +1,23 @@
 # AllTheFish engineering plan
 
-**Last updated:** 2026-12-19  
+**Last updated:** 2026-12-20  
 **Stage:** Source-backed feasibility and interface qualification  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)  
 **Integrated PRs:** [#2](https://github.com/HelaFaye/AllTheFish/pull/2), [#3](https://github.com/HelaFaye/AllTheFish/pull/3), [#4](https://github.com/HelaFaye/AllTheFish/pull/4) and [#5](https://github.com/HelaFaye/AllTheFish/pull/5) — all merged; latest merge commit `f328a571a26899a9eae6a7e6eab6b01f21f9e216`
 
 This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains implementation detail; [PROGRESS.md](PROGRESS.md) records verified changes and current evidence. A checked box means the stated engineering deliverable exists, not that hardware is validated unless the gate explicitly says so.
 
-## 2026-12-19 — Harwin M20 side-entry connector candidate
+## Current connector baseline — SD2SP2 Pro 2.0 BOM — 2026-12-20
+
+The active connector reference pair is the exact SD2SP2 Pro 2.0 BOM pair: **Amphenol 10129382-908002BLF right-angle male 2×4** on the vertical daughterboard and **Samtec SSW-104-22-F-D-VS-K-TR vertical-SMT/top-entry female 2×4** on the horizontal mainboard. This supersedes all earlier Harwin, E-tec, Würth and side-entry candidate work recorded below; those sections remain historical only.
+
+Mainboard schematic J1 assigns the project footprint AllTheFish_SP2:Samtec_SSW-104-22-F-D-VS-K-TR. It transcribes Samtec's official SSW-DVS recommended solder-land layout: eight 2.54 × 1.27 mm pads, 2.54 mm along-row pitch and 6.10 mm row-centre spacing. The connector's mating-contact grid is 2.54 × 2.54 mm; do not confuse that with the wider SMT solder-tail lands. The generic Pro outer J2 footprint (5.04 mm pad-row spacing, 3 × 1 mm pads) is not reused.
+
+The custom footprint is land-pattern-only and has no housing outline, courtyard or 3D body. It is not yet placed on a mainboard PCB. Samtec's accepted-post tolerance for the cross-vendor Amphenol/Samtec pair remains unpublished in the reviewed documentation; obtain written Samtec confirmation for Amphenol's 0.61–0.67 mm post interval or perform controlled mating tests. The common 3D pose, pin-1 alignment, engagement, contact performance, mechanical retention, clearance, power/inrush, EXI timing, RF and physical hardware gates remain open. Do not claim manufacturing or hardware qualification.
+
+Latest implementation: 8a559ea31593e6c26c78067e2fe3bf34bd2edd85 includes the correction that Samtec series print Figure 3 is the double-row pin-number illustration; the schematic/land-pattern tests are running on this head. PR #6 remains open and draft; Issue #1 remains open.
+
+## Historical connector candidate study — Harwin M20 side-entry (superseded 2026-12-20)
 
 - Current tested PR tip before this research entry: `8dd9c88f33836549fb1644a2d9758c8b3e81121c`. Exact-head board [50571069547](https://github.com/HelaFaye/AllTheFish/actions/runs/50571069547) passed both jobs; exact-head platform [50571069540](https://github.com/HelaFaye/AllTheFish/actions/runs/50571069540) passed all four jobs. The board validator logged 22 HW-747 tests and 25 schematic/reference tests, including the Würth alternate regression. Netlists 33/143 and 8/16; mainboard ERC 0 errors / 2 report-only symbol warnings; daughterboard ERC 0/0. Platform/QEMU builds, HW-747 runtime and SP2 EXI emulation passed.
 - Harwin M20-7920442R is now the best-documented form-factor candidate to evaluate first: exact 4+4 (eight-contact), double-row, side-entry, horizontal/right-angle SMT female; 2.54 mm pitch; product page specifies a 0.64 mm square mating pin. Manufacturer drawing shows 5.50 mm recommended SMT pad-row spacing, 2.54 mm pitch along each row and 2.00 × 1.00 mm typical pads. Product page gives 5.00 mm height above PCB and 10.41 × 15.40 × 5.00 mm envelope.
@@ -18,7 +28,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 - Added Harwin as the first evaluation candidate in schema v8 with a regression test. This is a new code-bearing change and requires fresh board/platform CI before its test is considered passed.
 - Merge disposition unchanged: independent review and explicit acceptance of preliminary-only scope; Issue #1 stays open; all hardware/fabrication release gates remain open.
 
-## 2026-12-19 — PR #6 CI closeout and side-entry connector correction
+## Historical connector-orientation correction (superseded 2026-12-20)
 
 - PR head at the start of this connector correction: `209834af0f66c1b193bf31129f169f16bfea2845`; open, draft, technically mergeable, 37 files, 217 commits ahead / 0 behind live `main`. It is the repository's only open PR. No independent review approval, inline thread or PR conversation comment exists.
 - Exact-head Board workflow [50569016235](https://github.com/HelaFaye/AllTheFish/actions/runs/50569016235) passed both jobs. Functional validation logged 22 HW-747 tests and 23 SP2 schematic/reference tests, including the connector regression. KiCad netlists remain 33 nets / 143 pins (mainboard) and 8 nets / 16 pins (daughterboard); mainboard ERC 0 errors / 2 report-only warnings, daughterboard ERC 0 errors / 0 warnings.
@@ -29,7 +39,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 - Added this as a non-selected JSON alternate and regression test; current functional-head schematic tests will increase from 24 to 25 pending new-head CI.
 - Merge remains blocked on independent technical review and explicit acceptance of the preliminary-only scope. Keep Issue #1 open; this correction does not alter hardware qualification scope.
 
-## 2026-12-19 — PR #6 live pre-merge checkpoint and connector candidate
+## Historical PR checkpoint and connector-candidate assessment (superseded 2026-12-20)
 
 - PR [#6](https://github.com/HelaFaye/AllTheFish/pull/6) is open, draft and technically mergeable on `claude/sp2-board-design` at head `375dba1b501d7fff62a2870bfca6bc167db945b6`. Against live `main` (`7ce9eec9867897593d200c3f645c908695ae2f5c`), GitHub comparison reports 216 commits ahead / 0 behind. The PR changes 37 files. There are no independent reviews, approvals, inline review threads or PR conversation comments. The repository has no other open PRs.
 - Previous fully green PR-tip board validation [50564813877](https://github.com/HelaFaye/AllTheFish/actions/runs/50564813877) passed both jobs on `721b05cd`; previous fully green platform validation [50564813853](https://github.com/HelaFaye/AllTheFish/actions/runs/50564813853) passed all four jobs on that same documentation-only tip. The new connector regression is part of functional/test head `2188c9d`; its current-head board workflow [50568896959](https://github.com/HelaFaye/AllTheFish/actions/runs/50568896959) is in progress and current-head platform workflow [50568896983](https://github.com/HelaFaye/AllTheFish/actions/runs/50568896983) is in progress. Do not call the new regression passed until those runs complete. The current functional/test head is `2188c9ddf661485d26a8ae414a026fd401650805`, which adds the connector-candidate geometry regression to the previously passing code. The five commits after it update the board README, PLAN, PROGRESS, ENGINEER_HANDOFF and root README only.
@@ -40,7 +50,7 @@ This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains
 
 ## Owner-approved V1.3 / Pro design baseline — 2026-12-19
 
-Unless the owner says otherwise, treat SD2SP TF V1.3 as equivalent to SD2SP2 Pro for design planning. Use Pro 2.0 inner-board geometry as the daughterboard baseline and the Pro README manufacturing callout (1.2 mm inner / ENIG minimum, 2.0 mm outside/mainboard) as the working stackup. Preserve the Pro 2.0 1.6 mm KiCad metadata as a source discrepancy, but do not use it as the working value. The board assignment is fixed: daughterboard male right-angle 2×4 header, mainboard female 2×4 headers. Do not copy the mismatched Pro 2.0 outer female J2; select the exact female part/footprint and entry orientation for the 2.54 × 2.54 mm male-header matrix. This assumption authorizes preliminary daughterboard layout without caliper/photo confirmation; electrical, retention, console-clearance and production-release qualification remain separate. Keep the curved/arc reserve unallocated.
+Unless the owner says otherwise, treat SD2SP TF V1.3 as equivalent to SD2SP2 Pro for design planning. Use Pro 2.0 inner-board geometry as the daughterboard baseline and the Pro README manufacturing callout (1.2 mm inner / ENIG minimum, 2.0 mm outside/mainboard) as the working stackup. Preserve the Pro 2.0 1.6 mm KiCad metadata as a source discrepancy, but do not use it as the working value. The board assignment and MPNs are fixed to the Pro 2.0 BOM: Amphenol 10129382-908002BLF right-angle male on the daughterboard and Samtec SSW-104-22-F-D-VS-K-TR vertical-SMT/top-entry female on the mainboard. Use the project Samtec SSW-DVS manufacturer land-pattern-only footprint; do not copy the Pro outer J2 generic footprint. The BOM pair is a design reference, not proof of cross-vendor mating. This assumption authorizes preliminary daughterboard layout without caliper/photo confirmation; electrical, mating, retention, console-clearance and production-release qualification remain separate. Keep the curved/arc reserve unallocated.
 
 ## Latest exact-head board and platform validation — 2026-12-20
 
