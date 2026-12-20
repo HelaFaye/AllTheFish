@@ -399,3 +399,12 @@ The provisional Amphenol J2 pad matrix is now represented as a board-coordinate 
 Harwin M20-7920442R is retained as the first form-factor candidate, not selected. A project-library artifact `Harwin_M20-7920442R_LAND_PATTERN_ONLY.kicad_mod` captures the M20-792R drawing's recommended SMT land grid (4+4, 2.54 mm along-row pitch, 5.50 mm row separation ±0.05 mm, 1.00 × 2.00 mm typical lands). Placeholder pad labels A1–A4/B1–B4 intentionally avoid asserting connector pin numbering. The artifact has no body/courtyard/3D model and is not assigned to the schematic or PCB.
 
 Next work is to obtain the manufacturer's full CAD, confirm the side-entry socket's aperture-to-land transform and pin numbering, prove the Amphenol 0.61–0.67 mm metric post range is acceptable, then model a two-board assembly and independent retention. Do not use this land-pattern-only file as a fabrication footprint.
+
+
+## 2026-12-19 — Amphenol J2 supplier STEP model integrated
+
+The DigiKey-distributed CAD model ID 7916132 for Amphenol EconoStik `10129382-908002BLF` is now organized at `hardware/sp2-board/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp`. The library J2 footprint and embedded J2 on the insertion board reference the same file. The original uploaded STEP blob is preserved; only its repository path was reorganized.
+
+A 180° Z rotation, unit scale and (6.4, −1.27, 2.415) mm offset align all eight STEP tail-end centres to the existing 2×4 pad grid. The project regression test checks STEP format/units, terminal coordinates, transformed pad-grid equality and consistency of the library and embedded model links. The existing KiCad 9 workflow now renders a 3D board artifact in addition to existing report-only DRC. Render success establishes that KiCad can load/render this CAD; it does not prove physical mating, retention, female socket compatibility, DOL-001 clearance or fabrication readiness.
+
+The mainboard female remains unselected/unassigned. The 2D J2 land pattern and generic body/courtyard graphics remain provisional. Vendor model redistribution terms remain unverified; preserve DigiKey/Amphenol provenance and keep licensing distinct from project-owned files.

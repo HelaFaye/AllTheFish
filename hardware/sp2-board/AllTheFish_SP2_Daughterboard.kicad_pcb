@@ -123,7 +123,7 @@
 		(layer "F.Cu")
 		(uuid "00000000-0000-0000-0000-00005bb50819")
 		(at 77.160286 116.25 90)
-		(descr "Amphenol EconoStik 10129382-908002BLF per Pro 2.0 inner BOM. Hole size per Amphenol drawing 10129382 rev E; inherited generic KiCad body/courtyard is not vendor-qualified.")
+		(descr "Amphenol EconoStik 10129382-908002BLF per Pro 2.0 inner BOM. Hole size per Amphenol drawing 10129382 rev E; DigiKey STEP model ID 7916132 is linked; inherited generic KiCad 2D body/courtyard remains not vendor-qualified.")
 		(tags "Through hole angled pin header THT 2x04 2.54mm double row")
 		(property "Reference" "J2"
 			(at 5.655 -2.27 90)
@@ -1057,8 +1057,12 @@
 			(pintype "passive")
 			(uuid "92786ddd-53cc-4458-af25-eb5a2b46154e")
 		)
-		
-	)
+  (model "${KIPRJMOD}/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp"
+    (offset (xyz 6.4 -1.27 2.415))
+    (scale (xyz 1 1 1))
+    (rotate (xyz 0 0 180))
+  )
+)
 	(footprint "AllTheFish_SP2:SP2_EdgeFinger_Pro2"
 		(locked yes)
 		(layer "B.Cu")

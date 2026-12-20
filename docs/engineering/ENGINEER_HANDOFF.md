@@ -1675,3 +1675,21 @@ The 10129382 Rev E drawing shows both the inch callout `.025 ± .001 in SQ` and 
 - DRC remains report-only with 7 findings, 0 unconnected pads and 0 footprint errors. The Harwin evaluation land pattern is not on the board; findings remain the two edge-contact clearances, one starved contact-2 ground thermal, two embedded/library footprint mismatches and two silkscreen text-height warnings.
 - Current-head platform run [50576345763](https://github.com/HelaFaye/AllTheFish/actions/runs/50576345763): both QEMU build jobs passed; SP2 EXI emulation and HW-747 QEMU runtime jobs were still running at this update. These are software/emulator checks only.
 - Mainboard female remains unselected and unassigned. Cross-vendor acceptance, aperture-to-land numbering, insertion depth, contact resistance/cycles, native CAD, 3D two-board pose, DOL-001/arc clearance, independent retention and fabrication qualification remain open. P0 Issue #1 remains open.
+
+
+## 2026-12-19 handoff — Amphenol J2 STEP model integrated
+
+**Repository/branch:** `HelaFaye/AllTheFish`, `claude/sp2-board-design`; draft PR #6 remains open and should remain draft pending independent engineering review. Source upload commit: `c9a8a349abbf52381a5842c6a8485807f8c099b2`; the original uploaded STEP blob is preserved at the reorganized library path.
+
+### Changes in this continuation
+
+- Model path: `hardware/sp2-board/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp` (DigiKey CAD model 7916132 for Amphenol EconoStik 10129382-908002BLF).
+- Added same model link and transform to the project footprint and embedded J2 footprint: rotation (0,0,180)°, unit scale, offset (6.4, −1.27, 2.415) mm.
+- Added `hardware/sp2-board/schematic/test_j2_3d_model.py`; extended existing KiCad 9 board-validation workflow to create an isometric 3D PNG artifact. Existing report-only DRC remains report-only.
+- STEP tail-end grid maps to the existing eight drilled J2 pad centres; transformed model bounds are X −0.32…12.44 mm, Y −1.27…8.89 mm, Z −2.29…4.83 mm. This is a source-CAD coordinate alignment, not a measured assembly transform.
+
+### Evidence limits and next work
+
+The 1.7 mm copper pads and 2D body/courtyard graphics remain generic donor-derived geometry. Horizontal mainboard female remains unselected; there is no accepted-pin tolerance proof, female aperture-to-land transform, insertion-depth/force/contact-resistance/cycle test, common perpendicular-board assembly pose, independent retention, measured DOL-001/arc clearance, physical fit test or fabrication release. Model DigiKey/Amphenol provenance is recorded, but redistribution terms have not been independently established; do not treat vendor geometry as relicensed by the project's own licence.
+
+**Next:** inspect the KiCad render artifact and report; then proceed to a two-board study only after female connector and its native CAD are selected. Keep PR #6 draft and Issue #1 open.

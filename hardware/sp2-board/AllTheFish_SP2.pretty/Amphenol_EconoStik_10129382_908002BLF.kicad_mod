@@ -3,7 +3,7 @@
 		(layer "F.Cu")
 		
 		
-		(descr "Amphenol EconoStik 10129382-908002BLF right-angle 2x4 male. Pad grid and inherited body/courtyard graphics from pinned SD2SP2 Pro 2.0 inner CAD; not manufacturer-qualified housing geometry. Amphenol drawing 10129382 rev E specifies 2.54 mm grid and recommends 1.02 +/- 0.08 mm finished holes. 1.7 mm copper pads are inherited from generic KiCad source footprint, not Amphenol land dimensions. No vendor 3D model included.")
+		(descr "Amphenol EconoStik 10129382-908002BLF right-angle 2x4 male. Pad grid and inherited body/courtyard graphics from pinned SD2SP2 Pro 2.0 inner CAD; not manufacturer-qualified housing geometry. Amphenol drawing 10129382 rev E specifies 2.54 mm grid and recommends 1.02 +/- 0.08 mm finished holes. 1.7 mm copper pads are inherited from generic KiCad source footprint, not Amphenol land dimensions. The DigiKey-distributed STEP model is linked; 2D body/courtyard graphics remain donor-derived and not manufacturer-qualified.")
 		(tags "Amphenol EconoStik 10129382-908002BLF 2x4 2.54mm right-angle through-hole male header; donor-derived preliminary")
 		
 		
@@ -876,5 +876,9 @@
 			
 			
 		)
-		
-	)
+  (model "${KIPRJMOD}/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp"
+    (offset (xyz 6.4 -1.27 2.415))
+    (scale (xyz 1 1 1))
+    (rotate (xyz 0 0 180))
+  )
+)

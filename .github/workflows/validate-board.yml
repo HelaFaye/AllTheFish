@@ -117,6 +117,17 @@ jobs:
           cat "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
           test -s "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
 
+      - name: Render preliminary SP2 daughterboard 3D model
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          BOARD="hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb"
+          kicad-cli pcb render \\
+            --output "$OUT/AllTheFish_SP2_Daughterboard_3d.png" \\
+            --width 1600 --height 900 --side top --rotate "45,0,45" \\
+            --floor "$BOARD"
+          test -s "$OUT/AllTheFish_SP2_Daughterboard_3d.png"
+
       - name: Upload KiCad ERC report and fresh schematic renders
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

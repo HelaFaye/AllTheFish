@@ -1402,3 +1402,12 @@ The 10129382 Rev E drawing shows both the inch callout `.025 ± .001 in SQ` and 
 - DRC remains report-only with 7 findings, 0 unconnected pads and 0 footprint errors. The Harwin evaluation land pattern is not on the board; findings remain the two edge-contact clearances, one starved contact-2 ground thermal, two embedded/library footprint mismatches and two silkscreen text-height warnings.
 - Current-head platform run [50576345763](https://github.com/HelaFaye/AllTheFish/actions/runs/50576345763): both QEMU build jobs passed; SP2 EXI emulation and HW-747 QEMU runtime jobs were still running at this update. These are software/emulator checks only.
 - Mainboard female remains unselected and unassigned. Cross-vendor acceptance, aperture-to-land numbering, insertion depth, contact resistance/cycles, native CAD, 3D two-board pose, DOL-001/arc clearance, independent retention and fabrication qualification remain open. P0 Issue #1 remains open.
+
+
+## 2026-12-19 — Amphenol J2 supplier STEP model integration
+
+- Reorganized uploaded DigiKey CAD model ID 7916132 from the loose board folder into `hardware/sp2-board/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp`, preserving the original STEP blob and file contents.
+- Linked the model in both `AllTheFish_SP2.pretty/Amphenol_EconoStik_10129382_908002BLF.kicad_mod` and embedded J2 in `AllTheFish_SP2_Daughterboard.kicad_pcb`.
+- Derived KiCad model transform from STEP terminal-end grid: Z rotation 180°, scale (1,1,1), offset (6.4, −1.27, 2.415) mm. All eight transformed terminal-end centres coincide with the existing 2.54 mm 2×4 pad grid. Tail ends lie 2.29 mm below footprint datum; transformed model bounds are X −0.32…12.44, Y −1.27…8.89, Z −2.29…4.83 mm.
+- Added `hardware/sp2-board/schematic/test_j2_3d_model.py` for STEP format/units, terminal coordinates, transform, pad-grid alignment and library/embedded linkage. Existing board workflow now creates a KiCad 9 3D render artifact.
+- This is CAD alignment/render evidence only. 2D lands and F.Fab/SilkS/courtyard remain donor-derived and not manufacturer-qualified. Female socket choice/tolerance, mating engagement, common two-board pose, retention, DOL-001/arc clearance, physical fit and fabrication review remain open. Model redistribution terms are unverified; DigiKey/Amphenol provenance is retained and project licensing does not purport to relicense vendor geometry.
