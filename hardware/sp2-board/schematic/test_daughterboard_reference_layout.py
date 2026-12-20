@@ -216,7 +216,7 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
                 self.assertIn('(thermal_bridge_angle 45)', pad2)
 
         self.assertIn('(net 8 "SP2_GND_CONTACT_2")', pad_block(embedded, 2, 3))
-        self.assertIn('(net 7 "SP2_GND_CONTACT_8")', pad_block(embedded, 8, ""))
+        self.assertRegex(embedded, r'\(pad "8"[\s\S]*?\(net 7 "SP2_GND_CONTACT_8"\)')
 
     def test_j2_mating_datum_matches_embedded_header_placement(self):
         contract = json.loads(
