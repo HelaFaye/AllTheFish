@@ -54,6 +54,16 @@ class SchematicDesignRules(unittest.TestCase):
                         self.net_table[row["net"]],
                     )
 
+    def test_connector_gender_is_fixed_in_generator_and_schematic_contract(self):
+        mainboard = self.parts["J1"]
+        daughterboard = {part["ref"]: part for part in GENERATOR.daughterboard_parts()}
+        self.assertIn("female", mainboard["value"].lower())
+        self.assertIn("male", daughterboard["J2"]["value"].lower())
+        self.assertEqual(self.interface["schematic_artifacts"]["mainboard"]["connector_gender"], "female")
+        self.assertEqual(self.interface["schematic_artifacts"]["daughterboard"]["header_gender"], "male")
+        self.assertIn('(property "Value" "female 2x4 receptacle (TBD)"', self.schematic)
+        self.assertIn('(property "Value" "male right-angle 2x4 header (TBD)"', self.daughterboard_schematic)
+
     def test_mainboard_uses_abstract_receptacle_not_edge_finger(self):
         receptacle = self.parts["J1"]
         self.assertEqual(

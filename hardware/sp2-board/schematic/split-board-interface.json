@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "status": "two-sheet schematic plus public-CAD daughterboard reuse analysis; physical SD2SP TF V1.3 identity, orientation, continuity, dimensions, connector mating and fit remain unverified",
+  "status": "owner-approved Pro-equivalent V1.3 working baseline; two-sheet schematic/net contracts established; physical assembly and production qualification remain open",
   "purpose": "Defines the provisional eight-conductor SP2 interface. Mainboard net names describe AllTheFish circuit connectivity; daughterboard_net names preserve one independent contact-to-header path per contact, including separate ground contacts 2 and 8.",
   "source_revisions": {
     "donor": {
@@ -19,8 +19,8 @@
     }
   },
   "assembly_partition": {
-    "daughterboard": "Vertical insertion board: J1 is the SP2 edge-finger contact set and J2 is an abstract 2x4 header. The netlist contract preserves eight independent same-numbered contact-to-header paths. Contacts 2 and 8 remain separate local ground-return conductors on the daughterboard, matching the public Pro inner-board PCB; both join the mainboard GND plane at the mainboard receptacle. This is logical topology only, not a selected connector or routed AllTheFish PCB.",
-    "mainboard": "Horizontal board: J1 is an abstract 2x4 receptacle; its pins 2 and 8 both join the mainboard GND net. No physical connector family, footprint, pitch, row spacing, pin-1 viewing side or retention model is selected.",
+    "daughterboard": "Vertical insertion board: J1 is the SP2 edge-finger contact set and J2 is the right-angle male 2x4 header. Under the owner-approved Pro-equivalence assumption, use Pro 2.0 inner-board geometry as the default. The contract preserves eight independent same-numbered contact-to-header paths. Contact 2 is the GND-plane return; contact 8 remains its own routed return. This is schematic/logical topology, not routed AllTheFish copper.",
+    "mainboard": "Horizontal board: J1 is the abstract female 2x4 receptacle that receives the daughterboard's male header; its pins 2 and 8 both join mainboard GND. Connector gender and board assignment are fixed by owner direction. Exact female part/footprint, board-entry orientation, land pattern, mating stack and retention remain open.",
     "main_circuit": "ESP32-S3FH4R2 is the only SP2 device. microSD is attached to the ESP32-S3 by 4-bit SDMMC on the mainboard."
   },
   "connector_map": [
@@ -183,26 +183,27 @@
     "rule": "The donor's SD-SPI circuit, microSD wiring and OR-gate logic are excluded from the daughterboard. Storage remains behind the ESP32-S3 on the AllTheFish mainboard."
   },
   "unverified": [
-    "That the physical SD2SP TF V1.3 specimen matches the public Pro 2.0 inner schematic.",
-    "That its edge-contact-to-header continuity is one-to-one.",
-    "The viewed-side orientation, pin-1 physical location and which copper face points into/out of the console.",
-    "The actual connector manufacturer's part numbers, pitch, row spacing, mating axis, insertion depth and retention force.",
-    "Board thickness, finger bevel, insertion depth, DOL-001 fit and reserved curved clearance envelope.",
-    "SP2 3.3 V source impedance/current limit/inrush and real EXI signal timing.",
+    "The owner-approved Pro-equivalence is a design assumption, not a physical measurement of the retail V1.3 specimen.",
+    "Exact eight-contact continuity on the physical V1.3 has not been measured; use the Pro 2.0 one-to-one paths as the working baseline and verify before fabrication if the specimen is available.",
+    "The Pro 2.0 P1 placement is the provisional daughterboard face/orientation reference; actual physical insertion direction and pin-1 viewing side have not been measured on the retail specimen.",
+    "The exact mainboard female 2x4 connector part, footprint/land pattern, board-entry orientation, mating stack, insertion depth, retention force and structural support remain to be selected.",
+    "Board thickness/bevel, insertion depth, full DOL-001 fit and reserved curved clearance have not been physically qualified; use the Pro README's 1.2 mm inner / 2.0 mm outer working stackup.",
+    "SP2 3.3 V source impedance/current limit/inrush and real EXI signal timing remain unmeasured.",
     "The two schematic sheets validate logical net assignments only; the daughterboard sheet does not describe routed trace geometry, copper-layer assignment or board-to-board mechanical geometry.",
-    "The abstract connector symbol's odd/even two-column drawing is a schematic numbering convention and does not establish physical pin-1 location or viewing side.",
-    "The public Pro inner-board references use a 1.6 mm thickness value in PCB metadata while their README specifies ordering the inner board at 1.2 mm; actual SD2SP TF V1.3 thickness is unmeasured.",
-    "The public Pro inner-board edge-finger pad-face assignment is opposite the current AllTheFish V1.2a-derived footprint assignment; physical V1.3 viewing-side and copper-face orientation are unverified.",
-    "The public Pro inner-board PCB keeps contact 2 GND and contact 8 as separate 1:1 conductors; actual V1.3 continuity and where contact 8 is joined to ground are unverified."
+    "The abstract connector symbol's two-column drawing is a schematic numbering convention and does not establish physical pin-1 location or viewing side.",
+    "Pro 2.0 inner-board KiCad metadata says 1.6 mm, conflicting with the README's explicit 1.2 mm order instruction; 1.2 mm is the owner-approved working design value.",
+    "The legacy V1.2a-derived single-board edge-finger footprint uses odd F.Cu/even B.Cu. The new Pro 2.0 split-board daughterboard baseline requires P1 on B.Cu at 180 degrees (odd B.Cu/even F.Cu); the future daughterboard PCB placement must intentionally implement that orientation.",
+    "The Pro inner-board default keeps contact 2 on the GND plane and contact 8 as a separate routed return to header pin 8; no routed AllTheFish daughterboard PCB exists yet."
   ],
-  "connector_selection_rule": "Do not reuse Pro 2.0 outer J2 footprint or BOM socket as a matched pair: the Pro 2.0 inner Amphenol male header has 2.54 mm row spacing, the named Samtec SSW-DVS recommended land pattern has 1.78 mm row spacing, and embedded outer J2 pad centers are 5.04 mm apart. The new mainboard and daughterboard schematic sheets use footprint-free abstract connector symbols. Select a connector pair only after exact manufacturer drawings and physical specimen evidence establish mating geometry and mechanical retention.",
+  "connector_selection_rule": "Connector gender and board assignment are fixed: right-angle male 2x4 header on the vertical daughterboard; female 2x4 headers on the horizontal mainboard. Do not reuse Pro 2.0 outer J2 or its mismatched Samtec BOM/footprint. Select the exact mainboard female part/footprint against the Pro inner male-header 2.54 x 2.54 mm matrix and correct right-angle board-entry orientation using the manufacturer's land pattern/mating stack. Verify retention and mechanical support before fabrication; this selection does not block provisional logical/design work.",
   "schematic_artifacts": {
     "mainboard": {
       "schematic": "hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch",
       "netlist": "hardware/sp2-board/schematic/nets.json",
       "connector_ref": "J1",
       "connector_symbol": "SP2_2x4_LogicalConnector",
-      "footprint": null
+      "footprint": null,
+      "connector_gender": "female"
     },
     "daughterboard": {
       "schematic": "hardware/sp2-board/schematic/AllTheFish_SP2_Daughterboard.kicad_sch",
@@ -210,12 +211,66 @@
       "edge_finger_ref": "J1",
       "header_ref": "J2",
       "header_symbol": "SP2_2x4_LogicalConnector",
-      "header_footprint": null
+      "header_footprint": null,
+      "header_gender": "male"
     }
   },
   "reference_layout_analysis": {
     "document": "hardware/sp2-board/study/daughterboard-reference-layout.md",
     "data": "hardware/sp2-board/study/daughterboard-reference-layout.json",
     "note": "Compares the published first-generation and Pro 2.0 inner-board PCB files. The analysis records source geometry and routing statistics without copying either unverified board outline or copper layout into AllTheFish."
+  },
+  "owner_approved_baseline": {
+    "assumption": "Treat SD2SP TF V1.3 as SD2SP2 Pro-equivalent unless the owner explicitly says otherwise.",
+    "reference": "Use SD2SP2 Pro 2.0 inner-board CAD as the default daughterboard geometry/orientation reference.",
+    "daughterboard": {
+      "thickness_working_mm": 1.2,
+      "finish": "ENIG minimum",
+      "edge_fingers": {
+        "count": 8,
+        "pad_size_mm": [
+          1.5,
+          7
+        ],
+        "pitch_mm": 1,
+        "reference_footprint": "Pro 2.0 P1",
+        "placement": {
+          "side": "B.Cu",
+          "rotation_deg": 180,
+          "odd_contact_side": "B.Cu",
+          "even_contact_side": "F.Cu"
+        }
+      },
+      "header": {
+        "gender": "male",
+        "form": "right-angle 2x4 through-hole",
+        "pitch_mm": [
+          2.54,
+          2.54
+        ],
+        "reference_pad_size_mm": [
+          1.7,
+          1.7
+        ],
+        "reference_drill_mm": 1
+      },
+      "contact_paths": "Same-numbered 1:1 contact-to-header paths",
+      "returns": {
+        "contact_2": "GND plane",
+        "contact_8": "separate routed return to header pin 8"
+      }
+    },
+    "mainboard": {
+      "thickness_working_mm": 2,
+      "connector": {
+        "gender": "female",
+        "form": "2x4 headers receiving the daughterboard male header",
+        "part": "TBD",
+        "footprint": "TBD"
+      }
+    },
+    "source_discrepancy": "Pro 2.0 PCB thickness metadata is 1.6 mm; its README explicitly instructs ordering a 1.2 mm inner PCB. Use 1.2 mm as the working value and retain 1.6 mm as a source discrepancy.",
+    "excluded_reference": "Do not reuse Pro 2.0 outer J2 or the mismatched Samtec female BOM/footprint combination.",
+    "scope": "Authorizes provisional daughterboard geometry/layout. Does not authorize consuming the curved/arc reserve, fabrication, ordering or production/hardware qualification."
   }
 }

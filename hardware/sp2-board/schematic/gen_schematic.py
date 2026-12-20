@@ -219,11 +219,11 @@ def parts():
     add("U1", "AllTheFish_SP2:ESP32-S3FH4R2", "ESP32-S3FH4R2", "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm",
         (215.9, 139.7), esp, texts=((0, -72.39), (0, -69.85)))
 
-    # Mainboard receptacle is schematic-only; package and physical orientation remain TBD.
-    add("J1", "AllTheFish_SP2:SP2_2x4_LogicalConnector", "2x4 receptacle (TBD)", "",
+    # Mainboard connector gender is fixed; exact female part and physical orientation remain TBD.
+    add("J1", "AllTheFish_SP2:SP2_2x4_LogicalConnector", "female 2x4 receptacle (TBD)", "",
         (60.96, 60.96), {"1": "SP2_3V3", "2": "GND", "3": "SP2_INT", "4": "SP2_CLK", "5": "SP2_GC_OUT",
                          "6": "SP2_GC_IN", "7": "SP2_CS", "8": "GND"},
-        "Abstract 2x4 numbering only; no physical connector family, footprint or orientation selected.",
+        "Female mainboard connector; exact part/footprint and board-entry orientation remain TBD. Abstract pin numbering only.",
         texts=((0, -13.97), (0, 13.97)))
 
     # Power entry: ESD, a load switch with a controlled rise, bulk after it
@@ -328,9 +328,9 @@ def daughterboard_parts():
              fp="AllTheFish_SP2:SP2_EdgeFinger_SD2SP2", at=(60.96, 76.20),
              pins=nets, note="Passive insertion daughterboard; reference edge-finger CAD geometry only.",
              texts=((0, -13.97), (0, 13.97))),
-        dict(ref="J2", lib_id="AllTheFish_SP2:SP2_2x4_LogicalConnector", value="2x4 header (TBD)",
+        dict(ref="J2", lib_id="AllTheFish_SP2:SP2_2x4_LogicalConnector", value="male right-angle 2x4 header (TBD)",
              fp="", at=(165.10, 76.20), pins=nets,
-             note="Logical pin numbering only; physical header package/orientation/footprint TBD.",
+             note="Male right-angle daughterboard header; exact part/footprint and entry orientation TBD. Logical pin numbering only.",
              texts=((0, -8.89), (0, 8.89))),
     ]
 
@@ -354,7 +354,7 @@ def write_daughterboard_schematic(sym_text, own_pins):
         '  (paper "A4")',
         '  (title_block (title "AllTheFish SP2 insertion daughterboard - PRELIMINARY") (date "2026-12-19") (rev "0.1")',
         '    (comment 1 "Passive one-to-one schematic only; not a physical connector drawing")',
-        '    (comment 2 "J2 connector family, footprint and orientation are TBD")',
+        '    (comment 2 "J2 is the male right-angle 2x4 header; exact part, footprint and orientation are TBD")',
         '    (comment 3 "J1 uses SD2SP2-derived edge-finger CAD geometry; V1.3 not physically qualified")',
         '    (comment 4 "Preserve curved/arc bay clearance; no mechanical envelope is defined here")',
         '  )', '  (lib_symbols'

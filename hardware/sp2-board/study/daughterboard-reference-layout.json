@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "public-CAD reference analysis only; not a V1.3 qualification and not an AllTheFish PCB layout",
+  "status": "owner-approved Pro-equivalent baseline for provisional AllTheFish split-board layout; public-CAD provenance analysis only, not physical V1.3 qualification or an AllTheFish routed PCB",
   "source": {
     "repository": "silverstee1/SD2SP2-Pro",
     "commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
@@ -218,14 +218,20 @@
     "Odd/even edge-contact copper-face assignment is mirrored relative to the current AllTheFish V1.2a-derived footprint: Pro inner P1 is on B.Cu at 180 degrees, with odd contacts on B.Cu and even contacts on F.Cu."
   ],
   "engineering_discrepancies": [
-    "The PCB metadata says 1.6 mm, while the public README recommends ordering the inside PCB at 1.2 mm. Do not choose either thickness for V1.3 without physical evidence.",
+    "The PCB metadata says 1.6 mm, while the public README explicitly says to order the inner PCB at 1.2 mm. Under the owner's Pro-equivalence instruction, use 1.2 mm / ENIG minimum for the provisional daughterboard baseline and 2.0 mm for the horizontal/outside board; retain the 1.6 mm KiCad metadata as a source discrepancy, not the working thickness.",
     "First-generation and Pro 2.0 outline primitive counts differ (30 vs 38) despite identical bounding boxes and extracted connector placement/route statistics. Do not assume their contours are interchangeable.",
     "The Pro 2.0 BOM names Amphenol 10129382-908002BLF-ND; the embedded inner PCB footprint is the generic KiCad horizontal 2x4 header. Verify the actual manufacturer's drawing against the component before use."
   ],
   "limits": [
-    "The source files establish only the exact public CAD revisions; they do not establish that the commercial SD2SP TF V1.3 matches either one.",
-    "No AllTheFish daughterboard PCB file, footprint, connector selection or mechanical envelope is created by this analysis.",
+    "The public source files establish the Pro CAD baseline; the exact retail V1.3 specimen has not been measured. Its Pro-equivalent construction is the owner's approved working assumption unless they say otherwise.",
+    "No routed AllTheFish daughterboard PCB, exact mainboard female-header footprint, complete mating/retention model or dimensioned DOL-001 mechanical assembly is created by this analysis.",
     "The Pro 2.0 outer female socket BOM/footprint row-spacing discrepancy remains unresolved; do not pair it with the inner board without proof.",
     "The curved/arc SP2-bay reserve remains unallocated."
-  ]
+  ],
+  "working_assumptions": {
+    "inner_board_thickness_mm": 1.2,
+    "outer_horizontal_board_thickness_mm": 2,
+    "inner_board_finish": "ENIG minimum",
+    "source_conflict": "Pro 2.0 KiCad thickness metadata says 1.6 mm; README explicitly says order inner board at 1.2 mm. Owner-approved working value is 1.2 mm."
+  }
 }
