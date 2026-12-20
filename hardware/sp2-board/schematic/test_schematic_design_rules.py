@@ -77,7 +77,9 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertIn("side-entry", female["configuration"])
         self.assertEqual(female["mating_pitch_mm"], 2.54)
         self.assertEqual(female["mating_row_spacing_mm"], 2.54)
-        self.assertEqual(female["accepted_square_male_pin_max_mm"], [0.64, 0.64])
+        self.assertEqual(female["accepted_square_male_pin_reference_mm"], 0.64)
+        self.assertIsNone(female["accepted_square_male_pin_tolerance_mm"])
+        self.assertIn("does not publish", female["acceptance_tolerance_note"])
         self.assertEqual(female["board_land_pattern"]["pad_pitch_along_row_mm"], 2.54)
         self.assertEqual(female["board_land_pattern"]["pad_row_spacing_mm"], 13.0)
         self.assertEqual(female["dual_row_height_above_pcb_mm"], 6.1)
@@ -89,6 +91,9 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertEqual(male["mating_pitch_mm"], 2.54)
         self.assertEqual(male["mating_row_spacing_mm"], 2.54)
         self.assertEqual(male["post_cross_section_nominal_mm"], [0.635, 0.635])
+        self.assertEqual(male["post_dimension_drawing_inch"], [0.025, 0.001])
+        self.assertAlmostEqual(male["post_tolerance_from_inch_callout_mm"], 0.0254)
+        self.assertEqual(male["post_cross_section_from_inch_callout_mm"], [0.6096, 0.6604])
         self.assertFalse(male["footprint_assigned"])
 
         rejected = {row["part_number"]: row for row in candidate["rejected_orientation_candidates"]}
