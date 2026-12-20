@@ -1816,3 +1816,10 @@ Samtec SSW series print sheet 3 Figure 3 identifies polarization location; Figur
 3. Build a common two-board 3D assembly from a grounded pin-1/polarization datum; the two boards' individual KiCad coordinate systems cannot be combined directly.
 4. Check engagement depth, post acceptance, contact resistance/force/cycles, independent retention, component clearance and DOL-001/curved-arc envelope.
 5. Keep physical qualification, real EXI timing, power/inrush, RF and Swiss compatibility separate from software/QEMU/EDA evidence. No fabrication/production release is authorized.
+
+
+## 2026-12-19 handoff — donor BOM reuse beyond connectors
+
+The item-by-item disposition is in `hardware/sp2-board/study/pro-2.0-bom-reuse.md`. Preserve the already selected Samtec `SSW-104-22-F-D-VS-K-TR` and Amphenol `10129382-908002BLF` pair. The Pro README's Same Sky `MSD-4-A` MPN is the preferred microSD replacement for the current AllTheFish Molex 105027-0001 (obsolete), but do not reuse Pro J3's embedded footprint/C113206 metadata: the embedded datasheet points to Würth 693072010801 and current C113206 catalogue maps to SOFNG TF-015. Same Sky's datasheet calls for a separate CD switch and cover ground; make a project footprint/symbol from the manufacturer's recommended PCB layout before changing the schematic. Murata `GRM158R61A226ME15D` is a candidate for the provisional 22 µF bulk positions only after 0402 DC-bias/inrush assessment; the Pro README MPN conflicts with its board C1 `C1525` property (current LCSC mapping is 100 nF Samsung). The Pro 74AHC1G32 OR gate is donor-specific DO/CS-to-CMD logic and is not needed by the AllTheFish 4-bit SDMMC path.
+
+Next: complete the Same Sky mechanical footprint and explicit switch/ground symbol; regression-test pin mapping, pitch, pad geometry and 3D envelope; then review whether the AllTheFish microSD connector can be placed in the available mainboard volume. Keep the obsolete Molex footprint only as historical evidence until the Same Sky replacement is validated. Do not mark the mainboard or microSD footprint as fabrication-ready.
