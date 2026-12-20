@@ -52,7 +52,18 @@ The upstream repository's LICENSE is MIT and carries the notice `Copyright (c) 2
 
 The mainboard PCB is horizontal and the daughterboard is vertical. The daughterboard's right-angle Amphenol male pins project parallel to the mainboard plane. The mainboard receptacle therefore needs **side-entry sockets** whose apertures face the arriving horizontal pins; a nominal 2.54 mm grid alone is not sufficient.
 
-**Best source-backed candidate found so far:**
+**Best documented candidate to evaluate first: Harwin M20-7920442R.**
+
+- Exact part: [Harwin M20-7920442R](https://www.harwin.com/products/M20-7920442R) — 4+4 position (eight-contact), double-row, right-angle/horizontal SMT female receptacle, tape-and-reel.
+- The product page explicitly lists **Side Entry**, **0.64 mm square mating pin**, 2 rows, 8 contacts and 2.54 mm contact pitch. It lists gold contact areas, tin terminations, 3 A per contact, 5.00 mm height above PCB and a 10.41 × 15.40 × 5.00 mm product envelope. The component specification describes the M20 socket as a box-section contact with a latch retaining it in the insulator and identifies the series as 2.54 mm pitch / 0.64 mm square board-to-board connectors.
+- The exact M20-792 drawing shows a manufacturer-recommended PCB layout with 2.54 mm pitch along each row and **5.50 mm separation between the two SMT pad rows** (layout tolerance ±0.05 mm; pad dimensions 2.00 × 1.00 mm typical). This is not the Pro 2.0 generic outer J2 layout (5.04 mm row spacing); do not reuse the generic footprint.
+- The drawing gives **1.96 N maximum insertion force per contact**, **0.29 N minimum withdrawal force per contact**, and **300 mating operations** for this gold-contact version. These are component mating figures, not proof of board-level retention. The M20 series specification's separate 7.84 N minimum contact-retention value is contact-to-housing retention, not mated-pair separation force. Provide an independent mechanical load path.
+- Harwin states a 0.64 mm square mating pin, but does not publish the full accepted pin-size tolerance range on the product page/drawing. The Amphenol 10129382-908002BLF post is specified as 0.025 ± 0.001 in square (about 0.6096–0.6604 mm from the inch callout). The nominal sizes match closely; full tolerance compatibility is **not proven**. Get written Harwin confirmation for this exact Amphenol post or conduct tolerance-spanning insertion/contact tests before selecting it.
+- Harwin exposes 3D/CAD/ECAD access through TraceParts and Supplyframe (may require registration); obtain the native model and use the manufacturer land pattern before a 3D placement/clearance decision.
+
+References: [Harwin M20-7920442R product page](https://www.harwin.com/products/M20-7920442R), [M20-792R technical drawing PDF](https://content.harwin.com/asset/329b33e0-c659-44bb-96f0-1d1a2178afd8/DRG-02614-Technical-Drawing-Datasheet-M20-792R-pdf.pdf), [M20 Series component specification C00120](https://cdn.harwin.com/pdfs/C001XX_M20_Series_Connectors.pdf).
+
+**Other side-entry candidates retained for comparison:**
 
 - Female: [E-tec BS2-008-R390-55](https://www.e-tec.cn/products/pcb-interconnect-products/female-headers/smt-types/smt-side-entry-types/pitch-2_54-mm/2_54mm-pitch-female-header-smt-single-and-double-row_-side-entry_79.html) — two-row, eight-contact, 2.54 mm pitch SMT female header, side entry, gold plating, tube packaging.
 - Male: [Amphenol EconoStik 10129382-908002BLF](https://www.amphenol-cs.com/product/10129382908002blf.html) — two-row, eight-contact, 2.54 mm grid, right-angle through-hole male header on the vertical daughterboard.

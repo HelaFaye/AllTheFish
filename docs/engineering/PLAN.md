@@ -7,6 +7,17 @@
 
 This is the sequenced plan. The [engineer handoff](ENGINEER_HANDOFF.md) contains implementation detail; [PROGRESS.md](PROGRESS.md) records verified changes and current evidence. A checked box means the stated engineering deliverable exists, not that hardware is validated unless the gate explicitly says so.
 
+## 2026-12-19 — Harwin M20 side-entry connector candidate
+
+- Current tested PR tip before this research entry: `8dd9c88f33836549fb1644a2d9758c8b3e81121c`. Exact-head board [50571069547](https://github.com/HelaFaye/AllTheFish/actions/runs/50571069547) passed both jobs; exact-head platform [50571069540](https://github.com/HelaFaye/AllTheFish/actions/runs/50571069540) passed all four jobs. The board validator logged 22 HW-747 tests and 25 schematic/reference tests, including the Würth alternate regression. Netlists 33/143 and 8/16; mainboard ERC 0 errors / 2 report-only symbol warnings; daughterboard ERC 0/0. Platform/QEMU builds, HW-747 runtime and SP2 EXI emulation passed.
+- Harwin M20-7920442R is now the best-documented form-factor candidate to evaluate first: exact 4+4 (eight-contact), double-row, side-entry, horizontal/right-angle SMT female; 2.54 mm pitch; product page specifies a 0.64 mm square mating pin. Manufacturer drawing shows 5.50 mm recommended SMT pad-row spacing, 2.54 mm pitch along each row and 2.00 × 1.00 mm typical pads. Product page gives 5.00 mm height above PCB and 10.41 × 15.40 × 5.00 mm envelope.
+- Harwin's exact drawing states 1.96 N max insertion force per contact, 0.29 N min withdrawal force per contact and 300 mating operations for gold-contact parts. The general M20 series specification's 7.84 N contact retention is contact-to-housing retention, not mated-pair withdrawal.
+- Harwin does not publish the full accepted pin tolerance range. Amphenol 10129382-908002BLF remains 0.025 ± 0.001 in square (about 0.6096–0.6604 mm); nominal similarity to 0.64 mm does not prove fit. Written Harwin confirmation or tolerance-spanning physical mating tests are required.
+- Harwin exposes CAD/ECAD via TraceParts and a Supplyframe viewer; obtain the model, use the 5.50 mm vendor land pattern, verify the 5.84 mm Amphenol post projection against socket engagement, and perform 3D board clearance. Do not reuse Pro outer J2 generic footprint (5.04 mm).
+- E-tec BS2-008-R390-55 and Würth WR-PHD 610108249221 remain secondary candidates. Neither has published full Amphenol-compatible pin tolerance acceptance. No female connector selected and no footprints assigned.
+- Added Harwin as the first evaluation candidate in schema v8 with a regression test. This is a new code-bearing change and requires fresh board/platform CI before its test is considered passed.
+- Merge disposition unchanged: independent review and explicit acceptance of preliminary-only scope; Issue #1 stays open; all hardware/fabrication release gates remain open.
+
 ## 2026-12-19 — PR #6 CI closeout and side-entry connector correction
 
 - PR head at the start of this connector correction: `209834af0f66c1b193bf31129f169f16bfea2845`; open, draft, technically mergeable, 37 files, 217 commits ahead / 0 behind live `main`. It is the repository's only open PR. No independent review approval, inline thread or PR conversation comment exists.

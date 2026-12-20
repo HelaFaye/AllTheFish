@@ -1,5 +1,5 @@
 {
-  "schema_version": 7,
+  "schema_version": 8,
   "status": "owner-approved Pro-equivalent V1.3 working baseline; two-sheet schematic/net contracts established; physical assembly and production qualification remain open",
   "purpose": "Defines the provisional eight-conductor SP2 interface. Mainboard net names describe AllTheFish circuit connectivity; daughterboard_net names preserve one independent contact-to-header path per contact, including separate ground contacts 2 and 8.",
   "source_revisions": {
@@ -195,7 +195,7 @@
     "The legacy V1.2a-derived single-board edge-finger footprint uses odd F.Cu/even B.Cu. The new Pro 2.0 split-board daughterboard baseline requires P1 on B.Cu at 180 degrees (odd B.Cu/even F.Cu); the future daughterboard PCB placement must intentionally implement that orientation.",
     "The Pro inner-board default keeps contact 2 on the GND plane and contact 8 as a separate routed return to header pin 8; no routed AllTheFish daughterboard PCB exists yet."
   ],
-  "connector_selection_rule": "Connector gender/board assignment are owner-fixed: right-angle male 2x4 header on the vertical daughterboard; side-entry female 2x4 receptacle on the horizontal mainboard. The leading dimensional candidate is E-tec BS2-008-R390-55 with Amphenol EconoStik 10129382-908002BLF. E-tec manufacturer drawing states 2.54 mm dual-row side-entry pitch and acceptance of 0.64 mm square pins; Amphenol male posts are nominally 0.635 mm square on a 2.54 x 2.54 mm grid. This does not certify the cross-vendor pair. E-tec dual-row SMT pad rows are 13.00 mm apart (2.54 mm pad pitch along the rows), dual-row height is 6.10 mm above PCB, and housing envelope must be checked. Keep physical part and footprints null until order configuration, native CAD, insertion depth, contact force, cross-vendor mating, clearance, retention and structural support are verified. Do not use the Pro 2.0 generic J2 footprint. Samtec SSW -VS is top-entry; SSW -D-RA has right-angle tails but top-facing socket apertures, so neither is a demonstrated side-entry solution for the perpendicular-board assembly. A parallel side-entry candidate exists: Würth Elektronik WR-PHD 610108249221, with manufacturer STEP/IGES CAD and mounting holes; its datasheet does not state the accepted male post size/tolerance, so do not promote it without Würth confirmation or test evidence.",
+  "connector_selection_rule": "Connector gender/board assignment are owner-fixed: right-angle male 2x4 header on the vertical daughterboard; side-entry female 2x4 receptacle on the horizontal mainboard. The leading dimensional candidate is E-tec BS2-008-R390-55 with Amphenol EconoStik 10129382-908002BLF. E-tec manufacturer drawing states 2.54 mm dual-row side-entry pitch and acceptance of 0.64 mm square pins; Amphenol male posts are nominally 0.635 mm square on a 2.54 x 2.54 mm grid. This does not certify the cross-vendor pair. E-tec dual-row SMT pad rows are 13.00 mm apart (2.54 mm pad pitch along the rows), dual-row height is 6.10 mm above PCB, and housing envelope must be checked. Keep physical part and footprints null until order configuration, native CAD, insertion depth, contact force, cross-vendor mating, clearance, retention and structural support are verified. Do not use the Pro 2.0 generic J2 footprint. Samtec SSW -VS is top-entry; SSW -D-RA has right-angle tails but top-facing socket apertures, so neither is a demonstrated side-entry solution for the perpendicular-board assembly. A parallel side-entry candidate exists: Würth Elektronik WR-PHD 610108249221, with manufacturer STEP/IGES CAD and mounting holes; its datasheet does not state the accepted male post size/tolerance, so do not promote it without Würth confirmation or test evidence. Harwin M20-7920442R is now the best-documented side-entry form-factor candidate for first evaluation: exact 4+4 SMT right-angle female, 0.64 mm square mating-pin reference, and manufacturer's 5.50 mm row-spaced PCB land pattern. Its accepted pin tolerance range is unpublished; do not consider it selected or cross-vendor compatible with the Amphenol post until supplier approval or tolerance-spanning tests.",
   "schematic_artifacts": {
     "mainboard": {
       "schematic": "hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch",
@@ -488,5 +488,74 @@
         "https://www.digikey.de/en/products/detail/w%C3%BCrth-elektronik/610108249221/5047534"
       ]
     }
-  ]
+  ],
+  "preferred_side_entry_evaluation_candidate": {
+    "manufacturer": "Harwin",
+    "series": "M20",
+    "part_number": "M20-7920442R",
+    "status": "best_documented_form_factor_candidate_for_evaluation_only_not_selected_or_approved",
+    "configuration": "4+4 position (8 contact), double-row, right-angle/horizontal, SMT female receptacle",
+    "entry_style": "Side Entry",
+    "mating_pin_size_reference_mm": [
+      0.64,
+      0.64
+    ],
+    "accepted_male_pin_tolerance_mm": null,
+    "acceptance_tolerance_note": "The product page states a 0.64 mm square mating pin but does not publish the full accepted male post size/tolerance range. Do not infer Amphenol 10129382-908002BLF compatibility from the nominal dimension alone.",
+    "contact_pitch_mm": 2.54,
+    "mating_row_spacing_mm": 2.54,
+    "recommended_pcb_land_pattern": {
+      "pad_pitch_along_row_mm": 2.54,
+      "pad_row_spacing_mm": 5.5,
+      "pad_layout_tolerance_mm": 0.05,
+      "typical_pad_size_mm": [
+        2,
+        1
+      ],
+      "note": "Manufacturer drawing M20-792R recommended PCB layout. The 5.50 mm pad-row separation is distinct from the nominal 2.54 mm mating-contact grid."
+    },
+    "dimensions_mm": {
+      "length": 10.41,
+      "width": 15.4,
+      "height": 5,
+      "height_above_pcb": 5
+    },
+    "materials": {
+      "contact_area_finish": "Gold",
+      "termination_finish": "Tin",
+      "contact_base": "Phosphor bronze",
+      "housing": "Glass-filled PA9T, UL94 V-0"
+    },
+    "electrical": {
+      "current_rating_a_per_contact": 3,
+      "initial_contact_resistance_max_mohm": 20
+    },
+    "mechanical": {
+      "insertion_force_max_n_per_contact": 1.96,
+      "withdrawal_force_min_n_per_contact": 0.29,
+      "durability_mating_operations": 300,
+      "series_contact_retention_min_n_per_contact": 7.84,
+      "contact_retention_note": "7.84 N is contact-to-housing retention, not the mated-pair withdrawal force."
+    },
+    "cad_available": {
+      "traceparts": true,
+      "supplyframe_3d_viewer": true
+    },
+    "footprint_assigned": false,
+    "physical_part_selected": false,
+    "mating_assessment": "Harwin explicitly lists this exact female connector as side-entry with a 0.64 mm square mating-pin size. The Amphenol male post is 0.025 ± 0.001 in square (approximately 0.6096–0.6604 mm). Harwin does not publish the socket acceptance tolerance range; cross-vendor fit is unverified until written manufacturer confirmation or tolerance-spanning physical tests.",
+    "unresolved": [
+      "Obtain written Harwin confirmation that M20-7920442R accepts Amphenol 10129382-908002BLF posts across the full 0.025 ± 0.001 in tolerance.",
+      "Obtain/import the native CAD model from TraceParts or Supplyframe and check complete housing/board-edge/adjacent-component clearance.",
+      "Use the Harwin-recommended SMT footprint with 5.50 mm pad-row spacing; do not reuse the Pro 2.0 generic 5.04 mm row-spacing J2 footprint.",
+      "Verify the Amphenol 5.84 mm mating projection against the Harwin socket's contact engagement depth and hard stop.",
+      "Test insertion/withdrawal force and contact resistance for all eight contacts at tolerance limits and across the intended mating-cycle life.",
+      "Validate board-to-board retention and an independent structural load path; per-contact connector forces do not qualify console-level mounting."
+    ],
+    "source_urls": [
+      "https://www.harwin.com/products/M20-7920442R",
+      "https://content.harwin.com/asset/329b33e0-c659-44bb-96f0-1d1a2178afd8/DRG-02614-Technical-Drawing-Datasheet-M20-792R-pdf.pdf",
+      "https://cdn.harwin.com/pdfs/C001XX_M20_Series_Connectors.pdf"
+    ]
+  }
 }

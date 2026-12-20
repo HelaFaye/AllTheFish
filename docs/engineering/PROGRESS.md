@@ -9,6 +9,17 @@
 
 > The entries below are a chronological engineering log. Older PR/branch statuses are historical snapshots; the authoritative current state is recorded in the final merge closeout section.
 
+## 2026-12-19 — Harwin M20 side-entry candidate added for evaluation
+
+- Latest completed CI head `8dd9c88f33836549fb1644a2d9758c8b3e81121c`: board workflow [50571069547](https://github.com/HelaFaye/AllTheFish/actions/runs/50571069547) passed both jobs; platform workflow [50571069540](https://github.com/HelaFaye/AllTheFish/actions/runs/50571069540) passed all four. Board suite: 22 HW-747 tests and 25 schematic/reference tests, including the Würth alternate guard. Netlists main 33 nets / 143 pins, daughterboard 8 nets / 16 pins. ERC main 0 errors / 2 report-only symbol warnings; daughterboard 0/0. Both schematic PDF/SVG renders generated. QEMU builds, HW-747 runtime and SP2 EXI emulation all passed.
+- Researched Harwin M20-7920442R as a more directly specified side-entry female: 4+4 positions, double-row, right-angle/horizontal SMT; explicit side-entry and 0.64 mm square mating-pin reference; 2.54 mm contact pitch. The manufacturer's recommended SMT pattern uses 5.50 mm pad-row spacing, 2.54 mm pitch along rows and 2.00 × 1.00 mm typical pads. Body envelope 10.41 × 15.40 × 5.00 mm; 5.00 mm above PCB.
+- Exact technical drawing provides 1.96 N maximum insertion / contact, 0.29 N minimum withdrawal / contact, and 300 operations for gold-contact version. The M20 general spec's 7.84 N contact retention is contact-to-housing, not mated-pair retention.
+- Harwin states 0.64 mm square mating pins but no full allowed tolerance range; Amphenol's 0.025 ± 0.001 in square post range is about 0.6096–0.6604 mm. Cross-vendor tolerance fit therefore remains unresolved. Obtain written Harwin confirmation or test posts across tolerance before selection.
+- Harwin CAD access is via TraceParts/Supplyframe. Use the vendor footprint, not Pro outer J2 generic 5.04 mm pad-row footprint. Import native CAD and run a 3D envelope / mating-depth / board-edge study before footprint selection.
+- Harwin added as first-evaluation-only candidate in schema v8, with regression test; E-tec and Würth remain secondary alternatives. All three are unselected; footprints remain unset. Current Harwin-bearing head will require fresh CI.
+- PR remains draft/mergeable but has no independent review. P0 issue #1 remains open. No physical, RF, power, timing or fabrication qualification is inferred from software tests.
+
+
 
 ## 2026-12-19 — side-entry connector alternate and current-head CI checkpoint
 

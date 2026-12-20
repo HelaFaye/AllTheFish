@@ -149,6 +149,34 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertFalse(wurth["physical_part_selected"])
         self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
 
+    def test_harwin_m20_side_entry_socket_is_first_evaluation_candidate_only(self):
+        harwin = self.interface["preferred_side_entry_evaluation_candidate"]
+        self.assertEqual(harwin["manufacturer"], "Harwin")
+        self.assertEqual(harwin["part_number"], "M20-7920442R")
+        self.assertEqual(
+            harwin["status"],
+            "best_documented_form_factor_candidate_for_evaluation_only_not_selected_or_approved",
+        )
+        self.assertIn("Side Entry", harwin["entry_style"])
+        self.assertEqual(harwin["configuration"], "4+4 position (8 contact), double-row, right-angle/horizontal, SMT female receptacle")
+        self.assertEqual(harwin["mating_pin_size_reference_mm"], [0.64, 0.64])
+        self.assertIsNone(harwin["accepted_male_pin_tolerance_mm"])
+        self.assertEqual(harwin["contact_pitch_mm"], 2.54)
+        self.assertEqual(harwin["mating_row_spacing_mm"], 2.54)
+        land = harwin["recommended_pcb_land_pattern"]
+        self.assertEqual(land["pad_row_spacing_mm"], 5.50)
+        self.assertEqual(land["pad_pitch_along_row_mm"], 2.54)
+        self.assertEqual(land["typical_pad_size_mm"], [2.0, 1.0])
+        self.assertEqual(harwin["dimensions_mm"]["height_above_pcb"], 5.0)
+        self.assertEqual(harwin["mechanical"]["insertion_force_max_n_per_contact"], 1.96)
+        self.assertEqual(harwin["mechanical"]["withdrawal_force_min_n_per_contact"], 0.29)
+        self.assertEqual(harwin["mechanical"]["durability_mating_operations"], 300)
+        self.assertIn("not the mated-pair", harwin["mechanical"]["contact_retention_note"])
+        self.assertFalse(harwin["footprint_assigned"])
+        self.assertFalse(harwin["physical_part_selected"])
+        self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
+        self.assertFalse(self.interface["schematic_artifacts"]["daughterboard"]["header_footprint"])
+
     def test_mainboard_uses_abstract_receptacle_not_edge_finger(self):
         receptacle = self.parts["J1"]
         self.assertEqual(
