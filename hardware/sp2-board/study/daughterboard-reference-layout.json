@@ -9,7 +9,9 @@
     "first_generation_inner": "Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb",
     "pro_2_inner": "SD2SP2-Pro 2.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb",
     "readme": "README.md",
-    "bom": "Kicad/Inner/jlcpcb/assembly/BOM-Gamecube_SD2SP2PRO.csv"
+    "bom": "Kicad/Inner/jlcpcb/assembly/BOM-Gamecube_SD2SP2PRO.csv",
+    "pro_2_outer": "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
+    "pro_2_outer_connector_bom_reference": "README.md (Outside PCB J2; exact MPN and LCSC C5160819)"
   },
   "shared_reference_geometry": {
     "footprint_count": 2,
@@ -220,12 +222,13 @@
   "engineering_discrepancies": [
     "The PCB metadata says 1.6 mm, while the public README explicitly says to order the inner PCB at 1.2 mm. Under the owner's Pro-equivalence instruction, use 1.2 mm / ENIG minimum for the provisional daughterboard baseline and 2.0 mm for the horizontal/outside board; retain the 1.6 mm KiCad metadata as a source discrepancy, not the working thickness.",
     "First-generation and Pro 2.0 outline primitive counts differ (30 vs 38) despite identical bounding boxes and extracted connector placement/route statistics. Do not assume their contours are interchangeable.",
-    "The Pro 2.0 BOM names Amphenol 10129382-908002BLF-ND; the embedded inner PCB footprint is the generic KiCad horizontal 2x4 header. Verify the actual manufacturer's drawing against the component before use."
+    "The Pro 2.0 BOM names Amphenol 10129382-908002BLF-ND; the embedded inner PCB footprint is the generic KiCad horizontal 2x4 header. Verify the actual manufacturer's drawing against the component before use.",
+    "The Pro 2.0 outer J2 source instance is the Samtec SSW-104-22-F-D-VS-K-TR BOM part and stock KiCad footprint. Its 5.04 mm SMT solder-land row spacing is distinct from the 2.54 × 2.54 mm mating-aperture pitch. Preserve the Pro lands per owner direction, but compare them against the current Samtec SSW-DVS recommended PCB layout before fabrication."
   ],
   "limits": [
     "The public source files establish the Pro CAD baseline; this analysis is not a qualification of the commercial SD2SP TF V1.3 specimen, which has not been measured. Its Pro-equivalent construction is the owner's approved working assumption unless they say otherwise.",
-    "No routed AllTheFish daughterboard PCB, exact mainboard female-header footprint, complete mating/retention model or dimensioned DOL-001 mechanical assembly is created by this analysis.",
-    "The Pro 2.0 outer female socket BOM/footprint row-spacing discrepancy remains unresolved; do not pair it with the inner board without proof.",
+    "The AllTheFish mainboard schematic assigns the exact Pro BOM Samtec female and Pro outer J2 stock footprint ID, but no mainboard PCB placement or complete common two-board 3D mating/retention model is created by this study.",
+    "The Pro outer J2 SMT solder-land pattern is retained as owner-directed source geometry but still needs review against Samtec's recommended SSW-DVS PCB layout; do not treat the 5.04 mm land-row datum as the 2.54 mm mating-aperture pitch.",
     "The curved/arc SP2-bay reserve remains unallocated."
   ],
   "working_assumptions": {
@@ -233,5 +236,92 @@
     "outer_horizontal_board_thickness_mm": 2,
     "inner_board_finish": "ENIG minimum",
     "source_conflict": "Pro 2.0 KiCad thickness metadata says 1.6 mm; README explicitly says order inner board at 1.2 mm. Owner-approved working value is 1.2 mm."
+  },
+  "pro_2_0_outer_connector_reference": {
+    "reference": "J2",
+    "role": "mainboard vertical-SMT/top-entry female receptacle",
+    "manufacturer": "Samtec",
+    "part_number": "SSW-104-22-F-D-VS-K-TR",
+    "distributor_part_number": "LCSC C5160819",
+    "bom_source": "README.md (SD2SP2 Pro 2.0 Outside PCB J2)",
+    "board_path": "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
+    "board_origin_mm": [
+      89.064,
+      65
+    ],
+    "board_rotation_deg": 0,
+    "footprint_id": "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
+    "model_path": "${KICAD6_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x04_P2.54mm_Vertical_SMD.wrl",
+    "model_status": "Generic KiCad VRML model referenced by the pinned Pro PCB; not Samtec-native CAD.",
+    "mating_grid": {
+      "positions": 8,
+      "rows": 2,
+      "columns": 4,
+      "pitch_mm": [
+        2.54,
+        2.54
+      ],
+      "basis": "Samtec SSW series print: -D is double row; nominal .100 inch [2.54 mm] pitch."
+    },
+    "embedded_smt_solder_lands": {
+      "count": 8,
+      "pad_size_mm": [
+        3,
+        1
+      ],
+      "pad_pitch_along_row_mm": 2.54,
+      "row_spacing_mm": 5.04,
+      "row_spacing_semantics": "Centre-to-centre spacing of PCB solder-land rows; not the female socket's mating-aperture row pitch.",
+      "pad_centres": [
+        [
+          1,
+          2.52,
+          -3.81
+        ],
+        [
+          2,
+          -2.52,
+          -3.81
+        ],
+        [
+          3,
+          2.52,
+          -1.27
+        ],
+        [
+          4,
+          -2.52,
+          -1.27
+        ],
+        [
+          5,
+          2.52,
+          1.27
+        ],
+        [
+          6,
+          -2.52,
+          1.27
+        ],
+        [
+          7,
+          2.52,
+          3.81
+        ],
+        [
+          8,
+          -2.52,
+          3.81
+        ]
+      ]
+    },
+    "drawing_reference": {
+      "series_print": "https://suddendocs.samtec.com/prints/ssw-1xx-xx-xxx-x-xx-xxx-xx-mkt.pdf",
+      "polarization_location": "Sheet 3, Figure 3",
+      "locking_lead_option": "Sheet 2, Figure 4",
+      "note": "Preserve pin numbering/orientation from Pro outer J2; do not label Figure 4 as a pin-number view."
+    },
+    "land_pattern_status": "Owner-directed reuse of donor footprint. Compare inherited 3 x 1 mm pads and 5.04 mm land-row spacing with Samtec's current SSW-DVS recommended PCB layout before fabrication.",
+    "design_disposition": "Exact Pro BOM MPN and stock footprint ID selected and assigned to the AllTheFish mainboard schematic. No mainboard PCB placement or assembled board transform is yet defined."
   }
 }
