@@ -1353,3 +1353,15 @@ PR #6 is technically mergeable but remains draft pending independent human revie
 - Set new insertion board to 1.2 mm and ENIG minimum per donor README; modeled 1.11 mm core with 35 µm copper per side. Pro 2.0 source CAD's 1.6 mm metadata discrepancy remains documented; confirm fab stackup before release.
 - Updated interface schema v9, docs, tests and existing KiCad workflow with report-only PCB DRC. Exact-head CI is pending; do not claim DRC/unit tests passed until workflow completes.
 - Outstanding: exact V1.3 identity and continuity/orientation, Amphenol native CAD/housing clearance, side-entry female tolerance/mating-depth/contact/cycle test, retention, 3D/DOL-001/arc clearance, power/inrush, real EXI timing, RF/SDMMC, manufacturing DRC and physical assembly review. No hardware qualification or fabrication release.
+
+
+### Initial KiCad 9 PCB DRC findings — 2026-12-20
+
+The report-only DRC run on the donor-derived daughterboard completed successfully as a tool invocation and found **7 violations, 0 unconnected pads, and 0 footprint errors**. These are not release-cleared findings:
+
+- **2 copper-edge clearance errors**: edge-finger pads J1.1 and J1.8 are 0.25 mm from the rounded insertion-end Edge.Cuts arcs, below the project’s 0.50 mm generic board-edge rule. This is inherited donor contact geometry and may be intentional for an edge-contact insertion card, but requires review against the actual slot/edge bevel and fabricator rules. Do not waive globally.
+- **1 starved thermal**: J2.2 / SP2_GND_CONTACT_2 has one spoke where the zone requests two. Review plane connectivity and thermal robustness; do not waive without examining the copper geometry.
+- **2 library-footprint mismatches**: embedded J1/J2 footprints differ from their new project-library copies. Synchronize and compare the source-derived footprints before production release.
+- **2 silkscreen text-height warnings**: inherited contact labels are 0.60 mm while the current rule minimum is 0.80 mm. Review readability and the selected fabricator’s minimum before final Gerbers.
+
+The DRC was deliberately report-only, so a successful workflow step is not a clean DRC pass. Re-run after footprint synchronization, thermal review, text cleanup and explicit edge-contact disposition.

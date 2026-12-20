@@ -99,7 +99,7 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
         self.assertIn("PRELIMINARY - NOT FOR FABRICATION", board)
         self.assertIn("Copyright (c) 2019 citrus300psi", board)
         self.assertEqual(board.count("(segment"), 40)
-        self.assertEqual(board.count("(via"), 19)
+        self.assertEqual(len(re.findall(r'\(via\s+\(at ', board)), 19)
         hs = board.index('(footprint "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF"')
         es = board.index('(footprint "AllTheFish_SP2:SP2_EdgeFinger_Pro2"')
         header, edge = board[hs:es], board[es:board.index('(gr_arc', es)]
