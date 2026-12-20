@@ -219,4 +219,4 @@ The corrected board source passed both jobs in [KiCad board workflow 50671197946
 
 The DRC job is report-only; its green workflow status does not clear the five remaining findings for fabrication. The daughterboard remains preliminary and not for fabrication.
 
-Exact-head platform/QEMU validation is tracked separately from this board report. Emulator results are not physical timing or hardware qualification.
+Platform/QEMU workflow [50671197951](https://github.com/HelaFaye/AllTheFish/actions/runs/50671197951) passed all four jobs on the same board-source commit. HW-747 firmware boot and memory smoke passed (4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM tests and internal DMA heap); artifact [17384566136](https://github.com/HelaFaye/AllTheFish/actions/runs/50671197951/artifacts/17384566136). The SP2 EXI fixture completed 24 two-phase reads at 27 MHz and 24 at 1 MHz, 48/48 full-length successful, status a7f10000 through a7f11700; artifact [17384685617](https://github.com/HelaFaye/AllTheFish/actions/runs/50671197951/artifacts/17384685617). Emulator turnaround values are virtual time only and do not qualify physical timing or hardware.
