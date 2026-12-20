@@ -989,7 +989,6 @@
 			(net 8 "SP2_GND_CONTACT_2")
 			(pinfunction "Pin_2")
 			(pintype "passive")
-			(thermal_bridge_angle 22.5)
 			(uuid "40415c49-a61c-4fd6-a3e4-d55a8f8b8c4e")
 		)
 		(pad "3" thru_hole oval
