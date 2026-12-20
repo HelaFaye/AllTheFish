@@ -1693,3 +1693,8 @@ The 10129382 Rev E drawing shows both the inch callout `.025 ± .001 in SQ` and 
 The 1.7 mm copper pads and 2D body/courtyard graphics remain generic donor-derived geometry. Horizontal mainboard female remains unselected; there is no accepted-pin tolerance proof, female aperture-to-land transform, insertion-depth/force/contact-resistance/cycle test, common perpendicular-board assembly pose, independent retention, measured DOL-001/arc clearance, physical fit test or fabrication release. Model DigiKey/Amphenol provenance is recorded, but redistribution terms have not been independently established; do not treat vendor geometry as relicensed by the project's own licence.
 
 **Next:** inspect the KiCad render artifact and report; then proceed to a two-board study only after female connector and its native CAD are selected. Keep PR #6 draft and Issue #1 open.
+
+
+## 2026-12-19 continuation — KIPRJMOD project anchor
+
+The first J2-only KiCad STEP export identified the path issue: KiCad reported `File not found: ${KIPRJMOD}/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp` because the standalone board directory lacked a same-basename KiCad project file. Added `hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pro` as a board-only project settings anchor. This should make `KIPRJMOD` resolve to the directory containing the daughterboard PCB and 3D model library; the schematic source remains in `hardware/sp2-board/schematic/` and is not duplicated. Re-run KiCad 9 J2-only STEP export to verify model resolution before calling this closed.

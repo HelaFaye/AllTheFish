@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression checks for the Amphenol J2 STEP model and KiCad alignment."""
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -9,6 +10,7 @@ BOARD_DIR = Path(__file__).resolve().parents[1]
 STEP_PATH = BOARD_DIR / "AllTheFish_SP2.3dshapes" / "s10129382-X08002XLF.stp"
 FOOTPRINT_PATH = BOARD_DIR / "AllTheFish_SP2.pretty" / "Amphenol_EconoStik_10129382_908002BLF.kicad_mod"
 BOARD_PATH = BOARD_DIR / "AllTheFish_SP2_Daughterboard.kicad_pcb"
+PROJECT_PATH = BOARD_DIR / "AllTheFish_SP2_Daughterboard.kicad_pro"
 MODEL_BLOCK = r'''  (model "${KIPRJMOD}/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp"
     (offset (xyz 6.4 -1.27 2.415))
     (scale (xyz 1 1 1))
@@ -113,6 +115,14 @@ class AmphenolJ2StepModelTests(unittest.TestCase):
     def test_step_file_is_in_the_companion_3dshapes_directory(self):
         self.assertTrue(STEP_PATH.is_file())
         self.assertFalse((BOARD_DIR / "s10129382-X08002XLF.stp").exists())
+
+    def test_project_file_anchors_kipjmod_to_the_board_directory(self):
+        project = json.loads(PROJECT_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(
+            project["meta"]["filename"],
+            "AllTheFish_SP2_Daughterboard.kicad_pro",
+        )
+        self.assertEqual(project["meta"]["version"], 3)
 
 
 if __name__ == "__main__":

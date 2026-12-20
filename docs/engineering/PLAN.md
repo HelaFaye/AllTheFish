@@ -408,3 +408,8 @@ The DigiKey-distributed CAD model ID 7916132 for Amphenol EconoStik `10129382-90
 A 180° Z rotation, unit scale and (6.4, −1.27, 2.415) mm offset align all eight STEP tail-end centres to the existing 2×4 pad grid. The project regression test checks STEP format/units, terminal coordinates, transformed pad-grid equality and consistency of the library and embedded model links. The existing KiCad 9 workflow exports J2 alone through the PCB STEP exporter and checks the resulting BREP geometry. Its raytraced PNG output omitted component models on this head, matching [upstream KiCad issue #22811](https://gitlab.com/kicad/code/kicad/-/issues/22811), so that image is not treated as model verification. The J2-only STEP export verifies KiCad model resolution and export, not physical mating, retention, female socket compatibility, DOL-001 clearance or fabrication readiness.
 
 The mainboard female remains unselected/unassigned. The 2D J2 land pattern and generic body/courtyard graphics remain provisional. Vendor model redistribution terms remain unverified; preserve DigiKey/Amphenol provenance and keep licensing distinct from project-owned files.
+
+
+## 2026-12-19 — Daughterboard project path anchor
+
+KiCad CLI logged a literal unresolved `${KIPRJMOD}` when exporting J2 because the standalone daughterboard PCB had no matching project file. A board-only `AllTheFish_SP2_Daughterboard.kicad_pro` was added beside the PCB to establish the project directory for model paths. The existing schematic remains in its authoritative `schematic/` source directory. The next KiCad export run must verify that the model is actually loaded and exported.

@@ -196,3 +196,8 @@ The model is millimetre-based. A Z rotation of 180°, unit scale and offset (6.4
 ## KiCad 9 model-resolution verification
 
 The board workflow verifies the STEP model through a J2-only KiCad STEP export (`--component-filter J2 --no-board-body`) and asserts the exported exchange file contains a substantial BREP (at least 50 `ADVANCED_FACE` and 200 `CARTESIAN_POINT` entities). This exercises the KiCad 3D model resolver and geometry-export path, not merely the source file's existence. The KiCad 9 CLI raytraced PNG was explicitly rejected as a verification artifact on this head because it showed the board and footprint outline but omitted the component solid; this matches the symptom described in [upstream KiCad issue #22811](https://gitlab.com/kicad/code/kicad/-/issues/22811). The renderer output is not used to claim that J2 is visible or fitted.
+
+
+## Daughterboard KiCad project anchor
+
+`AllTheFish_SP2_Daughterboard.kicad_pro` is the board-only KiCad project settings file for the insertion daughterboard. It is colocated with `AllTheFish_SP2_Daughterboard.kicad_pcb` so KiCad's `${KIPRJMOD}` resolves to this directory and the J2 model path `${KIPRJMOD}/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp` remains relocatable. The engineering schematic source remains in `schematic/AllTheFish_SP2_Daughterboard.kicad_sch` and its corresponding schematic regression workflow; this project anchor does not move or duplicate that source.
