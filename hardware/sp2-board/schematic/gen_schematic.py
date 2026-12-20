@@ -516,20 +516,20 @@ def main():
             # Keep them in the schematic for ERC, but compare only physical/on-board pins here.
             if not is_power_flag:
                 nets.setdefault(net, []).append("%s.%s" % (p["ref"], num))
-            label_x = x
-            # Keep the reserved card-detect net visible without assigning it to an MCU GPIO.
-            # Anchor its local label on the interior of a short, grid-aligned wire stub;
-            # anchoring at the stub endpoint did not clear KiCad 9.0.9 label_dangling ERC.
-            if p["lib_id"] == "AllTheFish_SP2:SameSky_MSD-4-A" and num == "9":
-                wire_end_x = round(x + 2.54, 2)
-                label_x = round(x + 1.27, 2)
-                out.append('  (wire (pts (xy %.2f %.2f) (xy %.2f %.2f)) '
-                           '(stroke (width 0) (type default)) (uuid %s))'
-                           % (x, y, wire_end_x, y, uid(p["ref"], "wire", num)))
             ang = 180 if px < 0 else 0
             just = "right" if ang == 180 else "left"
-            out.append('  (label "%s" (at %.2f %.2f %d) (effects (font (size 1.016 1.016)) (justify %s bottom)) (uuid %s))'
-                       % (net, label_x, y, ang, just, uid(p["ref"], "label", num)))
+            if p["lib_id"] == "AllTheFish_SP2:SameSky_MSD-4-A" and num == "9":
+                # This reserved signal intentionally has only one component pin today.
+                # A global label expresses the future cross-sheet net without fabricating
+                # a second connection; KiCad 9 reports its single-pin state as a warning.
+                out.append('  (global_label "%s" (shape passive) (at %.2f %.2f %d) '
+                           '(fields_autoplaced yes) '
+                           '(effects (font (size 1.016 1.016)) (justify %s)) '
+                           '(uuid %s))'
+                           % (net, x, y, ang, just, uid(p["ref"], "label", num)))
+            else:
+                out.append('  (label "%s" (at %.2f %.2f %d) (effects (font (size 1.016 1.016)) (justify %s bottom)) (uuid %s))'
+                           % (net, x, y, ang, just, uid(p["ref"], "label", num)))
         missing = set(p["pins"]) - set(pins)
         if missing:
             raise SystemExit("%s: no pins %s on %s" % (p["ref"], sorted(missing), p["lib_id"]))
