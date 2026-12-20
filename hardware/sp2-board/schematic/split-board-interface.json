@@ -1,5 +1,5 @@
 {
-  "schema_version": 13,
+  "schema_version": 14,
   "status": "owner-selected exact SD2SP2 Pro 2.0 BOM connector pair and source footprint assignments reused; assembly and physical qualification remain open",
   "purpose": "Defines the provisional eight-conductor SP2 interface. Mainboard net names describe AllTheFish circuit connectivity; daughterboard_net names preserve one independent contact-to-header path per contact, including separate ground contacts 2 and 8.",
   "source_revisions": {
@@ -232,7 +232,8 @@
   "reference_layout_analysis": {
     "document": "hardware/sp2-board/study/daughterboard-reference-layout.md",
     "data": "hardware/sp2-board/study/daughterboard-reference-layout.json",
-    "note": "Compares the published first-generation and Pro 2.0 inner-board PCB files. The analysis records source geometry and routing statistics without copying either unverified board outline or copper layout into AllTheFish."
+    "note": "Compares the published first-generation and Pro 2.0 inner-board PCB files. The analysis records source geometry and routing statistics without copying either unverified board outline or copper layout into AllTheFish.",
+    "female_connector_disposition": "Exact Pro BOM Samtec MPN and Pro outer J2 stock footprint are selected/assigned to the AllTheFish mainboard schematic. The 5.04 mm value is SMT solder-land row spacing, not mating aperture spacing; actual Pro source copper pattern still requires manufacturer land-pattern review before fabrication."
   },
   "owner_approved_baseline": {
     "assumption": "Treat SD2SP TF V1.3 as SD2SP2 Pro-equivalent unless the owner explicitly says otherwise.",
@@ -527,9 +528,8 @@
       "inside_board_j1": "Amphenol 10129382-908002BLF (LCSC C492432)",
       "note": "The owner directs use of the exact connector MPNs already listed in the pinned SD2SP2 Pro BOM. Preserve the existing donor connector footprint assignments; do not substitute Harwin/E-tec/Würth alternatives or invent a new female footprint.",
       "bom_files": [
-        "Kicad/Outer/jlcpcb/assembly/BOM-Gamecube_SD2SP2PRO.csv",
-        "Kicad/Inner/jlcpcb/assembly/BOM-Gamecube_SD2SP2PRO.csv",
-        "README.md"
+        "README.md (Pro 2.0 BOM entries for outer J2 and inner J1)",
+        "Kicad/Inner/jlcpcb/assembly/BOM-Gamecube_SD2SP2PRO.csv (inner-board J1)"
       ]
     },
     "mainboard_female": {
@@ -549,21 +549,22 @@
       "footprint_assigned_to_schematic": true,
       "footprint_placed_on_mainboard_pcb": false,
       "footprint_id": "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
-      "pin_numbering": "Use the exact Pro outer J2 pad numbering and viewing orientation. Samtec SSW series print Figure 4 is the double-row polarization-location view showing the positions of pins 01 and 02.",
+      "pin_numbering": "Preserve the exact pad numbering/orientation in Pro 2.0 outer-board J2. Samtec SSW series print, sheet 3 Figure 3, identifies polarization location; Figure 4 is the locking-lead option, not the pin-numbering view. The donor embedded J2 pad numbering remains the AllTheFish source datum.",
       "footprint_status": "Reuses the standard KiCad footprint library ID already named in the SD2SP2 Pro outer J2 BOM and embedded PCB instance. No project-specific Samtec footprint is maintained.",
       "accepted_square_male_pin_reference_mm": 0.64,
       "accepted_square_male_pin_tolerance_mm": null,
       "acceptance_tolerance_note": "The Samtec SSW series print identifies the contact system and nominal .025 [0.64] contact geometry but the reviewed public drawing does not provide a min/max accepted post-size window for this exact Amphenol cross-vendor pair. The Pro BOM reference pair is retained as requested; physical mating and qualification remain open.",
       "native_3d_model": {
         "imported": false,
-        "source_status": "The Pro outer PCB embeds the generic KiCad PinSocket_2x04_P2.54mm_Vertical_SMD.wrl model. This is the existing Pro model assignment, not a Samtec-manufacturer STEP file. Reuse it for preliminary CAD parity; do not describe it as exact vendor CAD."
+        "source_status": "Existing Pro outer J2 generic KiCad VRML assignment. It is useful for source-CAD parity, not exact Samtec vendor geometry or qualification.",
+        "source_path": "${KICAD6_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x04_P2.54mm_Vertical_SMD.wrl"
       },
       "part_selected_from_pro_bom": true,
       "footprint_source": {
         "repository": "silverstee1/SD2SP2-Pro",
         "commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
-        "board_path": "Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
-        "bom_path": "Kicad/Outer/jlcpcb/assembly/BOM-Gamecube_SD2SP2PRO.csv",
+        "board_path": "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
+        "bom_path": "README.md",
         "bom_designator": "J2",
         "bom_lcsc": "C5160819",
         "bom_footprint": "PinSocket_2x04_P2.54mm_Vertical_SMD",
@@ -621,7 +622,20 @@
           ]
         ],
         "model": "KiCad generic VRML; not an exact Samtec vendor solid",
-        "note": "Use the same KiCad stock footprint library ID recorded by the Pro outer-board BOM and embedded J2. The pad coordinates above are read from the pinned Pro source-board instance. Do not replace it with the temporary custom 6.10 mm land-pattern-only footprint."
+        "note": "Use the same KiCad stock footprint library ID recorded by the Pro outer-board BOM and embedded J2. The pad coordinates above are read from the pinned Pro source-board instance. Do not replace it with the temporary custom 6.10 mm land-pattern-only footprint.",
+        "pad_row_spacing_semantics": "Centre-to-centre spacing of the two SMT solder-land rows in the embedded Pro J2 footprint; this is not the female socket's mating-aperture row pitch.",
+        "solder_land_row_spacing_mm": 5.04,
+        "mating_aperture_grid_pitch_mm": [
+          2.54,
+          2.54
+        ],
+        "smt_land_pattern_review": "Donor footprint geometry is preserved per owner direction. Verify its 3 x 1 mm lands and 5.04 mm land-row spacing against Samtec's current SSW-DVS recommended PCB layout before fabrication; do not treat the land-row spacing as the mating-contact pitch.",
+        "model_path": "${KICAD6_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x04_P2.54mm_Vertical_SMD.wrl",
+        "board_placement_rotation_deg": 0,
+        "board_placement_mm": [
+          89.064,
+          65
+        ]
       }
     },
     "daughterboard_male": {
@@ -787,11 +801,26 @@
           3.81
         ]
       ],
-      "disposition": "Reuse this exact existing Pro BOM/library footprint assignment for preliminary AllTheFish schematic design. Its current geometry is taken from the pinned Pro embedded J2 instance; no custom Samtec footprint substitute is required."
+      "disposition": "Reuse the exact Pro BOM/library footprint assignment in the AllTheFish schematic. Preserve pad numbering/orientation. Mainboard PCB placement is not yet made. Distinguish the 5.04 mm solder-land row spacing from the 2.54 x 2.54 mm mating-contact grid.",
+      "source_board_path": "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
+      "board_placement_mm": [
+        89.064,
+        65
+      ],
+      "board_placement_rotation_deg": 0,
+      "part_number": "SSW-104-22-F-D-VS-K-TR",
+      "solder_land_row_spacing_mm": 5.04,
+      "solder_land_spacing_semantics": "5.04 mm between SMT land-row centres in the embedded Pro J2 footprint; not the socket mating-aperture pitch.",
+      "mating_aperture_grid_pitch_mm": [
+        2.54,
+        2.54
+      ],
+      "model_path": "${KICAD6_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x04_P2.54mm_Vertical_SMD.wrl",
+      "land_pattern_review_status": "Preserved from Pro per owner direction; check against Samtec's current SSW-DVS recommended PCB layout before fabrication. No assumption that the donor copper pattern is manufacturer-qualified."
     },
-    "mating_assessment": "Use the exact Samtec SSW-104-22-F-D-VS-K-TR female and Amphenol 10129382-908002BLF male MPNs together, as listed in the pinned SD2SP2 Pro BOM. The male is a right-angle header on the vertical board; with the boards perpendicular, its posts project normal to the horizontal mainboard and enter the Samtec vertical/top-entry apertures. Both source BOMs and source-board connector instances are the design reference. This source reuse is not a substitute for verifying the assembled pin-1 transform, insertion depth, cross-vendor accepted-post tolerance, contact performance, retention and physical mating.",
+    "mating_assessment": "Use the exact Samtec SSW-104-22-F-D-VS-K-TR female and Amphenol 10129382-908002BLF male MPNs listed in the pinned Pro 2.0 README/BOM. The male right-angle header belongs on the vertical insertion board and the female vertical-SMT/top-entry socket on the horizontal mainboard. Preserve the donor board footprint/pad numbering. The donor source establishes the intended connector pair and topology, not AllTheFish's common pin-1 transform, insertion depth, cross-vendor accepted-post tolerance, contact performance, retention or physical mating.",
     "retention_and_support": "Verify actual mated insertion/withdrawal force and provide independent structural support so solder lands do not carry console insertion/extraction loads alone.",
-    "assembly_orientation": "Preserve the exact Pro two-board relationship: Amphenol right-angle male J1 on vertical insertion board; Samtec vertical-SMT/top-entry female J2 on horizontal board. The male post axis is normal to the horizontal mainboard in the assembled orientation. Use the Pro source-board footprint orientation and pad numbering as the datum.",
+    "assembly_orientation": "Preserve the Pro two-board relationship: Amphenol right-angle male on the vertical insertion board; Samtec vertical-SMT/top-entry female on the horizontal board. Male posts are oriented to enter the socket apertures normal to the horizontal board. Use the Pro source board geometry and numbering as reference; the signed 3D transform remains unassigned.",
     "unresolved": [
       "Import or recreate the source Pro outer J2 placement using the same footprint ID and pad-number orientation on a future mainboard PCB; do not invent an alternate connector footprint.",
       "Obtain/import Samtec manufacturer CAD if available; the inherited Pro 3D asset is generic KiCad VRML, not exact vendor STEP.",
@@ -799,7 +828,9 @@
       "Confirm actual Samtec/Amphenol mating engagement and accepted-post tolerance with supplier documentation or controlled physical tests.",
       "Verify contact resistance, insertion/withdrawal force, stability and mating-cycle durability.",
       "Design/validate independent mechanical support and retention for the perpendicular boards.",
-      "Check socket body/pads, adjacent components, DOL-001 and reserved curved/arc volume."
+      "Check socket body/pads, adjacent components, DOL-001 and reserved curved/arc volume.",
+      "Review the inherited 3 x 1 mm / 5.04 mm SMT solder-land pattern against Samtec's current SSW-DVS recommended PCB layout before fabrication; keep the 2.54 x 2.54 mm mating-contact grid as a separate dimension.",
+      "Verify the exact Pro polarization/pin-1 orientation in a common assembly model; do not infer a board-to-board transform from the independent PCB coordinate frames."
     ],
     "source_urls": [
       "https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b",
