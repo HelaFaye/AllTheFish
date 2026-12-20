@@ -122,10 +122,7 @@ jobs:
         run: |
           OUT="$RUNNER_TEMP/sp2-kicad"
           BOARD="hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb"
-          kicad-cli pcb render \\
-            --output "$OUT/AllTheFish_SP2_Daughterboard_3d.png" \\
-            --width 1600 --height 900 --side top --rotate "45,0,45" \\
-            --floor "$BOARD"
+          kicad-cli pcb render --output "$OUT/AllTheFish_SP2_Daughterboard_3d.png" --width 1600 --height 900 --side top --rotate "45,0,45" --floor "$BOARD"
           test -s "$OUT/AllTheFish_SP2_Daughterboard_3d.png"
 
       - name: Upload KiCad ERC report and fresh schematic renders
