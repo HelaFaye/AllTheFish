@@ -96,6 +96,8 @@ assigning a footprint or placing the socket, derive and dimension-check the comp
 land pattern from its official drawing, including the switch, cover-ground lands and mounting
 holes. Do not claim mechanical or electrical qualification from the schematic symbol alone.
 
+The reserved `SD_CD_SW` label is connected through an explicit 2.54 mm schematic wire stub; this avoids a dangling-label ERC finding while keeping the switch unassigned to an MCU GPIO. The generator, checked-in schematic and regression must remain synchronized.
+
 ## Checks
 
 The lightweight source/net regression and placement geometry checks can be run from the repository root:
