@@ -234,10 +234,43 @@ jobs:
                               for field in differing
                           )
                       )
-              print(
-                  f"  KiCad Python API reporter classes: "
-                  f"{[item for item in dir(pcbnew) if 'REPORTER' in item.upper()]}"
+              # Exercise the exact comparator with only the library-relative pad
+              # rotations normalized in memory. Restore every angle before leaving
+              # this diagnostic; this test never writes the board.
+              library_angles = {
+                  safe_value(pad, "GetNumber"): pad.GetFPRelativeOrientation()
+                  for pad in right_pads
+              }
+              saved_angles = [
+                  (pad, pad.GetFPRelativeOrientation()) for pad in left_pads
+              ]
+              try:
+                  for pad in left_pads:
+                      number = safe_value(pad, "GetNumber")
+                      target_angle = library_angles[number]
+                      pad.SetFPRelativeOrientation(target_angle)
+                  normalized_mismatch = bool(
+                      footprint.FootprintNeedsUpdate(lib_footprint, 0x01)
+                  )
+                  print(
+                      f"  {ref} after in-memory library-relative angle normalization: "
+                      f"FootprintNeedsUpdate(DRC)={normalized_mismatch}"
+                  )
+              finally:
+                  for pad, original_angle in saved_angles:
+                      pad.SetFPRelativeOrientation(original_angle)
+
+              restored_mismatch = bool(
+                  footprint.FootprintNeedsUpdate(lib_footprint, 0x01)
               )
+              print(
+                  f"  {ref} after restoring original in-memory angles: "
+                  f"FootprintNeedsUpdate(DRC)={restored_mismatch}"
+              )
+              if not mismatch or normalized_mismatch or not restored_mismatch:
+                  raise SystemExit(
+                      f"{ref}: relative-angle diagnosis did not reproduce cleanly"
+                  )
               seen.add(ref)
 
           missing = set(expected) - seen
