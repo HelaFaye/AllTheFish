@@ -228,8 +228,8 @@
   "limits": [
     "The public source files establish the Pro CAD baseline; this analysis is not a qualification of the commercial SD2SP TF V1.3 specimen, which has not been measured. Its Pro-equivalent construction is the owner's approved working assumption unless they say otherwise.",
     "The AllTheFish mainboard schematic assigns the exact Pro BOM Samtec female and Pro outer J2 stock footprint ID, but no mainboard PCB placement or complete common two-board 3D mating/retention model is created by this study.",
-    "The Pro outer J2 SMT solder-land pattern is retained as owner-directed source geometry but still needs review against Samtec's recommended SSW-DVS PCB layout; do not treat the 5.04 mm land-row datum as the 2.54 mm mating-aperture pitch.",
-    "The curved/arc SP2-bay reserve remains unallocated."
+    "The curved/arc SP2-bay reserve remains unallocated.",
+    "Known Samtec SSW-DVS copper mismatch: Pro outer J2 uses 5.04 mm row centres / 3 x 1 mm pads; Samtec Rev A recommends 6.10 mm / 2.54 x 1.27 mm. Preserve donor geometry per owner instruction; no fabrication pending written Samtec acceptance or owner approval to change footprint."
   ],
   "working_assumptions": {
     "inner_board_thickness_mm": 1.2,
@@ -321,7 +321,35 @@
       "locking_lead_option": "Sheet 2, Figure 4",
       "note": "Preserve pin numbering/orientation from Pro outer J2; do not label Figure 4 as a pin-number view."
     },
-    "land_pattern_status": "Owner-directed reuse of donor footprint. Compare inherited 3 x 1 mm pads and 5.04 mm land-row spacing with Samtec's current SSW-DVS recommended PCB layout before fabrication.",
-    "design_disposition": "Exact Pro BOM MPN and stock footprint ID selected and assigned to the AllTheFish mainboard schematic. No mainboard PCB placement or assembled board transform is yet defined."
+    "land_pattern_status": "KNOWN MISMATCH: Pro donor J2 is 5.04 mm row centres / 3 x 1 mm; Samtec SSW-DVS Rev A recommends 6.10 mm / 2.54 x 1.27 mm. Preserve the Pro footprint per owner instruction; no fabrication pending written Samtec acceptance or owner authorization to change it.",
+    "design_disposition": "Exact Pro BOM MPN and stock footprint ID selected and assigned. Copper land pattern is not manufacturer-qualified: donor and Samtec recommended geometry differ by 1.06 mm in row spacing and in pad dimensions. No mainboard PCB placement or assembly transform.",
+    "samtec_recommended_land_pattern": {
+      "source": "Samtec SSW-DVS recommended PCB layout, Rev A",
+      "url": "https://suddendocs.samtec.com/prints/ssw-dvs.pdf",
+      "pad_pitch_along_row_mm": 2.54,
+      "pad_row_spacing_center_to_center_mm": 6.1,
+      "pad_size_mm": [
+        2.54,
+        1.27
+      ],
+      "outer_edge_to_outer_edge_mm": 8.64,
+      "centerline_to_inner_pad_edge_mm": 1.78,
+      "derivation": "8.64 mm is outside-edge span; 1.78 mm is centreline to inner pad edge. With 2.54 mm pad length, recommended pad-row centres are 6.10 mm apart."
+    },
+    "land_pattern_comparison": {
+      "donor_row_spacing_mm": 5.04,
+      "recommended_row_spacing_mm": 6.1,
+      "row_spacing_delta_mm": -1.06,
+      "donor_pad_size_mm": [
+        3,
+        1
+      ],
+      "recommended_pad_size_mm": [
+        2.54,
+        1.27
+      ],
+      "disposition": "KNOWN_MANUFACTURER_LAND_PATTERN_MISMATCH",
+      "release_gate": "Do not fabricate or claim manufacturer compliance unless Samtec confirms in writing that Pro outer J2's 3 x 1 mm / 5.04 mm pattern is acceptable for SSW-104-22-F-D-VS-K-TR, or the owner authorizes the Samtec-recommended pattern. Keep Pro footprint assignment/pin numbering unchanged meanwhile."
+    }
   }
 }

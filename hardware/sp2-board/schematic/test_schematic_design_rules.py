@@ -108,6 +108,15 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertNotIn("land_pattern", female)
         self.assertEqual(source_fp["pad_pitch_along_row_mm"], 2.54)
         self.assertEqual(source_fp["pad_size_mm"], [3.0, 1.0])
+        recommended = source_fp["samtec_recommended_land_pattern"]
+        self.assertEqual(recommended["pad_row_spacing_center_to_center_mm"], 6.10)
+        self.assertEqual(recommended["pad_size_mm"], [2.54, 1.27])
+        self.assertEqual(recommended["outer_edge_to_outer_edge_mm"], 8.64)
+        self.assertEqual(recommended["centerline_to_inner_pad_edge_mm"], 1.78)
+        comparison = source_fp["land_pattern_comparison"]
+        self.assertEqual(comparison["row_spacing_delta_mm"], -1.06)
+        self.assertEqual(comparison["disposition"], "KNOWN_MANUFACTURER_LAND_PATTERN_MISMATCH")
+        self.assertIn("do not fabricate", source_fp["smt_land_pattern_review"].lower())
         self.assertEqual(len(source_fp["pad_centres"]), 8)
         self.assertEqual(source_fp["model"], "KiCad generic VRML; not an exact Samtec vendor solid")
         self.assertEqual(self.interface["schematic_artifacts"]["mainboard"]["footprint"], female["footprint_id"])
