@@ -21,7 +21,7 @@ POINT_RE = re.compile(
     + r")\s*,\s*(" + NUMBER + r")\s*,\s*(" + NUMBER + r")\s*\)\s*\)"
 )
 PAD_RE = re.compile(
-    r'\(pad "(\d+)" [^\n]*\n\s*\(at\s+(' + NUMBER + r")\s+(" + NUMBER
+    r'\(pad "(\d+)" [^\n]*\n\s*\(at\s+(' + NUMBER + r")\s+(" + NUMBER + r")"
 )
 
 
