@@ -96,7 +96,7 @@ assigning a footprint or placing the socket, derive and dimension-check the comp
 land pattern from its official drawing, including the switch, cover-ground lands and mounting
 holes. Do not claim mechanical or electrical qualification from the schematic symbol alone.
 
-The reserved `SD_CD_SW` label is connected through an explicit 2.54 mm schematic wire stub; this avoids a dangling-label ERC finding while keeping the switch unassigned to an MCU GPIO. The generator, checked-in schematic and regression must remain synchronized.
+Same Sky J2.9 is intentionally reserved on `SD_CD_SW` and represented by a passive global label directly at the symbol pin. There is no added wire stub, extra pin or MCU GPIO assignment. KiCad 9.0.9 reports this one-pin global net as `global_label_dangling` (warning), accurately recording that it has no other destination yet. The generator, checked-in schematic and regression must remain synchronized.
 
 ## Checks
 
