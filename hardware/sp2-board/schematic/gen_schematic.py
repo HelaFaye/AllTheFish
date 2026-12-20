@@ -516,10 +516,19 @@ def main():
             # Keep them in the schematic for ERC, but compare only physical/on-board pins here.
             if not is_power_flag:
                 nets.setdefault(net, []).append("%s.%s" % (p["ref"], num))
+            label_x = x
+            # Give the reserved Same Sky card-detect net a short explicit wire stub.
+            # This keeps the isolated switch terminal represented as a named net while
+            # ensuring KiCad ERC sees the label attached to a wire rather than dangling.
+            if p["lib_id"] == "AllTheFish_SP2:SameSky_MSD-4-A" and num == "9":
+                label_x = round(x + 2.54, 2)
+                out.append('  (wire (pts (xy %.2f %.2f) (xy %.2f %.2f)) '
+                           '(stroke (width 0) (type default)) (uuid %s))'
+                           % (x, y, label_x, y, uid(p["ref"], "wire", num)))
             ang = 180 if px < 0 else 0
             just = "right" if ang == 180 else "left"
             out.append('  (label "%s" (at %.2f %.2f %d) (effects (font (size 1.016 1.016)) (justify %s bottom)) (uuid %s))'
-                       % (net, x, y, ang, just, uid(p["ref"], "label", num)))
+                       % (net, label_x, y, ang, just, uid(p["ref"], "label", num)))
         missing = set(p["pins"]) - set(pins)
         if missing:
             raise SystemExit("%s: no pins %s on %s" % (p["ref"], sorted(missing), p["lib_id"]))
