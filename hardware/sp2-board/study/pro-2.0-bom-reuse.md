@@ -72,3 +72,46 @@ Sources:
 Samtec's official [SSW-DVS Rev A recommended PCB layout](https://suddendocs.samtec.com/prints/ssw-dvs.pdf) was visually inspected. The 8.64 mm callout is outside-edge span, and 1.78 mm is centreline-to-inner-pad-edge, yielding 6.10 mm between pad-row centres. Recommended pads are 2.54 × 1.27 mm on 2.54 mm pitch. Pro outer J2 has 5.04 mm row centres and 3 × 1 mm pads. Donor pad rows are 1.06 mm closer; donor pads are 0.46 mm longer and 0.27 mm narrower in the respective axes.
 
 The exact Pro MPN/stock-footprint assignment remains unchanged. The temporary 6.10 mm Samtec footprint was removed from active design to follow the Pro reuse direction, not because its dimensional interpretation was wrong. Fabrication is blocked until Samtec confirms in writing that the Pro donor pattern is acceptable for SSW-104-22-F-D-VS-K-TR, or the owner authorizes using the manufacturer-recommended copper pattern.
+
+
+## 2026-12-20 — Pro 2.0 BOM source-of-truth reconciliation
+
+### Authority and revision scope
+
+For the Pro **2.0** component list, use the explicit `SD2SP2 PRO 2.0 BOM` section of the pinned donor `README.md` at `ea0657616986a5dfb90fe1a38fafc9c63941c21b`. The separate root-level `Kicad/Outer/jlcpcb/assembly/BOM-Gamecube_SD2SP2PRO.csv` is outside the `SD2SP2-Pro 2.0/Kicad/Outer` project tree and belongs to the earlier project directory. It lists `C1=100n / C1525`; do not treat it as the Pro 2.0 22 µF BOM. The same C1525 property was inherited into Pro 2.0's embedded C1 footprint, so that stale property is not an authoritative part selection.
+
+### Exact Pro 2.0 README MPNs versus embedded PCB properties
+
+| Ref | Pro 2.0 README BOM authority | Pinned Pro 2.0 PCB property | Reuse rule |
+|---|---|---|---|
+| Outer C1 | Murata `GRM158R61A226ME15D`, DigiKey `490-GRM158R61A226ME15DCT-ND`, LCSC `C3845593` | Value `22u`, 0402 footprint, but stale LCSC `C1525` | Keep README Murata MPN / C3845593 as the intended Pro part. Do not copy C1525. It currently maps to Samsung `CL05B104KO5NNNC`, 100 nF, 16 V X7R 0402. AllTheFish C3/C4 are same-role 22 µF bulk locations; prefer this exact Murata MPN after application-scope, DC-bias, effective-capacitance and inrush checks. |
+| Outer J2 | Samtec `SSW-104-22-F-D-VS-K-TR`, LCSC `C5160819` | Stock KiCad female-socket footprint and C5160819 | Exact MPN and stock footprint assignment already reused. Its copper remains a known Samtec recommended-land-pattern mismatch; fabrication gate remains unchanged. |
+| Outer J3 | Same Sky `MSD-4-A`, DigiKey `2223-MSD-4-ACT-ND`; README also prints LCSC `C113206` | Generic Micro_SD_Card symbol/Pro-specific footprint `VideoGames_KiCad6:Micro_SD_C113206`, LCSC `C113206` | The exact Same Sky MPN is the preferred AllTheFish microSD part. Do not copy embedded J3 CAD or C113206: current LCSC C113206 maps to SOFNG `TF-015`, not Same Sky. Build a project-owned, dimension-checked footprint and symbol from the MSD-4-A datasheet's dedicated CD switch and cover-ground terminals. |
+| Outer U1 | Primary: TI `296-1093-1-ND` / LCSC `C7470`; Nexperia `1727-3067-1-ND` / `C12488` is explicitly an alternate | 74AHC1G32 value, LCSC `C12488` | The embedded property points to the documented Nexperia alternate, not the README primary TI part. AllTheFish has no matching DO/CS-to-CMD logic function in its 4-bit SDMMC architecture, so do not add U1 merely for BOM similarity. If a later design change requires it, prefer the README's TI primary unless there is a reason to select the Nexperia alternate. |
+| Inner J1 | Amphenol `10129382-908002BLF`, LCSC `C492432` | Same LCSC C492432 and corresponding right-angle 2×4 footprint | Exact MPN and Pro-derived geometry/model are already implemented on the AllTheFish daughterboard. |
+
+### Same Sky MSD-4-A supply and CAD status (checked 2026-12-20)
+
+Same Sky's product page continues to list `MSD-4-A` with its 9-contact microSD connector/ejector, normally-open card-detect switch and 1.8 mm height. DigiKey's product record identifies the exact manufacturer MPN, calls its part status **Active**, gives an 8-week standard lead time, and displayed 19,453 units in stock when checked. One other distributor's page continues to show an EOL/stock-lot warning. Treat the manufacturer listing and DigiKey's active listing as positive current evidence; recheck actual ship quantity/date at procurement rather than repeating the other distributor's discontinued claim as the global lifecycle status.
+
+The Same Sky manufacturer's PCB-footprint and 3D-model resource pages currently return "does not exist" for this MPN. The datasheet provides a recommended PCB layout. It identifies eight card-signal contacts plus a separate card-detect switch terminal `CD` and cover-ground `GND`. The recommended land drawing shows eight signal pads at 1.10 mm pitch, a separate CD land, cover-ground lands and two Ø1.00 mm mounting holes at 8.00 mm centres. Use the datasheet drawing as the dimensional authority; do not substitute the old Pro J3 footprint/C113206. The AllTheFish generic microSD symbol (pins 1–8 plus SHIELD) is not a complete model of the dedicated CD switch.
+
+Sources:
+- [Pinned Pro 2.0 README/BOM](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/README.md)
+- [Pinned Pro 2.0 outer PCB](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb)
+- [Same Sky MSD-4-A product page](https://www.sameskydevices.com/product/interconnect/connectors/memory-card-connectors/sd-card-connectors/msd-4-a)
+- [Same Sky MSD-4-A Rev 1.02 datasheet](https://www.sameskydevices.com/product/resource/msd-4-a.pdf)
+- [DigiKey MSD-4-A exact MPN record](https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/MSD-4-A/21796808)
+- [Conflicting distributor lifecycle page](https://www.onlinecomponents.com/en/productdetail/same-sky/msd4a-61285635.html)
+- [LCSC C113206 current mapping to SOFNG TF-015](https://www.lcsc.com/product-detail/Card-Sockets-Connectors_SOFNG-TF-015_C113206.html)
+- [LCSC C1525 current mapping to Samsung CL05B104KO5NNNC](https://www.lcsc.com/product-detail/_Samsung-Electro-Mechanics-CL05B104KO5NNNC_C1525.html)
+- [LCSC C3845593 Murata GRM158R61A226ME15D](https://www.lcsc.com/product-detail/C3845593.html)
+
+### Murata C1 — manufacturer scope and effective capacitance gate
+
+The Murata reference sheet identifies `GRM158R61A226ME15D` as a 0402 (1.0 × 0.5 × 0.8 mm maximum) 22 µF, ±20%, 10 V X5R part. The same sheet marks its limited application as **"For only mobile devices"** and warns that high-dielectric MLCC capacitance can change sharply with DC bias. Murata's current SimSurfing record for this exact MPN is available and was updated 2026-12-17, but the AllTheFish operating-point effective capacitance at 3.3 V has not yet been recorded. Do not mark this part adopted for C3/C4 until the SimSurfing DC-bias result at 3.3 V is captured, the required effective bulk capacitance/inrush is known, and Murata's application-scope note is resolved for this GameCube accessory. It remains the first-choice Pro MPN candidate, not yet a qualified AllTheFish selection.
+
+Sources:
+- [Murata GRM158R61A226ME15D reference sheet](https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM158R61A226ME15-01A.pdf)
+- [Murata SimSurfing record for GRM158R61A226ME15D, updated 2026-12-17](https://ds.murata.com/simsurfing/mlcc.html?oripartnumbers=%5B%22GRM158R61A226ME15D%22%5D&partnumbers=%5B%22GRM158R61A226ME15%22%5D&rgear=zzo&rgearinfo=eu-en)
+- [JLCPCB C3845593 part record](https://jlcpcb.com/partdetail/C3845593)

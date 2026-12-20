@@ -1,5 +1,5 @@
 {
-  "schema_version": 15,
+  "schema_version": 16,
   "status": "owner-selected exact SD2SP2 Pro 2.0 BOM connector pair and source footprint assignments reused; assembly and physical qualification remain open",
   "purpose": "Defines the provisional eight-conductor SP2 interface. Mainboard net names describe AllTheFish circuit connectivity; daughterboard_net names preserve one independent contact-to-header path per contact, including separate ground contacts 2 and 8.",
   "source_revisions": {
@@ -895,5 +895,70 @@
       "https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf"
     ]
   },
-  "component_reuse_policy": "Prefer exact MPNs and existing footprint/model assignments from the pinned SD2SP2 Pro BOM/CAD when they fit the function. Do not substitute alternate connector series or create replacement footprints merely to resolve a documentation mismatch. Any proposed deviation requires a documented technical reason and owner approval."
+  "component_reuse_policy": "Prefer exact MPNs and existing footprint/model assignments from the pinned SD2SP2 Pro BOM/CAD when they fit the function. Do not substitute alternate connector series or create replacement footprints merely to resolve a documentation mismatch. Any proposed deviation requires a documented technical reason and owner approval.",
+  "component_reuse_audit": {
+    "source_of_truth": {
+      "repository": "silverstee1/SD2SP2-Pro",
+      "commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+      "authority": "Pinned README.md section SD2SP2 PRO 2.0 BOM",
+      "note": "Root Kicad/Outer/JLC assembly CSV is outside the 2.0 project tree. Do not use its C1=100n/C1525 row as the Pro 2.0 C1 BOM."
+    },
+    "parts": {
+      "outer_c1": {
+        "ref": "C1",
+        "mpn": "GRM158R61A226ME15D",
+        "manufacturer": "Murata",
+        "lcsc_bom": "C3845593",
+        "embedded_pcb_value": "22u",
+        "embedded_pcb_lcsc": "C1525",
+        "embedded_lcsc_actual_mapping": "Samsung CL05B104KO5NNNC, 100nF, 16V, X7R, 0402",
+        "allthefish_targets": [
+          "C3",
+          "C4"
+        ],
+        "disposition": "PREFERRED_EXACT_PRO_MPN_PENDING_3V3_DC_BIAS_APPLICATION_SCOPE_AND_INRUSH_CHECK",
+        "manufacturer_scope_note": "Murata reference sheet says for only mobile devices; resolve application-scope note before adoption outside that category."
+      },
+      "outer_j2": {
+        "ref": "J2",
+        "mpn": "SSW-104-22-F-D-VS-K-TR",
+        "lcsc_bom": "C5160819",
+        "allthefish_target": "mainboard J1",
+        "disposition": "EXACT_MPN_AND_STOCK_FOOTPRINT_REUSED_LAND_PATTERN_MISMATCH_BLOCKS_FABRICATION"
+      },
+      "outer_j3": {
+        "ref": "J3",
+        "mpn": "MSD-4-A",
+        "manufacturer": "Same Sky",
+        "digikey": "2223-MSD-4-ACT-ND",
+        "readme_lcsc_printed": "C113206",
+        "embedded_lcsc": "C113206",
+        "embedded_lcsc_actual_mapping": "SOFNG TF-015, not Same Sky MSD-4-A",
+        "allthefish_target": "mainboard J2",
+        "disposition": "PREFERRED_EXACT_MPN_ACTIVE_LISTING_FOOTPRINT_AND_CD_SWITCH_SYMBOL_PENDING",
+        "source_status": {
+          "manufacturer_catalogue": "Listed by Same Sky",
+          "distributor_status": "DigiKey lists Active; 19,453 units displayed when checked 2026-12-20",
+          "conflicting_signal": "One other distributor lists EOL/stock-lot; recheck procurement-time stock"
+        }
+      },
+      "outer_u1": {
+        "ref": "U1",
+        "mpn_primary": "TI SN74AHC1G32 (DigiKey 296-1093-1-ND; LCSC C7470)",
+        "mpn_alternate": "Nexperia 74AHC1G32 (DigiKey 1727-3067-1-ND; LCSC C12488)",
+        "embedded_lcsc": "C12488",
+        "allthefish_target": null,
+        "disposition": "NOT_REUSED_NO_SAME_ROLE_FUNCTION_IN_4_BIT_SDMMC_ARCHITECTURE"
+      },
+      "inner_j1": {
+        "ref": "J1",
+        "mpn": "10129382-908002BLF",
+        "manufacturer": "Amphenol FCI",
+        "lcsc": "C492432",
+        "allthefish_target": "daughterboard J2",
+        "disposition": "EXACT_MPN_AND_PRO_DERIVED_PAD_GEOMETRY_REUSED_WITH_STEP_MODEL"
+      }
+    },
+    "preference": "For every same-function component, use the exact Pro 2.0 README MPN and Pro footprint/model where manufacturer/source data supports that identity. The README MPN is authoritative over stale or contradictory embedded LCSC properties. Do not import donor-only circuitry that has no same-function equivalent in AllTheFish."
+  }
 }

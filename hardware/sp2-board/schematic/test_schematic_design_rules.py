@@ -55,6 +55,29 @@ class SchematicDesignRules(unittest.TestCase):
                         self.net_table[row["net"]],
                     )
 
+    def test_pro_2_0_bom_source_of_truth_and_part_reuse_crosswalk(self):
+        audit = self.interface["component_reuse_audit"]
+        self.assertEqual(
+            audit["source_of_truth"]["authority"],
+            "Pinned README.md section SD2SP2 PRO 2.0 BOM",
+        )
+        self.assertEqual(
+            audit["source_of_truth"]["commit"],
+            "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+        )
+        parts = audit["parts"]
+        self.assertEqual(parts["outer_c1"]["mpn"], "GRM158R61A226ME15D")
+        self.assertEqual(parts["outer_c1"]["lcsc_bom"], "C3845593")
+        self.assertEqual(parts["outer_c1"]["embedded_pcb_lcsc"], "C1525")
+        self.assertIn("100nF", parts["outer_c1"]["embedded_lcsc_actual_mapping"])
+        self.assertEqual(parts["outer_j2"]["mpn"], "SSW-104-22-F-D-VS-K-TR")
+        self.assertEqual(parts["outer_j3"]["mpn"], "MSD-4-A")
+        self.assertIn("SOFNG TF-015", parts["outer_j3"]["embedded_lcsc_actual_mapping"])
+        self.assertEqual(parts["outer_u1"]["mpn_primary"], "TI SN74AHC1G32 (DigiKey 296-1093-1-ND; LCSC C7470)")
+        self.assertEqual(parts["outer_u1"]["mpn_alternate"], "Nexperia 74AHC1G32 (DigiKey 1727-3067-1-ND; LCSC C12488)")
+        self.assertEqual(parts["inner_j1"]["mpn"], "10129382-908002BLF")
+        self.assertIn("same-function", audit["preference"])
+
     def test_connector_gender_is_fixed_in_generator_and_schematic_contract(self):
         mainboard = self.parts["J1"]
         daughterboard = {part["ref"]: part for part in GENERATOR.daughterboard_parts()}
