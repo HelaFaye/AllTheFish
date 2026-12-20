@@ -1308,7 +1308,7 @@ Adopt these defaults:
 - Right-angle 2×4 male header, 2.54 × 2.54 mm matrix; same-numbered 1:1 path from all eight fingers.
 - Contact 2 on the daughterboard ground plane; contact 8 remains an independent routed return to header pin 8.
 - 1.2 mm / ENIG-minimum inner PCB and 2.0 mm outside/horizontal PCB per the Pro README's explicit manufacturing instruction. Pro2 inner-board KiCad metadata still says 1.6 mm; this is retained as a documented conflict, but 1.2 mm is the active design default.
-- Exclude the known Pro2 outer female BOM/J2 mismatch; choose a coherent mainboard receptacle to mate to the 2.54 × 2.54 mm male-header matrix.
+- Historical decision, superseded 2026-12-20: exclude the Pro2 outer female BOM/J2 and choose another receptacle. This exclusion was explicitly reversed by the owner's later instruction to use the exact Pro 2.0 BOM connector pair and Pro outer J2 stock footprint.
 
 This is a user-directed design assumption, not a claim that measurements have been taken. The donor worksheet becomes an exception record, not a prerequisite. Provisional PCB geometry/routing is now permitted. Physical rail/inrush, EXI timing, RF, connector mating/retention, DOL-001 clearance and reserved-arc fit remain separate production-release gates. The curved/arc reserve remains unallocated.
 
@@ -1316,7 +1316,7 @@ This is a user-directed design assumption, not a claim that measurements have be
 
 ## 2026-12-19 — Connector gender fixed by owner
 
-Owner clarification: the horizontal mainboard carries **female 2×4 headers**; the vertical connector/daughterboard carries the **male right-angle 2×4 header**. This is the fixed mating direction. Do not treat female/male assignment as unresolved. Remaining work is exact female part and footprint/land pattern for the male 2.54 × 2.54 mm matrix, right-angle board-entry orientation, mating stack/height, insertion depth, retention and independent mechanical support. The Pro 2.0 outer J2/Samtec mismatch remains excluded and does not alter the owner-specified gender. Provisional design/layout may continue; fabrication still awaits the mating stack and remaining release gates.
+Historical owner clarification (2026-12-19): the horizontal mainboard carries **female 2×4 headers** and the vertical daughterboard carries the **male right-angle 2×4 header**. This gender assignment remains authoritative. The earlier statement that the female part was unselected and Pro outer J2/Samtec was excluded was superseded on 2026-12-20: current baseline is Samtec SSW-104-22-F-D-VS-K-TR on the mainboard using Pro outer J2's stock footprint, with Amphenol 10129382-908002BLF on the daughterboard. Mainboard PCB placement, common pose and mating/retention qualification remain open.
 
 
 ## 2026-12-20 — PR #6 pre-merge review and current-head validation
@@ -1445,7 +1445,7 @@ The KiCad STEP export log identified that `KIPRJMOD` was unresolved because the 
 Implementation commit `efe364da371ca0b03f815df4f00483a4437b5b79` passed board workflow [50582033354](https://github.com/HelaFaye/AllTheFish/actions/runs/50582033354). The SP2 schematic/reference suite ran 31 tests and passed, including `test_pro_bom_samtec_socket_uses_manufacturer_land_pattern`. KiCad 9.0.9 exported the mainboard/daughterboard netlists, ran ERC, generated renders, checked report-only daughterboard DRC and validated Amphenol J2 STEP export. Mainboard ERC: 0 errors / 2 warnings; daughterboard ERC: 0 errors / 1 warning. Daughterboard DRC: 7 report-only findings, 0 unconnected pads, 0 footprint errors. The Samtec footprint itself is schematic-referenced but not placed on a mainboard PCB, so this run does not establish its mainboard DRC or physical fit.
 
 
-- Drawing cross-check correction: Samtec SSW series print Figure 3, not Figure 4, is the double-row pin-number illustration; corrected the interface schema/prose and pinned the source reference in the regression test. Pad ordering remains 1/2, 3/4, 5/6, 7/8 along the four positions.
+- Drawing-reference correction: Samtec SSW series print sheet 3 Figure 3 marks polarization location; Figure 4 is the locking-lead option. Neither is the source of pad numbering; preserve the exact Pro outer J2 pad numbering/orientation as the pin-numbering reference.
 
 
 ### Samtec numbering-source correction CI — 2026-12-20
@@ -1508,3 +1508,13 @@ See [`hardware/sp2-board/study/pro-2.0-bom-reuse.md`](../../hardware/sp2-board/s
 - AllTheFish's current Molex 105027-0001 microSD part is obsolete; Same Sky `MSD-4-A` is the Pro BOM preferred replacement MPN. The Pro embedded J3 footprint/C113206 metadata conflict with the README/datasheet and must not be copied. Implement a datasheet-derived project footprint and separate CD/cover-ground pin semantics before changing the schematic.
 - Murata `GRM158R61A226ME15D` from the Pro BOM is a 0402 22 µF 10 V X5R candidate; it is not yet approved for the 0805 C3/C4 positions until DC-bias derating, power transient/inrush and placement are checked.
 - Pro's 74AHC1G32 gate combines its donor `DO` and `CS` nets to the microSD CMD net; no same-role gate exists in the current AllTheFish 4-bit SDMMC topology.
+
+
+## 2026-12-20 — Current-head board and QEMU validation plus BOM audit
+
+- Latest code-bearing head validated: `f5e6ad8ea0326ad3f5941ea83c1283d65ec7ac5f`; current branch head before this docs cleanup is `aa15c1fbde4bc1833cd6615c82e569d1ecd2ee54` (documentation-only lifecycle notes).
+- Board workflow [50587949336](https://github.com/HelaFaye/AllTheFish/actions/runs/50587949336) passed both jobs. `validate-hw-747`: 22 tests; SP2 source/design regression suite: 33 tests. KiCad 9.0.9 resolved all 4 symbol and 11 footprint nicknames. Main ERC: 0 errors / 2 warnings; daughterboard ERC: 0 errors / 1 warning. Daughterboard DRC is report-only: 7 findings, 0 unconnected items/pads and 0 footprint errors. Artifact [17350278210](https://github.com/HelaFaye/AllTheFish/actions/runs/50587949336/artifacts/17350278210).
+- Platform/QEMU workflow [50587949310](https://github.com/HelaFaye/AllTheFish/actions/runs/50587949310) passed all four jobs using the pinned `HelaFaye/qemu_esp32` revisions: HW-747 pin `47327463992ef6c4ba9dcc6154a21c6148a943ff`; SP2 EXI pin `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff`. SP2 EXI ran 24 two-phase reads at 27 MHz and 24 at 1 MHz; all 48 succeeded with the expected sequence/status progression through `a7f11700`. Turnaround values are QEMU virtual time. Artifact [17350781728](https://github.com/HelaFaye/AllTheFish/actions/runs/50587949310/artifacts/17350781728).
+- HW-747 QEMU boot reported ESP32-S3 revision 0, two cores at 160 MHz, 4 MiB flash, 2 MiB PSRAM, passing 4/64/256 KiB PSRAM tests and internal DMA-heap allocation/read/write. Artifact [17350761218](https://github.com/HelaFaye/AllTheFish/actions/runs/50587949310/artifacts/17350761218). Software/emulator evidence only; not physical timing or qualification.
+- Donor BOM disposition is recorded in `hardware/sp2-board/study/pro-2.0-bom-reuse.md`. Same Sky `MSD-4-A` remains the preferred engineering microSD candidate only; lifecycle confirmation and a new drawing-derived footprint/switch/cover-ground model are needed. The old Pro J3 CAD/C113206 data is inconsistent and must not be copied. Murata `GRM158R61A226ME15D` remains candidate-only pending DC-bias/inrush assessment. Pro U1's 74AHC1G32 OR gate has no matching function in AllTheFish's 4-bit SDMMC architecture.
+- PR #6 remains open/draft/mergeable; Issue #1 remains open. No fabrication or physical hardware qualification is claimed.

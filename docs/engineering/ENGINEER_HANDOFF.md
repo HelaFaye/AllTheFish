@@ -1,5 +1,14 @@
 # AllTheFish — Engineer Handoff
 
+> **Current connector authority (2026-12-20):** Use the exact SD2SP2 Pro 2.0 BOM pair: Samtec `SSW-104-22-F-D-VS-K-TR` female on the horizontal mainboard and Amphenol `10129382-908002BLF` right-angle male on the vertical daughterboard. Mainboard schematic J1 is assigned Pro outer J2's stock footprint ID `Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD`; daughterboard J2 retains the Pro-derived male pad geometry and verified supplier STEP model. Harwin/E-tec/Würth connector notes below are historical only, not active alternatives. Pro outer J2's 5.04 mm value is centre spacing of PCB solder-land rows, not the 2.54 × 2.54 mm mating grid. Samtec SSW sheet 3 Figure 3 marks polarization location; Figure 4 is the locking-lead option. Preserve Pro J2 pad numbering/orientation. No mainboard PCB placement/common 3D pose or physical mating qualification exists.
+>
+> **Latest validation:** board run [50587949336](https://github.com/HelaFaye/AllTheFish/actions/runs/50587949336) passed 22 HW-747 and 33 SP2 tests; main ERC 0 errors/2 warnings, daughter ERC 0 errors/1 warning, daughter DRC 7 report-only findings with zero unconnected pads/footprint errors. Platform run [50587949310](https://github.com/HelaFaye/AllTheFish/actions/runs/50587949310) passed both pinned QEMU builds, HW-747 runtime and SP2 EXI emulation (48/48 reads across 27 MHz and 1 MHz). Both QEMU paths build from `HelaFaye/qemu_esp32`; results are emulator evidence only. PR #6 remains open/draft; Issue #1 remains open.
+>
+> **BOM reuse beyond connectors:** see `hardware/sp2-board/study/pro-2.0-bom-reuse.md`. Same Sky `MSD-4-A` is preferred as an engineering microSD candidate only; lifecycle confirmation and a new drawing-derived footprint/switch/cover-ground model are required. Murata `GRM158R61A226ME15D` is candidate-only pending DC-bias/inrush assessment. Do not reuse Pro U1's DO/CS-to-CMD OR gate in the AllTheFish 4-bit SDMMC design.
+>
+> The remainder of this file preserves chronological handoff notes. Older connector decisions are superseded by this current-status block and the newest connector/BOM audit sections.
+
+
 **Date:** 2026-12-19  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Target prototype:** ESP32-S3 SuperMini HW-747 V0.0.2, SoC ESP32-S3FH4R2  

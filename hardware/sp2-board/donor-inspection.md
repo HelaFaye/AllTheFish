@@ -1,5 +1,8 @@
 # SD2SP TF V1.3 donor inspection
 
+> **Historical connector study — superseded by the owner's later explicit Pro 2.0 BOM instruction.** Harwin, E-tec and Würth side-entry evaluation below is retained as research history; none is an active alternative. Current required pair: Samtec `SSW-104-22-F-D-VS-K-TR` female on the horizontal mainboard (reuse Pro outer J2 stock footprint/pad numbering) and Amphenol `10129382-908002BLF` right-angle male on the vertical daughterboard. Pro J2's 5.04 mm dimension is SMT solder-land row spacing, not the 2.54 × 2.54 mm mating grid. See [current Pro 2.0 BOM reuse audit](study/pro-2.0-bom-reuse.md) and [current engineering handoff](../../docs/engineering/ENGINEER_HANDOFF.md). Do not follow older "exclude Pro J2" or "female part unselected" conclusions below.
+
+
 **Date:** 2026-12-19  
 **Status:** Pro-equivalent working baseline approved by owner; physical specimen not independently measured. The worksheet now records deviations if supplied, not a prerequisite to preliminary layout.  
 **Workstream:** AllTheFish unified-slave SP2 hardware, G5.
@@ -48,11 +51,11 @@ The upstream README specifies 1.2 mm inner / 2.0 mm outer board thicknesses. The
 
 The upstream repository's LICENSE is MIT and carries the notice `Copyright (c) 2019 citrus300psi`. No upstream CAD file or circuit is copied into this worksheet. Should geometry or design files later be adapted, preserve the required notice and record exactly which source revision and portions were reused.
 
-### 2.3 Mainboard female connector — side-entry geometry and candidate
+### 2.3 Historical mainboard female connector — side-entry candidates (superseded)
 
 The mainboard PCB is horizontal and the daughterboard is vertical. The daughterboard's right-angle Amphenol male pins project parallel to the mainboard plane. The mainboard receptacle therefore needs **side-entry sockets** whose apertures face the arriving horizontal pins; a nominal 2.54 mm grid alone is not sufficient.
 
-**Best documented candidate to evaluate first: Harwin M20-7920442R.**
+**Historical candidate at the time of this study (not selected): Harwin M20-7920442R.**
 
 - Exact part: [Harwin M20-7920442R](https://www.harwin.com/products/M20-7920442R) — 4+4 position (eight-contact), double-row, right-angle/horizontal SMT female receptacle, tape-and-reel.
 - The product page explicitly lists **Side Entry**, **0.64 mm square mating pin**, 2 rows, 8 contacts and 2.54 mm contact pitch. It lists gold contact areas, tin terminations, 3 A per contact, 5.00 mm height above PCB and a 10.41 × 15.40 × 5.00 mm product envelope. The component specification describes the M20 socket as a box-section contact with a latch retaining it in the insulator and identifies the series as 2.54 mm pitch / 0.64 mm square board-to-board connectors.
@@ -95,7 +98,7 @@ References: [Würth 2.54 mm connector catalogue](https://www.we-online.com/en/co
 
 **Prior Samtec candidate — rejected for this board orientation.** The Pro 2.0 BOM identifies Samtec SSW-104-22-F-D-VS-K-TR, but that specific -VS variant is vertical surface-mount / top-entry. The SSW -D-RA variant bends the solder tails at 90 degrees, while its product image / series drawing still shows socket apertures on the top face; the -RA designation describes the tail orientation and does not establish a side-entry mating axis. Neither the -VS nor -D-RA SSW form is a demonstrated fit for the side-entry interface needed here. The earlier 1.78 mm SSW-DVS tail-pad row-spacing analysis is historical and must not be used to size the new E-tec footprint.
 
-**Current disposition:** E-tec BS2-008-R390-55 + Amphenol 10129382-908002BLF is the leading *dimensional candidate only*. Keep the exact female part and both physical footprints unassigned in the schematic. Before adopting it, confirm the ordering configuration with E-tec, obtain the native 3D/CAD model, check the 13 mm SMT land-pattern and 12 mm body envelope against the mainboard, verify the Amphenol post insertion depth against the E-tec contact's usable engagement range, test actual cross-vendor insertion/withdrawal and contact resistance, and design a separate structural load path. E-tec's pin-stop / dual-beam geometry does not replace console-level mechanical retention.
+**Historical disposition at authoring time (superseded):** E-tec BS2-008-R390-55 + Amphenol 10129382-908002BLF was the leading *dimensional candidate only*. Keep the exact female part and both physical footprints unassigned in the schematic. Before adopting it, confirm the ordering configuration with E-tec, obtain the native 3D/CAD model, check the 13 mm SMT land-pattern and 12 mm body envelope against the mainboard, verify the Amphenol post insertion depth against the E-tec contact's usable engagement range, test actual cross-vendor insertion/withdrawal and contact resistance, and design a separate structural load path. E-tec's pin-stop / dual-beam geometry does not replace console-level mechanical retention.
 
 References: [E-tec product page](https://www.e-tec.cn/products/pcb-interconnect-products/female-headers/smt-types/smt-side-entry-types/pitch-2_54-mm/2_54mm-pitch-female-header-smt-single-and-double-row_-side-entry_79.html), [E-tec drawing PDF PC-07a page 79](https://www.e-tec.cn/documents/pdfs/pcb-interconnect-products/PC-07a_79.pdf), [E-tec BS-series manufacturer catalogue](https://www.chronix.co.jp/chronixjp/products/connector/e-tec/pdf/4-E-TEC_%20IC-SOCKETS%20%26%20PRECISION%20CONNECTORS.pdf#page=13), [Amphenol product and drawing](https://www.amphenol-cs.com/product/10129382908002blf.html), [Samtec SSW series print](https://suddendocs.samtec.com/prints/ssw.pdf), and [Pro 2.0 README/BOM](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/README.md).
 
@@ -206,7 +209,7 @@ Public CAD proves only the connectivity and construction represented by that spe
 
 ## 5. Owner-approved V1.3 default
 
-Unless the owner says otherwise, treat V1.3 as Pro-equivalent for ongoing design work. Use the Pro 2.0 inner board as the default reference where variants differ. The active assumptions are: 1.2 mm / ENIG-minimum inner board, 2.0 mm horizontal/outside board, Pro 2.0 finger-face placement, 2.54 × 2.54 mm right-angle male-header matrix, 1:1 contacts, contact 2 on GND plane and contact 8 an independent return. The 1.6 mm Pro 2.0 KiCad stackup metadata remains documented but is not the selected working value. The mismatched Pro 2.0 outer female J2 is expressly excluded; the AllTheFish mainboard requires a coherent female connector selected for the 2.54 × 2.54 mm male interface.
+Unless the owner says otherwise, treat V1.3 as Pro-equivalent for ongoing design work. Use the Pro 2.0 inner board as the default reference where variants differ. The active assumptions are: 1.2 mm / ENIG-minimum inner board, 2.0 mm horizontal/outside board, Pro 2.0 finger-face placement, 2.54 × 2.54 mm right-angle male-header matrix, 1:1 contacts, contact 2 on GND plane and contact 8 an independent return. The 1.6 mm Pro 2.0 KiCad stackup metadata remains documented but is not the selected working value. The earlier exclusion of Pro 2.0 outer female J2 is superseded by the owner's later explicit instruction to use the exact Pro 2.0 BOM connector pair; current details are in §7 below.
 
 The unmeasured columns remain unmeasured; they are not blockers for preliminary layout. Treat the worksheet as a place to record any owner-supplied exception or later physical discrepancy. All electrical, retention, DOL-001 clearance, power/inrush and timing qualification gates remain separate from this design assumption.
 
@@ -214,9 +217,23 @@ The unmeasured columns remain unmeasured; they are not blockers for preliminary 
 
 ## 6. Fixed connector gender / selection scope
 
-Owner clarification (2026-12-19): **female 2×4 headers are on the horizontal mainboard; the male right-angle 2×4 header is on the vertical connector/daughterboard.** This gender and board assignment is fixed. Remaining work is exact female series/part and footprint selection, correct board-entry orientation, manufacturer land-pattern match, mating height/insertion depth, retention and independent structural support. Do not treat female-vs-male assignment as unresolved, and do not reuse Pro 2.0 outer J2 or its mismatched Samtec BOM entry.
+Owner clarification (2026-12-19): **female 2×4 headers are on the horizontal mainboard; the male right-angle 2×4 header is on the vertical connector/daughterboard.** This gender and board assignment is fixed. The exact female MPN and Pro outer J2 stock footprint are selected and assigned to the mainboard schematic. Remaining work is mainboard PCB placement, land-pattern review, common board-entry/pin-1 pose, mating height/insertion depth, contact testing, retention and independent structural support. The previous instruction not to reuse Pro outer J2/Samtec was superseded by the owner's later explicit direction.
 
 
 ## Amphenol pin-size tolerance clarification — drawing Rev E
 
 The 10129382 Rev E drawing shows both the inch callout `.025 ± .001 in SQ` and its printed metric callout `0.64 ± 0.03 mm TYP`. The machine-readable interface now treats the explicit metric drawing interval as **0.61–0.67 mm** and keeps the inch-converted range **0.6096–0.6604 mm** as a separate reference. The rounded unit equivalents are not numerically identical; do not silently substitute one for the other. The selected provisional board footprint is unchanged. No female candidate publishes a verified accepted-pin tolerance range, so cross-vendor mating remains unqualified pending written supplier approval or tolerance-limit testing.
+
+
+## 7. Current connector baseline — exact SD2SP2 Pro 2.0 BOM (supersedes §2.3 and earlier exclusions)
+
+The owner's current instruction is to use the exact Pro 2.0 connector MPNs and prefer existing Pro BOM/CAD assets where the same function exists:
+
+- **Mainboard female J1:** Samtec `SSW-104-22-F-D-VS-K-TR`, Pro 2.0 outer J2, vertical-SMT/top-entry. AllTheFish mainboard schematic J1 uses the exact stock footprint ID embedded in that donor PCB: `Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD`.
+- **Daughterboard male J2:** Amphenol `10129382-908002BLF`, Pro 2.0 inner J1, right-angle 2×4. AllTheFish retains the Pro-derived pad arrangement and verified supplier STEP model integration.
+- **Separate mechanical datums:** Pro outer J2 has eight 3 × 1 mm SMT solder lands, 2.54 mm along-row pitch and 5.04 mm centre-to-centre spacing between the PCB solder-land rows. That 5.04 mm land dimension is not the socket aperture row spacing; the Samtec mating grid is 2.54 × 2.54 mm. Preserve donor pad numbering/orientation. Review inherited copper lands against Samtec's recommended SSW-DVS PCB drawing before fabrication.
+- **Drawing reference:** Samtec SSW series print sheet 3 Figure 3 indicates polarization location; Figure 4 is the locking-lead option. Use Pro outer J2 pad numbering/orientation as the pin-numbering datum.
+- **Model limitation:** Pro outer J2 uses generic KiCad VRML `PinSocket_2x04_P2.54mm_Vertical_SMD.wrl`, not Samtec-native STEP. It is a Pro-CAD reference, not exact vendor geometry.
+- **Current state:** female MPN/footprint is schematic-assigned; no mainboard PCB placement or common two-board 3D transform exists. Verify pin-1/polarization, land pattern, engagement, cross-vendor Amphenol post tolerance, contact performance, independent retention, DOL-001 and reserved curved/arc clearance before fabrication. No physical qualification is claimed.
+
+The Pro 2.0 BOM reuse beyond J1/J2 is itemized in [`study/pro-2.0-bom-reuse.md`](study/pro-2.0-bom-reuse.md). Same Sky `MSD-4-A` remains an engineering microSD candidate pending lifecycle confirmation and a new manufacturer-drawing-derived footprint; the old Pro J3 CAD metadata is inconsistent and must not be copied. The Murata 22 µF MPN remains candidate-only pending derating/inrush review. Pro U1's OR gate has no matching function in AllTheFish's current 4-bit SDMMC architecture.
