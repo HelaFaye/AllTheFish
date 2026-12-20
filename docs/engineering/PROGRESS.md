@@ -1275,3 +1275,28 @@ This is a user-directed design assumption, not a claim that measurements have be
 ## 2026-12-19 — Connector gender fixed by owner
 
 Owner clarification: the horizontal mainboard carries **female 2×4 headers**; the vertical connector/daughterboard carries the **male right-angle 2×4 header**. This is the fixed mating direction. Do not treat female/male assignment as unresolved. Remaining work is exact female part and footprint/land pattern for the male 2.54 × 2.54 mm matrix, right-angle board-entry orientation, mating stack/height, insertion depth, retention and independent mechanical support. The Pro 2.0 outer J2/Samtec mismatch remains excluded and does not alter the owner-specified gender. Provisional design/layout may continue; fabrication still awaits the mating stack and remaining release gates.
+
+
+## 2026-12-20 — PR #6 pre-merge review and current-head validation
+
+**Reviewed functional/test head:** `3278b91b99cb8a56e11634d176cb07afe8c41bd9`. PR #6 was compared against current `main`; comparison reported 204 commits ahead / 0 behind. The branch remains a draft. No independent reviews, inline review threads, or review approvals were present at the time of review.
+
+### Findings corrected in this pass
+
+- The machine-readable split-board interface now represents the owner-approved Pro-equivalent V1.3 baseline, including the 1.2 mm / ENIG-minimum inner board, 2.0 mm horizontal/outside board, Pro 2.0 edge-contact face placement, 2.54 × 2.54 mm right-angle male header matrix, and independent contact-2/contact-8 return topology.
+- Connector gender is now protected in machine-readable data, the schematic generator and generated schematic labels: female 2×4 headers on the horizontal mainboard; male right-angle 2×4 header on the vertical daughterboard. The exact female connector part/footprint and mating stack remain open.
+- The reference JSON now uses 1.2 mm as the working inner-board thickness under owner direction while preserving the Pro 2.0 KiCad 1.6 mm metadata conflict. Tests assert both the V1.3 qualification boundary and the adopted 1.2 mm / 2.0 mm stackup.
+- Root README/AGENTS and Phase-D design/plan notes now distinguish permitted provisional Pro-based daughterboard geometry from blocked production PCB approval/fabrication. The legacy V1.2a single-board face convention is explicitly separated from the Pro 2.0 split-board daughterboard orientation.
+- The ESP-IDF/QEMU fixture README now records the exact-pin integration pass rather than leaving it marked as pending.
+
+### Exact-head checks
+
+- Board workflow [50564078848](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078848) passed: 22 HW-747/Phase-A structural tests and 22 SP2 schematic/reference tests; mainboard 33 nets / 143 pins, daughterboard 8 nets / 16 pins. Mainboard ERC 0 errors / 2 report-only symbol-library mismatch warnings (Crystal_GND24 and Micro_SD_Card); daughterboard ERC 0 errors / 0 warnings. Both schematic sheets exported PDF/SVG. Artifact [17340391764](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078848/artifacts/17340391764).
+- Platform workflow [50564078663](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078663) passed all four jobs. The SP2 fixture verified its pinned artifact and passed 24 two-phase reads at 27 MHz plus 24 at 1 MHz; all 48 were successful, all reports had full lengths and status advanced through `a7f11700`. Turnaround data is virtual QEMU time only.
+- HW-747 QEMU smoke passed with 4 MiB flash and 2 MiB PSRAM, including 4/64/256 KiB PSRAM tests and an internal DMA-capable heap test. The default firmware image booted; the separate capture-enabled build compiled/linked but was not booted. This is not physical HW-747 qualification or a DMA-engine transaction.
+- Platform artifacts: [SP2 fixture 17340657224](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078663/artifacts/17340657224), [HW-747 qualification 17340677284](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078663/artifacts/17340677284), [SP2 QEMU payload 17340920025](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078663/artifacts/17340920025), and [HW-747 QEMU payload 17340895241](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078663/artifacts/17340895241).
+
+### Remaining review/release disposition
+
+PR #6 is technically mergeable but remains draft pending independent human review and explicit acceptance of its preliminary engineering scope. Issue #1 remains open/P0. The two report-only mainboard ERC library-symbol mismatches are documented and remain unresolved. The project still has no routed AllTheFish split-board PCB or PCB DRC. Exact female header part/footprint/entry orientation/retention, DOL-001 and reserved-arc clearance, SP2 3.3 V source/inrush, real EXI timing, RF, microSD/SDMMC validation and EXI/Swiss integration remain open. QEMU/CI does not qualify any of those physical or silicon behaviors. No PR ready-for-review transition, approval, merge, fabrication or hardware qualification was performed.
+
