@@ -215,3 +215,8 @@ The unmeasured columns remain unmeasured; they are not blockers for preliminary 
 ## 6. Fixed connector gender / selection scope
 
 Owner clarification (2026-12-19): **female 2×4 headers are on the horizontal mainboard; the male right-angle 2×4 header is on the vertical connector/daughterboard.** This gender and board assignment is fixed. Remaining work is exact female series/part and footprint selection, correct board-entry orientation, manufacturer land-pattern match, mating height/insertion depth, retention and independent structural support. Do not treat female-vs-male assignment as unresolved, and do not reuse Pro 2.0 outer J2 or its mismatched Samtec BOM entry.
+
+
+## Amphenol pin-size tolerance clarification — drawing Rev E
+
+The 10129382 Rev E drawing shows both the inch callout `.025 ± .001 in SQ` and its printed metric callout `0.64 ± 0.03 mm TYP`. The machine-readable interface now treats the explicit metric drawing interval as **0.61–0.67 mm** and keeps the inch-converted range **0.6096–0.6604 mm** as a separate reference. The rounded unit equivalents are not numerically identical; do not silently substitute one for the other. The selected provisional board footprint is unchanged. No female candidate publishes a verified accepted-pin tolerance range, so cross-vendor mating remains unqualified pending written supplier approval or tolerance-limit testing.

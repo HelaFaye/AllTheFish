@@ -314,10 +314,10 @@
       "mating_pitch_mm": 2.54,
       "mating_row_spacing_mm": 2.54,
       "post_cross_section_nominal_mm": [
-        0.635,
-        0.635
+        0.64,
+        0.64
       ],
-      "post_tolerance_mm": 0.0254,
+      "post_tolerance_mm": 0.03,
       "variant_002_mating_length_mm": 5.84,
       "variant_002_tail_length_mm": 2.29,
       "recommended_hole_grid_mm": [
@@ -336,7 +336,7 @@
         0.6096,
         0.6604
       ],
-      "tolerance_basis": "Amphenol drawing callout .025 ± .001 inch; metric equivalent .64 ± .03 mm typical.",
+      "tolerance_basis": "Amphenol drawing 10129382 Rev E explicitly shows .025 +/- .001 in and metric equivalent 0.64 +/- 0.03 mm TYP. Use the explicit metric drawing interval 0.61-0.67 mm as the conservative stated range; retain the inch-converted 0.6096-0.6604 mm separately because the drawing's rounded unit conversions are not numerically identical.",
       "footprint_id": "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF",
       "preliminary_design_part": true,
       "preliminary_design_part_note": "Exact MPN in pinned Pro 2.0 README/BOM and used as provisional daughterboard design part. Not proof retail V1.3 contains it; does not approve any cross-vendor female mate.",
@@ -356,7 +356,15 @@
         "recommended_hole_diameter_tolerance_mm": 0.08,
         "hole_grid_pitch_mm": 2.54,
         "hole_grid_pitch_tolerance_mm": 0.08
-      }
+      },
+      "post_dimension_drawing_metric_mm": [
+        0.64,
+        0.03
+      ],
+      "post_cross_section_metric_callout_mm": [
+        0.61,
+        0.67
+      ]
     },
     "rejected_orientation_candidates": [
       {
@@ -376,7 +384,7 @@
       "pad_pitch_along_row_mm": 2.54,
       "disposition": "Do not reuse. It is neither the side-entry E-tec land pattern nor a verified mating-footprint reference."
     },
-    "mating_assessment": "The E-tec side-entry sheet references acceptance of 0.64 mm square pins. The Amphenol drawing gives 0.025 ± 0.001 in square posts (0.64 ± 0.03 mm typical; approximately 0.6096–0.6604 mm from the inch callout). Because E-tec publishes no allowable pin tolerance range in the sheet, nominal similarity is not enough to establish tolerance fit; obtain written approval or test actual pins spanning the tolerance before selecting this pair.",
+    "mating_assessment": "The E-tec side-entry sheet references acceptance of 0.64 mm square pins. The Amphenol drawing explicitly gives 0.64 +/- 0.03 mm TYP (metric interval 0.61-0.67 mm) as well as .025 +/- .001 in (0.6096-0.6604 mm by conversion). E-tec publishes no allowable pin tolerance range, so nominal similarity is not enough to establish tolerance fit; obtain written approval or test actual pins across the Amphenol drawing range before selecting this pair.",
     "retention_and_support": "E-tec specifies a dual-beam contact and pin stop, but these do not establish mated-pair withdrawal force or console-level retention. Design a separate structural load path and verify extraction/retention under the actual board assembly.",
     "unresolved": [
       "Confirm E-tec order code BS2-008-R390-55, terminal plating and packaging configuration with E-tec.",
@@ -385,7 +393,7 @@
       "Verify the Amphenol 5.84 mm male mating projection against the E-tec usable insertion depth and contact engagement range.",
       "Test the specific cross-vendor pair for insertion force, withdrawal force, contact resistance, stability and mating-cycle durability.",
       "Design and validate independent mechanical support / retention so the SMT solder joints do not carry board-level insertion and extraction loads.",
-      "Confirm whether E-tec's BS2 side-entry contact accepts the Amphenol post at its high drawing limit (0.6604 mm from the inch callout), or obtain E-tec written approval for this exact cross-vendor pair."
+      "Confirm whether E-tec's BS2 side-entry contact accepts the Amphenol post at its high metric drawing limit (0.67 mm; inch conversion 0.6604 mm), or obtain E-tec written approval for this exact cross-vendor pair."
     ],
     "source_urls": [
       "https://www.e-tec.cn/products/pcb-interconnect-products/female-headers/smt-types/smt-side-entry-types/pitch-2_54-mm/2_54mm-pitch-female-header-smt-single-and-double-row_-side-entry_79.html",
@@ -569,7 +577,7 @@
     },
     "footprint_assigned": false,
     "physical_part_selected": false,
-    "mating_assessment": "Harwin explicitly lists this exact female connector as side-entry with a 0.64 mm square mating-pin size. The Amphenol male post is 0.025 ± 0.001 in square (approximately 0.6096–0.6604 mm). Harwin does not publish the socket acceptance tolerance range; cross-vendor fit is unverified until written manufacturer confirmation or tolerance-spanning physical tests.",
+    "mating_assessment": "Harwin explicitly lists this exact female connector as side-entry with a 0.64 mm square mating-pin size. Amphenol drawing 10129382 Rev E explicitly specifies a 0.64 +/- 0.03 mm TYP square post (0.61-0.67 mm metric range); its .025 +/- .001 in callout independently converts to 0.6096-0.6604 mm. Harwin does not publish the socket acceptance tolerance range; cross-vendor fit is unverified until written manufacturer confirmation or tolerance-spanning physical tests.",
     "unresolved": [
       "Obtain written Harwin confirmation that M20-7920442R accepts Amphenol 10129382-908002BLF posts across the full 0.025 ± 0.001 in tolerance.",
       "Obtain/import the native CAD model from TraceParts or Supplyframe and check complete housing/board-edge/adjacent-component clearance.",

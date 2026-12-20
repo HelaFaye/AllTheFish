@@ -1365,3 +1365,8 @@ The report-only DRC run on the donor-derived daughterboard completed successfull
 - **2 silkscreen text-height warnings**: inherited contact labels are 0.60 mm while the current rule minimum is 0.80 mm. Review readability and the selected fabricator’s minimum before final Gerbers.
 
 The DRC was deliberately report-only, so a successful workflow step is not a clean DRC pass. Re-run after footprint synchronization, thermal review, text cleanup and explicit edge-contact disposition.
+
+
+## Amphenol pin-size tolerance clarification — drawing Rev E
+
+The 10129382 Rev E drawing shows both the inch callout `.025 ± .001 in SQ` and its printed metric callout `0.64 ± 0.03 mm TYP`. The machine-readable interface now treats the explicit metric drawing interval as **0.61–0.67 mm** and keeps the inch-converted range **0.6096–0.6604 mm** as a separate reference. The rounded unit equivalents are not numerically identical; do not silently substitute one for the other. The selected provisional board footprint is unchanged. No female candidate publishes a verified accepted-pin tolerance range, so cross-vendor mating remains unqualified pending written supplier approval or tolerance-limit testing.
