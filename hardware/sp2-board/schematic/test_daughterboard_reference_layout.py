@@ -23,6 +23,13 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
             any("commercial SD2SP TF V1.3" in item for item in self.data["limits"])
         )
 
+    def test_owner_approved_pro_working_stackup_is_encoded(self):
+        working = self.data["working_assumptions"]
+        self.assertEqual(working["inner_board_thickness_mm"], 1.2)
+        self.assertEqual(working["outer_horizontal_board_thickness_mm"], 2.0)
+        self.assertEqual(working["inner_board_finish"], "ENIG minimum")
+        self.assertIn("1.6 mm", working["source_conflict"])
+
     def test_two_footprint_passive_insert_geometry_is_recorded(self):
         self.assertEqual(self.geometry["footprint_count"], 2)
         self.assertEqual(len(self.geometry["footprints"]), 2)
