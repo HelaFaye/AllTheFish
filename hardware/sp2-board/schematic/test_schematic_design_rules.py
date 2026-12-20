@@ -107,6 +107,14 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertEqual(arch["dedicated_card_detect_switch"]["mcu_gpio"], "UNASSIGNED")
         self.assertEqual(arch["footprint_status"], "UNASSIGNED_PENDING_DIMENSION_CHECKED_MANUFACTURER_LAND_PATTERN")
 
+    def test_same_sky_project_symbol_generator_emits_separate_pin_expressions(self):
+        library, _ = GENERATOR.project_symbols()
+        start = library.index('(symbol "SameSky_MSD-4-A_1_1"')
+        end = library.index('(symbol "PWR_FLAG"', start)
+        same_sky = library[start:end]
+        self.assertEqual(same_sky.count("(pin "), 10)
+        self.assertEqual(same_sky.count("\n      (pin "), 10)
+        self.assertNotIn(r"\n", same_sky)
     def test_connector_gender_is_fixed_in_generator_and_schematic_contract(self):
         mainboard = self.parts["J1"]
         daughterboard = {part["ref"]: part for part in GENERATOR.daughterboard_parts()}

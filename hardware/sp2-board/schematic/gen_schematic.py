@@ -181,7 +181,7 @@ def project_symbols():
     (symbol "SameSky_MSD-4-A_1_1"
 %s
     )
-  )''' % (font(), font(), "\\n".join(pins)))
+  )''' % (font(), font(), "\n".join(pins)))
 
     # A schematic-only power flag marks externally supplied/conditioned rails for ERC.
     pinpos["PWR_FLAG"] = {"1": (0.0, 0.0)}
