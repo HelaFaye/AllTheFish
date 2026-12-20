@@ -9,11 +9,11 @@ The design can progress without photographs or caliper measurements by using the
 ## 1. Assembly partition
 
 - **Vertical daughterboard:** `schematic/AllTheFish_SP2_Daughterboard.kicad_sch` represents the SP2 edge-finger contacts as J1 and an abstract 2×4 header as J2. `schematic/daughterboard-nets.json` is the separate netlist contract: each J1 contact is connected to the same-numbered J2 pin on its own daughterboard-local net. Contacts 2 and 8 remain separate conductors (SP2_GND_CONTACT_2 and SP2_GND_CONTACT_8); both join GND only at the horizontal mainboard. This is passive logical topology only; it does not specify trace routing or copy the donor's direct-to-microSD circuit and OR-gate logic.
-- **Horizontal mainboard:** `schematic/AllTheFish_SP2.kicad_sch` represents the incoming 2×4 receptacle as logical J1, assigned to Samtec SSW-104-22-F-D-VS-K-TR from the pinned Pro 2.0 BOM. Its footprint property references the manufacturer's SSW-DVS land pattern. No mainboard PCB placement, housing outline, 3D model, common assembly transform or retention design exists yet.
+- **Horizontal mainboard:** `schematic/AllTheFish_SP2.kicad_sch` represents the incoming 2×4 receptacle as logical J1, assigned to the Pro BOM Samtec SSW-104-22-F-D-VS-K-TR. Its footprint property uses the exact stock KiCad library ID embedded on Pro outer J2: `Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD`. No mainboard PCB placement or common two-board assembly transform exists yet.
 - **Storage:** the microSD socket remains on the mainboard behind the ESP32-S3 using 4-bit SDMMC, as drawn by AllTheFish. It is not part of the donor daughterboard.
 - **Schematic-only connector representation:** `SP2_2x4_LogicalConnector` numbers pins 1/3/5/7 down one side and 2/4/6/8 down the other. This is only an abstract numbering convention; it does not indicate a viewing side, physical pin-1 direction, row spacing or a specific package.
 
-This is a logical partition. The two sheets are checked independently in CI using KiCad-exported netlists. The connector symbols remain pin-number placeholders, but mainboard J1 now carries the selected Samtec land-pattern footprint property and daughterboard J2 carries its Amphenol footprint. The mainboard PCB has not been created/placed; the land-pattern property does not establish the package outline, 3D pose or retention.
+This is a logical partition. The two sheets are checked independently in CI using KiCad-exported netlists. The connector symbols remain pin-number placeholders, but mainboard J1 carries the Pro outer J2 stock KiCad footprint property and daughterboard J2 carries the Pro-derived Amphenol footprint/STEP. No mainboard PCB placement or common assembly transform exists yet.
 
 ## 2. Provisional 2×4 pin contract
 
@@ -56,20 +56,22 @@ Use the Pro 2.0 inner board as the default daughterboard layout basis:
 - SP2 edge fingers: eight 1.5 × 7.0 mm contacts at 1.0 mm pitch.
 - Finger placement/face assignment: Pro 2.0 P1 on B.Cu at 180°; odd pads on B.Cu, even pads on F.Cu.
 - Daughterboard connector: right-angle 2×4 **male** header, 2.54 mm pitch along each row and 2.54 mm between rows. The reference pad geometry is 1.7 mm pad / 1.0 mm drill.
-- Mainboard connector: Samtec **SSW-104-22-F-D-VS-K-TR**, 2×4 female vertical-SMT/top-entry socket, the exact outside-board J2 MPN in the pinned SD2SP2 Pro 2.0 BOM. It uses the manufacturer's SSW-DVS recommended land pattern in `AllTheFish_SP2.pretty/Samtec_SSW-104-22-F-D-VS-K-TR.kicad_mod`.
+- Mainboard connector: Samtec **SSW-104-22-F-D-VS-K-TR**, exact Pro outer J2 BOM MPN. Reuse the source stock KiCad footprint `Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD`, preserving Pro pad numbering/orientation.
 - Inner/daughterboard thickness: 1.2 mm per the Pro README's explicit manufacturing instruction; ENIG minimum. The Pro 2.0 KiCad metadata still says 1.6 mm, and this discrepancy remains in the source record. Use 1.2 mm as the working assumption unless the owner overrides it.
 - Horizontal/outside/mainboard thickness baseline: 2.0 mm per the Pro README. This is a working baseline, not a DOL-001 clearance or mechanical retention result.
 - Contact 2 connects to the daughterboard ground plane; contact 8 remains an independent routed return to header pin 8. Both meet mainboard GND only after the mating connector.
 
-The selected mainboard female is **Samtec SSW-104-22-F-D-VS-K-TR**, exactly as named in the pinned SD2SP2 Pro 2.0 BOM alongside the Amphenol 10129382-908002BLF right-angle male header. It is an 8-position, two-row, 2.54 mm-pitch vertical-SMT socket. The `-K` suffix is the Kapton pick-and-place pad option; `-TR` is tape-and-reel packaging. The socket apertures face normal to the mainboard; the Pro perpendicular-board arrangement brings the male posts into them.
+The selected mainboard female is **Samtec SSW-104-22-F-D-VS-K-TR**, exactly as listed in the pinned SD2SP2 Pro 2.0 BOM beside the Amphenol 10129382-908002BLF right-angle male header. The Pro outer BOM assigns `PinSocket_2x04_P2.54mm_Vertical_SMD` (LCSC C5160819); embedded Pro outer J2 uses `Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD`. AllTheFish mainboard schematic J1 now uses the same stock KiCad footprint ID. Its embedded source instance has eight 3 × 1 mm SMT pads, 2.54 mm pitch along four positions and 5.04 mm row spacing. Preserve the Pro pad numbering/orientation; do not replace it with a custom footprint or alternate-vendor receptacle.
 
-Mainboard J1's schematic footprint property now points to `AllTheFish_SP2:Samtec_SSW-104-22-F-D-VS-K-TR`. Its pads transcribe the manufacturer's [SSW-DVS recommended PCB layout](https://suddendocs.samtec.com/prints/ssw-dvs.pdf): four positions per row at 2.54 mm pitch, 6.10 mm solder-pad row-centre separation, 2.54 × 1.27 mm lands. The SSW series print Figure 3 establishes double-row numbering: pin 1 at lower/right, pin 2 at upper/right, then alternating adjacent pairs toward the left. The footprint rotates that view 90 degrees into KiCad axes while preserving pin numbers.
+The Pro inner BOM lists Amphenol **10129382-908002BLF**, and the inner PCB embeds the corresponding right-angle male-header footprint. AllTheFish retains that Pro-derived copper/pad geometry and adds the supplier-distributed STEP model to the J2 footprint.
 
-**Do not copy the Pro 2.0 outer J2 embedded generic KiCad footprint.** It has 5.04 mm land-row spacing and 3 × 1 mm pads, not the Samtec SSW-DVS manufacturer layout. This is a donor PCB footprint discrepancy; the BOM MPN pair is retained.
+Samtec SSW is vertical-SMT/top-entry. The pinned Pro topology places the daughterboard upright and the mainboard horizontally; the Amphenol right-angle posts therefore enter the Samtec sockets normal to the horizontal mainboard. Samtec's SSW series print Figure 4 shows the pin-01/pin-02 polarization-location view; retain the Pro board's exact pin numbering/orientation. The Pro outer J2 3D model is generic KiCad VRML, not an exact Samtec vendor STEP solid.
 
-The project footprint is land-pattern-only. It has no vendor housing outline, courtyard, process keepout, 3D model or mainboard PCB placement. Samtec's reviewed documentation does not publish a minimum/maximum accepted Amphenol male-post range. Amphenol Rev E shows 0.64 ± 0.03 mm TYP (0.61–0.67 mm metric callout) and separately 0.025 ± 0.001 in. Nominal dimensions do not prove cross-vendor tolerance compatibility. Obtain Samtec confirmation or test controlled minimum/maximum posts. Build a common two-board 3D assembly, verify pin-1 alignment and insertion depth, test resistance/forces/cycles, and design independent structural retention before fabrication.
+The temporary custom AllTheFish Samtec footprint using 6.10 mm row spacing and 2.54 × 1.27 mm pads was based on a mistaken drawing interpretation and has been removed. Reuse the Pro BOM footprint ID and source copper geometry instead.
 
-Sources: [SD2SP2 Pro 2.0 BOM/source revision](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b), [Samtec product](https://www.samtec.com/products/ssw-104-22-f-d-vs-k), [Samtec SSW-DVS land pattern](https://suddendocs.samtec.com/prints/ssw-dvs.pdf), [Samtec SSW series print](https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-vs-xx-x-x-xx-mkt.pdf), [Amphenol Rev E](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf).
+No mainboard PCB placement or common two-board 3D assembly exists yet. Verify the common pin-1 transform, insertion depth, physical mating, contact resistance/force/cycles, independent structural retention, DOL-001 clearance and reserved curved/arc envelope before fabrication. The BOM pair is the required design baseline, not a claim of physical qualification.
+
+Sources: [pinned SD2SP2 Pro 2.0 repository](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b), [Samtec product page](https://www.samtec.com/products/ssw-104-22-f-d-vs-k), [Samtec SSW series print](https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-vs-xx-x-x-xx-mkt.pdf), [Amphenol Rev E](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf).
 
 ## 5. Assumption scope and remaining release gates
 
@@ -120,6 +122,6 @@ The exact Amphenol product page lists native STP, PRT and IGES models but requir
 Sources: [Amphenol 10129382 Rev E drawing](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf), [Amphenol product page](https://www.amphenol-cs.com/product/10129382908002blf.html), [DigiKey CAD models page](https://www.digikey.com/en/models/7916132).
 
 
-## Superseded female-connector candidate study
+## Superseded connector alternative study
 
-Earlier Harwin M20-7920442R, E-tec BS2-008-R390-55 and Würth WR-PHD alternatives, including the unassigned Harwin land-pattern-only library artifact, were superseded by the owner's direction to use the exact SD2SP2 Pro 2.0 BOM pair. They remain only as historical research; they are not active design alternatives or selected connectors.
+Harwin M20-7920442R, E-tec BS2-008-R390-55 and Würth WR-PHD alternatives were superseded by the owner's explicit instruction to use the exact SD2SP2 Pro 2.0 BOM connector pair and stock footprint assignments. They remain historical only, not active design alternatives.
