@@ -1254,3 +1254,19 @@ This checkpoint changes only the mechanical donor investigation and design docum
 - A single PicoLoader issue about a separately identified adapter (`sd2sp2 connect 1.2 20220401`) reports an INT-related enumeration workaround with PicoLoader v1.3, while Swiss r1957 worked on that user's consoles. This does not identify the owner's V1.3 or justify modifying the donor; retain `SP2_INT` in the logical interface.
 - Study updated at `hardware/sp2-board/study/daughterboard-reference-layout.md`. G5 remains open/P0; actual V1.3 identity, continuity, orientation, dimensions, connector mating/retention, DOL-001 clearance, SP2 rail/inrush and real EXI timing remain unverified. The curved/arc reserve remains unallocated. No daughterboard PCB, selected footprint, PCB DRC, fabrication or physical qualification is claimed. PR #6 remains open and draft.
 
+
+
+## 2026-12-19 — Owner directs Pro-equivalent V1.3 baseline
+
+The owner has explicitly directed: **assume the retail SD2SP TF V1.3 is like the SD2SP2 Pro unless they say otherwise.** This supersedes the earlier "do not infer that commercial V1.3 matches Pro" design restriction. Do not keep blocking daughterboard layout on absent photographs or physical measurements.
+
+Adopt these defaults:
+- Use the Pro 2.0 inner-board CAD as the default vertical daughterboard geometry/orientation reference where Pro variants differ.
+- Eight 1.5 × 7.0 mm edge fingers at 1.0 mm pitch; Pro2 face placement (P1 B.Cu at 180°, odd B.Cu / even F.Cu).
+- Right-angle 2×4 male header, 2.54 × 2.54 mm matrix; same-numbered 1:1 path from all eight fingers.
+- Contact 2 on the daughterboard ground plane; contact 8 remains an independent routed return to header pin 8.
+- 1.2 mm / ENIG-minimum inner PCB and 2.0 mm outside/horizontal PCB per the Pro README's explicit manufacturing instruction. Pro2 inner-board KiCad metadata still says 1.6 mm; this is retained as a documented conflict, but 1.2 mm is the active design default.
+- Exclude the known Pro2 outer female BOM/J2 mismatch; choose a coherent mainboard receptacle to mate to the 2.54 × 2.54 mm male-header matrix.
+
+This is a user-directed design assumption, not a claim that measurements have been taken. The donor worksheet becomes an exception record, not a prerequisite. Provisional PCB geometry/routing is now permitted. Physical rail/inrush, EXI timing, RF, connector mating/retention, DOL-001 clearance and reserved-arc fit remain separate production-release gates. The curved/arc reserve remains unallocated.
+

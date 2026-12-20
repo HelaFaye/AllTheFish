@@ -17,6 +17,7 @@ as such.
 | D1 | **Architecture: the ESP32-S3 is the only device on SP2.** The microSD card sits behind it on its own 4-bit SDMMC bus, and storage and Wi-Fi BBA traffic share SP2 through a framed command protocol. | The supplied handoff *"Unified ESP32-S3 SD Storage & Wireless BBA Bridge via GameCube Serial Port 2 (SP2)"* (PDF, received 2026-12-15; §1, §3, §4). |
 | D2 | **A bare ESP32-S3FH4R2 chip with a chip antenna** (revised the same day from an ESP32-S3-MINI-1-N4R2 module, which cannot fit in D3's outline). | The same chip as the HW-747 prototype: QFN56 7 × 7 mm, 4 MB flash and 2 MB PSRAM in the package, so the prototype's pin work carries over. The module was 15.4 × 20.5 mm (datasheet v1.7); the largest free area in D3's outline is about 20.75 × 12.5 mm (§3.2), so neither the MINI-1 nor the 15.4 × 15.4 mm MINI-1U fits. |
 | D3 | **SD2SP2 V1.2a's outline and face rules are the fit.** The board is 36.5 × 19.5 mm with SD2SP2's notch, finger and slots, 1.2 mm thick. All components go on the inside face (F); the outside face (B) carries no components. Vias and tracks follow SD2SP2 V1.2a: allowed on both faces, but none within 3.75 mm of the inserting edge. | The owner, 2026-12-15: SD2SP2's footprint "is designed to fit", and its outside face is kept clear on purpose. V1.2a's silkscreen marks F "THIS SIDE FACE INSIDE" and B "OUTSIDE", and all its parts are on F; the older revision under `Kicad/` had C1 on B. Measured from V1.2a's board file: vias and tracks reach y 116.25 on a board ending at y 120; ground pours on both faces fill to 0.71 mm from the edge; the socket's pads reach 3.04 mm from it. |
+| D4 | **Unless the owner says otherwise, treat retail SD2SP TF V1.3 as SD2SP2 Pro-equivalent.** Use Pro 2.0 inner-board geometry/face assignment as the default for the vertical insertion board; use the Pro README's 1.2 mm inner / 2.0 mm outer thickness instructions, with ENIG minimum. | Owner direction, 2026-12-19. Public Pro 2.0 CAD/repository README; internal 1.6 mm KiCad metadata conflict retained, but the explicit README fabrication instruction is the provisional working value. Known Pro 2.0 outer female footprint/BOM mismatch is excluded. |
 
 ### What D1 changes
 
@@ -91,8 +92,7 @@ make an explicit design decision for the new main board rather than inheriting t
 **Stackup source discrepancy:** the Pro README specifies 1.2 mm inner / 2.0 mm outer, while both
 Pro 2.0 KiCad PCB files contain a nominal 1.6 mm thickness field and 1.51 mm dielectric stackup
 with 0.035 mm copper on each side. These are conflicting reference records, not physical
-measurements. The in-hand V1.3 must be measured; no thickness, bevel, header engagement or
-retention assumption is approved from these files.
+measurements. Under owner direction, use the README's 1.2 mm inner / 2.0 mm outer instructions as the working thicknesses for provisional design. Do not use the contradictory 1.6 mm metadata as the default; keep bevel, header engagement and retention as separate engineering details.
 
 The Pro project is MIT-licensed with the upstream notice `Copyright (c) 2019 citrus300psi`.
 No donor circuit or CAD data is copied into AllTheFish. Record that attribution if any
@@ -432,3 +432,11 @@ KiCad ERC identified three `power_pin_not_driven` messages on the external SP2 3
    board in a console.
 6. Confirm via sizes and edge clearance with the intended board maker, and the via row in §7 (1).
 7. Layout, only after G8's prerequisites.
+
+
+## 2026-12-19 — Owner-approved Pro-equivalence design assumption
+
+The owner has explicitly directed that the retail SD2SP TF V1.3 be treated as like the SD2SP2 Pro unless they say otherwise. This replaces the previous design policy that treated Pro 1.x/2.0 equivalence as an unresolved blocker. Use the Pro 2.0 inner board as the default daughterboard CAD basis. Default parameters: eight 1.5 × 7.0 mm edge contacts at 1.0 mm pitch; Pro 2.0 P1 face assignment/placement (B.Cu at 180°, odd B.Cu/even F.Cu); right-angle 2×4 male header on a 2.54 × 2.54 mm matrix; 1:1 contact paths; contact 2 on ground plane, contact 8 separate; 1.2 mm inner and 2.0 mm outer board thickness per the Pro README, ENIG minimum.
+
+The Pro 2.0 KiCad inner-board thickness field still says 1.6 mm; use the README's explicit "must be ordered" specification as the provisional design value and retain the contradiction in the study. The Pro 2.0 outer female BOM/footprint mismatch is not adopted; design a correct mating female receptacle independently. This owner assumption enables preliminary daughterboard layout without specimen photos or calipers. It does not close rail/inrush, EXI timing, RF, mating-pair verification, mechanical retention, DOL-001 clearance or physical release gates. Keep the curved/arc reserve unallocated.
+

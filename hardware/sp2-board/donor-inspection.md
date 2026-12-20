@@ -1,10 +1,10 @@
 # SD2SP TF V1.3 donor inspection
 
 **Date:** 2026-12-19  
-**Status:** public-reference CAD audit complete; the owner's physical specimen has not yet been inspected or measured.  
+**Status:** Pro-equivalent working baseline approved by owner; physical specimen not independently measured. The worksheet now records deviations if supplied, not a prerequisite to preliminary layout.  
 **Workstream:** AllTheFish unified-slave SP2 hardware, G5.
 
-This worksheet keeps reference-CAD facts separate from measurements of the adapter in hand. Fill the measured columns only from the actual, unpowered, disconnected unit. Do not infer V1.3 construction from a seller photograph or from a different Pro revision.
+Owner direction (2026-12-19): assume the retail SD2SP TF V1.3 is like the SD2SP2 Pro unless the owner says otherwise. Use the Pro 2.0 inner-board design as the default layout baseline. Keep this worksheet's source facts separate from any actual measurements; record measured deviations only when such evidence is available. Do not block preliminary layout waiting for physical inspection.
 
 ## 1. Design intent
 
@@ -21,7 +21,7 @@ The repository contains more than one generation:
 - Pro 2.0 KiCad projects: [2.0 Inner](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Inner) and [2.0 Outer](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Outer).
 - The 2.0 project includes an assembly STEP file under `Kicad/Outer/`.
 
-The current upstream README describes the Pro 2.0 manufacturing arrangement as a 1.2 mm inner board (ENIG minimum) and a 2.0 mm outer board. Its BOM describes a 2×4, 2.54 mm right-angle male header on the inner board and a matching 2×4 female socket on the outer board. These are upstream design claims, not measurements of the owner's V1.3.
+The current upstream README describes the Pro 2.0 manufacturing arrangement as a 1.2 mm inner board (ENIG minimum) and a 2.0 mm outer board. Its BOM describes a 2×4, 2.54 mm right-angle male header on the inner board and a matching 2×4 female socket on the outer board. These are the adopted default design parameters under the owner's Pro-equivalence instruction; they are not measurements of the specimen.
 
 ### 2.1 Inner-board contact-to-header mapping in the inspected Pro 2.0 CAD
 
@@ -42,11 +42,9 @@ Contact numbers, not the strings DI/DO, are the safe cross-reference. SD-card-si
 
 The public Pro 2.0 outer-board socket J2 has pad 3 marked unconnected in its PCB/schematic. That is a property of the donor's SD-card design; it is not an instruction to leave AllTheFish's corresponding contact unconnected. Preserve the optional `SP2_INT` decision in the AllTheFish design and explicitly route, test-pad, or omit it only after reviewing the actual donor and the protocol requirements. Swiss does not provide an SP2 EXI interrupt, so the current protocol remains polling-based regardless.
 
-### 2.2 Stackup discrepancy — do not use as a fabrication assumption
+### 2.2 Stackup discrepancy — working value selected
 
-The upstream README specifies 1.2 mm inner / 2.0 mm outer board thicknesses. The inspected Pro 2.0 KiCad PCB files instead carry a nominal `(thickness 1.6)` field and a stackup with 1.51 mm dielectric plus 0.035 mm copper on each side. The general thickness field/stackup is CAD metadata; neither value proves the finished board thickness. The disagreement must be resolved against the actual V1.3 board or its manufacturing specification.
-
-Measure both boards with calipers on the actual specimen. Do not choose a mating socket, retention feature, insertion depth, board bevel, or main-board height from the README or CAD stackup alone.
+The upstream README specifies 1.2 mm inner / 2.0 mm outer board thicknesses. The inspected Pro 2.0 KiCad PCB files instead carry a nominal `(thickness 1.6)` field and a stackup with 1.51 mm dielectric plus 0.035 mm copper on each side. The general thickness field/stackup is CAD metadata; neither value proves the finished board thickness. Under the owner's instruction to use the Pro baseline, take the README's explicit order specification as the working design input: 1.2 mm inner, 2.0 mm outer, ENIG minimum. Retain the 1.6 mm KiCad field/stackup as an internal source inconsistency; do not use it as the working insertion-board thickness unless the owner overrides the assumption. Physical measurement may later confirm or identify an exception, but does not block provisional layout.
 
 The upstream repository's LICENSE is MIT and carries the notice `Copyright (c) 2019 citrus300psi`. No upstream CAD file or circuit is copied into this worksheet. Should geometry or design files later be adapted, preserve the required notice and record exactly which source revision and portions were reused.
 
@@ -68,7 +66,7 @@ Therefore, the BOM-listed Samtec recommended 1.78 mm row-spacing land pattern do
 
 Retention is also not settled by the part numbers alone. Amphenol lists the male header's retention feature as "No"; Samtec describes its SSW family contact system as high-retention. Neither statement supplies the mated pair's assembly-level withdrawal force or proves a separate mechanical retention path. Confirm exact part markings and drawings on the actual donor; design mechanical support so console insertion/extraction loads are not assumed to be safely carried by solder joints.
 
-The Pro 2.0 CAD's eight contact-to-J1 net assignments remain a source-derived mapping observation only; they do not validate the outer-board socket or interconnect mating. Keep physical continuity from each edge contact to each actual header pin as the primary test. The commercial V1.3 may use a different interconnect.
+The Pro 2.0 CAD's eight contact-to-J1 net assignments remain a source-derived mapping observation only; they do not validate the outer-board socket or interconnect mating. Keep physical continuity from each edge contact to each actual header pin as the primary test. By owner direction, use the Pro 2.0 inner 2.54 × 2.54 mm male-header pad matrix as the default target for the V1.3-compatible layout. Keep the known Pro outer female connector conflict unresolved and select the AllTheFish mainboard receptacle independently; physical mating-pair verification remains before fabrication.
 
 References: [Pro 2.0 README/BOM](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/README.md), [Pro 2.0 Inner PCB](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb), [Pro 2.0 Outer PCB](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb), [Amphenol drawing](https://www.amphenol-cs.com/product/10129382908002blf.html), and [Samtec SSW-DVS drawing](https://suddendocs.samtec.com/prints/ssw-dvs.pdf). No connector compatibility is inferred for the in-hand V1.3.
 
@@ -175,3 +173,11 @@ If any of these differ, update the donor strategy from actual measurements rathe
 Public CAD proves only the connectivity and construction represented by that specific reference revision. It does not establish that the commercial `SD2SP TF V1.3` specimen matches it. No physical dimensions, continuity paths, console clearance, power behavior, RF performance, EXI timing or compatibility are qualified by this document.
 
 **Next action:** inspect and photograph the owner's adapter, complete the continuity/dimension tables above, and then create the dimensioned two-board assembly using the measured donor geometry. Keep the curved/arc reserve as an unallocated 3D clearance volume throughout that work.
+
+
+## 5. Owner-approved V1.3 default
+
+Unless the owner says otherwise, treat V1.3 as Pro-equivalent for ongoing design work. Use the Pro 2.0 inner board as the default reference where variants differ. The active assumptions are: 1.2 mm / ENIG-minimum inner board, 2.0 mm horizontal/outside board, Pro 2.0 finger-face placement, 2.54 × 2.54 mm right-angle male-header matrix, 1:1 contacts, contact 2 on GND plane and contact 8 an independent return. The 1.6 mm Pro 2.0 KiCad stackup metadata remains documented but is not the selected working value. The mismatched Pro 2.0 outer female J2 is expressly excluded; the AllTheFish mainboard requires a coherent female connector selected for the 2.54 × 2.54 mm male interface.
+
+The unmeasured columns remain unmeasured; they are not blockers for preliminary layout. Treat the worksheet as a place to record any owner-supplied exception or later physical discrepancy. All electrical, retention, DOL-001 clearance, power/inrush and timing qualification gates remain separate from this design assumption.
+

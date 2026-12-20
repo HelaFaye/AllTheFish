@@ -1,8 +1,14 @@
 # AllTheFish SP2 board — KiCad sources (draft)
 
-**Status: concept. Not for layout review or fabrication.** PCB release (gate G8) stays blocked
+**Status: Pro-equivalent preliminary split-board layout is authorized; not for fabrication.** The owner has directed that SD2SP TF V1.3 be treated as SD2SP2 Pro-equivalent unless they state otherwise. Provisional daughterboard geometry may proceed from Pro 2.0 inner CAD. PCB release (gate G8) stays blocked
 until the gates in [PLAN.md](../../docs/engineering/PLAN.md) have dispositions. The design
 record is [board-design.md](../../docs/engineering/board-design.md).
+
+## Pro-equivalent split-board default
+
+Unless the owner says otherwise, use the public SD2SP2 Pro two-board design as the default V1.3 baseline. Use Pro 2.0 inner PCB geometry/orientation for the vertical insertion daughterboard: 8 × 1.5 × 7 mm fingers at 1.0 mm pitch, Pro 2.0 odd/even face assignment (odd B.Cu / even F.Cu), a right-angle male 2×4 header on a 2.54 × 2.54 mm matrix, and a 1:1 pin mapping. Apply the Pro README manufacturing instructions as working parameters: 1.2 mm / ENIG-minimum insertion board and 2.0 mm horizontal/outside board. Pro 2.0 inner KiCad metadata says 1.6 mm; record the discrepancy but prefer the README's explicit "must be ordered" instruction for the provisional baseline.
+
+This is an owner-directed design assumption, not a measured claim about the retail specimen. Do not block preliminary layout for photographs or measurements. The Pro 2.0 outer female-socket BOM/footprint mismatch is a known exception: select a coherent mating receptacle independently, and do not reuse Pro 2.0 outer J2. Production release remains blocked by power/inrush, EXI timing, RF, retention and console-clearance gates. The curved/arc reserve remains unallocated.
 
 ## Intended physical assembly
 
@@ -38,9 +44,7 @@ mainboard/daughterboard partition and unresolved connector selection are documen
 [schematic/split-board-interface.json](schematic/split-board-interface.json) and checked against
 the AllTheFish net table by `test_schematic_design_rules.py`.
 
-This allows schematic-level progress without a photograph or caliper session, but it does not
-qualify the in-hand V1.3 or select a physical mating connector. Do not reuse Pro 2.0 outer J2's
-socket footprint/BOM as a matched pair.
+The owner-approved Pro-equivalence assumption allows provisional daughterboard PCB geometry/routing to proceed without a photograph or caliper session. Select the mainboard female connector independently: do not reuse Pro 2.0 outer J2's mismatched socket footprint/BOM as a matched pair. The assumption does not qualify electrical behavior, DOL-001 clearance, retention or fabrication readiness.
 
 ## Contents
 
@@ -57,7 +61,9 @@ socket footprint/BOM as a matched pair.
 | `study/placement_study.py`, `study/placement-study.kicad_pcb` | Historical mainboard courtyard placement study inside the single-board envelope; not the split-board layout |
 | `study/daughterboard-reference-layout.md`, `study/daughterboard-reference-layout.json` | Source-backed comparison of public Pro inner-board PCB geometry, independent 1:1 paths, and unresolved stackup/outline differences; reference analysis only |
 
-## Face rules (from SD2SP2 V1.2a; design record D3)
+## Legacy mechanical-envelope face rules (from SD2SP2 V1.2a; design record D3)
+
+These rules describe the checked-in single-board V1.2a-derived envelope only. They are not the face convention for the new Pro-equivalent split insertion board; use the Pro 2.0 placement convention there (P1 on B.Cu at 180°, odd contacts B.Cu / even contacts F.Cu).
 
 - **F is the inside face** (V1.2a silkscreen: "THIS SIDE FACE INSIDE") and carries every
   component.

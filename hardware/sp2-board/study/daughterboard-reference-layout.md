@@ -1,12 +1,25 @@
 # Public Pro inner-board layout reference study
 
-**Disposition:** reuse candidate / source-analysis only. This is not a physical V1.3 inspection, not an AllTheFish PCB layout, and not a fabrication recommendation.
+**Disposition:** owner-approved Pro-equivalent design baseline for provisional AllTheFish split-board layout. This is not a physical V1.3 measurement, electrical qualification or fabrication release.
+
+## Owner-directed baseline assumption
+
+The owner has directed: **assume the in-hand SD2SP TF V1.3 is like the SD2SP2 Pro unless the owner says otherwise.** Accordingly, use the Pro two-board topology and Pro 2.0 inner-board design as the default for daughterboard geometry, contact-face placement and interconnect layout. For differences between first-generation and Pro 2.0, use Pro 2.0 unless the owner overrides it.
+
+Working design defaults:
+- Inner/insertion PCB: 1.2 mm, ENIG minimum, following the Pro README's explicit manufacturing instruction.
+- Horizontal/outside PCB: 2.0 mm, following the same README.
+- Edge fingers: eight 1.5 × 7.0 mm pads at 1.0 mm pitch; Pro 2.0 placement P1 on B.Cu at 180°, odd B.Cu / even F.Cu.
+- Header: right-angle male 2×4, 2.54 mm pitch on both axes; use a coherent mating female footprint on the AllTheFish mainboard, not Pro 2.0 outer J2.
+- Contact 2 on the GND plane; contact 8 a separate routed return; same-numbered 1:1 header paths.
+
+These are adopted design assumptions by owner direction, not measurements of the specimen. The Pro 2.0 PCB metadata's 1.6 mm thickness field conflicts with the README; the explicit README manufacturing instruction is selected as the working value. The Pro 2.0 female BOM/footprint mismatch remains an engineering defect and is not adopted.
 
 ## Why this reference matters
 
 The public SD2SP2 Pro repository contains both first-generation and Pro 2.0 inner-board PCB sources. Each is a useful precedent for the intended passive vertical insertion board: the inner board has only the SP2 edge-finger footprint and a right-angle 2×4 male header. It does not place the microSD circuit on the insertion board.
 
-The reference project may help determine whether the existing V1.3 insert can be reused instead of recreated. The retail specimen remains unverified; do not infer that it uses these exact outlines, parts, stackup, routing or pin orientation.
+The Pro inner-board design is the default baseline for the V1.3-derived insertion board under the owner's explicit assumption. Use these dimensions and geometry for preliminary design; physical confirmation is a later exception/acceptance check, not a prerequisite to layout.
 
 ## Extracted geometry and routing
 
@@ -53,7 +66,7 @@ This relative placement is useful as a reference transform if a new candidate is
 ## Variant differences and contradictions
 
 - Both source PCB files carry a 1.6 mm board-thickness value in their metadata.
-- The repository README says to order the inner PCB at **1.2 mm** and use at least ENIG. This is an unresolved source contradiction, not a value to choose by assumption.
+- The repository README says to order the inner PCB at **1.2 mm** and use at least ENIG. The Pro 2.0 PCB metadata says 1.6 mm. Under the owner's instruction, use the explicit README manufacturing callout (1.2 mm) as the working design value and retain the CAD metadata as a documented source discrepancy.
 - The first-generation file has 30 Edge.Cuts primitives and its GND zone is on F.Cu. Pro 2.0 has 38 Edge.Cuts primitives and its GND zone is on F.Cu and B.Cu. Their extracted bounding boxes, connector origins, pad maps and route statistics match, but their outline and ground-zone definitions are not identical.
 - The edge-finger is placed on B.Cu at 180° in the Pro inner-board CAD, giving odd pads on B.Cu and even pads on F.Cu. The current AllTheFish V1.2a-derived footprint has odd pads on F.Cu and even pads on B.Cu. This is a face-assignment mirror; the physical viewed side and console-facing orientation must be established before adaptation.
 - The Pro 2.0 BOM names Amphenol 10129382-908002BLF-ND for its male header, while the embedded board footprint is the generic KiCad PinHeader_2x04_P2.54mm_Horizontal. Treat the footprint as a pad-position reference, not proof of the BOM component's full mechanical compatibility.
@@ -65,7 +78,7 @@ This relative placement is useful as a reference transform if a new candidate is
 2. Contacts 2 and 8 now have independent daughterboard-local paths; they join mainboard GND only after the connector.
 3. The public Pro inner PCB is a reuse reference for assessing the actual insert, not a layout copied into the AllTheFish tree.
 4. No connector footprint, daughterboard outline, thickness, bevel, mating direction, pin-1 orientation or retention feature is selected.
-5. The curved/arc SP2-bay reserve remains completely unallocated.
+5. Use the owner-approved Pro-equivalence assumption for the V1.3 unless an explicit owner override or contradictory evidence is supplied. The curved/arc SP2-bay reserve remains completely unallocated.
 
 ## Source revisions
 
@@ -96,3 +109,9 @@ A [PicoLoader issue](https://github.com/makeo/PicoLoader/issues/4), opened 2025-
 ### Design disposition
 
 The public Pro README's 1.2 mm inside / 2.0 mm outside split helps explain why an unqualified “2 mm thick” retail description cannot be assigned to the vertical insertion PCB. The Pro 2.0 metadata still says 1.6 mm for the inner PCB. No new AllTheFish thickness, bevel, edge-finger, connector, outline, or retention value is selected. Continue to treat the donor as unverified until the actual unit is inspected and measured.
+
+
+## Owner-directed implementation status
+
+The V1.3-to-Pro equivalence is now an explicit owner-approved project assumption. It supersedes earlier cautions that prevented using Pro 1.x/2.0 geometry as the default design basis. It does not suppress the internal Pro source conflicts: 1.2 mm README instruction versus 1.6 mm PCB metadata, and the Pro 2.0 female connector BOM versus embedded outer-footprint row spacing. The former resolves to 1.2 mm for provisional layout; the latter remains an exception and the Pro outer J2 is not to be reused.
+

@@ -1,6 +1,8 @@
 # Schematic-derived split-board interface
 
-**Status:** logical interface baseline only. This is not a physical donor qualification or a selected connector footprint.
+**Status:** owner-approved Pro-equivalent working baseline for provisional split-board layout. This remains an assumption, not physical specimen qualification or production sign-off.
+
+**Default unless the owner says otherwise:** V1.3 follows the SD2SP2 Pro two-board architecture. Use Pro 2.0 inner-board geometry/orientation as the layout reference and the Pro README callout of 1.2 mm inner / 2.0 mm outside board thickness. The Pro 2.0 KiCad inner-board metadata's 1.6 mm value is retained as a source conflict, not the active default. Do not hold provisional layout work for caliper/photo confirmation.
 
 The design can progress without photographs or caliper measurements by using the checked-in source schematics to freeze the **provisional pin-number contract**. The KiCad project now has a mainboard sheet and a separate passive daughterboard sheet. Both are schematic-level artifacts; they do not assert physical identity, connector mating, orientation, trace geometry or dimensions.
 
@@ -47,30 +49,24 @@ Pin 3 / `SP2_INT` remains optional. Swiss reports no SP2 EXI interrupt, so the p
 
 The donor's microSD socket wiring and 74AHC1G32 OR-gate arrangement are not part of this split-board design. The AllTheFish mainboard schematic uses the ESP32-S3's 4-bit SDMMC signals to J2.
 
-## 4. Connector selection is deliberately unresolved
+## 4. Pro-equivalent connector and daughterboard baseline
 
-Do **not** copy the Pro 2.0 outer J2 socket footprint/BOM as a mating pair. Source audit found:
-- Pro 2.0 inner J1 uses an Amphenol 2×4 right-angle male header footprint with 2.54 mm row spacing.
-- The named Samtec SSW-DVS female's recommended land pattern has 1.78 mm row spacing.
-- Pro 2.0 outer J2 embeds a generic KiCad SMD socket footprint with pad rows 5.04 mm apart.
+Use the Pro 2.0 inner board as the default daughterboard layout basis:
 
-Those dimensions do not describe a mutually consistent connector pair. The product BOM, manufacturer land pattern and actual outer-board footprint need correction or independent validation. The commercial SD2SP TF V1.3 may use a different connector, so this is not a claim that the owner's donor is defective.
+- SP2 edge fingers: eight 1.5 × 7.0 mm contacts at 1.0 mm pitch.
+- Finger placement/face assignment: Pro 2.0 P1 on B.Cu at 180°; odd pads on B.Cu, even pads on F.Cu.
+- Daughterboard header: right-angle 2×4 male, 2.54 mm pitch along each row and 2.54 mm between rows. The reference pad geometry is 1.7 mm pad / 1.0 mm drill.
+- Inner/daughterboard thickness: 1.2 mm per the Pro README's explicit manufacturing instruction; ENIG minimum. The Pro 2.0 KiCad metadata still says 1.6 mm, and this discrepancy remains in the source record. Use 1.2 mm as the working assumption unless the owner overrides it.
+- Horizontal/outside/mainboard thickness baseline: 2.0 mm per the Pro README. This is a working baseline, not a DOL-001 clearance or mechanical retention result.
+- Contact 2 connects to the daughterboard ground plane; contact 8 remains an independent routed return to header pin 8. Both meet mainboard GND only after the mating connector.
 
-Choose a matched connector pair only after the exact manufacturer drawings establish pin pitch, row spacing, mating axis, insertion depth, mating length, board-to-board gap and retention. Do not use an electrical header/socket as the only mechanical load path unless its specified mated retention and structural support are adequate.
+The Pro 2.0 BOM/outer-socket footprint conflict remains a known upstream defect: the Amphenol male-header drawing uses 2.54 mm row spacing; the named Samtec female land pattern uses 1.78 mm; and the embedded Pro 2.0 outer J2 footprint uses 5.04 mm. Do not reuse that female footprint or claim the listed female part mates with the Pro inner header. Select a coherent mainboard female connector independently against the 2.54 × 2.54 mm male-header pad matrix and its manufacturer's recommended land pattern, mating stack and retention data. The physical part still needs verification before fabrication, but this does not block the provisional daughterboard layout.
 
-## 5. What remains unverified
+## 5. Assumption scope and remaining release gates
 
-The two schematics fix the **logical pin assignment**, not physical continuity. The daughterboard schematic also does not describe its copper trace paths or layer transitions. The following remain unverified: whether V1.3 matches this reference, pin-1's physical location, which face points inward/outward, edge-finger finish/thickness/bevel, connector part numbers, mating orientation, board angle, retention and console clearance.
+The owner has directed that the retail SD2SP TF V1.3 be treated as Pro-equivalent unless they say otherwise. For routine design work, use the Pro two-board topology and Pro 2.0 inner-board geometry as the default rather than reopening the V1.3 identity question. The assumption does not turn seller listings or public CAD into measurements of the specimen.
 
-The curved/arc-shaped SP2-bay feature remains a reserved, unallocated clearance volume. No component, trace, mounting feature or board outline may consume it.
-
-## 6. Public Pro inner-board layout reference
-
-The public first-generation and Pro 2.0 inner-board PCB files provide a passive-insert precedent: two footprints (SP2 edge fingers and a 2×4 right-angle male header), 1:1 contact-to-header paths, 40 track segments and 19 GND stitching vias. They share a 36.5 × 19.0 mm extracted bounding box and component origins. Contact 2 is on the GND plane; contact 8 is a separate routed path. See [daughterboard-reference-layout.md](study/daughterboard-reference-layout.md) and [daughterboard-reference-layout.json](study/daughterboard-reference-layout.json).
-
-The references are not interchangeable mechanical designs: first-generation and Pro 2.0 have different Edge.Cuts primitive counts and GND-zone layer definitions. Both PCB metadata files say 1.6 mm, while the project README recommends 1.2 mm for the inner board. Pro inner-board edge-contact face assignment is mirrored relative to the current AllTheFish V1.2a-derived footprint. Do not import either outline, copper layout, stackup or face orientation into AllTheFish until actual V1.3 evidence resolves these differences.
-
-The study does not copy either donor PCB into AllTheFish and does not qualify the retail V1.3. Connector selection, physical pin-1 orientation, retention, board thickness, bevel and DOL-001 fit remain open. The curved/arc reserve remains unallocated.
+Still open before production release: SP2 rail/inrush margin; real EXI output timing and bus contention; RF performance; mainboard female-connector choice and structural retention; DOL-001 assembly clearance including the reserved curved/arc volume; full power/reset behavior; and EXI/Swiss integration. The curved/arc region remains unallocated. QEMU and schematic CI results are not physical qualification.
 
 ## 7. Two-sheet schematic validation snapshot
 

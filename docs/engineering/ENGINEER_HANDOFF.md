@@ -1528,3 +1528,21 @@ Sources: [silverstee1 CAD revision](https://github.com/silverstee1/SD2SP2-Pro/tr
 
 G5 remains open/P0. Physical V1.3 identity, eight-path continuity, pin-1/viewing side, edge-face assignment, thickness/bevel, connector identity/mating/retention, insertion depth, DOL-001 clearance, SP2 power/inrush and real EXI timing remain open. The curved/arc reserve remains unallocated. No AllTheFish daughterboard PCB, footprint selection, routed copper, PCB DRC, fabrication package or physical qualification exists. The next physical step remains inspection and unpowered continuity/dimension measurement of the exact specimen before any connector selection or PCB geometry.
 
+
+
+## Owner-approved V1.3 / Pro-equivalence default — 2026-12-19
+
+The owner has directed: **assume SD2SP TF V1.3 is like the SD2SP2 Pro unless they say otherwise.** This is now the controlling assumption for all subsequent design work. Do not repeatedly ask for V1.3 photographs or caliper measurements before continuing daughterboard layout.
+
+Use Pro 2.0 inner-board CAD as the baseline where Pro variants differ:
+- eight 1.5 × 7.0 mm edge contacts at 1.0 mm pitch;
+- Pro 2.0 P1 placement on B.Cu at 180°, odd contacts B.Cu and even contacts F.Cu;
+- right-angle male 2×4 header on a 2.54 × 2.54 mm matrix (reference pads 1.7 mm / 1.0 mm drill);
+- 1:1 same-numbered pass-through paths;
+- contact 2 in the GND plane and contact 8 routed independently;
+- 1.2 mm / ENIG-minimum insertion PCB and 2.0 mm horizontal/outside PCB, following the Pro README's explicit manufacturing instruction.
+
+Resolve the Pro internal stackup conflict by using the README's explicit order specification as the provisional design value (1.2 mm inner); retain the Pro 2.0 KiCad metadata's 1.6 mm field as a recorded discrepancy. Do not reuse Pro 2.0 outer J2 or its named female BOM combination: its 5.04 mm footprint row spacing conflicts with the named Samtec 1.78 mm recommended land pattern and the Amphenol male's 2.54 mm row spacing. Select a coherent mainboard female connector independently and verify manufacturer mating data before fabrication.
+
+This owner-approved assumption enables the Pro-based passive daughterboard layout to proceed. It is not physical specimen measurement and does not close SP2 rail/inrush, EXI timing, RF, mainboard connector retention, DOL-001 clearance or reserved-arc clearance. Keep the curved/arc reserve unallocated. The donor worksheet is now for logging any owner-supplied override or later measured discrepancy, not a blocker to provisional design.
+
