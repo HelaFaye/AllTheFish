@@ -78,6 +78,35 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertEqual(parts["inner_j1"]["mpn"], "10129382-908002BLF")
         self.assertIn("same-function", audit["preference"])
 
+    def test_same_sky_microsd_exact_pro_bom_symbol_and_switch_semantics(self):
+        card = self.parts["J2"]
+        self.assertEqual(card["lib_id"], "AllTheFish_SP2:SameSky_MSD-4-A")
+        self.assertEqual(card["value"], "Same Sky MSD-4-A")
+        self.assertEqual(card["fp"], "")
+        self.assertEqual(card["pins"]["1"], "SD_D2")
+        self.assertEqual(card["pins"]["2"], "SD_D3")
+        self.assertEqual(card["pins"]["3"], "SD_CMD")
+        self.assertEqual(card["pins"]["4"], "+3V3")
+        self.assertEqual(card["pins"]["5"], "SD_CLK")
+        self.assertEqual(card["pins"]["6"], "GND")
+        self.assertEqual(card["pins"]["7"], "SD_D0")
+        self.assertEqual(card["pins"]["8"], "SD_D1")
+        self.assertEqual(card["pins"]["9"], "SD_CD_SW")
+        self.assertEqual(card["pins"]["10"], "GND")
+        self.assertEqual(self.net_table["SD_CD_SW"], ["J2.9"])
+        self.assertIn("J2.10", self.net_table["GND"])
+        self.assertIn('(symbol "AllTheFish_SP2:SameSky_MSD-4-A"', self.schematic)
+        self.assertIn('(property "Value" "Same Sky MSD-4-A"', self.schematic)
+        self.assertIn('(property "Footprint" ""', self.schematic)
+        self.assertIn('(label "SD_CD_SW" (at 350.52 190.50 0)', self.schematic)
+        self.assertIn('(number "9"', self.schematic)
+        self.assertIn('(number "10"', self.schematic)
+        arch = self.interface["micro_sd_architecture"]
+        self.assertEqual(arch["part_number"], "MSD-4-A")
+        self.assertEqual(arch["dedicated_card_detect_switch"]["net"], "SD_CD_SW")
+        self.assertEqual(arch["dedicated_card_detect_switch"]["mcu_gpio"], "UNASSIGNED")
+        self.assertEqual(arch["footprint_status"], "UNASSIGNED_PENDING_DIMENSION_CHECKED_MANUFACTURER_LAND_PATTERN")
+
     def test_connector_gender_is_fixed_in_generator_and_schematic_contract(self):
         mainboard = self.parts["J1"]
         daughterboard = {part["ref"]: part for part in GENERATOR.daughterboard_parts()}

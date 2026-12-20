@@ -147,6 +147,42 @@ def project_symbols():
     )
   )''' % (font(), font(), "\n".join(pins)))
 
+    # Same Sky MSD-4-A: eight card contacts, dedicated CD switch, cover ground.
+    same_sky_pin_data = [
+        ("1", "DAT2", "bidirectional", -22.86, 7.62, 0),
+        ("2", "DAT3/CD", "bidirectional", -22.86, 5.08, 0),
+        ("3", "CMD", "input", -22.86, 2.54, 0),
+        ("4", "VDD", "power_in", -22.86, 0.00, 0),
+        ("5", "CLK", "input", -22.86, -2.54, 0),
+        ("6", "VSS", "power_in", -22.86, -5.08, 0),
+        ("7", "DAT0", "bidirectional", -22.86, -7.62, 0),
+        ("8", "DAT1", "bidirectional", -22.86, -10.16, 0),
+        ("9", "CD_SW", "passive", 20.32, -12.70, 180),
+        ("10", "COVER_GND", "passive", 20.32, -15.24, 180),
+    ]
+    pins, pos = [], {}
+    for number, name, kind, x, y, angle in same_sky_pin_data:
+        pins.append(
+            '      (pin %s line (at %.2f %.2f %d) (length 3.81) '
+            '(name "%s" %s) (number "%s" %s))'
+            % (kind, x, y, angle, name, font(), number, font())
+        )
+        pos[number] = (x, y)
+    pinpos["SameSky_MSD-4-A"] = pos
+    out.append('''  (symbol "SameSky_MSD-4-A" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+    (property "Reference" "J" (at 0 17.78 0) %s)
+    (property "Value" "Same Sky MSD-4-A" (at 0 -20.32 0) %s)
+    (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Datasheet" "https://www.sameskydevices.com/product/resource/msd-4-a.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Description" "Same Sky MSD-4-A microSD connector; pins 1-8 are card contacts, pin 9 is the separate card-detect switch terminal, and pin 10 is cover ground. Footprint unassigned pending dimension-checked manufacturer land pattern." (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (symbol "SameSky_MSD-4-A_0_1"
+      (rectangle (start -19.05 13.97) (end 16.51 -16.51) (stroke (width 0.254) (type default)) (fill (type background)))
+    )
+    (symbol "SameSky_MSD-4-A_1_1"
+%s
+    )
+  )''' % (font(), font(), "\\n".join(pins)))
+
     # A schematic-only power flag marks externally supplied/conditioned rails for ERC.
     pinpos["PWR_FLAG"] = {"1": (0.0, 0.0)}
     out.append("""  (symbol "PWR_FLAG" (power) (pin_numbers hide) (pin_names (offset 0) hide)
@@ -290,10 +326,14 @@ def parts():
     add("R6", "Device:R", "10k DNP", F_R0201, (279.4, 101.6), {"1": "+3V3", "2": "SP2_INT"},
         "INT pull-up, only if the console has none; Swiss gives SP2 no interrupt")
 
-    # microSD, 4-bit SDMMC on GPIO33-38 (order to suit layout)
-    add("J2", "Connector:Micro_SD_Card", "Molex 105027-0001", "AllTheFish_SP2:Molex_1050270001_SD2SP2",
+    # Same Sky MSD-4-A from the Pro 2.0 BOM: do not reuse the mismatched Pro J3 footprint.
+    # Pin 9 is the separate CD switch terminal and is reserved as SD_CD_SW; no MCU GPIO is
+    # allocated yet. Pin 10 is cover ground. Keep the physical footprint blank until drawing
+    # dimensions are independently checked; never infer it from C113206 or the legacy Molex pad.
+    add("J2", "AllTheFish_SP2:SameSky_MSD-4-A", "Same Sky MSD-4-A", "",
         (330.2, 177.8), {"1": "SD_D2", "2": "SD_D3", "3": "SD_CMD", "4": "+3V3", "5": "SD_CLK",
-                         "6": "GND", "7": "SD_D0", "8": "SD_D1", "9": "GND"}, "as on SD2SP2")
+                         "6": "GND", "7": "SD_D0", "8": "SD_D1", "9": "SD_CD_SW", "10": "GND"},
+        "Exact Pro 2.0 BOM MPN. Dedicated CD switch is represented on pin 9 but not routed to an MCU GPIO yet; pin 10 is cover ground. No PCB footprint assigned pending dimension-checked Same Sky land pattern.")
     add("R7", "Device:R", "33R", F_R0201, (279.4, 152.4), {"1": "SD_CLK_MCU", "2": "SD_CLK"}, "CLK series 22-33 R")
     for k, (ref, net) in enumerate((("R8", "SD_CMD"), ("R9", "SD_D0"), ("R10", "SD_D1"),
                                     ("R11", "SD_D2"), ("R12", "SD_D3"))):

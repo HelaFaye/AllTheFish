@@ -170,7 +170,7 @@
   },
   "micro_sd_architecture": {
     "connector_ref": "J2",
-    "socket": "Molex 105027-0001 footprint retained as the current AllTheFish concept; physical part/footprint still needs review",
+    "socket": "Same Sky MSD-4-A, exact Pro 2.0 BOM MPN; project schematic symbol implemented, physical footprint deliberately unassigned pending dimension-checked manufacturer layout.",
     "interface": "4-bit SDMMC controlled by ESP32-S3",
     "signal_nets": [
       "SD_CLK",
@@ -180,7 +180,37 @@
       "SD_D2",
       "SD_D3"
     ],
-    "rule": "The donor's SD-SPI circuit, microSD wiring and OR-gate logic are excluded from the daughterboard. Storage remains behind the ESP32-S3 on the AllTheFish mainboard."
+    "rule": "The donor's SD-SPI circuit, microSD wiring and OR-gate logic are excluded from the daughterboard. Storage remains behind the ESP32-S3 on the AllTheFish mainboard.",
+    "manufacturer": "Same Sky",
+    "part_number": "MSD-4-A",
+    "bom_source": "Pinned SD2SP2 Pro 2.0 README BOM",
+    "symbol_id": "AllTheFish_SP2:SameSky_MSD-4-A",
+    "pin_map": {
+      "1": "SD_D2",
+      "2": "SD_D3",
+      "3": "SD_CMD",
+      "4": "+3V3",
+      "5": "SD_CLK",
+      "6": "GND",
+      "7": "SD_D0",
+      "8": "SD_D1",
+      "9": "SD_CD_SW",
+      "10": "GND"
+    },
+    "dedicated_card_detect_switch": {
+      "symbol_pin": 9,
+      "net": "SD_CD_SW",
+      "mcu_gpio": "UNASSIGNED",
+      "status": "RESERVED_NOT_ROUTED_TO_MCU"
+    },
+    "cover_ground": {
+      "symbol_pin": 10,
+      "net": "GND",
+      "footprint_geometry": "four ground lands in manufacturer recommended layout; symbol represents one logical ground connection"
+    },
+    "footprint_id": "",
+    "footprint_status": "UNASSIGNED_PENDING_DIMENSION_CHECKED_MANUFACTURER_LAND_PATTERN",
+    "reason": "Same Sky online footprint/3D CAD resources do not provide a downloadable model for this MPN. Do not reuse Pro J3/C113206 or the obsolete Molex footprint."
   },
   "unverified": [
     "The owner-approved Pro-equivalence is a design assumption, not a physical measurement of the retail V1.3 specimen.",
@@ -935,11 +965,24 @@
         "embedded_lcsc": "C113206",
         "embedded_lcsc_actual_mapping": "SOFNG TF-015, not Same Sky MSD-4-A",
         "allthefish_target": "mainboard J2",
-        "disposition": "PREFERRED_EXACT_MPN_ACTIVE_LISTING_FOOTPRINT_AND_CD_SWITCH_SYMBOL_PENDING",
+        "disposition": "EXACT_PRO_MPN_SELECTED_SYMBOL_IMPLEMENTED_FOOTPRINT_AND_CD_GPIO_ROUTING_PENDING",
         "source_status": {
           "manufacturer_catalogue": "Listed by Same Sky",
           "distributor_status": "DigiKey lists Active; 19,453 units displayed when checked 2026-12-20",
           "conflicting_signal": "One other distributor lists EOL/stock-lot; recheck procurement-time stock"
+        },
+        "symbol_id": "AllTheFish_SP2:SameSky_MSD-4-A",
+        "symbol_pin_map": {
+          "1": "DAT2",
+          "2": "DAT3/CD",
+          "3": "CMD",
+          "4": "VDD",
+          "5": "CLK",
+          "6": "VSS",
+          "7": "DAT0",
+          "8": "DAT1",
+          "9": "CD_SWITCH",
+          "10": "COVER_GND"
         }
       },
       "outer_u1": {
