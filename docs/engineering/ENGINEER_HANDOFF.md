@@ -1551,3 +1551,33 @@ This owner-approved assumption enables the Pro-based passive daughterboard layou
 ## Owner connector-gender clarification — 2026-12-19
 
 The owner confirms: the **mainboard has female headers** and the **connector/daughterboard board has male headers**. This is fixed. The intended arrangement is the Pro-style right-angle male 2×4 daughterboard header mating into female 2×4 headers on the horizontal mainboard. Do not reopen connector gender or describe it as undecided. Select only the exact female series/part, footprint/land pattern, right-angle entry/orientation, mating height, insertion depth, retention and structural support. Do not reuse the mismatched Pro 2.0 outer J2/Samtec BOM combination. Continue Pro-based provisional layout; production release remains gated by connector mating/retention, power/inrush, EXI timing, RF and DOL-001/arc clearance.
+
+
+## Pre-merge review handoff — 2026-12-20
+
+**Last reviewed functional/test head:** `3278b91b99cb8a56e11634d176cb07afe8c41bd9`. The later progress/plan/handoff-only commits do not change firmware, schematic, netlist, generator, workflow or tests. PR #6 targets `main`, is open/draft, and is technically mergeable. Comparison to current main was 204 commits ahead / 0 behind at review time. No independent review submission or inline review thread was present. No approval, ready-for-review transition or merge was performed.
+
+### Review corrections
+
+1. Updated machine-readable interface and reference JSON to include the owner-approved Pro-equivalence baseline, working stackup, Pro 2.0 inner-board orientation and fixed connector genders.
+2. Made connector gender explicit in generator instance values and both generated schematic files: mainboard female 2×4 headers; daughterboard right-angle male 2×4 header. The exact female part and land pattern remain open.
+3. Added regression tests for connector gender and the 1.2 mm inner / 2.0 mm outer Pro working stackup. The first refreshed run caught a phrase-level assertion failure because the status string lacked the expected substring “not a V1.3 qualification”; the wording was corrected and the final run passed.
+4. Clarified legacy V1.2a single-board envelope versus Pro 2.0 split-board contact face placement. The eventual daughterboard PCB must implement Pro P1 on B.Cu at 180° (odd B.Cu, even F.Cu); no routed daughterboard exists yet.
+5. Corrected stale blanket restrictions so provisional Pro-based geometry work may proceed but production PCB approval/fabrication remains gated. Refreshed the pinned QEMU fixture's README status with exact-pass evidence.
+
+### Final validation on functional/test head
+
+- Board [50564078848](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078848) passed all jobs: 22 HW-747/Phase-A structural tests; 22 schematic/reference tests; 33 nets / 143 pins mainboard; 8 nets / 16 pins daughterboard. Mainboard ERC: zero errors and two report-only `lib_symbol_mismatch` warnings (Crystal_GND24, Micro_SD_Card); daughterboard ERC: zero errors/warnings. Artifact [17340391764](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078848/artifacts/17340391764).
+- Platform [50564078663](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078663) passed all four jobs. SP2 EXI: 24 two-phase reads at 27 MHz plus 24 at 1 MHz, all successful, full-length reports, status `a7f10000` through `a7f11700`; QEMU virtual turnaround only. HW-747 QEMU: default image built/booted; 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM tests and internal DMA-capable heap test passed. Separate capture-enabled firmware compiled/linked but was not booted.
+- Artifacts: [SP2 fixture 17340657224](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078663/artifacts/17340657224), [HW-747 qualification 17340677284](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078663/artifacts/17340677284), [SP2 QEMU 17340920025](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078663/artifacts/17340920025), [HW-747 QEMU 17340895241](https://github.com/HelaFaye/AllTheFish/actions/runs/50564078663/artifacts/17340895241).
+
+### Remaining blockers and reviewer guidance
+
+- Exact mainboard female 2×4 connector part/footprint/land pattern, board-entry orientation, mating height/depth, retention and structural support.
+- Actual DOL-001 clearance, full split-board 3D assembly and reserved curved/arc envelope.
+- SP2 3.3 V rail/source impedance/current/inrush; real ESP32-S3 EXI timing and bus contention; RF antenna/matching; microSD SDMMC qualification; Swiss/EXI integration; full power/reset/fault behavior.
+- Mainboard ERC retains two report-only library-symbol mismatches. Do not present the report as zero-violation ERC.
+- No routed daughterboard/mainboard PCB, PCB DRC, production BOM, manufacturing package, physical fit, electrical bench test or hardware qualification exists.
+
+**Disposition:** acceptable for independent review and, if reviewers explicitly accept the preliminary scope, a documentation/schematic/test/emulator baseline merge. Keep PR #6 draft until independent review and scope acceptance. Do not close P0 issue #1; do not infer fabrication readiness or hardware qualification from these CI results.
+
