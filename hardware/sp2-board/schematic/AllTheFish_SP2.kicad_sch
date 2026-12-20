@@ -1295,7 +1295,7 @@
   (label "SD_D0" (at 307.34 185.42 180) (effects (font (size 1.016 1.016)) (justify right bottom)) (uuid 5018e3ea-3b06-5192-b316-1d44d146088f))
   (label "SD_D1" (at 307.34 187.96 180) (effects (font (size 1.016 1.016)) (justify right bottom)) (uuid 98b88a84-dada-5954-acbf-80af6cc3a105))
   (wire (pts (xy 350.52 190.50) (xy 353.06 190.50)) (stroke (width 0) (type default)) (uuid a43127d5-42b4-53f3-95dd-c6237ab077e0))
-  (label "SD_CD_SW" (at 353.06 190.50 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 8c123002-b9f7-52e0-b539-0d220f71fcae))
+  (label "SD_CD_SW" (at 351.79 190.50 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 8c123002-b9f7-52e0-b539-0d220f71fcae))
   (label "GND" (at 350.52 193.04 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 2775e948-73d5-53ea-832e-33867c364226))
   (symbol (lib_id "Device:R") (at 279.40 152.40 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid 75e7c3cf-9be1-537e-b997-849703b8d141)
