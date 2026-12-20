@@ -1,6 +1,8 @@
 (footprint "SP2_EdgeFinger_Pro2" (version 20241229) (generator "pcbnew")
 		
 		(layer "B.Cu")
+    (descr "SP2 Pro 2.0 insert-contact land pattern: eight 1.5 x 7 mm pads at 1 mm pitch; odd pads on B.Cu, even pads on F.Cu. Installed on B.Cu at 180 degrees to match donor placement. Provisional; not a physical retail V1.3 measurement.")
+    (tags "GameCube SP2 edge fingers Pro 2.0 8 contact")
 		
 		
 		

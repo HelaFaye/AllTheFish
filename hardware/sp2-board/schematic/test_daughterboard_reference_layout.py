@@ -6,6 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 STUDY = HERE.parent / "study" / "daughterboard-reference-layout.json"
+BOARD = HERE.parent / "AllTheFish_SP2_Daughterboard.kicad_pcb"
 
 
 class DaughterboardReferenceLayoutTests(unittest.TestCase):
@@ -90,6 +91,35 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
             self.data["variants"]["pro_2"]["edge_cuts_primitive_count"], 38
         )
 
+
+    def test_preliminary_daughterboard_pcb_uses_donor_header_and_preserves_net_contract(self):
+        board = BOARD.read_text(encoding="utf-8")
+        self.assertIn('(general (thickness 1.2))', board)
+        self.assertIn('(copper_finish "ENIG")', board)
+        self.assertIn("PRELIMINARY - NOT FOR FABRICATION", board)
+        self.assertIn("Copyright (c) 2019 citrus300psi", board)
+        self.assertEqual(board.count("(segment"), 40)
+        self.assertEqual(board.count("(via"), 19)
+        hs = board.index('(footprint "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF"')
+        es = board.index('(footprint "AllTheFish_SP2:SP2_EdgeFinger_Pro2"')
+        header, edge = board[hs:es], board[es:board.index('(gr_arc', es)]
+        self.assertIn('(property "Reference" "J2"', header)
+        self.assertIn('(property "Value" "Amphenol EconoStik 10129382-908002BLF"', header)
+        self.assertEqual(header.count("(drill 1.02)"), 8)
+        self.assertIn('(property "Reference" "J1"', edge)
+        self.assertIn('(net 8 "SP2_GND_CONTACT_2")', edge)
+        self.assertIn('(net 7 "SP2_GND_CONTACT_8")', edge)
+        self.assertNotIn('Net-(J1-Pad', board)
+        self.assertNotIn('KICAD6_3DMODEL_DIR', board)
+
+        def pad_net_map(footprint_block):
+            pairs = re.findall(
+                r'\(pad "([1-8])"[\s\S]*?\(net \d+ "([^"]+)"\)',
+                footprint_block,
+            )
+            return {int(pin): net for pin, net in pairs}
+
+        self.assertEqual(pad_net_map(edge), pad_net_map(header))
 
 if __name__ == "__main__":
     unittest.main()

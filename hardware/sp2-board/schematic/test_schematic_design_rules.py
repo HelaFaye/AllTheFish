@@ -131,7 +131,6 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertAlmostEqual(along_y["straight_upper_edge_clearance_mm"], 3.82, places=3)
         self.assertIn("assembly study", along_y["disposition"])
         self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
-        self.assertFalse(self.interface["schematic_artifacts"]["daughterboard"]["header_footprint"])
 
     def test_wurth_right_angle_socket_is_side_entry_alternative_not_qualified(self):
         alternatives = self.interface["alternative_side_entry_candidates"]
@@ -182,7 +181,6 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertFalse(harwin["footprint_assigned"])
         self.assertFalse(harwin["physical_part_selected"])
         self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
-        self.assertFalse(self.interface["schematic_artifacts"]["daughterboard"]["header_footprint"])
 
     def test_mainboard_uses_abstract_receptacle_not_edge_finger(self):
         receptacle = self.parts["J1"]
