@@ -55,18 +55,19 @@ Use the Pro 2.0 inner board as the default daughterboard layout basis:
 
 - SP2 edge fingers: eight 1.5 × 7.0 mm contacts at 1.0 mm pitch.
 - Finger placement/face assignment: Pro 2.0 P1 on B.Cu at 180°; odd pads on B.Cu, even pads on F.Cu.
-- Daughterboard header: right-angle 2×4 male, 2.54 mm pitch along each row and 2.54 mm between rows. The reference pad geometry is 1.7 mm pad / 1.0 mm drill.
+- Daughterboard connector: right-angle 2×4 **male** header, 2.54 mm pitch along each row and 2.54 mm between rows. The reference pad geometry is 1.7 mm pad / 1.0 mm drill.
+- Mainboard connector: 2×4 **female** headers that receive the daughterboard's male header. Gender and board assignment are fixed by owner direction; the exact female series/part, entry orientation, land pattern and footprint remain to be selected.
 - Inner/daughterboard thickness: 1.2 mm per the Pro README's explicit manufacturing instruction; ENIG minimum. The Pro 2.0 KiCad metadata still says 1.6 mm, and this discrepancy remains in the source record. Use 1.2 mm as the working assumption unless the owner overrides it.
 - Horizontal/outside/mainboard thickness baseline: 2.0 mm per the Pro README. This is a working baseline, not a DOL-001 clearance or mechanical retention result.
 - Contact 2 connects to the daughterboard ground plane; contact 8 remains an independent routed return to header pin 8. Both meet mainboard GND only after the mating connector.
 
-The Pro 2.0 BOM/outer-socket footprint conflict remains a known upstream defect: the Amphenol male-header drawing uses 2.54 mm row spacing; the named Samtec female land pattern uses 1.78 mm; and the embedded Pro 2.0 outer J2 footprint uses 5.04 mm. Do not reuse that female footprint or claim the listed female part mates with the Pro inner header. Select a coherent mainboard female connector independently against the 2.54 × 2.54 mm male-header pad matrix and its manufacturer's recommended land pattern, mating stack and retention data. The physical part still needs verification before fabrication, but this does not block the provisional daughterboard layout.
+The Pro 2.0 BOM/outer-socket footprint conflict remains a known upstream defect: the Amphenol male-header drawing uses 2.54 mm row spacing; the named Samtec female land pattern uses 1.78 mm; and the embedded Pro 2.0 outer J2 footprint uses 5.04 mm. Do not reuse that female footprint or claim the listed female part mates with the Pro inner header. Select the mainboard's female 2×4 headers against the male 2.54 × 2.54 mm pad matrix, in the correct right-angle board-to-board entry orientation, using the manufacturer's recommended land pattern, mating stack and retention data. Do not assume the Pro BOM-listed Samtec part is correct. This narrows remaining work to exact female-part/footprint and mechanical support; connector gender is not open.
 
 ## 5. Assumption scope and remaining release gates
 
 The owner has directed that the retail SD2SP TF V1.3 be treated as Pro-equivalent unless they say otherwise. For routine design work, use the Pro two-board topology and Pro 2.0 inner-board geometry as the default rather than reopening the V1.3 identity question. The assumption does not turn seller listings or public CAD into measurements of the specimen.
 
-Still open before production release: SP2 rail/inrush margin; real EXI output timing and bus contention; RF performance; mainboard female-connector choice and structural retention; DOL-001 assembly clearance including the reserved curved/arc volume; full power/reset behavior; and EXI/Swiss integration. The curved/arc region remains unallocated. QEMU and schematic CI results are not physical qualification.
+Still open before production release: SP2 rail/inrush margin; real EXI output timing and bus contention; RF performance; exact mainboard female 2×4 part/footprint, mating stack and structural retention; DOL-001 assembly clearance including the reserved curved/arc volume; full power/reset behavior; and EXI/Swiss integration. The curved/arc region remains unallocated. QEMU and schematic CI results are not physical qualification.
 
 ## 7. Two-sheet schematic validation snapshot
 
@@ -77,3 +78,8 @@ Exact-code-head board workflow [50554451539](https://github.com/HelaFaye/AllTheF
 - Donor Pro 2.0 inner/outer schematics and PCB: [silverstee1/SD2SP2-Pro at `ea0657616986a5dfb90fe1a38fafc9c63941c21b`](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b/SD2SP2-Pro%202.0/Kicad).
 - AllTheFish schematic/net contract at `31e19262c8b839e87b99ce6a43de5854cbcf1c65`.
 - Original SD2SP2 V1.2a netlist at [HelaFaye/SD2SP2 `37001af`](https://github.com/HelaFaye/SD2SP2/blob/37001af/V1.2a/gc_sp2.net).
+
+
+## Connector gender clarified by owner — 2026-12-19
+
+The horizontal mainboard carries **female 2×4 headers**; the vertical connector/daughterboard carries the **male right-angle 2×4 header**. This mating direction is fixed. Remaining selection is the exact female part, footprint, board-entry orientation, land pattern, mating stack and retention. Do not describe gender or board assignment as undecided, and do not use the mismatched Pro 2.0 outer J2/Samtec combination.

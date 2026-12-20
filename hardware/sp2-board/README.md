@@ -6,9 +6,9 @@ record is [board-design.md](../../docs/engineering/board-design.md).
 
 ## Pro-equivalent split-board default
 
-Unless the owner says otherwise, use the public SD2SP2 Pro two-board design as the default V1.3 baseline. Use Pro 2.0 inner PCB geometry/orientation for the vertical insertion daughterboard: 8 × 1.5 × 7 mm fingers at 1.0 mm pitch, Pro 2.0 odd/even face assignment (odd B.Cu / even F.Cu), a right-angle male 2×4 header on a 2.54 × 2.54 mm matrix, and a 1:1 pin mapping. Apply the Pro README manufacturing instructions as working parameters: 1.2 mm / ENIG-minimum insertion board and 2.0 mm horizontal/outside board. Pro 2.0 inner KiCad metadata says 1.6 mm; record the discrepancy but prefer the README's explicit "must be ordered" instruction for the provisional baseline.
+Unless the owner says otherwise, use the public SD2SP2 Pro two-board design as the default V1.3 baseline. Use Pro 2.0 inner PCB geometry/orientation for the vertical insertion daughterboard: 8 × 1.5 × 7 mm fingers at 1.0 mm pitch, Pro 2.0 odd/even face assignment (odd B.Cu / even F.Cu), a right-angle male 2×4 header on a 2.54 × 2.54 mm matrix, mating with female 2×4 headers on the horizontal mainboard, and a 1:1 pin mapping. Apply the Pro README manufacturing instructions as working parameters: 1.2 mm / ENIG-minimum insertion board and 2.0 mm horizontal/outside board. Pro 2.0 inner KiCad metadata says 1.6 mm; record the discrepancy but prefer the README's explicit "must be ordered" instruction for the provisional baseline.
 
-This is an owner-directed design assumption, not a measured claim about the retail specimen. Do not block preliminary layout for photographs or measurements. The Pro 2.0 outer female-socket BOM/footprint mismatch is a known exception: select a coherent mating receptacle independently, and do not reuse Pro 2.0 outer J2. Production release remains blocked by power/inrush, EXI timing, RF, retention and console-clearance gates. The curved/arc reserve remains unallocated.
+This is an owner-directed design assumption, not a measured claim about the retail specimen. Do not block preliminary layout for photographs or measurements. The Pro 2.0 outer female-socket BOM/footprint mismatch is a known exception: select the exact mainboard female 2×4 headers/footprint for the male 2.54 × 2.54 mm matrix, and do not reuse Pro 2.0 outer J2. Production release remains blocked by power/inrush, EXI timing, RF, retention and console-clearance gates. The curved/arc reserve remains unallocated.
 
 ## Intended physical assembly
 
@@ -44,7 +44,7 @@ mainboard/daughterboard partition and unresolved connector selection are documen
 [schematic/split-board-interface.json](schematic/split-board-interface.json) and checked against
 the AllTheFish net table by `test_schematic_design_rules.py`.
 
-The owner-approved Pro-equivalence assumption allows provisional daughterboard PCB geometry/routing to proceed without a photograph or caliper session. Select the mainboard female connector independently: do not reuse Pro 2.0 outer J2's mismatched socket footprint/BOM as a matched pair. The assumption does not qualify electrical behavior, DOL-001 clearance, retention or fabrication readiness.
+The owner-approved Pro-equivalence assumption allows provisional daughterboard PCB geometry/routing to proceed without a photograph or caliper session. The mainboard is female and the daughterboard is male. Select the exact female 2×4 headers and footprint for the male 2.54 × 2.54 mm matrix; do not reuse Pro 2.0 outer J2's mismatched socket footprint/BOM as a matched pair. The assumption does not qualify electrical behavior, DOL-001 clearance, retention or fabrication readiness.
 
 ## Contents
 
@@ -137,3 +137,8 @@ copyright 2019 citrus300psi; see `LICENSE.SD2SP2`.
   inserted and removed; that is a choice still to make.
 - **Not verified:** which side faces which way in the console, and the connector's tolerances.
   Check against the physical SP2 connector before any layout.
+
+
+## Fixed interconnect gender
+
+The vertical daughterboard uses a right-angle male 2×4 header. The horizontal mainboard carries female 2×4 headers that receive it. This gender assignment is owner-directed and fixed. The remaining selection is the exact female connector series/part, entry orientation, land pattern/footprint, mating stack and retention. The mismatched Pro 2.0 outer J2/Samtec combination is not the selected female connector.

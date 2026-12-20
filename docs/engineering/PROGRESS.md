@@ -1270,3 +1270,8 @@ Adopt these defaults:
 
 This is a user-directed design assumption, not a claim that measurements have been taken. The donor worksheet becomes an exception record, not a prerequisite. Provisional PCB geometry/routing is now permitted. Physical rail/inrush, EXI timing, RF, connector mating/retention, DOL-001 clearance and reserved-arc fit remain separate production-release gates. The curved/arc reserve remains unallocated.
 
+
+
+## 2026-12-19 — Connector gender fixed by owner
+
+Owner clarification: the horizontal mainboard carries **female 2×4 headers**; the vertical connector/daughterboard carries the **male right-angle 2×4 header**. This is the fixed mating direction. Do not treat female/male assignment as unresolved. Remaining work is exact female part and footprint/land pattern for the male 2.54 × 2.54 mm matrix, right-angle board-entry orientation, mating stack/height, insertion depth, retention and independent mechanical support. The Pro 2.0 outer J2/Samtec mismatch remains excluded and does not alter the owner-specified gender. Provisional design/layout may continue; fabrication still awaits the mating stack and remaining release gates.

@@ -10,7 +10,7 @@ Working design defaults:
 - Inner/insertion PCB: 1.2 mm, ENIG minimum, following the Pro README's explicit manufacturing instruction.
 - Horizontal/outside PCB: 2.0 mm, following the same README.
 - Edge fingers: eight 1.5 × 7.0 mm pads at 1.0 mm pitch; Pro 2.0 placement P1 on B.Cu at 180°, odd B.Cu / even F.Cu.
-- Header: right-angle male 2×4, 2.54 mm pitch on both axes; use a coherent mating female footprint on the AllTheFish mainboard, not Pro 2.0 outer J2.
+- Daughterboard: right-angle male 2×4, 2.54 mm pitch on both axes. Mainboard: female 2×4 headers receive the daughterboard male connector. Gender/board assignment is fixed by owner direction; choose the exact female part/footprint and entry orientation independently, not Pro 2.0 outer J2.
 - Contact 2 on the GND plane; contact 8 a separate routed return; same-numbered 1:1 header paths.
 
 These are adopted design assumptions by owner direction, not measurements of the specimen. The Pro 2.0 PCB metadata's 1.6 mm thickness field conflicts with the README; the explicit README manufacturing instruction is selected as the working value. The Pro 2.0 female BOM/footprint mismatch remains an engineering defect and is not adopted.
@@ -115,3 +115,8 @@ The public Pro README's 1.2 mm inside / 2.0 mm outside split helps explain why a
 
 The V1.3-to-Pro equivalence is now an explicit owner-approved project assumption. It supersedes earlier cautions that prevented using Pro 1.x/2.0 geometry as the default design basis. It does not suppress the internal Pro source conflicts: 1.2 mm README instruction versus 1.6 mm PCB metadata, and the Pro 2.0 female connector BOM versus embedded outer-footprint row spacing. The former resolves to 1.2 mm for provisional layout; the latter remains an exception and the Pro outer J2 is not to be reused.
 
+
+
+## Owner connector-gender clarification — 2026-12-19
+
+The **vertical daughterboard/connector board carries the male right-angle 2×4 header; the horizontal mainboard carries female 2×4 headers**. The gender/board assignment is fixed. The female part/footprint, board-entry orientation, land pattern, mating stack and retention remain to be selected against the male 2.54 × 2.54 mm pad matrix. The Pro 2.0 outer J2/Samtec mismatch is excluded and does not change this owner-specified mating direction.

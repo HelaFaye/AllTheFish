@@ -1546,3 +1546,8 @@ Resolve the Pro internal stackup conflict by using the README's explicit order s
 
 This owner-approved assumption enables the Pro-based passive daughterboard layout to proceed. It is not physical specimen measurement and does not close SP2 rail/inrush, EXI timing, RF, mainboard connector retention, DOL-001 clearance or reserved-arc clearance. Keep the curved/arc reserve unallocated. The donor worksheet is now for logging any owner-supplied override or later measured discrepancy, not a blocker to provisional design.
 
+
+
+## Owner connector-gender clarification — 2026-12-19
+
+The owner confirms: the **mainboard has female headers** and the **connector/daughterboard board has male headers**. This is fixed. The intended arrangement is the Pro-style right-angle male 2×4 daughterboard header mating into female 2×4 headers on the horizontal mainboard. Do not reopen connector gender or describe it as undecided. Select only the exact female series/part, footprint/land pattern, right-angle entry/orientation, mating height, insertion depth, retention and structural support. Do not reuse the mismatched Pro 2.0 outer J2/Samtec BOM combination. Continue Pro-based provisional layout; production release remains gated by connector mating/retention, power/inrush, EXI timing, RF and DOL-001/arc clearance.
