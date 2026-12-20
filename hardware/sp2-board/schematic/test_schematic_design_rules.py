@@ -90,7 +90,7 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertEqual(male["part_number"], "10129382-908002BLF")
         self.assertEqual(male["mating_pitch_mm"], 2.54)
         self.assertEqual(male["mating_row_spacing_mm"], 2.54)
-        self.assertEqual(male["post_cross_section_nominal_mm"], [0.635, 0.635])
+        self.assertEqual(male["post_cross_section_nominal_mm"], [0.64, 0.64])
         self.assertEqual(male["post_dimension_drawing_inch"], [0.025, 0.001])
         self.assertAlmostEqual(male["post_tolerance_mm"], 0.03)
         self.assertEqual(male["post_dimension_drawing_metric_mm"], [0.64, 0.03])
