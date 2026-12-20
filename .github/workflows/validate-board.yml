@@ -117,6 +117,53 @@ jobs:
           cat "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
           test -s "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
 
+      - name: Diagnose embedded/project-library footprint parity through KiCad Python API
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import pcbnew
+
+          root = Path.cwd()
+          board_path = root / "hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb"
+          library_path = root / "hardware/sp2-board/AllTheFish_SP2.pretty"
+          expected = {
+              "J1": "SP2_EdgeFinger_Pro2",
+              "J2": "Amphenol_EconoStik_10129382_908002BLF",
+          }
+
+          board = pcbnew.LoadBoard(str(board_path))
+          seen = set()
+          for footprint in board.GetFootprints():
+              ref = str(footprint.GetReference())
+              if ref not in expected:
+                  continue
+
+              lib_id = footprint.GetFPID()
+              nickname = str(lib_id.GetLibNickname())
+              name = str(lib_id.GetLibItemName())
+              if nickname != "AllTheFish_SP2" or name != expected[ref]:
+                  raise SystemExit(
+                      f"{ref}: unexpected library ID {nickname}:{name}"
+                  )
+
+              lib_footprint = pcbnew.FootprintLoad(str(library_path), name, True)
+              if lib_footprint is None:
+                  raise SystemExit(f"{ref}: failed to load {name} from {library_path}")
+
+              # KiCad 9.0.9 defines BOARD_ITEM::COMPARE_FLAGS::DRC as 0x01.
+              mismatch = bool(footprint.FootprintNeedsUpdate(lib_footprint, 0x01))
+              print(
+                  f"KiCad Python parity probe: {ref} {nickname}:{name}: "
+                  f"FootprintNeedsUpdate(DRC)={mismatch}"
+              )
+              seen.add(ref)
+
+          missing = set(expected) - seen
+          if missing:
+              raise SystemExit("Parity probe did not find footprints: " + ", ".join(sorted(missing)))
+          PY
+
       - name: Export and validate Amphenol J2 component STEP geometry
         shell: bash
         run: |
