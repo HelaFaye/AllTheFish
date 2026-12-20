@@ -808,7 +808,7 @@
 			
 			
 			
-			
+			(thermal_bridge_angle 45)
 		)
 		(pad "3" thru_hole oval
 			(at 0 2.54 90)

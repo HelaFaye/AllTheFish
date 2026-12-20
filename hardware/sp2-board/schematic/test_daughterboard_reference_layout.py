@@ -192,6 +192,32 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
 
         self.assertEqual(pad_net_map(edge), pad_net_map(header))
 
+
+    def test_contact_2_ground_pad_uses_rotated_two_spoke_thermal_relief(self):
+        library = (HERE.parent / "AllTheFish_SP2.pretty" /
+                   "Amphenol_EconoStik_10129382_908002BLF.kicad_mod").read_text(
+                       encoding="utf-8"
+                   )
+        embedded = BOARD.read_text(encoding="utf-8")
+
+        def pad_block(source, number, next_number):
+            start = source.index(f'(pad "{number}"')
+            end = source.index(f'(pad "{next_number}"', start)
+            return source[start:end]
+
+        # A 45-degree pad-local rotation places the four candidate spokes between
+        # the adjacent connector pin axes. KiCad's exact-head DRC must confirm that
+        # at least two of those spokes actually clear the neighboring copper.
+        for source in (library, embedded):
+            with self.subTest(source="project" if source is library else "embedded"):
+                pad2 = pad_block(source, 2, 3)
+                self.assertIn('(size 1.7 1.7)', pad2)
+                self.assertIn('(drill 1.02)', pad2)
+                self.assertIn('(thermal_bridge_angle 45)', pad2)
+
+        self.assertIn('(net 8 "SP2_GND_CONTACT_2")', pad_block(embedded, 2, 3))
+        self.assertIn('(net 7 "SP2_GND_CONTACT_8")', pad_block(embedded, 8, ""))
+
     def test_j2_mating_datum_matches_embedded_header_placement(self):
         contract = json.loads(
             (HERE / "split-board-interface.json").read_text(encoding="utf-8")
