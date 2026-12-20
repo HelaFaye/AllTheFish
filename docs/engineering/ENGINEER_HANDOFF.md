@@ -1765,3 +1765,12 @@ The first J2-only KiCad STEP export identified the path issue: KiCad reported `F
 - Current CI is pending on this new connector-reuse head. Prior successful board/QEMU runs only validate their own earlier commits; do not carry their pass status onto this head.
 - Remaining: create common two-board 3D assembly from the Pro datum; verify pin-1, insertion/engagement, contact resistance/force/cycles, separate structural retention, console clearances and actual physical mating. The Pro's generic KiCad VRML is not a manufacturer STEP model. Keep PR #6 draft; no production/fabrication qualification.
 
+
+
+## 2026-12-20 handoff update — Pro footprint reuse CI
+
+- Current functional head: `6c1ecc9a903c160dbc82c0cb50aa74c49940b40f`.
+- Board workflow [50584694951](https://github.com/HelaFaye/AllTheFish/actions/runs/50584694951) passed both jobs: 22 HW-747 checks and 31 SP2 schematic/reference tests. The connector regression verifies the exact Pro BOM MPNs, stock KiCad footprint ID, the source J2 pad-number/coordinate data, and absence of the superseded custom footprint.
+- KiCad 9.0.9: mainboard ERC 0 errors / 2 warnings; daughterboard ERC 0 errors / 1 warning; reports and PDFs/SVGs exported. Existing daughterboard DRC is report-only: 7 findings, 0 unconnected pads and 0 footprint errors. No mainboard PCB placement exists.
+- Platform run [50584695015](https://github.com/HelaFaye/AllTheFish/actions/runs/50584695015): both QEMU builds passed; EXI emulation and HW-747 runtime were still in progress at the last poll.
+- This verifies source-contract/tests and schematic library references only. No mainboard PCB, full assembly model, physical mating, mechanical retention, console fit, fabrication or hardware qualification is claimed.

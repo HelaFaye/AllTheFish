@@ -15,7 +15,7 @@ Mainboard schematic J1 uses the exact stock footprint ID embedded on Pro outer J
 
 The temporary custom footprint has been removed. The Pro's generic KiCad VRML model is the inherited 3D reference, not exact Samtec vendor STEP. Mainboard PCB placement and common two-board 3D assembly are still absent. Preserve source pin numbering and verify pin-1/engagement, contact performance, structural retention, DOL-001/arc clearance, power/inrush, EXI timing, RF and physical hardware gates. Do not claim manufacturing or hardware qualification.
 
-Current continuation: mainboard J1 now uses the stock footprint ID from the pinned Pro outer BOM/CAD; the temporary custom Samtec footprint was removed. The Samtec SSW series print Figure 4 is the polarization/pin-01/pin-02 view. Fresh CI for this source-footprint reuse commit is pending. PR #6 remains open/draft; Issue #1 remains open.
+Current continuation: mainboard J1 now uses the stock footprint ID from pinned Pro outer J2; the temporary custom Samtec footprint was removed. The Samtec SSW series print Figure 4 is the pin-01/pin-02 polarization-location view. Board workflow [50584694951](https://github.com/HelaFaye/AllTheFish/actions/runs/50584694951) passed both jobs on the current functional head: 22 HW-747 validation tests and 31 SP2 schematic/reference tests passed; KiCad ERC/render and report-only daughterboard DRC passed with the known warnings/findings below. Platform workflow [50584695015](https://github.com/HelaFaye/AllTheFish/actions/runs/50584695015) had both QEMU build jobs passed; the SP2 EXI emulation and HW-747 runtime jobs were still in progress at last poll. PR #6 remains open/draft; Issue #1 remains open.
 
 ## Historical connector candidate study — Harwin M20 side-entry (superseded 2026-12-20)
 

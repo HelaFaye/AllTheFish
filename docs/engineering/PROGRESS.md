@@ -1467,3 +1467,14 @@ Implementation commit `efe364da371ca0b03f815df4f00483a4437b5b79` passed board wo
 - Updated root AGENTS guidance, interface schema (v13), board README/interface text, PLAN and board-design decisions. Harwin/E-tec/Würth alternatives remain historical only; not active connector candidates.
 - Current functional commit `cefbecdc19d001a95c6bb64d0122c37340dfe4c4` updated the generator/schematic/regressions; schema and footprint-file cleanup followed in `2ef021e1482154c5f54c9f5caa7d2b744cd6d544`; current documentation head is `41fcd1d5227c88448dd9927c0627d91ef6a86f90`. Fresh current-head board/platform CI is pending. Keep PR #6 open and draft.
 - Remaining qualification: no mainboard PCB placement or common 3D assembly exists yet; the Pro generic VRML is not exact Samtec vendor CAD. Verify the perpendicular board transform, pin-1 pose, engagement/contact performance, independent retention, DOL-001 and reserved arc clearance, then physical mating. No fabrication or hardware qualification is claimed.
+
+
+## 2026-12-20 — Pro BOM footprint reuse regression and board CI
+
+- Fixed the regression test to compare the orientation string with the exact machine-readable schema value, then corrected the test to assert the Pro BOM field `bom_designator == "J2"` (the source schema correctly does not invent a `board_reference` field).
+- Current functional head: `6c1ecc9a903c160dbc82c0cb50aa74c49940b40f`.
+- Board validation [50584694951](https://github.com/HelaFaye/AllTheFish/actions/runs/50584694951) passed both jobs. `validate-hw-747`: **22 tests passed**; SP2 schematic/reference test suite: **31 tests passed**, including the Pro connector MPN, Pro stock footprint ID, eight embedded pad coordinates, pin numbering and absence of the superseded custom footprint.
+- KiCad 9.0.9 schematic/ERC/render job passed. Mainboard ERC: 0 errors / 2 warnings; daughterboard ERC: 0 errors / 1 warning. PDFs and SVGs exported. Daughterboard DRC remains report-only: 7 findings, 0 unconnected pads, 0 footprint errors. There is no mainboard PCB placement or mainboard DRC result.
+- Artifact [17349655058](https://github.com/HelaFaye/AllTheFish/actions/runs/50584694951/artifacts/17349655058) contains KiCad ERC reports/renders.
+- Platform/QEMU [50584695015](https://github.com/HelaFaye/AllTheFish/actions/runs/50584695015): `build-sp2-exi-qemu` and `build-qemu` passed; `sp2-exi-emulation` and `hw747-platform` were still running at last poll.
+- The connector pair/stock footprint are now treated as the Pro design baseline. Do not replace them with a different vendor or a custom land pattern without a documented technical reason and owner approval. Keep PR #6 draft and Issue #1 open.
