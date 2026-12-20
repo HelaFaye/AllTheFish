@@ -83,3 +83,8 @@ Complete physical HW-747 Phase A on the exact unit using the [qualification proc
 
 
 The Phase A record validator currently has 22 standard-library regression tests in the existing board-validation workflow. It requires unpowered conditions for resistance/continuity checks, records separate operator and reviewer identities for reviewed dispositions, and rejects a `QUALIFIED` status unless all required evidence categories and an approved review are recorded. The identity comparison is only a record-integrity guard; human independence must still be established. The validator does not validate the truth or electrical safety of entered measurements.
+
+
+### Preliminary SP2 insertion-board PCB
+
+A passive source-derived insertion-board PCB is now part of the preliminary SP2 design at `hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb`. It starts from pinned SD2SP2 Pro 2.0 inner-board CAD and its Amphenol EconoStik `10129382-908002BLF` donor BOM header. This is a preliminary CAD baseline, not proof of the in-hand SD2SP TF V1.3's exact construction or a fabrication/hardware qualification. See [hardware/sp2-board/README.md](hardware/sp2-board/README.md) for source, interface mapping and outstanding acceptance gates.

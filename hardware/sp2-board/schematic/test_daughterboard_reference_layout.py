@@ -1,5 +1,6 @@
 """Regression tests for the source-derived passive daughterboard reference study."""
 import json
+import re
 import unittest
 from pathlib import Path
 

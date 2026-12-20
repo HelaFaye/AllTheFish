@@ -62,7 +62,7 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertEqual(self.interface["schematic_artifacts"]["mainboard"]["connector_gender"], "female")
         self.assertEqual(self.interface["schematic_artifacts"]["daughterboard"]["header_gender"], "male")
         self.assertIn('(property "Value" "female 2x4 receptacle (TBD)"', self.schematic)
-        self.assertIn('(property "Value" "male right-angle 2x4 header (TBD)"', self.daughterboard_schematic)
+        self.assertIn('(property "Value" "Amphenol EconoStik 10129382-908002BLF (male right-angle 2x4)"', self.daughterboard_schematic)
 
     def test_candidate_connector_pair_geometry_is_provisional_and_not_assigned(self):
         candidate = self.interface["connector_candidate_pair"]
@@ -94,7 +94,12 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertEqual(male["post_dimension_drawing_inch"], [0.025, 0.001])
         self.assertAlmostEqual(male["post_tolerance_from_inch_callout_mm"], 0.0254)
         self.assertEqual(male["post_cross_section_from_inch_callout_mm"], [0.6096, 0.6604])
-        self.assertFalse(male["footprint_assigned"])
+        self.assertTrue(male["footprint_assigned"])
+        self.assertEqual(male["footprint_id"], "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF")
+        self.assertTrue(male["preliminary_design_part"])
+        self.assertFalse(male["physical_part_selected"])
+        self.assertEqual(male["recommended_hole_diameter_mm"], 1.02)
+        self.assertEqual(male["recommended_hole_diameter_tolerance_mm"], 0.08)
 
         rejected = {row["part_number"]: row for row in candidate["rejected_orientation_candidates"]}
         self.assertIn("top-entry", rejected["SSW-104-22-F-D-VS-K-TR"]["reason"])
@@ -103,7 +108,9 @@ class SchematicDesignRules(unittest.TestCase):
         old_outer = candidate["pro_2_0_outer_j2_embedded_footprint"]
         self.assertEqual(old_outer["pad_row_spacing_mm"], 5.04)
         self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
-        self.assertFalse(self.interface["schematic_artifacts"]["daughterboard"]["header_footprint"])
+        self.assertEqual(self.interface["schematic_artifacts"]["daughterboard"]["header_footprint"], "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF")
+        self.assertEqual(self.interface["schematic_artifacts"]["daughterboard"]["header_part_number"], "10129382-908002BLF")
+        self.assertEqual(self.interface["schematic_artifacts"]["daughterboard"]["pcb"], "hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb")
 
     def test_side_entry_candidate_placement_screen_preserves_both_orientations(self):
         screen = self.interface["connector_candidate_pair"]["reference_placement_screen"]

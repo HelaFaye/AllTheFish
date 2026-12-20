@@ -1342,3 +1342,14 @@ Owner clarification: the horizontal mainboard carries **female 2×4 headers**; t
 
 PR #6 is technically mergeable but remains draft pending independent human review and explicit acceptance of its preliminary engineering scope. Issue #1 remains open/P0. The two report-only mainboard ERC library-symbol mismatches are documented and remain unresolved. The project still has no routed AllTheFish split-board PCB or PCB DRC. Exact female header part/footprint/entry orientation/retention, DOL-001 and reserved-arc clearance, SP2 3.3 V source/inrush, real EXI timing, RF, microSD/SDMMC validation and EXI/Swiss integration remain open. QEMU/CI does not qualify any of those physical or silicon behaviors. No PR ready-for-review transition, approval, merge, fabrication or hardware qualification was performed.
 
+
+
+## 2026-12-19 — first donor-derived passive insertion-board PCB baseline
+
+- Created `hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb` from pinned Pro 2.0 inner-board PCB `ea0657616986a5dfb90fe1a38fafc9c63941c21b` (blob `45511be5df29ee173df25eba6a2d78f78b448a3d`). Donor README/BOM identifies male right-angle header Amphenol EconoStik `10129382-908002BLF` (DigiKey `10129382-908002BLF-ND`, LCSC `C492432`).
+- Reconciled board refs J1=edge fingers, J2=Amphenol male header and net names to the AllTheFish contract; retained eight same-numbered paths, 40 donor track segments, 19 GND stitching vias and zero signal vias. Contact 2 remains on local GND plane; contact 8 remains distinct.
+- Added project footprints. Amphenol drawing 10129382 Rev E specifies 2.54 mm grid and recommends Ø1.02 ± 0.08 mm holes; donor generic footprint drills changed from 1.00 to 1.02 mm. The 1.7 mm copper pad, generic body/courtyard graphics and pin-1 marking remain source-KiCad choices, not Amphenol-approved dimensions. Removed generic 3D model; native vendor model not imported.
+- Added Pro 2.0 edge-finger footprint with odd-B.Cu/even-F.Cu face assignment and linked to daughterboard schematic. Existing V1.2a-derived mainboard envelope was not overwritten.
+- Set new insertion board to 1.2 mm and ENIG minimum per donor README; modeled 1.11 mm core with 35 µm copper per side. Pro 2.0 source CAD's 1.6 mm metadata discrepancy remains documented; confirm fab stackup before release.
+- Updated interface schema v9, docs, tests and existing KiCad workflow with report-only PCB DRC. Exact-head CI is pending; do not claim DRC/unit tests passed until workflow completes.
+- Outstanding: exact V1.3 identity and continuity/orientation, Amphenol native CAD/housing clearance, side-entry female tolerance/mating-depth/contact/cycle test, retention, 3D/DOL-001/arc clearance, power/inrush, real EXI timing, RF/SDMMC, manufacturing DRC and physical assembly review. No hardware qualification or fabrication release.

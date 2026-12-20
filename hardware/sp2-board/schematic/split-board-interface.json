@@ -1,6 +1,6 @@
 {
-  "schema_version": 8,
-  "status": "owner-approved Pro-equivalent V1.3 working baseline; two-sheet schematic/net contracts established; physical assembly and production qualification remain open",
+  "schema_version": 9,
+  "status": "owner-approved Pro-equivalent V1.3 working baseline; donor-derived preliminary routed insertion-daughterboard PCB and schematic/net contracts established; physical assembly and production qualification remain open",
   "purpose": "Defines the provisional eight-conductor SP2 interface. Mainboard net names describe AllTheFish circuit connectivity; daughterboard_net names preserve one independent contact-to-header path per contact, including separate ground contacts 2 and 8.",
   "source_revisions": {
     "donor": {
@@ -19,7 +19,7 @@
     }
   },
   "assembly_partition": {
-    "daughterboard": "Vertical insertion board: J1 is the SP2 edge-finger contact set and J2 is the right-angle male 2x4 header. Under the owner-approved Pro-equivalence assumption, use Pro 2.0 inner-board geometry as the default. The contract preserves eight independent same-numbered contact-to-header paths. Contact 2 is the GND-plane return; contact 8 remains its own routed return. This is schematic/logical topology, not routed AllTheFish copper.",
+    "daughterboard": "Vertical insertion board: J1 is SP2 edge fingers and J2 is donor-BOM Amphenol EconoStik 10129382-908002BLF right-angle male 2x4. First-pass routed PCB derived from pinned Pro 2.0 inner-board CAD, with refs/nets reconciled. Same-numbered 1:1 paths, Pro P1 face assignment, distinct contact-2/contact-8 returns preserved. 1.2 mm working thickness follows donor README; 1.02 +/- 0.08 mm header holes follow Amphenol 10129382 rev E. Generic KiCad body/courtyard and 1.7 mm copper pad diameter are source-CAD choices, not Amphenol-approved geometry. Not a physical V1.3 measurement.",
     "mainboard": "Horizontal board: J1 is the abstract female 2x4 receptacle that receives the daughterboard's male header; its pins 2 and 8 both join mainboard GND. Connector gender and board assignment are fixed by owner direction. Exact female part/footprint, board-entry orientation, land pattern, mating stack and retention remain open.",
     "main_circuit": "ESP32-S3FH4R2 is the only SP2 device. microSD is attached to the ESP32-S3 by 4-bit SDMMC on the mainboard."
   },
@@ -193,9 +193,11 @@
     "The abstract connector symbol's two-column drawing is a schematic numbering convention and does not establish physical pin-1 location or viewing side.",
     "Pro 2.0 inner-board KiCad metadata says 1.6 mm, conflicting with the README's explicit 1.2 mm order instruction; 1.2 mm is the owner-approved working design value.",
     "The legacy V1.2a-derived single-board edge-finger footprint uses odd F.Cu/even B.Cu. The new Pro 2.0 split-board daughterboard baseline requires P1 on B.Cu at 180 degrees (odd B.Cu/even F.Cu); the future daughterboard PCB placement must intentionally implement that orientation.",
-    "The Pro inner-board default keeps contact 2 on the GND plane and contact 8 as a separate routed return to header pin 8; no routed AllTheFish daughterboard PCB exists yet."
+    "First-pass routed AllTheFish daughterboard CAD now exists, derived from pinned Pro 2.0 inner-board CAD. Not a physical measurement of retail V1.3, no verified DOL-001 assembly clearance, not fabrication-qualified.",
+    "Amphenol 10129382 drawing recommends 1.02 +/- 0.08 mm holes on a 2.54 +/- 0.08 mm grid; 1.7 mm copper land and generic housing/body courtyard are inherited from KiCad source footprint and not manufacturer-approved.",
+    "No Amphenol native STEP model is imported; generic KiCad 3D model was removed to avoid presenting it as exact manufacturer part."
   ],
-  "connector_selection_rule": "Connector gender/board assignment are owner-fixed: right-angle male 2x4 header on the vertical daughterboard; side-entry female 2x4 receptacle on the horizontal mainboard. The leading dimensional candidate is E-tec BS2-008-R390-55 with Amphenol EconoStik 10129382-908002BLF. E-tec manufacturer drawing states 2.54 mm dual-row side-entry pitch and acceptance of 0.64 mm square pins; Amphenol male posts are nominally 0.635 mm square on a 2.54 x 2.54 mm grid. This does not certify the cross-vendor pair. E-tec dual-row SMT pad rows are 13.00 mm apart (2.54 mm pad pitch along the rows), dual-row height is 6.10 mm above PCB, and housing envelope must be checked. Keep physical part and footprints null until order configuration, native CAD, insertion depth, contact force, cross-vendor mating, clearance, retention and structural support are verified. Do not use the Pro 2.0 generic J2 footprint. Samtec SSW -VS is top-entry; SSW -D-RA has right-angle tails but top-facing socket apertures, so neither is a demonstrated side-entry solution for the perpendicular-board assembly. A parallel side-entry candidate exists: Würth Elektronik WR-PHD 610108249221, with manufacturer STEP/IGES CAD and mounting holes; its datasheet does not state the accepted male post size/tolerance, so do not promote it without Würth confirmation or test evidence. Harwin M20-7920442R is now the best-documented side-entry form-factor candidate for first evaluation: exact 4+4 SMT right-angle female, 0.64 mm square mating-pin reference, and manufacturer's 5.50 mm row-spaced PCB land pattern. Its accepted pin tolerance range is unpublished; do not consider it selected or cross-vendor compatible with the Amphenol post until supplier approval or tolerance-spanning tests.",
+  "connector_selection_rule": "Connector genders/board assignment owner-fixed: right-angle male 2x4 on vertical daughterboard; side-entry female 2x4 on horizontal mainboard. Preliminary daughterboard uses exact Amphenol EconoStik 10129382-908002BLF from pinned Pro 2.0 README/BOM. Hole grid/diameter align with Amphenol 10129382 rev E recommendations; 1.7 mm copper pads and generic housing/courtyard are not manufacturer-approved. Does not prove retail V1.3 contains it. Mainboard side-entry female remains unselected: Harwin M20-7920442R is first form-factor evaluation candidate, but accepted male-pin tolerance is unpublished and Amphenol cross-vendor mating unqualified. Keep female footprint null until written manufacturer approval or tolerance tests, native CAD, insertion-depth/contact testing, clearance and independent retention are complete. Do not use Pro 2.0 outer J2/Samtec top-entry footprint.",
   "schematic_artifacts": {
     "mainboard": {
       "schematic": "hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch",
@@ -211,8 +213,12 @@
       "edge_finger_ref": "J1",
       "header_ref": "J2",
       "header_symbol": "SP2_2x4_LogicalConnector",
-      "header_footprint": null,
-      "header_gender": "male"
+      "header_footprint": "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF",
+      "header_gender": "male",
+      "header_part_number": "10129382-908002BLF",
+      "pcb": "hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb",
+      "edge_finger_footprint": "AllTheFish_SP2:SP2_EdgeFinger_Pro2",
+      "design_status": "preliminary donor-derived PCB exists; physical specimen, assembly, female mate and fab release remain unverified"
     }
   },
   "reference_layout_analysis": {
@@ -319,7 +325,7 @@
         2.54
       ],
       "recommended_hole_diameter_nominal_mm": 1.02,
-      "footprint_assigned": false,
+      "footprint_assigned": true,
       "physical_part_selected": false,
       "post_dimension_drawing_inch": [
         0.025,
@@ -330,7 +336,27 @@
         0.6096,
         0.6604
       ],
-      "tolerance_basis": "Amphenol drawing callout .025 ± .001 inch; metric equivalent .64 ± .03 mm typical."
+      "tolerance_basis": "Amphenol drawing callout .025 ± .001 inch; metric equivalent .64 ± .03 mm typical.",
+      "footprint_id": "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF",
+      "preliminary_design_part": true,
+      "preliminary_design_part_note": "Exact MPN in pinned Pro 2.0 README/BOM and used as provisional daughterboard design part. Not proof retail V1.3 contains it; does not approve any cross-vendor female mate.",
+      "recommended_hole_diameter_mm": 1.02,
+      "recommended_hole_diameter_tolerance_mm": 0.08,
+      "copper_pad_size_mm": [
+        1.7,
+        1.7
+      ],
+      "copper_pad_size_basis": "Inherited from generic KiCad PinHeader_2x04_P2.54mm_Horizontal footprint in pinned Pro 2.0 inner CAD; not Amphenol copper land specification.",
+      "body_outline_basis": "Generic KiCad horizontal 2x4 footprint graphics from donor PCB; not checked against Amphenol native CAD. No exact Amphenol 3D model included.",
+      "manufacturer_drawing": {
+        "url": "https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf",
+        "revision": "E",
+        "status": "Released, printed 2024-01-26",
+        "recommended_hole_diameter_mm": 1.02,
+        "recommended_hole_diameter_tolerance_mm": 0.08,
+        "hole_grid_pitch_mm": 2.54,
+        "hole_grid_pitch_tolerance_mm": 0.08
+      }
     },
     "rejected_orientation_candidates": [
       {
@@ -557,5 +583,38 @@
       "https://content.harwin.com/asset/329b33e0-c659-44bb-96f0-1d1a2178afd8/DRG-02614-Technical-Drawing-Datasheet-M20-792R-pdf.pdf",
       "https://cdn.harwin.com/pdfs/C001XX_M20_Series_Connectors.pdf"
     ]
+  },
+  "daughterboard_pcb": {
+    "path": "hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb",
+    "source_repository": "silverstee1/SD2SP2-Pro",
+    "source_commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+    "source_path": "SD2SP2-Pro 2.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb",
+    "source_blob": "45511be5df29ee173df25eba6a2d78f78b448a3d",
+    "source_license": "MIT",
+    "source_copyright": "Copyright (c) 2019 citrus3000psi",
+    "status": "preliminary routed donor-derived layout; not fabrication-ready",
+    "design_part_number": "10129382-908002BLF",
+    "working_board_thickness_mm": 1.2,
+    "working_surface_finish": "ENIG minimum",
+    "track_segments": 40,
+    "ground_stitch_vias": 19,
+    "signal_vias": 0,
+    "contact_pad_size_mm": [
+      1.5,
+      7
+    ],
+    "contact_pitch_mm": 1,
+    "header_hole_diameter_mm": 1.02,
+    "header_hole_diameter_tolerance_mm": 0.08,
+    "header_grid_pitch_mm": 2.54,
+    "header_copper_pad_size_mm": [
+      1.7,
+      1.7
+    ],
+    "header_copper_pad_size_basis": "Generic KiCad footprint source choice, not Amphenol copper land guidance.",
+    "net_mapping": "contacts 1-8 to header pins 1-8; contact 2 on local GND plane; contact 8 separate until mainboard",
+    "physical_validation": false,
+    "vendor_3d_model_imported": false,
+    "fabrication_release": false
   }
 }

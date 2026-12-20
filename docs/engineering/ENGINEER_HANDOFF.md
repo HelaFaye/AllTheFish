@@ -1612,3 +1612,17 @@ The owner confirms: the **mainboard has female headers** and the **connector/dau
 
 **Disposition:** acceptable for independent review and, if reviewers explicitly accept the preliminary scope, a documentation/schematic/test/emulator baseline merge. Keep PR #6 draft until independent review and scope acceptance. Do not close P0 issue #1; do not infer fabrication readiness or hardware qualification from these CI results.
 
+
+
+## 2026-12-19 — preliminary donor-header insertion-board continuation
+
+**Active branch:** `claude/sp2-board-design`; PR #6. First-pass passive insertion-board PCB: `hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb`, derived from `silverstee1/SD2SP2-Pro` Pro 2.0 inner PCB at `ea0657616986a5dfb90fe1a38fafc9c63941c21b` (source board blob `45511be5df29ee173df25eba6a2d78f78b448a3d`). Source is MIT; retain `hardware/sp2-board/LICENSE.SD2SP2` notice.
+
+- J1 = SP2 edge fingers; eight 1.5 × 7 mm contacts at 1 mm pitch, Pro 2.0 odd B.Cu/even F.Cu. Place on B.Cu at 180°.
+- J2 = donor BOM's Amphenol EconoStik `10129382-908002BLF` male right-angle 2×4, 2.54 mm grid. Amphenol drawing Rev E recommends Ø1.02 ± 0.08 mm finished holes; board uses 1.02 mm nominal. The 1.7 mm copper pads and generic body/courtyard lines remain inherited KiCad choices, not manufacturer-approved; generic 3D model removed, native STEP not imported.
+- Retained 40 tracks and 19 ground stitching vias; no signal vias. Same-numbered contact/header map J1.1→J2.1 through J1.8→J2.8. Contact 2 on local GND plane; contact 8 remains independent until mainboard.
+- New insertion PCB is 1.2 mm / ENIG minimum per donor README; modeled 1.11 mm core with 35 µm copper per side. Pro source CAD's 1.6 mm thickness field remains a source discrepancy. Confirm fab stackup/finish.
+- Mainboard female 2×4 receptacle remains unselected. Harwin M20-7920442R remains evaluation-only. No cross-vendor mating proof.
+- New artifacts: `hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb`, `AllTheFish_SP2.pretty/Amphenol_EconoStik_10129382_908002BLF.kicad_mod`, `AllTheFish_SP2.pretty/SP2_EdgeFinger_Pro2.kicad_mod`. Regression tests and existing KiCad job updated with report-only PCB DRC; inspect exact-head run before claiming pass.
+
+Outstanding: retail V1.3 identity/continuity/face/thickness; Amphenol native housing/3D model; insertion depth; side-entry female tolerance/depth/contact resistance/life; independent retention; 3D and DOL-001 plus reserved arc clearance; power/inrush; real EXI timing/contention; RF; SDMMC; physical/manufacturing review. No fabrication release or hardware qualification.

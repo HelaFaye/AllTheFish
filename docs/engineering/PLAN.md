@@ -380,3 +380,10 @@ remain open. CI results are software/emulator evidence only.
 ## 2026-12-19 — Mainboard/daughterboard connector gender confirmed
 
 Owner confirmed: **mainboard female 2×4 headers; daughterboard male right-angle 2×4 header**. This is fixed and not a pending decision. Remaining work is exact female connector/footprint/land pattern, correct board-entry orientation, mating height, insertion depth, retention and mechanical support. The Pro 2.0 outer J2/Samtec BOM mismatch remains excluded. Continue Pro-based daughterboard design without reopening gender.
+
+
+## 2026-12-19 continuation — preliminary donor-derived insertion PCB
+
+Initial implementation is now `hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb`, derived from pinned Pro 2.0 inner-board CAD. It uses donor BOM male header Amphenol EconoStik `10129382-908002BLF`, with manufacturer's 1.02 ± 0.08 mm recommended hole size and 2.54 mm hole-grid pitch. The 1.7 mm copper land and generic body/courtyard graphics remain inherited KiCad source-footprint choices; no exact Amphenol CAD/STEP imported. Working 1.2 mm / ENIG-minimum inner board follows donor README, not Pro PCB's conflicting 1.6 mm metadata.
+
+This closes only the initial passive insertion-board CAD baseline task. It does not close donor specimen continuity/orientation, side-entry female mating/tolerance, connector engagement/retention, 3D mechanical, DOL-001/arc clearance, power/inrush, EXI electrical timing, RF, SDMMC or physical qualification. Horizontal mainboard female remains unselected. No fabrication release is authorized.

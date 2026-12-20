@@ -105,6 +105,18 @@ jobs:
           test -s "$OUT/AllTheFish_SP2_Daughterboard.pdf"
           test -n "$(find "$OUT/main-svg" -maxdepth 1 -type f -name '*.svg' -print -quit)"
           test -n "$(find "$OUT/daughterboard-svg" -maxdepth 1 -type f -name '*.svg' -print -quit)"
+
+      - name: KiCad 9.0.9 PCB DRC report for preliminary SP2 insertion board (report-only)
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          BOARD="hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb"
+          DRC_STATUS=0
+          kicad-cli pcb drc --severity-all --output "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt" "$BOARD" || DRC_STATUS=$?
+          printf 'PCB DRC command exit status (report-only): %s\n' "$DRC_STATUS"
+          cat "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
+          test -s "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
+
       - name: Upload KiCad ERC report and fresh schematic renders
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
