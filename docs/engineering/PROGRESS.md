@@ -1,6 +1,6 @@
 # AllTheFish engineering progress
 
-**Last updated:** 2026-12-19  
+**Last updated:** 2026-12-20  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Mainline integration:** PRs #2–#4 merged as recorded below; PR #5 guidance correction merged at `f328a571a26899a9eae6a7e6eab6b01f21f9e216`  
 **Active work branch:** `claude/sp2-board-design` (preliminary board concept; not merged)  
@@ -1528,3 +1528,12 @@ See [`hardware/sp2-board/study/pro-2.0-bom-reuse.md`](../../hardware/sp2-board/s
 ### Same Sky microSD candidate electrical/mechanical boundary
 
 The official MSD-4-A datasheet specifies a 0.5 A rated current, 30 V rated voltage, 100 mΩ max contact resistance, 5,000 typical cycles, 10 N max insertion / 0.5 N min withdrawal, and −40…+85 °C. Its footprint is not just eight card contacts: it includes a separate normally-open CD switch terminal, a cover-ground terminal/four grounding lands, and two Ø1.00 mm mounting holes at 8.00 mm centres. The existing standard KiCad microSD symbol has no dedicated CD-switch pin; the legacy Molex footprint contains an unnamed pad whose purpose has not been established. Do not map these by assumption. Same Sky currently exposes no PCB footprint or 3D model download, and distributor lifecycle data conflicts; obtain manufacturer lifecycle confirmation and derive/verify the footprint from the official datasheet before assigning a production BOM or placement.
+
+
+## 2026-12-20 — Latest Samtec mismatch regression and QEMU status
+
+- Interface schema v15 and both connector-reference tests now encode the correct Samtec SSW-DVS Rev A recommended lands: 6.10 mm row centres, 2.54 × 1.27 mm pad size; 8.64 mm is outside-edge span and 1.78 mm is centreline-to-inner-pad-edge. Donor Pro outer J2 remains 5.04 mm row centres / 3 × 1 mm. The owner-directed stock footprint assignment is retained, and fabrication is blocked pending written Samtec acceptance or owner authorization to change.
+- Board workflow [50589857503](https://github.com/HelaFaye/AllTheFish/actions/runs/50589857503) passed both jobs on code/test head `daf764575d2c7275214569bf2335d5165db513df`: HW-747 validator 22 tests; SP2 source/design regression 33 tests. KiCad 9.0.9 schematic ERC/render/STEP job passed; main ERC 0 errors/2 warnings, daughter ERC 0 errors/1 warning. Daughterboard DRC is report-only: 7 findings, 0 unconnected items/pads.
+- Current branch head before this documentation update: `73e8e4f47d1e5e186b900af134493aa8854b5f4b`. The current board-test and schema source files are unchanged from the tested `daf7645` head.
+- Platform/QEMU workflow [50589857395](https://github.com/HelaFaye/AllTheFish/actions/runs/50589857395) has both pinned `HelaFaye/qemu_esp32` builds passing; HW-747 runtime and SP2 EXI emulation are still building their firmware fixtures. Previous full platform run [50588788162](https://github.com/HelaFaye/AllTheFish/actions/runs/50588788162) passed all four jobs on code head `a8cf515`, including SP2 48/48 EXI reads (24 two-phase reads at 27 MHz plus 24 at 1 MHz) and HW-747 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM and internal DMA-heap tests. These are emulator results, not physical qualification.
+- PR #6 remains open/draft/mergeable; Issue #1 remains open. No fabrication/physical qualification is claimed.
