@@ -64,6 +64,29 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertIn('(property "Value" "female 2x4 receptacle (TBD)"', self.schematic)
         self.assertIn('(property "Value" "male right-angle 2x4 header (TBD)"', self.daughterboard_schematic)
 
+    def test_candidate_connector_pair_geometry_is_provisional_and_not_assigned(self):
+        candidate = self.interface["connector_candidate_pair"]
+        self.assertEqual(candidate["status"], "candidate_only_not_selected_or_approved")
+
+        female = candidate["mainboard_female"]
+        self.assertEqual(female["part_number"], "SSW-104-22-F-D-VS-K-TR")
+        self.assertEqual(female["mating_pitch_mm"], 2.54)
+        self.assertEqual(female["mating_row_spacing_mm"], 2.54)
+        self.assertEqual(
+            female["recommended_smt_land_pattern"]["row_spacing_mm"], 1.78
+        )
+
+        male = candidate["daughterboard_male"]
+        self.assertEqual(male["part_number"], "10129382-908002BLF")
+        self.assertEqual(male["mating_pitch_mm"], 2.54)
+        self.assertEqual(male["mating_row_spacing_mm"], 2.54)
+        self.assertEqual(male["post_cross_section_nominal_mm"], [0.64, 0.64])
+
+        old_outer = candidate["pro_2_0_outer_j2_embedded_footprint"]
+        self.assertEqual(old_outer["pad_row_spacing_mm"], 5.04)
+        self.assertFalse(self.interface["schematic_artifacts"]["mainboard"]["footprint"])
+        self.assertFalse(self.interface["schematic_artifacts"]["daughterboard"]["header_footprint"])
+
     def test_mainboard_uses_abstract_receptacle_not_edge_finger(self):
         receptacle = self.parts["J1"]
         self.assertEqual(
