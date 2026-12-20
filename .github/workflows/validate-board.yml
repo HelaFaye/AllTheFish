@@ -244,10 +244,14 @@ jobs:
                   number = safe_value(pad, "GetNumber")
                   board_angle = safe_value(pad, "GetFPRelativeOrientation")
                   library_angle = library_angles.get(number)
-                  if board_angle != library_angle:
+                  angular_delta = abs(
+                      (float(board_angle) - float(library_angle) + 180.0) % 360.0
+                      - 180.0
+                  )
+                  if angular_delta > 1e-6:
                       raise SystemExit(
                           f"{ref} pad {number}: relative angle {board_angle} "
-                          f"does not match library {library_angle}"
+                          f"does not match library {library_angle} modulo 360"
                       )
               if mismatch:
                   raise SystemExit(
