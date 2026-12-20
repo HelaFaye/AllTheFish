@@ -1559,3 +1559,12 @@ The official MSD-4-A datasheet specifies a 0.5 A rated current, 30 V rated volta
 - Exact branch head `f18a450aa616ad997908293a0acda4801fac18bf`: board workflow [50592625983](https://github.com/HelaFaye/AllTheFish/actions/runs/50592625983) passed both jobs; platform workflow [50592625959](https://github.com/HelaFaye/AllTheFish/actions/runs/50592625959) passed all four jobs, including both pinned QEMU builds, HW-747 QEMU smoke and the SP2 EXI synthetic fixture. The fixture completed 24 two-phase reads at 27 MHz and 24 at 1 MHz. This is software/emulator evidence only.
 - Reconciled the root README, plan, board README and handoff to distinguish the historical V1.2a-derived Molex mechanical-envelope footprint from the current Same Sky schematic part. The Samtec Pro-footprint land-pattern mismatch remains a fabrication blocker; the Same Sky footprint is not assigned; mainboard PCB placement/common assembly, power/inrush, physical mating, DOL-001/arc clearance, real EXI timing, RF and physical qualification remain open.
 - PR #6 remains open, draft and technically mergeable. Issue #1 remains open. No fabrication or physical qualification is claimed.
+
+
+## 2026-12-20 — Same Sky generator regression and exact-head board CI
+
+- Review of the new Same Sky symbol integration found that `project_symbols()` joined the ten pin expressions with a literal backslash-n. The checked-in library symbol was correctly formatted, but rerunning the generator could emit malformed symbol text. Corrected the separator to a real newline.
+- Added `test_same_sky_project_symbol_generator_emits_separate_pin_expressions`, which calls the generator and asserts ten separate pin expressions with no literal backslash-n separator.
+- Exact source head `f91352652ad1247b1c82708ca26fc639e702834d`: board workflow [50593363647](https://github.com/HelaFaye/AllTheFish/actions/runs/50593363647) passed both jobs, including the new generator regression and KiCad 9.0.9 validation. Platform workflow [50593363610](https://github.com/HelaFaye/AllTheFish/actions/runs/50593363610) has both pinned QEMU builds passed; SP2 EXI and HW-747 QEMU runtime jobs were still running at this log update.
+- Keep the generator test in the standard source/design regression suite. The generated symbol's correct checked-in state is not a substitute for verifying reproducibility from the generator.
+- No physical hardware, mating, EXI timing, power, RF, console clearance or fabrication qualification is claimed. PR #6 remains open/draft; Issue #1 remains open.
