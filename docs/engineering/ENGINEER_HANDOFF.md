@@ -1601,7 +1601,7 @@ The owner confirms: the **mainboard has female headers** and the **connector/dau
 ### Review corrections
 
 1. Updated machine-readable interface and reference JSON to include the owner-approved Pro-equivalence baseline, working stackup, Pro 2.0 inner-board orientation and fixed connector genders.
-2. Made connector gender explicit in generator instance values and both generated schematic files: mainboard female 2×4 headers; daughterboard right-angle male 2×4 header. The exact female part and land pattern remain open.
+2. Historical state at that review: connector gender was fixed, while female MPN/land pattern were still open. Superseded on 2026-12-20 by the exact Pro 2.0 BOM pair and Pro outer J2 stock footprint assignment. The copper pattern is now a known Samtec recommendation mismatch; see current-status block and land-pattern acceptance gate at the top of this handoff.
 3. Added regression tests for connector gender and the 1.2 mm inner / 2.0 mm outer Pro working stackup. The first refreshed run caught a phrase-level assertion failure because the status string lacked the expected substring “not a V1.3 qualification”; the wording was corrected and the final run passed.
 4. Clarified legacy V1.2a single-board envelope versus Pro 2.0 split-board contact face placement. The eventual daughterboard PCB must implement Pro P1 on B.Cu at 180° (odd B.Cu, even F.Cu); no routed daughterboard exists yet.
 5. Corrected stale blanket restrictions so provisional Pro-based geometry work may proceed but production PCB approval/fabrication remains gated. Refreshed the pinned QEMU fixture's README status with exact-pass evidence.

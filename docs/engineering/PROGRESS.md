@@ -1202,7 +1202,7 @@ This checkpoint changes only the mechanical donor investigation and design docum
 - Documented the mainboard power path: contact 1 is raw `SP2_3V3`; TPS22917 U2 has VIN pin 1 and ON pin 3 tied to it, CT pin 4 via C2 to VIN, QOD pin 5 left open, and VOUT pin 6 as `+3V3`. This matches TI's DBV pin table and CT-to-VIN requirement; it remains a candidate circuit, not a rail/inrush qualification.
 - Contact 3 / `SP2_INT` is carried provisionally, but optional; Swiss has no SP2 EXI interrupt. R6's 10 kΩ pull-up remains DNP pending host electrical evidence.
 - Added [split-board-interface.md](../../hardware/sp2-board/split-board-interface.md) and machine-readable [split-board-interface.json](../../hardware/sp2-board/schematic/split-board-interface.json). Physical V1.3 identity, orientation, continuity, connector fit/retention, dimensions and console fit remain unverified.
-- The Pro 2.0 male/female connector footprint conflict remains open. Do not reuse Pro 2.0 outer J2 as the new mainboard footprint.
+- Historical statement, superseded 2026-12-20: 'Do not reuse Pro 2.0 outer J2.' The owner later explicitly directed reuse of the exact Pro 2.0 BOM connector pair and outer J2 stock footprint. Current baseline: Samtec SSW-104-22-F-D-VS-K-TR female on mainboard, Amphenol 10129382-908002BLF male on daughterboard. Pro outer J2's 5.04 mm / 3 × 1 mm lands differ from Samtec's 6.10 mm / 2.54 × 1.27 mm recommended lands; fabrication remains blocked pending Samtec written acceptance or owner approval to change.
 - The curved/arc reserve remains unallocated.
 
 
