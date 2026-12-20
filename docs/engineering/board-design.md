@@ -482,3 +482,12 @@ The female MPN/footprint are selected and assigned in the AllTheFish mainboard s
 ## 2026-12-20 — Samtec land-pattern discrepancy confirmed
 
 Samtec SSW-DVS Rev A recommends 6.10 mm between pad-row centres and 2.54 × 1.27 mm lands. The 8.64 mm callout is outside-edge span; 1.78 mm is centreline-to-inner-pad-edge. Pro outer J2 instead has 5.04 mm row centres and 3 × 1 mm lands. Preserve the Pro footprint/numbering as directed, but keep fabrication blocked until Samtec confirms the donor copper in writing or the owner authorizes use of the manufacturer-recommended land pattern.
+
+
+## Current schematic and validation disposition — 2026-12-20
+
+The mainboard's current microSD schematic component is Same Sky `MSD-4-A` from the pinned Pro 2.0 README BOM, not the legacy Molex part retained in the V1.2a mechanical-envelope board. Its symbol has eight SD contacts, a dedicated normally-open card-detect switch on pin 9 (`SD_CD_SW`) and cover ground on pin 10. The physical footprint remains deliberately unassigned pending a complete, dimension-checked manufacturer-drawing land pattern (including switch, cover lands and mounting holes). The old Molex footprint is historical geometry only and must not be treated as the current procurement or schematic component.
+
+The first KiCad artifact audit on source head `11e115b` found mainboard ERC 1 error (`label_dangling` at `SD_CD_SW`) and 1 Y1 library-symbol warning; daughterboard ERC had 0 errors and 1 library-symbol warning. Daughterboard report-only DRC had 7 findings: two 0.25 mm copper-to-edge clearances against a 0.50 mm board rule, one starved ground thermal, two library-footprint mismatches and two silkscreen text-height warnings; 0 unconnected pads and 0 footprint errors. A source correction on `83f2170` adds a 2.54 mm wire stub for the reserved card-detect net and a regression. The correction awaits exact-head KiCad ERC confirmation in board workflow [50594408518](https://github.com/HelaFaye/AllTheFish/actions/runs/50594408518). Do not report the mainboard ERC as clean until that artifact confirms the dangling-label error is resolved. The daughterboard DRC findings remain open; report-only output is not fabrication clearance.
+
+The one-page mainboard and daughterboard PDFs from the preceding artifact were visually inspected at overview scale; both sheets render within their page frames and retain PRELIMINARY markings. This is a rendering check only, not a detailed schematic design review or physical qualification.
