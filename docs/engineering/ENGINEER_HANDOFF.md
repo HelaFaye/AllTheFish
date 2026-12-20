@@ -1749,3 +1749,19 @@ The first J2-only KiCad STEP export identified the path issue: KiCad reported `F
 - Samtec pin-numbering illustration is Figure 3 in the official SSW series print; Figure 4 is the locking-lead option. Corrected the schema/prose and added the Figure 3 source-reference regression.
 - Board run [50582531732](https://github.com/HelaFaye/AllTheFish/actions/runs/50582531732) passed; 31 SP2 schematic/reference tests and 22 HW-747 record tests passed. Mainboard ERC 0 errors / 2 warnings; daughterboard ERC 0 errors / 1 warning; existing daughterboard DRC 7 report-only findings, 0 unconnected pads, 0 footprint errors.
 - Platform run [50582531736](https://github.com/HelaFaye/AllTheFish/actions/runs/50582531736) had both build jobs pass; HW-747 platform and SP2 EXI runtime jobs were still running at last check. The preceding exact-head platform run [50582166120](https://github.com/HelaFaye/AllTheFish/actions/runs/50582166120) passed all four jobs.
+
+
+## 2026-12-20 handoff correction — reuse Pro connector MPNs and source footprints
+
+**Current branch:** `claude/sp2-board-design`, PR #6 remains open/draft. Documentation head at this handoff entry: `41fcd1d5227c88448dd9927c0627d91ef6a86f90`.
+
+- Preserve the exact SD2SP2 Pro 2.0 BOM connector pair; do not substitute a different female connector:
+  - Mainboard female: Samtec `SSW-104-22-F-D-VS-K-TR`, Pro outer BOM J2 / LCSC C5160819.
+  - Daughterboard male: Amphenol `10129382-908002BLF`, Pro inner BOM J1 / LCSC C492432.
+- Reuse Pro outer J2 stock footprint ID `Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD`. Pinned Pro embedded footprint pad geometry: 3 × 1 mm pads, 2.54 mm along-row pitch, 5.04 mm row spacing. Do not maintain the earlier custom 6.10 mm / 2.54 × 1.27 mm Samtec footprint; it has been removed.
+- Mainboard logical J1 schematic now references the Pro stock footprint. The mainboard PCB is not placed yet.
+- Daughterboard keeps the Pro-derived male header hole/pad geometry and the supplier-provided Amphenol STEP model. The source design's stock male-header footprint remains the geometry baseline.
+- Samtec SSW series Figure 4 is the pin-01/pin-02 polarization-location view. Preserve Pro numbering and board orientation.
+- Current CI is pending on this new connector-reuse head. Prior successful board/QEMU runs only validate their own earlier commits; do not carry their pass status onto this head.
+- Remaining: create common two-board 3D assembly from the Pro datum; verify pin-1, insertion/engagement, contact resistance/force/cycles, separate structural retention, console clearances and actual physical mating. The Pro's generic KiCad VRML is not a manufacturer STEP model. Keep PR #6 draft; no production/fabrication qualification.
+
