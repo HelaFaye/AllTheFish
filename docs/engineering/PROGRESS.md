@@ -1,3 +1,11 @@
+## 2026-12-21 — Pro 2.0 pin-indexed mating intent from donor nets
+
+- Read the pad numbers, footprint-local positions and nets of Pro outer J2 and inner J1 from the pinned `silverstee1/SD2SP2-Pro@ea0657616986a5dfb90fe1a38fafc9c63941c21b` `.kicad_pcb` files.
+- Inner J1 pad N shares its net only with SP2 edge-finger P1 pad N. Outer J2 pads 1–8 carry `/+3.3`, `GND`, unconnected, `/CLK`, `/DO`, `/DI`, `/CS`, `GND`, which match SP2 contacts 1–8 in order.
+- Of the four rigid relabelings of a 2×4 grid, only the identity keeps the functions matched. The donor therefore intends **male pin N to mate female pin N**, with the odd row (1/3/5/7) mating the odd row (Pro outer J2 footprint-local x = +2.52 mm). AllTheFish's `split-board-interface.json` uses the same pin-number contract.
+- Added `pro_2_0_pin_indexed_mating_intent` to `hardware/sp2-board/study/common-mating-datum.json` (pad/net tables copied in, so CI needs no live fetch), reworded the first `unresolved` item, and added `test_pro_2_0_nets_imply_same_number_mating` to `hardware/sp2-board/schematic/test_common_mating_datum.py`. That test enumerates the four grid relabelings and asserts only the identity is consistent. Local run: 66/66 tests OK.
+- Scope: donor design intent from CAD, not a measurement. Still open: an unpowered pin-to-pin continuity check on an assembled pair, orienting the generic female STEP in the common frame, exact Samtec housing datums, mainboard placement, DOL-001/arc clearance and retention. No schematic, PCB copper, footprint or firmware changed.
+
 ## 2026-12-21 — Pro 2.0 donor board-local connector orientation audit
 
 - Re-fetched the pinned official donor CAD at `silverstee1/SD2SP2-Pro@ea0657616986a5dfb90fe1a38fafc9c63941c21b` and inspected the Pro 2.0 outer/inner PCB files directly.

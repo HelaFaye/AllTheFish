@@ -246,5 +246,51 @@ class CommonMatingDatumTests(unittest.TestCase):
         self.assertIn("does not resolve", defaults["qualification_boundary"].lower())
 
 
+    def test_pro_2_0_nets_imply_same_number_mating(self):
+        intent = self.data["pro_2_0_pin_indexed_mating_intent"]
+        self.assertEqual(intent["source_commit"], "ea0657616986a5dfb90fe1a38fafc9c63941c21b")
+        self.assertEqual(intent["status"], "SOURCE_DESIGN_INTENT")
+        self.assertIn("not a physical measurement", intent["scope"])
+
+        # Function class carried by each SP2 contact; INT is a no-connect on the Pro outer board.
+        contact_class = {1: "supply", 2: "gnd", 3: "int_or_nc", 4: "clk", 5: "do", 6: "di", 7: "cs", 8: "gnd"}
+        outer_class = {"/+3.3": "supply", "GND": "gnd", "/CLK": "clk", "/DO": "do", "/DI": "di", "/CS": "cs"}
+        female = {}
+        for pad in intent["outer_female_J2_pads"]:
+            net = pad["net"]
+            female[pad["pad"]] = "int_or_nc" if net.startswith("unconnected-") else outer_class[net]
+        self.assertEqual(sorted(female), list(range(1, 9)))
+
+        # Inner J1 pad N shares a net only with SP2 edge-finger pad N.
+        for pad in intent["inner_male_J1_pads"]:
+            self.assertEqual(pad["also_connects_to"], f"P1 SerialPort pad {pad['pad']}")
+
+        # Odd pins share one row on both connectors; pin N sits at column (N - 1) // 2.
+        def cell(n):
+            return (n - 1) % 2, (n - 1) // 2
+
+        def pin(r, c):
+            return 2 * c + r + 1
+
+        consistent = []
+        for row_flip in (False, True):
+            for col_flip in (False, True):
+                mapping = {}
+                for n in range(1, 9):
+                    r, c = cell(n)
+                    mapping[n] = pin(1 - r if row_flip else r, 3 - c if col_flip else c)
+                if all(contact_class[m] == female[f] for m, f in mapping.items()):
+                    consistent.append(mapping)
+        self.assertEqual(consistent, [{n: n for n in range(1, 9)}])
+        self.assertEqual(intent["derived_mapping"], "male_pin_N_mates_female_pin_N")
+
+        # Female odd row is the +x column of the Pro outer footprint.
+        odd_x = {p["footprint_local_mm"][0] for p in intent["outer_female_J2_pads"] if p["pad"] % 2}
+        self.assertEqual(odd_x, {2.52})
+
+        # AllTheFish keeps the same pin-number contract on both boards.
+        for entry in self.interface["connector_map"]:
+            self.assertEqual(entry["pin"], entry["contact"])
+
 if __name__ == "__main__":
     unittest.main()

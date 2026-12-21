@@ -609,7 +609,7 @@
     "pro_donor_rotation_scope": "Future mainboard PCB-local default only; footprint_placed remains false and rotation_deg remains null until physical pin correspondence, housing datums and clearance are established."
   },
   "unresolved": [
-    "Confirm pin-number identity and odd/even physical row polarity against the actual mounted unshrouded Amphenol header and Samtec mating orientation. The current CI check compares an unordered 2x4 tail-to-hole grid and is not a pin-number map.",
+    "Pin-number mating intent is now source-derived from Pro 2.0 nets (male pin N mates female pin N; see pro_2_0_pin_indexed_mating_intent). Still confirm it physically with an unpowered pin-to-pin continuity check on an assembled header/socket pair, and orient the generic female STEP to it in the common frame. The CI tail-to-hole check remains an unordered grid comparison, not a pin-number map.",
     "Resolve the 7.30 mm generic KiCad female STEP height envelope versus Samtec SSW Figure 1's 8.51 mm body dimension and exact datum endpoints before freezing mainboard Y placement, stand-off or insertion depth.",
     "Verify actual cross-vendor post/socket engagement depth, accepted post dimensions, contact resistance/force and mating-cycle durability.",
     "Only after the housing datum and physical row polarity are verified, commit the candidate Samtec transform to a mainboard PCB and run common assembly/collision/console-clearance checks.",
@@ -671,5 +671,156 @@
     },
     "coordinate_frame_warning": "Do not conflate either board-local rotation with provisional_mainboard_footprint_transform.candidate_rotation_deg (90 degrees), which is the generic female model's candidate orientation in the common assembly frame. The coordinate frames and transformations are different.",
     "qualification_boundary": "This source audit does not resolve generic STEP-to-Samtec drawing orientation, physical Amphenol pin-1/row polarity, pin-indexed mating, functional housing datums, final assembly pose, mainboard placement, DOL-001/arc clearance or mechanical retention."
+  },
+  "pro_2_0_pin_indexed_mating_intent": {
+    "source_repository": "silverstee1/SD2SP2-Pro",
+    "source_commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+    "extraction": "Pad numbers, footprint-local pad positions and net names read from the (pad ...) entries of J2 in SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb and J1 in SD2SP2-Pro 2.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb on 2026-12-21. Tables are copied here so CI does not depend on a live fetch.",
+    "outer_female_J2_pads": [
+      {
+        "pad": 1,
+        "footprint_local_mm": [
+          2.52,
+          -3.81
+        ],
+        "net": "/+3.3"
+      },
+      {
+        "pad": 2,
+        "footprint_local_mm": [
+          -2.52,
+          -3.81
+        ],
+        "net": "GND"
+      },
+      {
+        "pad": 3,
+        "footprint_local_mm": [
+          2.52,
+          -1.27
+        ],
+        "net": "unconnected-(J2-Pin_3-Pad3)"
+      },
+      {
+        "pad": 4,
+        "footprint_local_mm": [
+          -2.52,
+          -1.27
+        ],
+        "net": "/CLK"
+      },
+      {
+        "pad": 5,
+        "footprint_local_mm": [
+          2.52,
+          1.27
+        ],
+        "net": "/DO"
+      },
+      {
+        "pad": 6,
+        "footprint_local_mm": [
+          -2.52,
+          1.27
+        ],
+        "net": "/DI"
+      },
+      {
+        "pad": 7,
+        "footprint_local_mm": [
+          2.52,
+          3.81
+        ],
+        "net": "/CS"
+      },
+      {
+        "pad": 8,
+        "footprint_local_mm": [
+          -2.52,
+          3.81
+        ],
+        "net": "GND"
+      }
+    ],
+    "inner_male_J1_pads": [
+      {
+        "pad": 1,
+        "footprint_local_mm": [
+          0,
+          0
+        ],
+        "net": "Net-(J1-Pad1)",
+        "also_connects_to": "P1 SerialPort pad 1"
+      },
+      {
+        "pad": 2,
+        "footprint_local_mm": [
+          2.54,
+          0
+        ],
+        "net": "/GND",
+        "also_connects_to": "P1 SerialPort pad 2"
+      },
+      {
+        "pad": 3,
+        "footprint_local_mm": [
+          0,
+          2.54
+        ],
+        "net": "Net-(J1-Pad3)",
+        "also_connects_to": "P1 SerialPort pad 3"
+      },
+      {
+        "pad": 4,
+        "footprint_local_mm": [
+          2.54,
+          2.54
+        ],
+        "net": "Net-(J1-Pad4)",
+        "also_connects_to": "P1 SerialPort pad 4"
+      },
+      {
+        "pad": 5,
+        "footprint_local_mm": [
+          0,
+          5.08
+        ],
+        "net": "Net-(J1-Pad5)",
+        "also_connects_to": "P1 SerialPort pad 5"
+      },
+      {
+        "pad": 6,
+        "footprint_local_mm": [
+          2.54,
+          5.08
+        ],
+        "net": "Net-(J1-Pad6)",
+        "also_connects_to": "P1 SerialPort pad 6"
+      },
+      {
+        "pad": 7,
+        "footprint_local_mm": [
+          0,
+          7.62
+        ],
+        "net": "Net-(J1-Pad7)",
+        "also_connects_to": "P1 SerialPort pad 7"
+      },
+      {
+        "pad": 8,
+        "footprint_local_mm": [
+          2.54,
+          7.62
+        ],
+        "net": "Net-(J1-Pad8)",
+        "also_connects_to": "P1 SerialPort pad 8"
+      }
+    ],
+    "inner_note": "Every inner J1 pad N shares its net only with SP2 edge-finger P1 pad N (pad 2 on /GND with P1 pad 2), so inner J1 pad N carries SP2 contact N.",
+    "derived_mapping": "male_pin_N_mates_female_pin_N",
+    "derivation": "Outer J2 pads 1-8 carry +3.3, GND, no-connect, CLK, DO, DI, CS, GND, which match SP2 contacts 1-8 (3.3 V, GND, INT, CLK, DO, DI, CS, GND) in the same order. Of the four rigid relabelings of a 2x4 grid (identity, row swap, column reversal, both), only the identity keeps supply, clock, data and chip select on matching functions. The shipping Pro design therefore intends same-number mating, with the male odd row (pads 1/3/5/7) mating the female odd row (outer J2 pads at footprint-local x = +2.52 mm).",
+    "allthefish_consistency": "AllTheFish daughterboard J1 contact N routes to J2 pin N and mainboard J1 pin N carries SP2 contact N's net (split-board-interface.json connector_map), so the same-number mating intent carries over unchanged.",
+    "status": "SOURCE_DESIGN_INTENT",
+    "scope": "This is what the donor CAD intends, not a physical measurement. It does not orient the generic KiCad female STEP in the common frame, set a mainboard placement or verify that a mounted header and socket mate this way in hand; check continuity pin-to-pin on an assembled pair before applying power."
   }
 }
