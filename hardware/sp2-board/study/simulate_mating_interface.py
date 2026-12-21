@@ -113,6 +113,17 @@ def build_report(input_path: Path = DEFAULT_INPUT, datum_path: Path = DEFAULT_DA
         "status": "ANALYTICAL_TOLERANCE_SCREEN_NOT_CROSS_VENDOR_QUALIFICATION",
         "selected_pair": spec["selected_pair"],
         "source_revisions": spec["sources"],
+        "part_specific_provenance": {
+            "selected_mating_contact_finish_thickness_microinch": spec["inputs"]["samtec_ssw_surface_mount_catalog"]["cycles_rating"]["selected_variant_gold_thickness_microinch"],
+            "selected_mating_contact_finish_thickness_source": spec["inputs"]["samtec_ssw_surface_mount_catalog"]["cycles_rating"]["selected_variant_gold_thickness_source"],
+            "selected_variant_cycle_life": spec["inputs"]["samtec_ssw_surface_mount_catalog"]["cycles_rating"]["selected_variant_cycle_life"],
+            "public_cad_record": {
+                "source_url": spec["sources"]["adom_public_cad_record"]["url"],
+                "reported_model_origin": spec["inputs"]["assembly"]["public_cad_record_origin"],
+                "package_fit_validation": spec["inputs"]["assembly"]["public_cad_package_fit"],
+                "exact_mpn_vendor_step_available": spec["inputs"]["assembly"]["exact_mpn_vendor_step_available"],
+            },
+        },
         "calculated_intervals": {
             "amphenol_post_square_width_mm": post_mm,
             "samtec_nominal_square_post_mm": round(float(spec["inputs"]["samtec_nominal_square_post_in"]) * inch_to_mm, 9),

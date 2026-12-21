@@ -270,3 +270,12 @@ The SSW surface-mount catalog—not the general PSS—is the source for the fami
 PSS Revision B §1.1 defaults its performance data to through-hole socket/terminal mating. Both the linear alignment sections (§§4.1.1–4.1.2) and angular alignment sections (§§4.2.1–4.2.2) are therefore family-level context, not SSW-SMT acceptance limits for this assembly. The linear figures also assume at least one interface half can float. PSS §4.8 gives general board-to-board standoff context only; it is not a retention design for the perpendicular board pair.
 
 See [the unsent Samtec technical-data request checklist](study/samtec-ssw-smt-data-request.md). It does not request a land-pattern change or approval; the Pro copper remains owner-selected and unchanged. Keep the mainboard footprint unplaced and independent retention open until the exact model/datum, variant-specific mechanics, physical row orientation and load path are resolved.
+
+
+### Exact MPN finish and public CAD provenance — 2026-12-20
+
+The exact [DigiKey listing](https://www.digikey.com/en/products/detail/samtec-inc/SSW-104-22-F-D-VS-K-TR/7892510) for SSW-104-22-F-D-VS-K-TR reports 3.00 µin mating-contact gold. This is a distributor-reported product attribute, not a contact-life rating. The SSW-SMT catalog's 100-cycle statement is associated with 10 µin gold; mating-cycle life for the selected 3 µin finish remains unestablished.
+
+The public [Adom exact-MPN CAD record](https://wiki.adom.inc/adom/ssw-104-22-f-d-vs-k-tr/files/README.md) identifies its 3D model as KiCad's generic `PinSocket_2x04_P2.54mm_Vertical_SMD` family and explicitly says package-fit verification was skipped. It is not exact Samtec vendor housing CAD and must not be used for full-body clearance. The current STEP remains a grid surrogate only.
+
+The simulator records these provenance sources separately. The MPN-specific Samtec model, cross-vendor post acceptance, functional datums, physical pin-row orientation and independent retention remain open. The Pro connector lands remain unchanged and the mainboard footprint unplaced.

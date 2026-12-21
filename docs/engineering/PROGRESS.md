@@ -10,6 +10,18 @@
 > The entries below are a chronological engineering log. Older PR/branch statuses are historical snapshots; the authoritative current state is recorded in the final merge closeout section.
 
 
+
+## 2026-12-20 — exact-head CI passed; MPN plating and CAD provenance recorded
+
+- Commit `3f4d403d5f920891c78b8730960f60c264520354` passed exact-head board workflow [50736290419](https://github.com/HelaFaye/AllTheFish/actions/runs/50736290419) (2/2 jobs) and platform/QEMU workflow [50736290410](https://github.com/HelaFaye/AllTheFish/actions/runs/50736290410) (4/4 jobs).
+- Board workflow: **53 tests passed**. Mainboard ERC 0 errors / 2 warnings; daughterboard ERC 0 errors / 1 warning. Five report-only daughterboard DRC findings remain; 0 unconnected pads / 0 footprint errors. KiCad artifact [17410012786](https://github.com/HelaFaye/AllTheFish/actions/runs/50736290419/artifacts/17410012786).
+- Platform workflow: synthetic EXI returned 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz; [artifact 17410197871](https://github.com/HelaFaye/AllTheFish/actions/runs/50736290410/artifacts/17410197871). HW-747 V0.0.2 QEMU passed 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM and internal-DMA-heap checks; [artifact 17410797551](https://github.com/HelaFaye/AllTheFish/actions/runs/50736290410/artifacts/17410797551). All platform results are emulation, not physical qualification.
+- Exact MPN [DigiKey listing](https://www.digikey.com/en/products/detail/samtec-inc/SSW-104-22-F-D-VS-K-TR/7892510) reports 3.00 µin mating-contact gold. This distributor-reported plating attribute is separate from Samtec SSW-SMT catalog's 100-cycle statement at 10 µin Au; the selected 3 µin variant's cycle life is not established by that catalog statement.
+- The exact MPN [Adom public CAD record](https://wiki.adom.inc/adom/ssw-104-22-f-d-vs-k-tr/files/README.md) reports its 3D model source as KiCad official generic `PinSocket_2x04_P2.54mm_Vertical_SMD` geometry and says package-fit verification was skipped. It is not the exact Samtec vendor housing model and is not accepted for body clearance.
+- Added this provenance to the deterministic input/report and a regression test. The numeric insertion-depth and post intervals are unchanged; source classes remain distinct.
+- PR #6 remains open/draft/mergeable; Issue #1 remains open. Pro land pattern, numbering, orientation, and connector pair remain unchanged. Mainboard footprint stays unplaced, physical row orientation and common datums unresolved, independent retention not designed, and no physical/fabrication qualification is claimed.
+- Next: pursue the authorized Samtec data request (not sent), then reconcile MPN datums and applicable limits; design a separate mechanical load path before provisional placement/full-body DOL-001 clearance.
+
 ## 2026-12-20 — SSW-SMT source-scope review and authorized-data gate
 
 - Rechecked the selected Samtec SSW-104-22-F-D-VS-K-TR public product page, SSW surface-mount catalog, SSW/TSW Product Specification Rev B, and Amphenol 10129382 drawing Rev E. The exact Samtec 3D-model flow remains email-gated; no credentials/contact details were submitted and no MPN-specific STEP was retrieved.

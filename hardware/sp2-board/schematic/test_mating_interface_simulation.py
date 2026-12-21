@@ -87,6 +87,16 @@ class MatingInterfaceSimulationTests(unittest.TestCase):
         self.assertEqual(result["selected_variant_cycle_life"], "NOT_ESTABLISHED_BY_10_MICROINCH_RATING")
         self.assertIn("NOT_DOCUMENTED", result["cross_vendor_mating"])
 
+    def test_exact_mpn_finish_and_generic_cad_provenance_are_separate(self):
+        provenance = self.report["part_specific_provenance"]
+        self.assertEqual(provenance["selected_mating_contact_finish_thickness_microinch"], 3)
+        self.assertIn("DigiKey distributor listing", provenance["selected_mating_contact_finish_thickness_source"])
+        self.assertEqual(provenance["selected_variant_cycle_life"], "NOT_ESTABLISHED_BY_10_MICROINCH_RATING")
+        cad = provenance["public_cad_record"]
+        self.assertEqual(cad["reported_model_origin"], "KIcad_OFFICIAL_GENERIC_FOOTPRINT_MODEL")
+        self.assertEqual(cad["package_fit_validation"], "SKIPPED")
+        self.assertFalse(cad["exact_mpn_vendor_step_available"])
+
     def test_angular_alignment_is_not_promoted_to_ssw_smt_acceptance(self):
         result = self.report["alignment_and_retention"]
         self.assertEqual(result["samtec_angular_alignment_sections"], ["4.2.1", "4.2.2"])

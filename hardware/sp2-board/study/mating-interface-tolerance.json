@@ -41,6 +41,16 @@
     "project_geometry": {
       "path": "hardware/sp2-board/study/common-mating-datum.json",
       "role": "Provisional model/footprint-derived 2×4 grid; generic KiCad socket STEP is a grid surrogate, not exact MPN-specific Samtec CAD."
+    },
+    "digikey_exact_mpn_listing": {
+      "title": "DigiKey listing for exact Samtec SSW-104-22-F-D-VS-K-TR",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/SSW-104-22-F-D-VS-K-TR/7892510",
+      "applicable_facts": "Distributor attributes for the exact -TR MPN list mating-contact finish thickness as 3.00 microinch (0.076 micrometre). This is a distributor-reported product attribute, not a Samtec mechanical qualification or cycle-life statement."
+    },
+    "adom_public_cad_record": {
+      "title": "Adom public CAD record for SSW-104-22-F-D-VS-K-TR",
+      "url": "https://wiki.adom.inc/adom/ssw-104-22-f-d-vs-k-tr/files/README.md",
+      "applicable_facts": "The record identifies its footprint/3D model family as KiCad official PinSocket_2x04_P2.54mm_Vertical_SMD CAD and explicitly marks package-fit verification as skipped. It is useful provenance for the generic surrogate family, not exact MPN-specific Samtec vendor housing geometry."
     }
   },
   "inputs": {
@@ -86,7 +96,11 @@
       "physical_pin_row_orientation_confirmed": false,
       "independent_retention_designed": false,
       "authorized_model_access_completed": false,
-      "samtec_technical_data_request_submitted": false
+      "samtec_technical_data_request_submitted": false,
+      "exact_mpn_vendor_step_available": false,
+      "public_cad_record_available": true,
+      "public_cad_record_origin": "KIcad_OFFICIAL_GENERIC_FOOTPRINT_MODEL",
+      "public_cad_package_fit": "SKIPPED"
     },
     "mechanical_support": {
       "samtec_pss_section": "4.8",
@@ -102,7 +116,9 @@
         "published_max_cycles": 100,
         "gold_thickness_microinch": 10,
         "selected_variant_gold_description": "GOLD_FLASH (-F option)",
-        "selected_variant_cycle_life": "NOT_ESTABLISHED_BY_10_MICROINCH_RATING"
+        "selected_variant_cycle_life": "NOT_ESTABLISHED_BY_10_MICROINCH_RATING",
+        "selected_variant_gold_thickness_microinch": 3,
+        "selected_variant_gold_thickness_source": "DigiKey distributor listing for exact -TR MPN; not a Samtec cycle-life qualification"
       },
       "cross_vendor_mating": "NOT_DOCUMENTED_FOR_SELECTED_AMPHENOL_POST_IN_REVIEWED_CATALOG"
     }
