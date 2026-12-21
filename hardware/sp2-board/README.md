@@ -261,3 +261,12 @@ Interpret the calculated 0–1.957 mm datum-gap interval only as a conditional m
 
 Samtec SSW/TSW PSS Revision B §1.1 defaults the specification's performance data to through-hole socket / through-hole terminal mating unless otherwise noted. The initial/final alignment figures in §§4.1.1–4.1.2 are for applications where at least one half can float. Because the selected SSW-104 socket is surface-mount, do not treat those generic PSS alignment figures as SSW-SMT acceptance limits without variant-specific confirmation. The simulator marks them as family-level context only. The insertion-depth range is separately shown in Samtec's SSW surface-mount catalog. PSS Rev B: https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf; SSW-SMT catalog: https://suddendocs.samtec.com/catalog_english/ssw_sm.pdf.
 
+
+
+### Surface-mount source scope and next mechanical gate — 2026-12-20
+
+The SSW surface-mount catalog—not the general PSS—is the source for the family insertion window (0.145–0.250 in / 3.683–6.350 mm) and max SMT lead coplanarity (0.10 mm). Its 100-cycle statement is qualified with 10 µin gold, not the selected -F gold-flash contacts. It does not document cross-vendor acceptance for the selected Amphenol post.
+
+PSS Revision B §1.1 defaults its performance data to through-hole socket/terminal mating. Both the linear alignment sections (§§4.1.1–4.1.2) and angular alignment sections (§§4.2.1–4.2.2) are therefore family-level context, not SSW-SMT acceptance limits for this assembly. The linear figures also assume at least one interface half can float. PSS §4.8 gives general board-to-board standoff context only; it is not a retention design for the perpendicular board pair.
+
+See [the unsent Samtec technical-data request checklist](study/samtec-ssw-smt-data-request.md). It does not request a land-pattern change or approval; the Pro copper remains owner-selected and unchanged. Keep the mainboard footprint unplaced and independent retention open until the exact model/datum, variant-specific mechanics, physical row orientation and load path are resolved.

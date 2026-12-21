@@ -77,6 +77,31 @@ class MatingInterfaceSimulationTests(unittest.TestCase):
         self.assertEqual(result["retention_disposition"], "OPEN_INDEPENDENT_SUPPORT_REQUIRED")
         self.assertTrue(result["cycle_life_disposition"].startswith("NOT_ESTABLISHED"))
 
+    def test_surface_mount_catalog_scope_and_variant_cycle_life_are_preserved(self):
+        result = self.report["alignment_and_retention"]["samtec_surface_mount_catalog"]
+        self.assertEqual(result["application_scope"], "SSW_SURFACE_MOUNT_SOCKET_CATALOG")
+        self.assertEqual(result["insertion_depth_interval_mm"], [3.683, 6.35])
+        self.assertEqual(result["maximum_smt_lead_coplanarity_mm"], 0.10)
+        self.assertEqual(result["published_cycles"], 100)
+        self.assertEqual(result["cycles_gold_thickness_microinch"], 10)
+        self.assertEqual(result["selected_variant_cycle_life"], "NOT_ESTABLISHED_BY_10_MICROINCH_RATING")
+        self.assertIn("NOT_DOCUMENTED", result["cross_vendor_mating"])
+
+    def test_angular_alignment_is_not_promoted_to_ssw_smt_acceptance(self):
+        result = self.report["alignment_and_retention"]
+        self.assertEqual(result["samtec_angular_alignment_sections"], ["4.2.1", "4.2.2"])
+        self.assertEqual(
+            result["samtec_angular_alignment_use_classification"],
+            "GENERAL_FAMILY_CONTEXT_ONLY_NOT_SSW_SMT_ACCEPTANCE",
+        )
+
+    def test_generic_standoff_guidance_does_not_close_orthogonal_retention(self):
+        result = self.report["alignment_and_retention"]["mechanical_support"]
+        self.assertEqual(result["samtec_pss_section"], "4.8")
+        self.assertEqual(result["orthogonal_assembly_applicability"], "NOT_ESTABLISHED")
+        self.assertFalse(result["independent_retention_designed"])
+        self.assertEqual(result["current_strategy"], "NONE_DEFINED")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,40 @@
+# Samtec SSW-SMT mechanical-data request checklist
+
+**Status:** NOT SENT — prepare for an authorized owner/customer contact route.  
+**Date prepared:** 2026-12-20  
+**Selected connector:** Samtec SSW-104-22-F-D-VS-K-TR  
+**Mating reference:** Amphenol 10129382-908002BLF right-angle male 2×4  
+**Design authority:** preserve the owner-selected SD2SP2 Pro 2.0 footprint and copper unchanged.
+
+## Purpose and boundary
+
+Obtain exact MPN-specific mechanical information needed to progress the perpendicular daughterboard/mainboard assembly. This is a technical-information request, not a request for approval of the Pro land pattern, not a request to redesign it, and not a request to change the selected connector pair. No message has been sent and no account/customer credentials have been supplied.
+
+The official [Samtec product page](https://www.samtec.com/products/ssw-104-22-f-d-vs-k) exposes the exact variant and links to 3D model access through an email-gated flow. Use only an authorized customer/account or Samtec Customer Engineering Support route. The PSS lists CES@samtec.com for additional mechanical/product information; verify the current contact route before sending.
+
+## Questions and requested data
+
+1. **MPN-specific model:** Is there an authorized STEP/Parasolid/3D model for exact SSW-104-22-F-D-VS-K-TR? Please supply the permitted download or access route and identify the model revision.
+2. **Functional datum definition:** Identify the datum references and endpoints used for insertion depth, socket aperture plane, housing/body height and SMT seating plane for this exact variant. State how the 0.145–0.250 in surface-mount catalog range is measured relative to the connector body and mating pin.
+3. **Mating-pin envelope:** Provide any published min/max square-post cross-section, lead-in/chamfer, straightness, surface-finish or positional limits at the socket entrance. The comparison part is Amphenol 10129382-908002BLF, whose drawing Rev E calls out a 0.025 ±0.001 in square post and ⌀0.51 mm positional tolerance at MMC. This request is for underlying dimensional limits; it does not presume or request a land-pattern approval.
+4. **Variant-specific alignment:** Are there SSW-SMT-specific linear and angular alignment/misalignment limits for this exact part and mating family? If so, provide their datum basis, test condition, whether compliance/float is assumed, and the applicable limits. The general PSS Rev B defaults its performance data to through-hole socket/terminal mating unless otherwise noted.
+5. **Engagement and contact data:** Provide any exact-variant usable engagement range, minimum/maximum insertion and withdrawal force, contact normal force, contact resistance criteria and mating-cycle rating for the -F gold-flash contact finish. The catalog's 100-cycle figure is stated with 10 µin gold and is not assumed to apply to this selected gold-flash variant.
+6. **Polarization and pin orientation:** Confirm the exact MPN's pin-1/polarization view and its relationship to the mating aperture grid and 3D model coordinate system.
+7. **Mechanical support context:** Is there variant-specific mechanical guidance for perpendicular board-to-board use? General PSS §4.8 standoff text is not treated as a retention design for this orthogonal assembly.
+
+## Public source basis
+
+- [Samtec SSW surface-mount socket catalog](https://suddendocs.samtec.com/catalog_english/ssw_sm.pdf) — SMT insertion range, lead coplanarity and conditional cycle-life statement.
+- [Samtec SSW/TSW Product Specification, Revision B](https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf) — §1.1 scope; §§4.1–4.2 alignment; §4.8 general standoff discussion; §5.1 customer engineering contact.
+- [Samtec exact product page](https://www.samtec.com/products/ssw-104-22-f-d-vs-k) — selected variant and authorized model-access path.
+- [Samtec SSW-DVS Rev A recommended PCB layout](https://suddendocs.samtec.com/prints/ssw-dvs.pdf) — published layout reference only; no request to change the selected Pro footprint/copper.
+- [Amphenol 10129382 drawing, Revision E](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf) — comparison post dimensions and component mating-length callout.
+
+## Engineering disposition until data arrive
+
+- Keep Pro outer J2's stock footprint ID, pad numbering, orientation and copper unchanged.
+- Keep the mainboard connector footprint unplaced; the transform in common-mating-datum.json is grid/axis arithmetic, not a board placement.
+- Do not interpret the conditional 0–1.957 mm datum-gap interval as a standoff or board gap.
+- Keep cross-vendor mating acceptance, pin-row polarity, SSW-SMT fixed-board alignment, contact behavior, cycle life and physical engagement unverified.
+- Develop an independent structural support/load path before the boards are treated as a mechanical interconnect. Do not use the connector solder lands as the sole retention system.
+- After any response, record the exact source/answer revision and revise the simulator inputs/tests only when the evidence supports a measurable acceptance criterion.

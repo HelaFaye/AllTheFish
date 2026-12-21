@@ -19,13 +19,13 @@
     "samtec_ssw_sm_catalog": {
       "title": "Samtec SSW Surface-Mount Socket Catalog",
       "url": "https://suddendocs.samtec.com/catalog_english/ssw_sm.pdf",
-      "applicable_facts": "SSW is a 0.025 inch square-post socket family; listed insertion-depth range is 0.145–0.250 inch. The 100-cycle value is associated with 10 microinch gold, not the selected -F gold-flash option."
+      "applicable_facts": "The document is explicitly the SSW surface-mount socket catalog. It lists an insertion-depth range of 0.145–0.250 inch and maximum SMT lead coplanarity of 0.10 mm. Its 100-cycle value is qualified with 10 microinch gold; the selected -F ordering option is described as gold flash, so that cycle rating is not transferred to this selected variant. The catalog lists Samtec mating-series options but does not establish compatibility with the selected Amphenol post."
     },
     "samtec_ssw_tsw_product_spec": {
       "title": "Samtec SSW/TSW Product Specification",
       "url": "https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf",
       "revision": "Version B, 2018-11-15",
-      "applicable_facts": "Revision B, Section 1.1 defaults the specification data to a through-hole socket / through-hole terminal mated configuration unless otherwise noted. Sections 4.1.1 and 4.1.2 give initial/final X/Y alignment allowances only for applications with at least one half free to float. These allowances are not treated as SSW surface-mount variant acceptance data in this study."
+      "applicable_facts": "Revision B §1.1 defaults specification performance data to a through-hole socket / through-hole terminal mated configuration unless otherwise noted. Sections 4.1.1–4.1.2 contain initial/final linear alignment data with a floating-half condition; §§4.2.1–4.2.2 contain angular alignment data under the same general PSS scope. §4.8 discusses board-to-board standoffs as general mechanical support. None of these passages, as reviewed, defines SSW-SMT variant acceptance limits or a support/retention design for this perpendicular two-board assembly."
     },
     "amphenol_drawing": {
       "title": "Amphenol EconoStik 10129382 drawing",
@@ -68,14 +68,43 @@
       "condition": "PSS Version B says its performance data default to through-hole mated configurations. Its 4.1.1/4.1.2 alignment figures describe applications with at least one half free to float; their applicability to the selected SSW surface-mount variant is not confirmed. Do not use them as SSW-SMT acceptance limits without variant-specific confirmation.",
       "published_scope": "PSS_REV_B_SCOPE_DEFAULTS_TO_THROUGH_HOLE_MATED_CONFIGURATION_UNLESS_OTHERWISE_NOTED",
       "selected_ssw_application": "SURFACE_MOUNT_VARIANT; SECTIONS_4_1_1_AND_4_1_2_NOT_EXPLICITLY_EXEMPTED_FROM_DEFAULT_SCOPE",
-      "use_classification": "GENERAL_FAMILY_CONTEXT_ONLY_NOT_SSW_SMT_ACCEPTANCE"
+      "use_classification": "GENERAL_FAMILY_CONTEXT_ONLY_NOT_SSW_SMT_ACCEPTANCE",
+      "angular_alignment": {
+        "sections": [
+          "4.2.1",
+          "4.2.2"
+        ],
+        "published_scope": "PSS_REV_B_SCOPE_DEFAULTS_TO_THROUGH_HOLE_MATED_CONFIGURATION_UNLESS_OTHERWISE_NOTED",
+        "use_classification": "GENERAL_FAMILY_CONTEXT_ONLY_NOT_SSW_SMT_ACCEPTANCE",
+        "condition": "Angular figures are part of the same product specification whose §1.1 default is through-hole socket / through-hole terminal mating unless otherwise noted. They are not treated as selected SSW-SMT variant limits."
+      }
     },
     "assembly": {
       "interface_float_provided": false,
       "exact_samtec_mpn_step_available": false,
       "cross_vendor_socket_post_acceptance_documented": false,
       "physical_pin_row_orientation_confirmed": false,
-      "independent_retention_designed": false
+      "independent_retention_designed": false,
+      "authorized_model_access_completed": false,
+      "samtec_technical_data_request_submitted": false
+    },
+    "mechanical_support": {
+      "samtec_pss_section": "4.8",
+      "published_context": "GENERAL_BOARD_TO_BOARD_STANDOFF_GUIDANCE",
+      "orthogonal_assembly_applicability": "NOT_ESTABLISHED",
+      "independent_retention_designed": false,
+      "current_strategy": "NONE_DEFINED"
+    },
+    "samtec_ssw_surface_mount_catalog": {
+      "application_scope": "SSW_SURFACE_MOUNT_SOCKET_CATALOG",
+      "maximum_smt_lead_coplanarity_mm": 0.1,
+      "cycles_rating": {
+        "published_max_cycles": 100,
+        "gold_thickness_microinch": 10,
+        "selected_variant_gold_description": "GOLD_FLASH (-F option)",
+        "selected_variant_cycle_life": "NOT_ESTABLISHED_BY_10_MICROINCH_RATING"
+      },
+      "cross_vendor_mating": "NOT_DOCUMENTED_FOR_SELECTED_AMPHENOL_POST_IN_REVIEWED_CATALOG"
     }
   },
   "datum_gap_scenarios_mm": [
@@ -91,6 +120,8 @@
     "cross_vendor_post_size": "UNKNOWN_NO_SAMTEC_ACCEPTANCE_LIMIT",
     "mating_depth": "CONDITIONAL_ONLY_PENDING_COMMON_DATUM_RECONCILIATION",
     "mating_cycles": "NOT_ESTABLISHED_FOR_SELECTED_-F_GOLD_FLASH_VARIANT",
-    "retention": "INDEPENDENT_RETENTION_REQUIRED"
+    "retention": "INDEPENDENT_RETENTION_REQUIRED",
+    "angular_alignment": "NOT_ESTABLISHED_FOR_SELECTED_SSW_SMT_VARIANT",
+    "mechanical_support": "NOT_DESIGNED; INDEPENDENT_RETENTION_REQUIRED"
   }
 }

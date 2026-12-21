@@ -9,6 +9,18 @@
 
 > The entries below are a chronological engineering log. Older PR/branch statuses are historical snapshots; the authoritative current state is recorded in the final merge closeout section.
 
+
+## 2026-12-20 — SSW-SMT source-scope review and authorized-data gate
+
+- Rechecked the selected Samtec SSW-104-22-F-D-VS-K-TR public product page, SSW surface-mount catalog, SSW/TSW Product Specification Rev B, and Amphenol 10129382 drawing Rev E. The exact Samtec 3D-model flow remains email-gated; no credentials/contact details were submitted and no MPN-specific STEP was retrieved.
+- The SSW surface-mount catalog explicitly supplies the family insertion-depth interval 0.145–0.250 in (3.683–6.350 mm) and max SMT lead coplanarity 0.10 mm. It ties its 100-cycle statement to 10 µin gold; the selected -F gold-flash variant must not inherit that cycle-life rating. The reviewed Samtec mating-series list does not establish acceptance of the chosen Amphenol post.
+- Corrected the data-scope model: PSS Rev B §1.1 defaults performance data to through-hole socket/terminal mating; linear alignment §§4.1.1–4.1.2 and angular alignment §§4.2.1–4.2.2 are therefore not used as SSW-SMT acceptance limits. The linear figures also condition on at least one mating half floating. PSS §4.8 mentions generic board-to-board standoffs but does not define a structural solution for this orthogonal two-board connector.
+- Added explicit source/input classifications, simulator-report fields and three regression tests. Numeric insertion/post interval calculations remain unchanged; no new acceptance assumption was introduced.
+- Added the unsent [Samtec technical-data request checklist](../../hardware/sp2-board/study/samtec-ssw-smt-data-request.md). It seeks authorized MPN CAD and documented variant-specific mechanics only; it does not request land-pattern acceptance or an alternate footprint. No supplier request has been sent.
+- **Design disposition:** preserve the Amphenol/Samtec pair and Pro outer J2 lands exactly. Keep mainboard footprint unplaced, pin-row orientation unconfirmed, cross-vendor mating unknown, independent retention undesigned, and fabrication/hardware qualification blocked. PR #6 remains draft; Issue #1 remains open.
+- **Next:** submit the scoped request through an authorized customer-support route; reconcile actual functional datums and applicable variant-specific limits; then design independent support and run provisional full-body/console-envelope analysis. Physical orientation and mating checks remain required.
+
+
 ## 2026-12-19 — Harwin M20 side-entry candidate added for evaluation
 
 - Latest completed CI head `8dd9c88f33836549fb1644a2d9758c8b3e81121c`: board workflow [50571069547](https://github.com/HelaFaye/AllTheFish/actions/runs/50571069547) passed both jobs; platform workflow [50571069540](https://github.com/HelaFaye/AllTheFish/actions/runs/50571069540) passed all four. Board suite: 22 HW-747 tests and 25 schematic/reference tests, including the Würth alternate guard. Netlists main 33 nets / 143 pins, daughterboard 8 nets / 16 pins. ERC main 0 errors / 2 report-only symbol warnings; daughterboard 0/0. Both schematic PDF/SVG renders generated. QEMU builds, HW-747 runtime and SP2 EXI emulation all passed.

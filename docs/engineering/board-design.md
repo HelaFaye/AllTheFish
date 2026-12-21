@@ -540,3 +540,16 @@ The simulator rechecks the eight same-numbered grid residuals under the candidat
 
 Samtec's SSW/TSW Product Specification Revision B §1.1 defaults its specification data to through-hole socket / through-hole terminal mating unless otherwise noted. The initial/final alignment figures in §§4.1.1–4.1.2 are for cases where at least one half can float. Because the selected SSW-104 female is surface-mount, those figures are not treated as SSW-SMT acceptance limits in this design screen. They are recorded as family-level context only; request SSW-SMT variant-specific alignment guidance before using them as a design requirement. The fixed-board tolerance and alignment disposition remains open; this does not establish that a float mechanism is required by the selected SMT part. Samtec SSW/TSW PSS Rev B: https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf.
 
+
+
+## 2026-12-20 — SSW-SMT catalog, PSS scope and mechanical-support refinement
+
+The selected female remains Samtec SSW-104-22-F-D-VS-K-TR; the Pro outer J2 stock footprint and 3 × 1 mm / 5.04 mm donor copper remain unchanged. This review does not reopen connector selection or land-pattern authority.
+
+The [SSW surface-mount catalog](https://suddendocs.samtec.com/catalog_english/ssw_sm.pdf) explicitly covers SSW SMT sockets and provides the 0.145–0.250 in insertion-depth range (3.683–6.350 mm) and 0.10 mm maximum SMT lead coplanarity. Its “100 cycles with 10 µin Au” statement does not establish a cycle-life rating for selected -F gold-flash contacts. The reviewed catalog does not document cross-vendor mating acceptance for the selected Amphenol post.
+
+The [SSW/TSW Product Specification Rev B](https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf) §1.1 defaults performance data to through-hole socket / through-hole terminal mating unless otherwise noted. Thus §§4.1.1–4.1.2 linear alignment and §§4.2.1–4.2.2 angular alignment remain family-level reference only—not SSW-SMT acceptance limits for this assembly. The linear alignment figures also state a floating-half condition. PSS §4.8 discusses general board-to-board standoffs; it does not define the structural support/retention geometry for our perpendicular boards. No support strategy is presently designed.
+
+A [scoped technical-data request checklist](../../hardware/sp2-board/study/samtec-ssw-smt-data-request.md) now records the exact MPN-specific CAD, mechanical datum, SSW-SMT alignment/engagement and selected-contact-life information still needed. It is explicitly **not sent**. The request does not seek approval of the owner-selected Pro land pattern or propose a footprint change. The exact MPN model access is still behind Samtec's authorized email/customer-support flow; no bypass was attempted.
+
+The simulator now reports these separate data scopes. The insertion interval and conditional 0–1.957 mm datum-gap arithmetic are unchanged, and neither establishes a common datum or physical mating. The generic KiCad STEP remains a grid surrogate only. Keep pin-1/row polarity, fixed-board alignment, cross-vendor post acceptance, insertion engagement, contact force/resistance/cycle life, independent retention, mainboard placement, full-body/console clearance and physical mating open. No fabrication or hardware qualification is claimed.
