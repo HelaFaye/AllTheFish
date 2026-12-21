@@ -90,7 +90,7 @@ class CommonMatingDatumTests(unittest.TestCase):
             expected_board_z = 3.685 if row["pin"] % 2 else 1.145
             self.assertEqual(row["board_z_row_mm"], expected_board_z)
         self.assertEqual(male["row_polarity_candidates"][0]["id"], "odd_pins_positive_z")
-        self.assertIn("verify physical orientation", male["row_mapping_basis"].lower())
+        self.assertIn("must be checked against the physical mounted header", male["row_mapping_basis"].lower())
 
     def test_candidate_female_transform_aligns_grid_but_is_not_a_pcb_placement(self):
         candidate = self.data["provisional_mainboard_footprint_transform"]
