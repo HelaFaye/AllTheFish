@@ -579,7 +579,7 @@
       "footprint_assigned_to_schematic": true,
       "footprint_placed_on_mainboard_pcb": false,
       "footprint_id": "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
-      "pin_numbering": "Preserve the exact pad numbering/orientation in Pro 2.0 outer-board J2. Samtec SSW series print, sheet 3 Figure 3, identifies polarization location; Figure 4 is the locking-lead option, not the pin-numbering view. The donor embedded J2 pad numbering remains the AllTheFish source datum.",
+      "pin_numbering": "The Samtec SSW series print, sheet 1 section 2 (Connector Layouts and Position Numbering), shows pin 01 at the lower-row/rightmost position and pin 02 at the upper-row/rightmost position in the -D double-row top view. Sheet 2 Figure 4 depicts the optional -XX polarized-position feature; the selected MPN has no -XX code. Its -K code is a Kapton pick-and-place pad, not a mechanical key. Preserve the exact pad numbering/orientation from Pro 2.0 outer-board J2 as the PCB source reference. The generic KiCad model-to-drawing orientation and mating correspondence to the unmarked Amphenol posts remain unconfirmed.",
       "footprint_status": "Reuses the standard KiCad footprint library ID already named in the SD2SP2 Pro outer J2 BOM and embedded PCB instance. No project-specific Samtec footprint is maintained.",
       "accepted_square_male_pin_reference_mm": 0.64,
       "accepted_square_male_pin_tolerance_mm": null,

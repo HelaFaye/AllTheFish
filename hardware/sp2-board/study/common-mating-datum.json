@@ -439,7 +439,7 @@
           ]
         }
       ],
-      "pin_numbering_basis": "Samtec SSW series print, sheet 3 Figure 3 (polarization location): pin 01 is lower-right and pin 02 upper-right in the double-row view. The Pro outer J2 source pad numbering is retained as the PCB reference."
+      "pin_numbering_basis": "Manufacturer numbering is defined by female_socket.manufacturer_numbering (Samtec SSW series print, sheet 1 section 2). The generic KiCad aperture model has not been aligned to that drawing view; the Pro outer J2 pad numbering remains the PCB source reference. This does not pair Samtec contacts with physical Amphenol posts."
     },
     "housing_height_comparison": {
       "generic_kicad_step_z_envelope_mm": 7.3,
@@ -447,7 +447,29 @@
       "delta_mm": 1.21,
       "note": "The stock KiCad model is generic and its Z envelope differs from the Samtec drawing's Figure 1 body dimension. These dimensions may use different datum endpoints; do not use either alone to finalize PCB standoff or insertion depth."
     },
-    "model_status": "Generic KiCad model; not Samtec-native CAD and not qualified to the exact SSW-104-22-F-D-VS-K-TR body dimensions."
+    "model_status": "Generic KiCad model; not Samtec-native CAD and not qualified to the exact SSW-104-22-F-D-VS-K-TR body dimensions.",
+    "manufacturer_numbering": {
+      "source": "Samtec SSW series print, sheet 1 section 2, Connector Layouts and Position Numbering",
+      "source_url": "https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf",
+      "drawing_view": "Double-row (-D) top view as shown on the manufacturer print",
+      "pin_1_location": "Lower row, rightmost contact column",
+      "pin_2_location": "Upper row, rightmost contact column",
+      "selected_mpn_options": {
+        "D": "Double-row body",
+        "VS": "Vertical surface-mount orientation",
+        "K": "Kapton pick-and-place pad; not a mechanical key",
+        "TR": "Tape-and-reel packaging"
+      },
+      "optional_polarization_position": {
+        "code": "XX",
+        "source": "Sheet 2, Figure 4",
+        "present_in_selected_mpn": false,
+        "interpretation": "The selected SSW-104-22-F-D-VS-K-TR does not specify the optional -XX polarized-position feature."
+      },
+      "model_to_drawing_orientation": "NOT_ESTABLISHED_FOR_GENERIC_KICAD_STEP",
+      "mating_pin_correspondence": "NOT_CONFIRMED_WITH_AMPHENOL_UNSHROUDED_POSTS",
+      "scope": "Manufacturer female pin numbering is known in the published drawing view. It does not establish the orientation of the generic KiCad STEP model in the assembly frame or the physical row polarity/pin identity of the unmarked Amphenol male."
+    }
   },
   "provisional_common_mating_datum": {
     "status": "GRID_AND_AXIS_CANDIDATE_ONLY",

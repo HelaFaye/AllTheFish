@@ -28,6 +28,18 @@ class CommonMatingDatumTests(unittest.TestCase):
             "SSW-104-22-F-D-VS-K-TR",
         )
 
+    def test_samtec_manufacturer_numbering_and_optional_polarization_are_scoped(self):
+        female = self.data["female_socket"]
+        numbering = female["manufacturer_numbering"]
+        self.assertEqual(numbering["source"], "Samtec SSW series print, sheet 1 section 2, Connector Layouts and Position Numbering")
+        self.assertEqual(numbering["pin_1_location"], "Lower row, rightmost contact column")
+        self.assertEqual(numbering["pin_2_location"], "Upper row, rightmost contact column")
+        self.assertEqual(numbering["selected_mpn_options"]["K"], "Kapton pick-and-place pad; not a mechanical key")
+        self.assertFalse(numbering["optional_polarization_position"]["present_in_selected_mpn"])
+        self.assertEqual(numbering["optional_polarization_position"]["code"], "XX")
+        self.assertEqual(numbering["model_to_drawing_orientation"], "NOT_ESTABLISHED_FOR_GENERIC_KICAD_STEP")
+        self.assertEqual(numbering["mating_pin_correspondence"], "NOT_CONFIRMED_WITH_AMPHENOL_UNSHROUDED_POSTS")
+
     def test_amphenol_post_tip_grid_is_a_2p54_mm_eight_position_matrix(self):
         grid = self.data["male_header"]["transformed_post_tip_grid"]
         self.assertEqual(grid["x_column_centres_board_mm"], [77.160286, 79.700286, 82.240286, 84.780286])
