@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "status": "ANALYTICAL_TOLERANCE_SCREEN_NOT_CROSS_VENDOR_QUALIFICATION",
+  "purpose": "Deterministic, source-backed screening of the selected Amphenol 10129382-908002BLF male post against Samtec SSW-family insertion-depth and alignment limits. This does not approve cross-vendor mating or place the mainboard connector.",
+  "selected_pair": {
+    "female": {
+      "manufacturer": "Samtec",
+      "part_number": "SSW-104-22-F-D-VS-K-TR",
+      "series": "SSW-104"
+    },
+    "male": {
+      "manufacturer": "Amphenol",
+      "part_number": "10129382-908002BLF",
+      "drawing_revision": "E"
+    },
+    "owner_disposition": "Preserve the exact SD2SP2 Pro 2.0 BOM pair and outer J2 stock footprint/copper unchanged."
+  },
+  "sources": {
+    "samtec_ssw_sm_catalog": {
+      "title": "Samtec SSW Surface-Mount Socket Catalog",
+      "url": "https://suddendocs.samtec.com/catalog_english/ssw_sm.pdf",
+      "applicable_facts": "SSW is a 0.025 inch square-post socket family; listed insertion-depth range is 0.145–0.250 inch. The 100-cycle value is associated with 10 microinch gold, not the selected -F gold-flash option."
+    },
+    "samtec_ssw_tsw_product_spec": {
+      "title": "Samtec SSW/TSW Product Specification",
+      "url": "https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf",
+      "revision": "Version B, 2018-11-15",
+      "applicable_facts": "Initial alignment ±0.67 mm in X/Y and final alignment ±0.08 mm in X/Y are specified where at least one connector half is free to float; board-to-board standoffs are recommended."
+    },
+    "amphenol_drawing": {
+      "title": "Amphenol EconoStik 10129382 drawing",
+      "url": "https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf",
+      "revision": "E",
+      "applicable_facts": "Selected 0.025 ±0.001 inch square post size, 5.84 ±0.20 mm mating-length dimension, and a ⌀0.51 mm positional tolerance at MMC. The drawing datum frame has not been reconciled to Samtec's alignment specification."
+    },
+    "amphenol_product": {
+      "title": "Amphenol 10129382-908002BLF product page",
+      "url": "https://www.amphenol-cs.com/product/10129382908002blf.html",
+      "applicable_facts": "Product data identifies no retention feature. Independent board support/retention remains necessary."
+    },
+    "project_geometry": {
+      "path": "hardware/sp2-board/study/common-mating-datum.json",
+      "role": "Provisional model/footprint-derived 2×4 grid; generic KiCad socket STEP is a grid surrogate, not exact MPN-specific Samtec CAD."
+    }
+  },
+  "inputs": {
+    "inch_to_mm": 25.4,
+    "amphenol_post_square_in": {
+      "nominal": 0.025,
+      "tolerance_plus_minus": 0.001
+    },
+    "amphenol_post_true_position_diameter_mm": {
+      "diameter": 0.51,
+      "condition": "MMC"
+    },
+    "amphenol_mating_length_mm": {
+      "nominal": 5.84,
+      "tolerance_plus_minus": 0.2
+    },
+    "samtec_ssw_insertion_depth_in": {
+      "minimum": 0.145,
+      "maximum": 0.25
+    },
+    "samtec_nominal_square_post_in": 0.025,
+    "alignment": {
+      "initial_allowance_mm_each_axis": 0.67,
+      "final_allowance_mm_each_axis": 0.08,
+      "condition": "At least one half of the mated interface must be free to float; this is not demonstrated by the current fixed-board concept."
+    },
+    "assembly": {
+      "interface_float_provided": false,
+      "exact_samtec_mpn_step_available": false,
+      "cross_vendor_socket_post_acceptance_documented": false,
+      "physical_pin_row_orientation_confirmed": false,
+      "independent_retention_designed": false
+    }
+  },
+  "datum_gap_scenarios_mm": [
+    0,
+    0.5,
+    1,
+    1.5,
+    1.957,
+    2
+  ],
+  "acceptance_boundaries": {
+    "rigid_alignment": "NOT_DEMONSTRATED",
+    "cross_vendor_post_size": "UNKNOWN_NO_SAMTEC_ACCEPTANCE_LIMIT",
+    "mating_depth": "CONDITIONAL_ONLY_PENDING_COMMON_DATUM_RECONCILIATION",
+    "mating_cycles": "NOT_ESTABLISHED_FOR_SELECTED_-F_GOLD_FLASH_VARIANT",
+    "retention": "INDEPENDENT_RETENTION_REQUIRED"
+  }
+}

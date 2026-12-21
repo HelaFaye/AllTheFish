@@ -243,3 +243,15 @@ Platform/QEMU workflow [50726822144](https://github.com/HelaFaye/AllTheFish/acti
 The documentation-only follow-up `9b6ba93dcb39350c4a255c269223afe4344ab0d9` passed board workflow [50728367506](https://github.com/HelaFaye/AllTheFish/actions/runs/50728367506) (2/2 jobs) and platform/QEMU workflow [50728367520](https://github.com/HelaFaye/AllTheFish/actions/runs/50728367520) (4/4 jobs). The fresh board report/render artifact is [17407850364](https://github.com/HelaFaye/AllTheFish/actions/runs/50728367506/artifacts/17407850364). The EXI runtime artifact is [17407800339](https://github.com/HelaFaye/AllTheFish/actions/runs/50728367520/artifacts/17407800339); the HW-747 firmware/QEMU result is [17407393323](https://github.com/HelaFaye/AllTheFish/actions/runs/50728367520/artifacts/17407393323). Both runtime jobs passed; the EXI fixture recorded 48/48 full-length successful two-phase reads and the HW-747 firmware booted with the documented flash/PSRAM/internal-DMA checks. These results do not establish physical connector mating or hardware qualification.
 
 The exact MPN-specific Samtec STEP has not been obtained. The official Samtec product-page model download is email-gated; the SnapMagic part-page download requires account sign-up. Keep the generic KiCad socket STEP classified as a surrogate only, and do not assign the female footprint to a mainboard PCB until exact housing datums and physical row orientation are verified.
+
+
+## Connector insertion-depth and alignment simulation
+
+Run the deterministic analytical screen from the repository root:
+
+    python3 hardware/sp2-board/study/simulate_mating_interface.py
+
+The simulator reads study/mating-interface-tolerance.json and study/common-mating-datum.json, prints a JSON report, and optionally writes it using --output <path>. It checks the eight same-numbered grid centres, converts the Amphenol post and mating-length tolerances to millimetres, and compares the conditional post-length interval to the Samtec SSW insertion-depth interval across an explicit datum-gap sweep. The existing board-validation workflow runs the regression test and stores mating-interface-tolerance-report.json in the KiCad artifact.
+
+Interpret the calculated 0–1.957 mm datum-gap interval only as a conditional mathematical overlap. It does not establish a common functional datum or set board spacing. Post-size acceptance, fixed-board alignment/float, independent retention, contact performance and cycle life remain unresolved. The script intentionally leaves the mainboard footprint unplaced; no physical mating or qualification is claimed.
+

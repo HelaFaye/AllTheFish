@@ -1,0 +1,70 @@
+"""Regression tests for the analytical Samtec/Amphenol mating-interface screen."""
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+STUDY_DIR = HERE.parent / "study"
+SPEC = STUDY_DIR / "mating-interface-tolerance.json"
+SCRIPT = STUDY_DIR / "simulate_mating_interface.py"
+
+spec = importlib.util.spec_from_file_location("simulate_mating_interface", SCRIPT)
+sim = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+spec.loader.exec_module(sim)
+
+
+class MatingInterfaceSimulationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.spec = json.loads(SPEC.read_text(encoding="utf-8"))
+        cls.report = sim.build_report(SPEC)
+
+    def test_selected_pair_and_owner_baseline_are_unchanged(self):
+        self.assertEqual(self.spec["selected_pair"]["female"]["part_number"], "SSW-104-22-F-D-VS-K-TR")
+        self.assertEqual(self.spec["selected_pair"]["male"]["part_number"], "10129382-908002BLF")
+        self.assertEqual(self.spec["acceptance_boundaries"]["mating_depth"], "CONDITIONAL_ONLY_PENDING_COMMON_DATUM_RECONCILIATION")
+
+    def test_post_size_interval_is_converted_correctly_but_fit_is_unknown(self):
+        result = self.report["calculated_intervals"]
+        self.assertEqual(result["amphenol_post_square_width_mm"], [0.6096, 0.6604])
+        self.assertAlmostEqual(result["samtec_nominal_square_post_mm"], 0.635, places=9)
+        self.assertEqual(result["amphenol_post_true_position_diameter_mm"]["diameter"], 0.51)
+        self.assertTrue(result["post_size_fit"].startswith("UNKNOWN_"))
+
+    def test_conditional_insertion_depth_window_and_datum_gap_boundary(self):
+        result = self.report["calculated_intervals"]
+        self.assertEqual(result["amphenol_mating_length_mm"], [5.64, 6.04])
+        self.assertEqual(result["samtec_ssw_insertion_depth_mm"], [3.683, 6.35])
+        self.assertEqual(result["conditional_datum_gap_interval_mm"], [0.0, 1.957])
+        by_gap = {item["datum_gap_g_mm"]: item for item in self.report["datum_gap_scenarios"]}
+        self.assertTrue(by_gap[0.0]["interval_inside_samtec_window"])
+        self.assertTrue(by_gap[1.957]["interval_inside_samtec_window"])
+        self.assertFalse(by_gap[2.0]["interval_inside_samtec_window"])
+
+    def test_alignment_float_requirement_is_not_assumed_satisfied(self):
+        result = self.report["alignment_and_retention"]
+        self.assertEqual(result["samtec_initial_alignment_allowance_mm_each_axis"], 0.67)
+        self.assertEqual(result["samtec_final_alignment_allowance_mm_each_axis"], 0.08)
+        self.assertFalse(result["current_interface_float_provided"])
+        self.assertEqual(result["alignment_disposition"], "NOT_DEMONSTRATED_FOR_CURRENT_FIXED_BOARD_CONCEPT")
+
+    def test_candidate_grid_transform_is_numerically_coincident_only(self):
+        result = self.report["grid_transform_check"]
+        self.assertEqual(result["point_count"], 8)
+        self.assertTrue(result["numerical_grid_alignment"])
+        self.assertLessEqual(result["maximum_radial_grid_residual_mm"], 1e-6)
+        self.assertLessEqual(result["maximum_axial_separation_error_mm"], 1e-6)
+        self.assertAlmostEqual(result["nominal_axial_plane_separation_mm"], 5.84, places=6)
+        self.assertFalse(result["mainboard_footprint_placed"])
+        self.assertEqual(result["physical_pin_row_orientation"], "NOT_CONFIRMED")
+
+    def test_no_cycle_life_or_retention_claim_is_made(self):
+        result = self.report["alignment_and_retention"]
+        self.assertEqual(result["retention_disposition"], "OPEN_INDEPENDENT_SUPPORT_REQUIRED")
+        self.assertTrue(result["cycle_life_disposition"].startswith("NOT_ESTABLISHED"))
+
+
+if __name__ == "__main__":
+    unittest.main()

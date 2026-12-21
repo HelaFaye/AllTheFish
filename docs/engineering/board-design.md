@@ -520,3 +520,17 @@ The female model in the study is still generic KiCad geometry, not Samtec MPN-sp
 ## Samtec MPN-specific model access — 2026-12-20
 
 The official [Samtec SSW-104 product page](https://www.samtec.com/products/ssw-104-22-f-d-vs-k) lists the chosen `SSW-104-22-F-D-VS-K-TR` packaging variant, but its 3D-model flow requires an email address. The [SnapMagic part page](https://www.snapeda.com/parts/SSW-104-22-F-D-VS-K/Samtec/view-part/) lists a 3D model but routes download through account sign-up. No account or contact information was submitted and no exact MPN-specific vendor STEP was obtained. A public third-party component record identifies its STEP as the generic KiCad `PinSocket_2x04_P2.54mm_Vertical_SMD` model, so it is not a replacement for MPN-specific housing geometry. Keep the existing generic model only as a grid surrogate; do not use its 7.30 mm envelope to freeze board placement or standoff.
+
+
+## 2026-12-20 — conditional connector insertion and alignment simulation
+
+A deterministic analytical screen now lives at hardware/sp2-board/study/simulate_mating_interface.py, with inputs/provenance in hardware/sp2-board/study/mating-interface-tolerance.json. It retains the exact owner-selected Pro Samtec/Amphenol pair and does not place or modify a mainboard footprint.
+
+Amphenol 10129382 Rev E calls out 5.84 ± 0.20 mm mating length (5.64–6.04 mm). Samtec's SSW surface-mount catalog states an insertion-depth interval of 0.145–0.250 in (3.683–6.350 mm). Under a conditional common-datum assumption, full interval overlap requires datum gap g between 0 and 1.957 mm. This is an arithmetic compatibility screen only; the two functional datums are not shown to coincide, so this is not a PCB board gap or standoff recommendation.
+
+Amphenol's 0.025 ± 0.001 in square posts convert to 0.6096–0.6604 mm. Samtec describes its SSW family as a 0.025 in square-post socket but does not publish the accepted dimensional interval for this cross-vendor Amphenol post in the reviewed catalog; fit is unknown. The Amphenol ⌀0.51 mm positional tolerance at MMC also needs its datum frame reconciled to Samtec's alignment limits.
+
+Samtec's SSW/TSW product specification gives initial ±0.67 mm and final ±0.08 mm X/Y alignment allowances with at least one connector half free to float. The current rigid-board concept has no demonstrated float/adjustment. Amphenol's selected header has no retention feature, so provide independent structural retention before treating the connector as a board-to-board structural interconnect. The Samtec SSW catalog's 100-cycle value is associated with 10 µin gold, not the selected -F gold-flash option; no cycle-life claim is made.
+
+The simulator rechecks the eight same-numbered grid residuals under the candidate 90° transform. It does not model exact Samtec housing CAD, contact mechanics, board-plane stack, console body or retention. CI runs the regression using existing test discovery and places the generated JSON report in the existing KiCad artifact. The result advances the tolerance analysis; it does not qualify physical mating or authorize mainboard placement.
+
