@@ -84,7 +84,7 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
         self.assertEqual(source["samtec_recommended_land_pattern"]["pad_row_spacing_center_to_center_mm"], 6.10)
         self.assertEqual(source["samtec_recommended_land_pattern"]["pad_size_mm"], [2.54, 1.27])
         self.assertEqual(source["land_pattern_comparison"]["row_spacing_delta_mm"], -1.06)
-        self.assertEqual(source["land_pattern_comparison"]["disposition"], "KNOWN_MANUFACTURER_LAND_PATTERN_MISMATCH")
+        self.assertEqual(source["land_pattern_comparison"]["disposition"], "KNOWN_MANUFACTURER_LAND_PATTERN_VARIANCE_OWNER_DIRECTED_DONOR_GEOMETRY_RETAINED")
         self.assertEqual(source["mating_aperture_grid_pitch_mm"], [2.54, 2.54])
         self.assertIn("not the female socket", source["pad_row_spacing_semantics"])
         self.assertIn("not exact Samtec vendor geometry", female["native_3d_model"]["source_status"])

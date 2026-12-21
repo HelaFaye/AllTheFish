@@ -177,7 +177,7 @@ class SchematicDesignRules(unittest.TestCase):
         comparison = source_fp["land_pattern_comparison"]
         self.assertEqual(comparison["row_spacing_delta_mm"], -1.06)
         self.assertEqual(comparison["disposition"], "KNOWN_MANUFACTURER_LAND_PATTERN_VARIANCE_OWNER_DIRECTED_DONOR_GEOMETRY_RETAINED")
-        self.assertIn("no Samtec written-acceptance request", source_fp["smt_land_pattern_review"])
+        self.assertIn("no samtec written-acceptance request", source_fp["smt_land_pattern_review"].lower())
         self.assertIn("not supplier approval", source_fp["smt_land_pattern_review"].lower())
         self.assertIn("ordinary fabricator DFM/solderability", source_fp["smt_land_pattern_review"])
         self.assertNotIn("do not fabricate", source_fp["smt_land_pattern_review"].lower())
