@@ -47,10 +47,15 @@ def evaluate_grid(datum: dict[str, Any]) -> dict[str, Any]:
     transform = datum["provisional_mainboard_footprint_transform"]
     ox, oy, oz = [float(v) for v in transform["candidate_origin_common_frame_mm"]]
     male_by_pin: dict[int, list[float]] = {}
+    origin_x = float(male["footprint_origin_mm"][0])
+    offset_y = float(male["model_transform"]["offset_xyz_mm"][1])
     for row in male["step_tail_to_mating_post_row_map"]:
         pin = int(row["pin"])
         tail_y = float(row["tail_centre_model_mm"][1])
-        x = 77.160286 + (-tail_y - 1.27)
+        # KiCad: rotate the model 180 deg about Z, add the Y-up model offset, negate Y into the
+        # Y-down footprint frame, then the +90 deg footprint rotation maps footprint y to board x.
+        footprint_y = -(-tail_y + offset_y)
+        x = origin_x + footprint_y
         y = float(male["transformed_post_tip_grid"]["y_tip_plane_board_mm"])
         z = float(row["board_z_row_mm"])
         male_by_pin[pin] = [x, y, z]

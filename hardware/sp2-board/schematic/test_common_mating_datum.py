@@ -292,5 +292,45 @@ class CommonMatingDatumTests(unittest.TestCase):
         for entry in self.interface["connector_map"]:
             self.assertEqual(entry["pin"], entry["contact"])
 
+    @staticmethod
+    def _male_pad_local(n):
+        # Pro inner J1 / AllTheFish daughterboard J2 footprint-local pad centres.
+        return (0.0 if n % 2 else 2.54, 2.54 * ((n - 1) // 2))
+
+    def test_step_tail_labels_follow_footprint_pad_numbers(self):
+        male = self.data["male_header"]
+        off = male["model_transform"]["offset_xyz_mm"]
+        self.assertEqual(male["model_transform"]["rotation_xyz_deg"], [0, 0, 180])
+        for row in male["step_tail_to_mating_post_row_map"]:
+            x, y, _ = row["tail_centre_model_mm"]
+            # Rotate 180 deg about Z, add the model-frame offset, then flip model Y-up to footprint Y-down.
+            fx, fy = -x + off[0], -(-y + off[1])
+            ex, ey = self._male_pad_local(row["pin"])
+            self.assertAlmostEqual(fx, ex, places=6, msg=row)
+            self.assertAlmostEqual(fy, ey, places=6, msg=row)
+        self.assertIn("column-reversed", male["step_tail_pin_label_correction"])
+
+    def test_candidate_female_transform_mates_same_numbered_pins(self):
+        transform = self.data["provisional_mainboard_footprint_transform"]
+        self.assertEqual(transform["candidate_rotation_deg"], 90)
+        axes = transform["mainboard_local_axes_in_common_frame"]
+        self.assertEqual((axes["local_x"], axes["local_y"]), ("+common X", "-common Z"))
+        ox, _, oz = transform["candidate_origin_common_frame_mm"]
+        male_x0 = self.data["male_header"]["footprint_origin_mm"][0]
+        check = self.data["pro_2_0_pin_indexed_mating_intent"]["candidate_transform_check"]
+        self.assertEqual(check["result"], "CONSISTENT_WITH_SAME_NUMBER_MATING")
+        grid = self.data["female_socket"]["mating_aperture_grid"]
+        self.assertIn("footprint", grid["coordinate_frame_note"])
+        for centre in grid["centres_in_model_frame_mm"]:
+            n = centre["pin"]
+            fx, fy = centre["xyz"][0], centre["xyz"][1]
+            # KiCad 90 deg footprint rotation: (x, y) -> (y, -x); then board +x -> +X, board +y -> -Z.
+            bx, by = fy, -fx
+            female = (ox + bx, oz - by)
+            mx, my = self._male_pad_local(n)
+            male = (male_x0 + my, 3.685 if n % 2 else 1.145)
+            self.assertAlmostEqual(female[0], male[0], places=6, msg=n)
+            self.assertAlmostEqual(female[1], male[1], places=6, msg=n)
+
 if __name__ == "__main__":
     unittest.main()

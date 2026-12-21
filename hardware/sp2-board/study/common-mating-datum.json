@@ -266,12 +266,12 @@
         "pin": 1,
         "tail_centre_model_mm": [
           6.4,
-          -1.27,
+          -8.89,
           -4.705
         ],
         "mating_post_tip_centre_model_mm": [
           -6.04,
-          -1.27,
+          -8.89,
           1.27
         ],
         "board_z_row_mm": 3.685
@@ -280,12 +280,12 @@
         "pin": 2,
         "tail_centre_model_mm": [
           3.86,
-          -1.27,
+          -8.89,
           -4.705
         ],
         "mating_post_tip_centre_model_mm": [
           -6.04,
-          -1.27,
+          -8.89,
           -1.27
         ],
         "board_z_row_mm": 1.145
@@ -294,12 +294,12 @@
         "pin": 3,
         "tail_centre_model_mm": [
           6.4,
-          -3.81,
+          -6.35,
           -4.705
         ],
         "mating_post_tip_centre_model_mm": [
           -6.04,
-          -3.81,
+          -6.35,
           1.27
         ],
         "board_z_row_mm": 3.685
@@ -308,12 +308,12 @@
         "pin": 4,
         "tail_centre_model_mm": [
           3.86,
-          -3.81,
+          -6.35,
           -4.705
         ],
         "mating_post_tip_centre_model_mm": [
           -6.04,
-          -3.81,
+          -6.35,
           -1.27
         ],
         "board_z_row_mm": 1.145
@@ -322,12 +322,12 @@
         "pin": 5,
         "tail_centre_model_mm": [
           6.4,
-          -6.35,
+          -3.81,
           -4.705
         ],
         "mating_post_tip_centre_model_mm": [
           -6.04,
-          -6.35,
+          -3.81,
           1.27
         ],
         "board_z_row_mm": 3.685
@@ -336,12 +336,12 @@
         "pin": 6,
         "tail_centre_model_mm": [
           3.86,
-          -6.35,
+          -3.81,
           -4.705
         ],
         "mating_post_tip_centre_model_mm": [
           -6.04,
-          -6.35,
+          -3.81,
           -1.27
         ],
         "board_z_row_mm": 1.145
@@ -350,12 +350,12 @@
         "pin": 7,
         "tail_centre_model_mm": [
           6.4,
-          -8.89,
+          -1.27,
           -4.705
         ],
         "mating_post_tip_centre_model_mm": [
           -6.04,
-          -8.89,
+          -1.27,
           1.27
         ],
         "board_z_row_mm": 3.685
@@ -364,12 +364,12 @@
         "pin": 8,
         "tail_centre_model_mm": [
           3.86,
-          -8.89,
+          -1.27,
           -4.705
         ],
         "mating_post_tip_centre_model_mm": [
           -6.04,
-          -8.89,
+          -1.27,
           -1.27
         ],
         "board_z_row_mm": 1.145
@@ -404,7 +404,8 @@
       "mating_pair_withdrawal_force": "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
       "board_level_retention_rating": "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
       "critical_distinction": "The 2 lbf / 0.9 kg minimum pin-retention note is not a mating-pair withdrawal force and is not a board-to-board retention rating. The product page lists no connector retention feature; the split-board assembly needs independent structural support."
-    }
+    },
+    "step_tail_pin_label_correction": "2026-12-21: pin labels re-derived from footprint pad numbers. KiCad places a model point by rotating it (0,0,180), adding offset_xyz_mm in the model's Y-up frame, then negating Y into the footprint's Y-down frame; this is the only convention that reproduces transformed_post_tip_grid (tip plane 103.81 mm, columns 77.160286-84.780286 mm). Under it, the tail at model y=-8.89 mm sits on pad 1 and the tail at y=-1.27 mm on pad 7, so the earlier labels were column-reversed (1<->7, 3<->5, 2<->8, 4<->6). Row parity, and therefore odd_pins_positive_z, is unchanged."
   },
   "female_socket": {
     "manufacturer": "Samtec",
@@ -497,7 +498,8 @@
           ]
         }
       ],
-      "pin_numbering_basis": "Manufacturer numbering is defined by female_socket.manufacturer_numbering (Samtec SSW series print, sheet 1 Figure 1 (-VS, double-row top view)). The generic KiCad aperture model has not been aligned to that drawing view; the Pro outer J2 pad numbering remains the PCB source reference. This does not pair Samtec contacts with physical Amphenol posts."
+      "pin_numbering_basis": "Manufacturer numbering is defined by female_socket.manufacturer_numbering (Samtec SSW series print, sheet 1 Figure 1 (-VS, double-row top view)). The generic KiCad aperture model has not been aligned to that drawing view; the Pro outer J2 pad numbering remains the PCB source reference. This does not pair Samtec contacts with physical Amphenol posts.",
+      "coordinate_frame_note": "2026-12-21: these coordinates are in the footprint (Y-down) pad frame, matching Pro outer J2 pad 1 at y=-3.81 mm, despite the key name. Use them with KiCad footprint placement rules, not as raw STEP-model coordinates."
     },
     "model_status": "Generic KiCad model; not Samtec-native CAD and not qualified to the exact SSW-104-22-F-D-VS-K-TR body dimensions.",
     "manufacturer_numbering": {
@@ -821,6 +823,101 @@
     "derivation": "Outer J2 pads 1-8 carry +3.3, GND, no-connect, CLK, DO, DI, CS, GND, which match SP2 contacts 1-8 (3.3 V, GND, INT, CLK, DO, DI, CS, GND) in the same order. Of the four rigid relabelings of a 2x4 grid (identity, row swap, column reversal, both), only the identity keeps supply, clock, data and chip select on matching functions. The shipping Pro design therefore intends same-number mating, with the male odd row (pads 1/3/5/7) mating the female odd row (outer J2 pads at footprint-local x = +2.52 mm).",
     "allthefish_consistency": "AllTheFish daughterboard J1 contact N routes to J2 pin N and mainboard J1 pin N carries SP2 contact N's net (split-board-interface.json connector_map), so the same-number mating intent carries over unchanged.",
     "status": "SOURCE_DESIGN_INTENT",
-    "scope": "This is what the donor CAD intends, not a physical measurement. It does not orient the generic KiCad female STEP in the common frame, set a mainboard placement or verify that a mounted header and socket mate this way in hand; check continuity pin-to-pin on an assembled pair before applying power."
+    "scope": "This is what the donor CAD intends, not a physical measurement. It does not orient the generic KiCad female STEP in the common frame, set a mainboard placement or verify that a mounted header and socket mate this way in hand; check continuity pin-to-pin on an assembled pair before applying power.",
+    "candidate_transform_check": {
+      "result": "CONSISTENT_WITH_SAME_NUMBER_MATING",
+      "method": "Female aperture pin N (footprint frame) placed with candidate_rotation_deg 90 and candidate_origin_common_frame_mm, using mainboard_local_axes_in_common_frame (board +x -> +X, board +y -> -Z). Male pin N column from Pro/AllTheFish J2 pad N at +90 degrees; post row from the tail-to-post map (odd pads -> Z 3.685 mm).",
+      "pins": [
+        {
+          "pin": 1,
+          "female_aperture_xz_mm": [
+            77.160286,
+            3.685
+          ],
+          "male_post_xz_mm": [
+            77.160286,
+            3.685
+          ]
+        },
+        {
+          "pin": 2,
+          "female_aperture_xz_mm": [
+            77.160286,
+            1.145
+          ],
+          "male_post_xz_mm": [
+            77.160286,
+            1.145
+          ]
+        },
+        {
+          "pin": 3,
+          "female_aperture_xz_mm": [
+            79.700286,
+            3.685
+          ],
+          "male_post_xz_mm": [
+            79.700286,
+            3.685
+          ]
+        },
+        {
+          "pin": 4,
+          "female_aperture_xz_mm": [
+            79.700286,
+            1.145
+          ],
+          "male_post_xz_mm": [
+            79.700286,
+            1.145
+          ]
+        },
+        {
+          "pin": 5,
+          "female_aperture_xz_mm": [
+            82.240286,
+            3.685
+          ],
+          "male_post_xz_mm": [
+            82.240286,
+            3.685
+          ]
+        },
+        {
+          "pin": 6,
+          "female_aperture_xz_mm": [
+            82.240286,
+            1.145
+          ],
+          "male_post_xz_mm": [
+            82.240286,
+            1.145
+          ]
+        },
+        {
+          "pin": 7,
+          "female_aperture_xz_mm": [
+            84.780286,
+            3.685
+          ],
+          "male_post_xz_mm": [
+            84.780286,
+            3.685
+          ]
+        },
+        {
+          "pin": 8,
+          "female_aperture_xz_mm": [
+            84.780286,
+            1.145
+          ],
+          "male_post_xz_mm": [
+            84.780286,
+            1.145
+          ]
+        }
+      ],
+      "scope": "Arithmetic on the generic KiCad female footprint/model and the Amphenol STEP; not a placement, housing-datum or physical mating result."
+    }
   }
 }
