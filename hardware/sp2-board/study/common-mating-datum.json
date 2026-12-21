@@ -33,7 +33,13 @@
       "part_number": "SSW-104-22-F-D-VS-K-TR",
       "series_print": "https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf",
       "pcb_layout": "https://suddendocs.samtec.com/prints/ssw-dvs.pdf",
-      "revision": "SSW-DVS Rev A for recommended PCB land pattern; series print sheet 1 Figure 1 (-VS, double-row top view) for pin numbering; sheet 2 Figure 4 for optional -XX polarization; sheet 3 Figure 6 for the -K Kapton pad option."
+      "revision": "SSW-DVS Rev A for recommended PCB land pattern; series print sheet 1 Figure 1 (-VS, double-row top view) for pin numbering; sheet 2 Figure 4 for optional -XX polarization; sheet 3 Figure 6 for the -K Kapton pad option.",
+      "contact_retention_note": {
+        "note": "10",
+        "text": "MINIMUM CONTACT PUSHOUT FORCE: 1.5 lbs.",
+        "interpretation": "Individual socket-contact pushout/retention specification. The drawing note does not state a mating-pair withdrawal force, board-to-board retention rating, or test direction/condition.",
+        "source_page": "Sheet 1, note 10"
+      }
     },
     "amphenol_drawing": {
       "manufacturer": "Amphenol",
@@ -527,6 +533,20 @@
       "checked_utc": "2026-12-21",
       "source_audit": "source_revisions.exact_mpn_cad_access",
       "placement_blocker": "Exact MPN housing dimensions, model orientation and functional mating datums are not established by the generic KiCad STEP surrogate."
+    },
+    "retention": {
+      "contact_pushout": {
+        "minimum_lbf": 1.5,
+        "source": "Samtec SSW series print, sheet 1, note 10",
+        "source_url": "https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf",
+        "published_text": "Minimum contact pushout force: 1.5 lbs.",
+        "direction": "NOT_SPECIFIED_IN_REVIEWED_DRAWING",
+        "test_condition": "NOT_SPECIFIED_IN_REVIEWED_DRAWING",
+        "interpretation": "Individual female contact retention/pushout, not mating-pair withdrawal force."
+      },
+      "mating_pair_withdrawal_force": "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
+      "board_level_retention_rating": "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
+      "critical_distinction": "The 1.5 lbf contact pushout note is not a mating-pair withdrawal-force rating or board-to-board retention rating. It cannot be combined with Amphenol's 2 lbf pin-to-housing pre-reflow note to infer connector-pair retention. Independent structural support is required."
     }
   },
   "provisional_common_mating_datum": {

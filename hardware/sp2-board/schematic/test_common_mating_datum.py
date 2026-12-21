@@ -60,6 +60,24 @@ class CommonMatingDatumTests(unittest.TestCase):
         )
         self.assertIn("not a mating-pair withdrawal force", retention["critical_distinction"])
 
+    def test_samtec_contact_pushout_is_not_mating_pair_retention(self):
+        retention = self.data["female_socket"]["retention"]
+        contact = retention["contact_pushout"]
+        self.assertEqual(contact["minimum_lbf"], 1.5)
+        self.assertEqual(contact["source"], "Samtec SSW series print, sheet 1, note 10")
+        self.assertEqual(contact["published_text"], "Minimum contact pushout force: 1.5 lbs.")
+        self.assertEqual(contact["direction"], "NOT_SPECIFIED_IN_REVIEWED_DRAWING")
+        self.assertEqual(contact["test_condition"], "NOT_SPECIFIED_IN_REVIEWED_DRAWING")
+        self.assertEqual(
+            retention["mating_pair_withdrawal_force"],
+            "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
+        )
+        self.assertEqual(
+            retention["board_level_retention_rating"],
+            "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
+        )
+        self.assertIn("not a mating-pair withdrawal-force rating", retention["critical_distinction"])
+
     def test_amphenol_post_tip_grid_is_a_2p54_mm_eight_position_matrix(self):
         grid = self.data["male_header"]["transformed_post_tip_grid"]
         self.assertEqual(grid["x_column_centres_board_mm"], [77.160286, 79.700286, 82.240286, 84.780286])
