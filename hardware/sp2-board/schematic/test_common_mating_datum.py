@@ -78,7 +78,7 @@ class CommonMatingDatumTests(unittest.TestCase):
         male = self.data["male_header"]
         self.assertEqual(
             male["pin_number_to_z_row"],
-            "STEP_MODEL_GEOMETRY_DERIVED_PENDING_PHYSICAL_ORIENTATION_CONFIRMATION",
+            "STEP_GEOMETRY_CANDIDATE_NOT_PIN_INDEXED_OR_PHYSICALLY_CONFIRMED",
         )
         mapping = male["step_tail_to_mating_post_row_map"]
         self.assertEqual([x["pin"] for x in mapping], list(range(1, 9)))
