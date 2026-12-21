@@ -475,7 +475,26 @@
     ],
     "candidate_origin_basis": "Align the generic KiCad model's eight aperture centers to the projected male post grid and use the Amphenol 5.84 mm mating-length dimension to locate the aperture plane 5.84 mm beyond the male tip plane. The 7.30 mm generic-model Z envelope then gives a model-origin Y of 102.35 mm.",
     "not_a_placement": "This candidate translation is a geometry check only. The model is generic, Samtec's drawing/model body-height datums differ by 1.21 mm, and male pin row polarity is unresolved. No mainboard PCB footprint coordinate, board-to-board stand-off or assembly placement is assigned.",
-    "candidate_socket_aperture_to_male_pin_mapping": "Unverified candidate mapping only: model aperture geometry can be placed over the unlabelled male post grid, but physical pin-number correlation and mounted row polarity are not established. No mainboard footprint or electrical mapping is committed."
+    "candidate_socket_aperture_to_male_pin_mapping": "Grid-only candidate: the eight generic KiCad model aperture centres coincide with the eight model-derived Amphenol post-centre positions as an unordered 4x2 X/Z set at the candidate 5.84 mm axial separation. This does not pair aperture pin numbers to unshrouded Amphenol physical pins; row polarity and pin-1 identity remain unconfirmed.",
+    "aperture_grid_overlay_check": {
+      "status": "UNORDERED_GRID_COINCIDENCE_ONLY",
+      "basis": "Generic KiCad female STEP aperture centres transformed with model_x->+common Z, model_y->+common X, model_z->+common Y, and the provisional model origin; compare X/Z coordinate sets against the Amphenol post grid.",
+      "female_model_origin_common_xyz_mm": [
+        80.970286,
+        102.35,
+        2.415
+      ],
+      "female_aperture_plane_common_y_mm": 109.65,
+      "male_post_tip_plane_common_y_mm": 103.81,
+      "axial_separation_mm": 5.84,
+      "aperture_positions": 8,
+      "male_grid_positions": 8,
+      "maximum_xz_grid_residual_mm": 0,
+      "tolerance_mm": 0.02,
+      "pin_index_mapping": "NOT_ESTABLISHED",
+      "physical_row_polarity": "NOT_CONFIRMED",
+      "model_scope": "Generic KiCad stock STEP, not exact Samtec-native housing CAD."
+    }
   },
   "mainboard_footprint_placement": {
     "status": "NOT_ASSIGNED",

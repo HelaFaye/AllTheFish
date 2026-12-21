@@ -104,6 +104,37 @@ class CommonMatingDatumTests(unittest.TestCase):
         )
         self.assertIn("not fit- or fabrication-qualified", candidate["not_a_placement"])
 
+    def test_candidate_female_aperture_grid_overlay_is_unordered_only(self):
+        candidate = self.data["provisional_common_mating_datum"]
+        female = self.data["female_socket"]["mating_aperture_grid"]
+        male = self.data["male_header"]["transformed_post_tip_grid"]
+        overlay = candidate["aperture_grid_overlay_check"]
+
+        origin = candidate["candidate_socket_model_origin_board_xyz_mm"]
+        aperture_xz = {
+            (round(origin[0] + aperture["xyz"][1], 6),
+             round(origin[2] + aperture["xyz"][0], 6))
+            for aperture in female["centres_in_model_frame_mm"]
+        }
+        male_xz = {
+            (round(point[0], 6), round(point[2], 6))
+            for point in male["tip_centres_xyz_board_mm"]
+        }
+        self.assertEqual(len(aperture_xz), 8)
+        self.assertEqual(len(male_xz), 8)
+        self.assertEqual(aperture_xz, male_xz)
+        self.assertEqual(overlay["status"], "UNORDERED_GRID_COINCIDENCE_ONLY")
+        self.assertEqual(overlay["maximum_xz_grid_residual_mm"], 0.0)
+        self.assertEqual(overlay["pin_index_mapping"], "NOT_ESTABLISHED")
+        self.assertEqual(overlay["physical_row_polarity"], "NOT_CONFIRMED")
+        self.assertAlmostEqual(
+            overlay["female_aperture_plane_common_y_mm"] -
+            overlay["male_post_tip_plane_common_y_mm"],
+            overlay["axial_separation_mm"],
+            places=6,
+        )
+        self.assertEqual(overlay["axial_separation_mm"], 5.84)
+
     def test_model_height_difference_blocks_freezing_a_board_standoff(self):
         h = self.data["female_socket"]["housing_height_comparison"]
         self.assertEqual(h["generic_kicad_step_z_envelope_mm"], 7.3)
