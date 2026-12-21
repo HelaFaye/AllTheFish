@@ -297,3 +297,8 @@ The earlier render generated from artifact 17411925141 is withdrawn. Its J2 2D f
 The existing board workflow now validates the KiCad-exported STEP against all eight real pad centres through `hardware/sp2-board/schematic/validate_j2_step_registration.py`. Exact code head `dcccd511bc5a8a6acd120551d84f4e2a27b3790f` passed [board CI 50746388797](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388797) (58 tests, 2/2) and [platform/QEMU CI 50746388912](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388912) (4/4). Registration: **8/8; maximum XY residual 0.000000 mm**. Corrected STEP and CI report: [artifact 17414945169](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388797/artifacts/17414945169). This does not prove pin-number orientation, housing clearance, cross-vendor mating, contact performance or physical qualification.
 
 The replacement render was generated from the corrected CI STEP; it is a review image, not a committed CAD source file. It contains only the daughterboard and Amphenol connector model. Copper artwork, mainboard/Samtec female, support bridge and DOL-001 enclosure are absent.
+
+
+### Common mating-datum state after J2 model correction — 2026-12-21
+
+The common-mating-datum study records the corrected J2 model offset `(6.4, -8.89, 2.415)`. The transformed male post grid remains a provisional geometry set, and the candidate Samtec placement stays unassigned. Current board CI validated the eight bent terminal tail-tip centres against the eight drilled pad centres as an unordered grid (8/8, maximum XY residual 0.000000 mm). This is not a pin-numbered tail-to-pad map or mating-post polarity proof. Preserve pin-number identity, physical row polarity, housing datum and full mating orientation as open gates.
