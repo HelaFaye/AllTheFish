@@ -34,6 +34,15 @@
 - Current exact code head `3841e4ca0ffd9bd56c5124e883500ec8c45ad183`: board CI [50749937771](https://github.com/HelaFaye/AllTheFish/actions/runs/50749937771) passed 2/2; platform/QEMU [50749937736](https://github.com/HelaFaye/AllTheFish/actions/runs/50749937736) was still running its EXI and HW-747 runtime jobs at the latest check. Do not call the platform suite green until both complete.
 - The common-datum data and tests now distinguish unordered bent-tail-grid registration from a pin-indexed electrical map. Physical pin-row polarity remains open.
   
+## 2026-12-21 — Candidate female aperture-grid overlay validated
+
+- The common-mating-datum JSON now records an explicit unordered overlay check. All eight generic KiCad Samtec aperture centres transform onto the same X/Z point set as the Amphenol male post grid; the candidate female aperture plane is 5.84 mm beyond the post-tip plane. This does not establish pin-number correspondence, row polarity, body fit or physical mating.
+- Exact validated code head `3b77384d922144fa76e19958cefcfd3798cf1b86`: board workflow [50751163508](https://github.com/HelaFaye/AllTheFish/actions/runs/50751163508) passed 2/2 with **60 tests**; platform/QEMU [50751163496](https://github.com/HelaFaye/AllTheFish/actions/runs/50751163496) passed 4/4. Board artifact [17416666093](https://github.com/HelaFaye/AllTheFish/actions/runs/50751163508/artifacts/17416666093); EXI artifact [17416518440](https://github.com/HelaFaye/AllTheFish/actions/runs/50751163496/artifacts/17416518440); HW-747 [17416387109](https://github.com/HelaFaye/AllTheFish/actions/runs/50751163496/artifacts/17416387109).
+- Board suite: mainboard ERC 0 errors / 2 warnings; daughterboard ERC 0 errors / 1 warning; five report-only DRC findings, zero unconnected pads and zero footprint errors. J2 bent-tail-to-drilled-hole grid: 8/8, maximum XY residual 0.000000 mm. The test is unordered and not a pin-numbered map.
+- Platform suite: EXI 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz; HW-747 QEMU passed 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM and internal-DMA-heap checks. EXI time is virtual, no physical timing/board qualification.
+- The branch's current documentation-only head at this point was `0cd5cfde71bdabf4fc9b91c741a5e8df20c2814e`; board [50751675867](https://github.com/HelaFaye/AllTheFish/actions/runs/50751675867) passed 2/2 and platform [50751675901](https://github.com/HelaFaye/AllTheFish/actions/runs/50751675901) was still running. Subsequent doc updates require their own exact-head CI.
+- Exact MPN CAD routes remain constrained: Samtec official download email-gated; Ultra Librarian exact -TR download login-gated; SnapMagic is base non-TR, no 3D preview and model request only; Adom exact-MPN package is generic KiCad model with package-fit skipped and library-convention pin numbers. No exact Samtec-native -TR CAD obtained; checklist NOT SENT.
+
 > The entries below are a chronological engineering log. Older PR/branch statuses are historical snapshots; the authoritative current state is recorded in the final merge closeout section.
 
 
