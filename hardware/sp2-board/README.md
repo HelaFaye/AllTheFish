@@ -324,3 +324,8 @@ The common-mating-datum regression transforms all eight generic KiCad female ape
 The official [Samtec SSW series print](https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf) shows the -D double-row pin-numbering view in sheet 1 section 2: pin 01 is lower-row/rightmost and pin 02 is upper-row/rightmost in the top view as drawn. Sheet 2 Figure 4 depicts the optional -XX polarized-position feature. The selected `SSW-104-22-F-D-VS-K-TR` has no -XX code; -K is the Kapton pick-and-place pad, not a mechanical key. This supersedes older Figure 3 / sheet 3 polarization references.
 
 This establishes numbering in the Samtec drawing view only. It does not establish the generic KiCad STEP orientation against that view or the physical row polarity/pin-1 identity of the unmarked Amphenol male. Keep the mainboard female unplaced.
+
+
+## Exact-MPN CAD availability recheck — 2026-12-21
+
+DigiKey's [exact-part model page](https://www.digikey.com/en/models/7892510) identifies Samtec `SSW-104-22-F-D-VS-K-TR` but currently states **“No models are currently available for this part”** and presents guest account/login options. No account was created, no login attempted and no model-download agreement accepted. This does not change the status of the other routes recorded in [the CAD request checklist](study/samtec-ssw-smt-data-request.md): Samtec's official route remains email-gated; Ultra Librarian login-gated; SnapMagic is the non-`-TR` base page; and Adom's exact-MPN package is generic KiCad CAD with package-fit skipped. No exact Samtec-native housing model is available to this study; the mainboard footprint remains unplaced.

@@ -31,9 +31,9 @@
     "samtec_drawing": {
       "manufacturer": "Samtec",
       "part_number": "SSW-104-22-F-D-VS-K-TR",
-      "series_print": "https://suddendocs.samtec.com/prints/ssw-1xx-xx-xxx-x-xx-xxx-xx-mkt.pdf",
+      "series_print": "https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf",
       "pcb_layout": "https://suddendocs.samtec.com/prints/ssw-dvs.pdf",
-      "revision": "SSW-DVS Rev A for recommended PCB land pattern; series print sheet 3 Figure 3 for polarization location."
+      "revision": "SSW-DVS Rev A for recommended PCB land pattern; series print sheet 1 section 2 for double-row numbering; sheet 2 Figure 4 for the optional -XX polarized-position feature."
     },
     "amphenol_drawing": {
       "manufacturer": "Amphenol",
@@ -41,6 +41,24 @@
       "url": "https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf",
       "revision": "E",
       "pin_numbering_reference": "Amphenol Rev E sheet 1 shows the unshrouded 2x4 header and dimensions but does not provide a pin-numbered view or pin-1 mark. Pin numbers are assigned by the PCB footprint; the STEP-to-footprint geometry supplies only a provisional orientation correlation."
+    },
+    "exact_mpn_cad_access": {
+      "checked_utc": "2026-12-21",
+      "part_number": "SSW-104-22-F-D-VS-K-TR",
+      "exact_vendor_native_model_obtained": false,
+      "request_submitted": false,
+      "routes": {
+        "samtec_official": "EMAIL_GATED_NOT_DOWNLOADED",
+        "digikey_models": "NO_MODELS_CURRENTLY_AVAILABLE_TO_GUEST",
+        "ultra_librarian": "EXACT_MPN_LISTED_STEP_IGES_STL_LOGIN_REQUIRED",
+        "snapmagic": "BASE_NON_TR_VARIANT_NO_3D_PREVIEW_MODEL_REQUEST_AVAILABLE",
+        "adom": "EXACT_MPN_LISTING_USES_GENERIC_KICAD_SOCKET_STEP_PACKAGE_FIT_SKIPPED"
+      },
+      "notes": [
+        "DigiKey model page for product/model ID 7892510 names the exact MPN but currently displays 'No models are currently available for this part' and offers account creation/login.",
+        "No account was created, no login attempted, no model-download agreement accepted, and no model was downloaded.",
+        "The exact Samtec-native housing model and functional housing/aperture datums remain unavailable to this study."
+      ]
     }
   },
   "coordinate_frames": {
@@ -469,6 +487,12 @@
       "model_to_drawing_orientation": "NOT_ESTABLISHED_FOR_GENERIC_KICAD_STEP",
       "mating_pin_correspondence": "NOT_CONFIRMED_WITH_AMPHENOL_UNSHROUDED_POSTS",
       "scope": "Manufacturer female pin numbering is known in the published drawing view. It does not establish the orientation of the generic KiCad STEP model in the assembly frame or the physical row polarity/pin identity of the unmarked Amphenol male."
+    },
+    "exact_mpn_cad_access_status": {
+      "exact_vendor_native_model_obtained": false,
+      "checked_utc": "2026-12-21",
+      "source_audit": "source_revisions.exact_mpn_cad_access",
+      "placement_blocker": "Exact MPN housing dimensions, model orientation and functional mating datums are not established by the generic KiCad STEP surrogate."
     }
   },
   "provisional_common_mating_datum": {
