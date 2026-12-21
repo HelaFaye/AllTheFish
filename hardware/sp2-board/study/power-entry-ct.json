@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "status": "ANALYTICAL_SCREEN_ONLY",
+  "purpose": "Bound the TPS22917 CT timing capacitor (schematic C2, SW_CT to SP2_3V3) between an inrush limit and the ESP32-S3 CHIP_PU power-up timing requirement. Datasheet-typical values and nominal component values; not a measurement.",
+  "sources": {
+    "tps22917": {
+      "document": "TI TPS22917 datasheet SLVSDW8B, revised December 2021",
+      "url": "https://www.ti.com/lit/ds/symlink/tps22917.pdf",
+      "used": [
+        "Section 7.6 SRON slew-rate constant, CT >= 100 pF: 1100 (mV/us)*pF at VIN 1.8 V, 1900 at 3.6 V, 2300 at 5.0 V (typical, 25 C, CL 1 uF, RL 10 ohm)",
+        "Section 7.6 tON constant, CT >= 100 pF: 3.8 us/pF at VIN 3.6 V (typical)",
+        "Equations 1 and 5: slew rate = SRON / CT; slew rate = IRUSH / CL",
+        "Section 7.3 recommended VCT timing-capacitor voltage rating: 7 V"
+      ]
+    },
+    "esp32_s3": {
+      "document": "Espressif ESP32-S3 Series Datasheet v2.2",
+      "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf",
+      "used": [
+        "Figure 2-3 / Table 2-13: power rails at 2.8 V for tSTBL >= 50 us before CHIP_PU is pulled high",
+        "Table 5-4: VIH_nRST min 0.75 x VDD (chip reset release)",
+        "Table 5-2: VDD3P3 / VDDA / VDD3P3_RTC / VDD3P3_CPU recommended 3.0-3.6 V"
+      ]
+    },
+    "allthefish_schematic": "hardware/sp2-board/schematic/gen_schematic.py and nets.json at the commit that adds this file"
+  },
+  "circuit": {
+    "vin_nominal_v": 3.3,
+    "vout_capacitors_nominal_uf": {
+      "+3V3": {"C3": 22.0, "C4": 22.0, "C5": 10.0, "C22": 10.0, "C9": 0.1, "C10": 0.1, "C13": 0.1, "C21": 0.1},
+      "VDD3P3 (behind L1)": {"C6": 10.0, "C7": 10.0, "C8": 0.1}
+    },
+    "capacitance_tolerance_upper": 0.2,
+    "chip_pu_rc": {"R1_ohm": 10000, "R1_tolerance": 0.05, "C20_uf": 1.0, "C20_min_fraction_assumed": 0.5},
+    "assumptions": [
+      "All output capacitance is charged by the switch ramp; L1 is treated as a short. Nominal values plus 20% tolerance give the largest inrush; DC-bias derating would lower it.",
+      "SRON at VIN 3.3 V is not tabulated. The inrush bound uses 2300 (the 5.0 V value, highest listed); the timing bound uses 1100 (the 1.8 V value, lowest listed). Both bracket the 3.3 V value.",
+      "C20 minimum is taken as 50% of nominal to cover 0402 X5R DC-bias loss at 3.3 V plus tolerance; R1 at -5%.",
+      "VOUT is modelled as a linear ramp at the switch slew rate to VIN; the switch's turn-on delay shifts VOUT and CHIP_PU equally and is ignored.",
+      "ESP32-S3 load current during the ramp is ignored. The SP2 3.3 V source current limit is unknown."
+    ]
+  },
+  "inrush_budget_ma_provisional": 120,
+  "candidate_ct_pf": [470, 1000, 1500, 2200, 3300, 4700, 6800, 10000],
+  "recommendation": {
+    "ct_pf": 2200,
+    "dielectric_and_rating": "C0G or X7R, at least 10 V (datasheet recommends a 7 V rating), 0402",
+    "status": "PROVISIONAL_PENDING_MEASURED_SP2_SOURCE_LIMIT",
+    "basis": "Largest bracketed inrush stays under the provisional 120 mA budget while the worst-case CHIP_PU release still waits for VDD >= 2.8 V with margin. The final value depends on the measured SP2 3.3 V source capability and ramp tolerance."
+  }
+}
