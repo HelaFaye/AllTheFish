@@ -39,7 +39,8 @@
       "manufacturer": "Amphenol",
       "part_number": "10129382-908002BLF",
       "url": "https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf",
-      "revision": "E"
+      "revision": "E",
+      "pin_numbering_reference": "Amphenol Rev E sheet 1 shows the unshrouded 2x4 header and dimensions but does not provide a pin-numbered view or pin-1 mark. Pin numbers are assigned by the PCB footprint; the STEP-to-footprint geometry supplies only a provisional orientation correlation."
     }
   },
   "coordinate_frames": {
@@ -199,19 +200,13 @@
       ],
       "data_basis": "Raw tip centers at x=-6.04 mm, y=-1.27/-3.81/-6.35/-8.89 mm and z=±1.27 mm in the integrated Amphenol STEP file; apply the recorded model transform and the daughterboard J2 +90 degree placement."
     },
-    "pin_number_to_z_row": "UNRESOLVED_FROM_REVIEWED_STEP_TO_FOOTPRINT_CORRELATION",
+    "pin_number_to_z_row": "STEP_MODEL_GEOMETRY_DERIVED_PENDING_PHYSICAL_ORIENTATION_CONFIRMATION",
     "row_polarity_candidates": [
       {
         "id": "odd_pins_positive_z",
         "pins_1_3_5_7_z_mm": 3.685,
         "pins_2_4_6_8_z_mm": 1.145,
-        "status": "candidate; requires native manufacturer pin-number datum or physical confirmation"
-      },
-      {
-        "id": "odd_pins_negative_z",
-        "pins_1_3_5_7_z_mm": 1.145,
-        "pins_2_4_6_8_z_mm": 3.685,
-        "status": "alternate row-polarity candidate; not confirmed"
+        "status": "STEP/footprint-derived candidate; verify against the actual mounted unshrouded header and physical Samtec mating orientation before release."
       }
     ],
     "drawing_constraints": {
@@ -221,7 +216,122 @@
       "recommended_hole_diameter_mm": 1.02,
       "recommended_hole_diameter_tolerance_mm": 0.08
     },
-    "drawing_constraint_source": "Amphenol 10129382 Rev E, sheet 1. The 5.84 mm mating length is a component dimension; it is not by itself a board-to-board stand-off or mating-depth measurement."
+    "drawing_constraint_source": "Amphenol 10129382 Rev E, sheet 1. The 5.84 mm mating length is a component dimension; it is not by itself a board-to-board stand-off or mating-depth measurement.",
+    "step_tail_to_mating_post_row_map": [
+      {
+        "pin": 1,
+        "tail_centre_model_mm": [
+          6.4,
+          -1.27,
+          -4.705
+        ],
+        "mating_post_tip_centre_model_mm": [
+          -6.04,
+          -1.27,
+          1.27
+        ],
+        "board_z_row_mm": 3.685
+      },
+      {
+        "pin": 2,
+        "tail_centre_model_mm": [
+          3.86,
+          -1.27,
+          -4.705
+        ],
+        "mating_post_tip_centre_model_mm": [
+          -6.04,
+          -1.27,
+          -1.27
+        ],
+        "board_z_row_mm": 1.145
+      },
+      {
+        "pin": 3,
+        "tail_centre_model_mm": [
+          6.4,
+          -3.81,
+          -4.705
+        ],
+        "mating_post_tip_centre_model_mm": [
+          -6.04,
+          -3.81,
+          1.27
+        ],
+        "board_z_row_mm": 3.685
+      },
+      {
+        "pin": 4,
+        "tail_centre_model_mm": [
+          3.86,
+          -3.81,
+          -4.705
+        ],
+        "mating_post_tip_centre_model_mm": [
+          -6.04,
+          -3.81,
+          -1.27
+        ],
+        "board_z_row_mm": 1.145
+      },
+      {
+        "pin": 5,
+        "tail_centre_model_mm": [
+          6.4,
+          -6.35,
+          -4.705
+        ],
+        "mating_post_tip_centre_model_mm": [
+          -6.04,
+          -6.35,
+          1.27
+        ],
+        "board_z_row_mm": 3.685
+      },
+      {
+        "pin": 6,
+        "tail_centre_model_mm": [
+          3.86,
+          -6.35,
+          -4.705
+        ],
+        "mating_post_tip_centre_model_mm": [
+          -6.04,
+          -6.35,
+          -1.27
+        ],
+        "board_z_row_mm": 1.145
+      },
+      {
+        "pin": 7,
+        "tail_centre_model_mm": [
+          6.4,
+          -8.89,
+          -4.705
+        ],
+        "mating_post_tip_centre_model_mm": [
+          -6.04,
+          -8.89,
+          1.27
+        ],
+        "board_z_row_mm": 3.685
+      },
+      {
+        "pin": 8,
+        "tail_centre_model_mm": [
+          3.86,
+          -8.89,
+          -4.705
+        ],
+        "mating_post_tip_centre_model_mm": [
+          -6.04,
+          -8.89,
+          -1.27
+        ],
+        "board_z_row_mm": 1.145
+      }
+    ],
+    "row_mapping_basis": "The model's tail-end coordinates align to the daughterboard footprint pads after its 180-degree Z model transform, XY offset and +90-degree PCB footprint rotation. At each y station, the tail profile at model x=6.4 corresponds to the +Z mating-post profile; the tail at x=3.86 corresponds to the -Z profile. The existing footprint maps x=6.4 tails to odd pads 1/3/5/7 and x=3.86 tails to even pads 2/4/6/8. Thus odd pads map to +Z and even pads to -Z in this model transform. Amphenol's released drawing has no pin-numbered view; treat this as a provisional CAD correlation and verify physical orientation."
   },
   "female_socket": {
     "manufacturer": "Samtec",
@@ -349,7 +459,8 @@
       2.415
     ],
     "candidate_origin_basis": "Align the generic KiCad model's eight aperture centers to the projected male post grid and use the Amphenol 5.84 mm mating-length dimension to locate the aperture plane 5.84 mm beyond the male tip plane. The 7.30 mm generic-model Z envelope then gives a model-origin Y of 102.35 mm.",
-    "not_a_placement": "This candidate translation is a geometry check only. The model is generic, Samtec's drawing/model body-height datums differ by 1.21 mm, and male pin row polarity is unresolved. No mainboard PCB footprint coordinate, board-to-board stand-off or assembly placement is assigned."
+    "not_a_placement": "This candidate translation is a geometry check only. The model is generic, Samtec's drawing/model body-height datums differ by 1.21 mm, and male pin row polarity is unresolved. No mainboard PCB footprint coordinate, board-to-board stand-off or assembly placement is assigned.",
+    "candidate_socket_aperture_to_male_pin_mapping": "Candidate alignment maps aperture pin 1 to the +Z row (3.685 mm) and pin 2 to the -Z row (1.145 mm), then repeats 3/4, 5/6 and 7/8 along the four X columns. Female model apertures are paired to the stock KiCad female footprint pad numbers; physical MPN-specific polarization and mounted orientation remain to be verified."
   },
   "mainboard_footprint_placement": {
     "status": "NOT_ASSIGNED",
@@ -359,10 +470,10 @@
     "rotation_deg": null
   },
   "unresolved": [
-    "Correlate the Amphenol male STEP post-tip Z rows with the numbered pins using native manufacturer CAD/drawing or a physical part; the current model-to-pad evidence does not establish odd/even row polarity.",
-    "Resolve the 7.30 mm generic KiCad female STEP height envelope versus the 8.51 mm Samtec Figure 1 body dimension and their exact datum endpoints.",
+    "Confirm the STEP/footprint-derived odd/even row polarity against the actual mounted Amphenol header and the physical Samtec mating orientation. Amphenol Rev E does not define pin numbers or a pin-1 marker for this unshrouded header; the PCB footprint assigns pad numbers.",
+    "Resolve the 7.30 mm generic KiCad female STEP height envelope versus Samtec SSW Figure 1's 8.51 mm body dimension and exact datum endpoints before freezing mainboard Y placement, stand-off or insertion depth.",
     "Verify actual cross-vendor post/socket engagement depth, accepted post dimensions, contact resistance/force and mating-cycle durability.",
-    "Only after pin-1/polarity and housing datums are resolved, assign the Samtec footprint to a provisional mainboard PCB and run a common assembly/collision/console-clearance study.",
+    "Only after the housing datum and physical row polarity are verified, commit the candidate Samtec transform to a mainboard PCB and run common assembly/collision/console-clearance checks.",
     "Design independent retention/support so solder lands do not carry console insertion/extraction loads alone.",
     "No physical measurement of the in-hand SD2SP TF V1.3, no DOL-001/curved-arc qualification and no fabrication or hardware-release evidence is provided by this coordinate study."
   ],
@@ -370,5 +481,25 @@
     "No mainboard PCB instance is added by this study; the existing hardware/sp2-board/AllTheFish_SP2.kicad_pcb remains the legacy single-board envelope and is not repurposed as the horizontal mainboard.",
     "No final pin-1 or insertion-depth decision is made; both are explicit open gates.",
     "No fabrication, physical mating, console fit, electrical timing, power, RF or hardware qualification is implied."
-  ]
+  ],
+  "provisional_mainboard_footprint_transform": {
+    "status": "PROVISIONAL_GRID_AND_MATING_LENGTH_ALIGNMENT_ONLY",
+    "footprint_id": "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
+    "candidate_origin_common_frame_mm": [
+      80.970286,
+      102.35,
+      2.415
+    ],
+    "candidate_rotation_deg": 90,
+    "mainboard_local_axes_in_common_frame": {
+      "local_x": "+common X",
+      "local_y": "-common Z",
+      "normal": "+common Y"
+    },
+    "aperture_plane_common_y_mm": 109.65,
+    "male_post_tip_plane_common_y_mm": 103.81,
+    "separation_mm": 5.84,
+    "basis": "The candidate 90-degree footprint rotation maps the stock model X axis to common +Z and model Y to common +X. The aperture grid aligns with the model-derived Amphenol post-tip grid. The 5.84 mm separation uses Amphenol Rev E DIM F as a mating-length constraint, not as an independently measured cross-vendor insertion depth.",
+    "not_a_placement": "This is a geometry-only candidate. The female model is generic KiCad geometry, and its 7.30 mm envelope differs from the 8.51 mm Samtec Figure 1 body dimension by 1.21 mm. The mainboard Y/board-plane datum, standoff and collision envelope are therefore not fit- or fabrication-qualified. No footprint is placed on a mainboard PCB."
+  }
 }

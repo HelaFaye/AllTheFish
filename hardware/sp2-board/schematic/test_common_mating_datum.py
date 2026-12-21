@@ -57,20 +57,34 @@ class CommonMatingDatumTests(unittest.TestCase):
             [1.27, -3.81, 7.3],
         )
 
-    def test_two_possible_male_pin_row_polarities_remain_explicit(self):
+    def test_amphenol_step_tail_profiles_derive_odd_even_post_rows(self):
         male = self.data["male_header"]
         self.assertEqual(
             male["pin_number_to_z_row"],
-            "UNRESOLVED_FROM_REVIEWED_STEP_TO_FOOTPRINT_CORRELATION",
+            "STEP_MODEL_GEOMETRY_DERIVED_PENDING_PHYSICAL_ORIENTATION_CONFIRMATION",
         )
-        candidates = {x["id"]: x for x in male["row_polarity_candidates"]}
-        self.assertEqual(set(candidates), {"odd_pins_positive_z", "odd_pins_negative_z"})
-        a = candidates["odd_pins_positive_z"]
-        b = candidates["odd_pins_negative_z"]
-        self.assertEqual(a["pins_1_3_5_7_z_mm"], 3.685)
-        self.assertEqual(a["pins_2_4_6_8_z_mm"], 1.145)
-        self.assertEqual(b["pins_1_3_5_7_z_mm"], 1.145)
-        self.assertEqual(b["pins_2_4_6_8_z_mm"], 3.685)
+        mapping = male["step_tail_to_mating_post_row_map"]
+        self.assertEqual([x["pin"] for x in mapping], list(range(1, 9)))
+        for row in mapping:
+            self.assertEqual(row["tail_centre_model_mm"][1], row["mating_post_tip_centre_model_mm"][1])
+            self.assertEqual(row["mating_post_tip_centre_model_mm"][0], -6.04)
+            expected_z = 1.27 if row["pin"] % 2 else -1.27
+            self.assertEqual(row["mating_post_tip_centre_model_mm"][2], expected_z)
+            expected_board_z = 3.685 if row["pin"] % 2 else 1.145
+            self.assertEqual(row["board_z_row_mm"], expected_board_z)
+        self.assertEqual(male["row_polarity_candidates"][0]["id"], "odd_pins_positive_z")
+        self.assertIn("physical orientation remains", male["row_mapping_basis"])
+
+    def test_candidate_female_transform_aligns_grid_but_is_not_a_pcb_placement(self):
+        candidate = self.data["provisional_mainboard_footprint_transform"]
+        self.assertEqual(candidate["status"], "PROVISIONAL_GRID_AND_MATING_LENGTH_ALIGNMENT_ONLY")
+        self.assertEqual(candidate["candidate_origin_common_frame_mm"], [80.970286, 102.35, 2.415])
+        self.assertEqual(candidate["candidate_rotation_deg"], 90)
+        self.assertEqual(
+            candidate["aperture_plane_common_y_mm"] - candidate["male_post_tip_plane_common_y_mm"],
+            5.84,
+        )
+        self.assertIn("not fit- or fabrication-qualified", candidate["not_a_placement"])
 
     def test_model_height_difference_blocks_freezing_a_board_standoff(self):
         h = self.data["female_socket"]["housing_height_comparison"]

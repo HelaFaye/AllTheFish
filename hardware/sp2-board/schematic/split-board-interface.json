@@ -1006,7 +1006,7 @@
   },
   "common_mating_datum": {
     "file": "hardware/sp2-board/study/common-mating-datum.json",
-    "status": "PROVISIONAL_GRID_DERIVED_MAINBOARD_PLACEMENT_UNASSIGNED",
-    "note": "The derived datum study records male post-tip and female aperture grids, the model-axis candidate, unresolved male pin-row polarity and the generic-versus-Samtec body-height discrepancy. It does not place a mainboard footprint or establish physical mating."
+    "status": "PROVISIONAL_GRID_AND_MATING_LENGTH_ALIGNMENT_ONLY_MAINBOARD_PCB_UNPLACED",
+    "note": "The integrated Amphenol STEP and existing daughterboard footprint provisionally correlate pads 1/3/5/7 to +Z and 2/4/6/8 to -Z. A candidate 90-degree Samtec footprint transform aligns the 2.54 mm aperture grid using Amphenol DIM F=5.84 mm. The Samtec model is generic and its body-height datum differs from the published drawing; physical orientation, housing datums and mainboard board-plane Y remain unverified. No mainboard footprint is placed."
   }
 }
