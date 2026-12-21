@@ -42,13 +42,6 @@ jobs:
         run: python tools/validate_hw747_phase_a.py
       - name: Test SP2 schematic source/net contracts
         run: python -m unittest discover -s hardware/sp2-board/schematic -p "test_*.py" -v
-      - name: Run conditional Samtec/Amphenol mating-interface analytical screen
-        shell: bash
-        run: |
-          OUT="$RUNNER_TEMP/sp2-kicad"
-          mkdir -p "$OUT"
-          python3 hardware/sp2-board/study/simulate_mating_interface.py \
-            --output "$OUT/mating-interface-tolerance-report.json"
       - name: Check SP2 placement-study geometry and generated board stability
         run: |
           python hardware/sp2-board/study/placement_study.py
@@ -86,6 +79,13 @@ jobs:
             --workspace "$GITHUB_WORKSPACE" \
             --schematic hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch \
             --schematic hardware/sp2-board/schematic/AllTheFish_SP2_Daughterboard.kicad_sch
+      - name: Run conditional Samtec/Amphenol mating-interface analytical screen
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          mkdir -p "$OUT"
+          python3 hardware/sp2-board/study/simulate_mating_interface.py \
+            --output "$OUT/mating-interface-tolerance-report.json"
       - name: Export KiCad netlist, run ERC, and render schematic
         shell: bash
         run: |
