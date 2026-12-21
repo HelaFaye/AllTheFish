@@ -89,23 +89,49 @@ class AmphenolJ2StepModelTests(unittest.TestCase):
         self.assertTrue(expected.issubset(points))
 
     def test_transform_maps_all_step_tail_centres_to_the_2x4_pad_grid(self):
-        model_grid = {
-            (x, y)
-            for x in (3.86, 6.4)
-            for y in (-1.27, -3.81, -6.35, -8.89)
+        # Apply native-model Z=180, model offset, and the parent J2 footprint's
+        # 90-degree board rotation. Comparing only the model-local frame to the
+        # pad-local frame omits this parent rotation and hides an origin error.
+        tips = {
+            (rounded(x), rounded(y))
+            for x, y, z in POINT_RE.findall(self.step)
+            if abs(float(z) + 4.705) < 1e-5
+            and min(abs(float(x) - v) for v in (3.86, 6.4)) < 1e-5
+            and min(abs(float(y) - v) for v in (-1.27, -3.81, -6.35, -8.89)) < 1e-5
         }
-        # Z=180 degrees, unit scale, then the local model offset.
+        self.assertEqual(len(tips), 8)
+
+        anchor = re.search(r"\\(at\\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\s+90\\)", self.j2_block)
+        self.assertIsNotNone(anchor)
+        board_x, board_y = float(anchor.group(1)), float(anchor.group(2))
+
+        offset = re.search(
+            r"\\(offset\\s+\\(xyz\\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\)\\)",
+            self.j2_block,
+        )
+        self.assertIsNotNone(offset)
+        offset_x, offset_y = float(offset.group(1)), float(offset.group(2))
+        self.assertEqual((offset_x, offset_y), (6.4, -8.89))
+
+        # KiCad STEP frame: X=board_x-offset_y+native_y;
+        # STEP Y is the negative of board Y: -board_y+offset_x-native_x.
         transformed = {
-            (round(8.89 + y, 3), round(6.4 - x, 3))
-            for x, y in model_grid
+            (round(board_x - offset_y + native_y, 3),
+             round(-board_y + offset_x - native_x, 3))
+            for native_x, native_y in tips
         }
-        pads = {
+        pads_local = {
             (round(float(match[1]), 3), round(float(match[2]), 3))
             for match in PAD_RE.findall(self.footprint_block)
         }
-        self.assertEqual(len(pads), 8)
-        self.assertEqual(transformed, pads)
-        self.assertEqual(round(2.415 - 4.705, 3), -2.29)
+        self.assertEqual(len(pads_local), 8)
+        # Parent footprint +90 maps local pad (x,y) to board (X0+y,Y0-x).
+        pads_step = {
+            (round(board_x + local_y, 3), round(-board_y + local_x, 3))
+            for local_x, local_y in pads_local
+        }
+        self.assertEqual(transformed, pads_step)
+
 
     def test_library_and_embedded_j2_use_identical_model_transform(self):
         self.assertIn(MODEL_BLOCK, self.footprint_block)
