@@ -317,3 +317,10 @@ The official page lists `SSW-104-22-F-D-VS-K-TR` as a tape-and-reel packaging op
 ### Candidate female aperture-grid test and CAD provenance — 2026-12-21
 
 The common-mating-datum regression transforms all eight generic KiCad female aperture centres into the candidate common frame and verifies unordered X/Z set coincidence with the male post grid, with a 5.84 mm candidate axial plane separation. It passed on code head `3b77384d922144fa76e19958cefcfd3798cf1b86` as part of the 60-test board suite [50751163508](https://github.com/HelaFaye/AllTheFish/actions/runs/50751163508). This is geometry only, not a pin-number or row-polarity confirmation. Public CAD access: Samtec email-gated; Ultra Librarian exact -TR listing login-gated; SnapMagic base non-TR page has no preview and offers a model request; Adom exact-MPN package uses generic KiCad STEP and skips package-fit validation. No exact Samtec-native -TR housing model was obtained and no request was sent. Mainboard footprint remains unplaced.
+
+
+## Samtec numbering-source correction
+
+The official [Samtec SSW series print](https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf) shows the -D double-row pin-numbering view in sheet 1 section 2: pin 01 is lower-row/rightmost and pin 02 is upper-row/rightmost in the top view as drawn. Sheet 2 Figure 4 depicts the optional -XX polarized-position feature. The selected `SSW-104-22-F-D-VS-K-TR` has no -XX code; -K is the Kapton pick-and-place pad, not a mechanical key. This supersedes older Figure 3 / sheet 3 polarization references.
+
+This establishes numbering in the Samtec drawing view only. It does not establish the generic KiCad STEP orientation against that view or the physical row polarity/pin-1 identity of the unmarked Amphenol male. Keep the mainboard female unplaced.
