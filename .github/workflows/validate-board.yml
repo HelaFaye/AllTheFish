@@ -194,6 +194,11 @@ jobs:
           WITH_J2="$OUT/AllTheFish_SP2_Daughterboard_board_plus_J2.step"
           kicad-cli pcb export step --output "$BOARD_ONLY" --board-only "$BOARD"
           kicad-cli pcb export step --output "$WITH_J2" --component-filter J2 "$BOARD"
+          python3 hardware/sp2-board/schematic/validate_j2_step_registration.py \
+            --board "$BOARD" \
+            --source-model hardware/sp2-board/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp \
+            --assembly-step "$WITH_J2" \
+            --tolerance-mm 0.02
           python3 - "$BOARD_ONLY" "$WITH_J2" <<'PY'
           from pathlib import Path
           import sys
