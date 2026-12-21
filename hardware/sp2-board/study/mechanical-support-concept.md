@@ -16,6 +16,7 @@ The support must remain independently serviceable, avoid all contact/approach en
 - The board has **zero NPTH mounting holes**. Its eight through-hole pads are the 2×4 Amphenol connector pads. Those pads are not mounting points and must not be repurposed as fasteners.
 - The mainboard is still schematic-only for this split-board architecture: no mainboard PCB, female footprint placement, support holes, or final assembly transform exists.
 - The Samtec female's current STEP is KiCad's generic stock-model surrogate. The public exact-MPN record also uses generic KiCad geometry and marks package-fit verification as skipped. Neither establishes the actual housing envelope.
+- Amphenol's official product page lists **no connector retention feature**. Rev E sheet 2 note 5's 2 lbf / 0.9 kg minimum is individual pin-to-housing retention before reflow; it is not a mating-pair withdrawal force or board-level retention rating. Independent structural support remains mandatory. Sources: [Amphenol product page](https://www.amphenol-cs.com/product/10129382908002blf.html) and [Rev E drawing](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf).
 - The mating gap, functional datum map, pin-row polarity and DOL-001 enclosure/arc clearance remain unresolved.
 
 ## 3. Preferred concept for the next CAD study: mainboard-anchored edge-capture bridge

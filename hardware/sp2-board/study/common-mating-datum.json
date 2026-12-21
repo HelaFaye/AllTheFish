@@ -59,6 +59,25 @@
         "No account was created, no login attempted, no model-download agreement accepted, and no model was downloaded.",
         "The exact Samtec-native housing model and functional housing/aperture datums remain unavailable to this study."
       ]
+    },
+    "amphenol_product_page": {
+      "manufacturer": "Amphenol Communications Solutions",
+      "part_number": "10129382-908002BLF",
+      "url": "https://www.amphenol-cs.com/product/10129382908002blf.html",
+      "current_product_status": "ACTIVE",
+      "description": "8-position, double-row, 2.54 mm pitch, unshrouded, right-angle through-hole EconoStik header; listed mating length 5.84 mm and tail length 2.29 mm.",
+      "retention_feature": "NO",
+      "model_formats_listed": [
+        "STP",
+        "PRT",
+        "IGES"
+      ],
+      "model_download_access": "LOGIN_REQUIRED",
+      "exact_vendor_model_downloaded": false,
+      "notes": [
+        "The product page lists STP, PRT and IGES files but says login is required to download the 3D model.",
+        "The direct linked STP archive could not be retrieved without authentication in this environment; no account or login was attempted."
+      ]
     }
   },
   "coordinate_frames": {
@@ -364,6 +383,21 @@
       "pin_indexed_tail_to_pad_mapping": "NOT_ESTABLISHED_BY_THIS_GRID_CHECK",
       "mating_post_pin_row_polarity": "CANDIDATE_ONLY_PENDING_PHYSICAL_ORIENTATION_CONFIRMATION",
       "interpretation": "The model tail grid coincides with the 2x4 drilled-hole grid in the exported KiCad assembly. The checker spatially sorts both grids; it does not prove pin-number identity, mating orientation, housing clearance, contact engagement or physical qualification."
+    },
+    "retention": {
+      "connector_product_page_feature": "NO",
+      "connector_product_page_source": "https://www.amphenol-cs.com/product/10129382908002blf.html",
+      "pin_to_housing_retention_before_reflow": {
+        "minimum_lbf": 2,
+        "minimum_kg": 0.9,
+        "direction": "Either direction",
+        "assembly_state": "Before reflow",
+        "source": "Amphenol 10129382 Rev E, sheet 2, note 5",
+        "interpretation": "Individual pin retention in the header insulator before solder reflow."
+      },
+      "mating_pair_withdrawal_force": "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
+      "board_level_retention_rating": "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
+      "critical_distinction": "The 2 lbf / 0.9 kg minimum pin-retention note is not a mating-pair withdrawal force and is not a board-to-board retention rating. The product page lists no connector retention feature; the split-board assembly needs independent structural support."
     }
   },
   "female_socket": {

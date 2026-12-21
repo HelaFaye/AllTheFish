@@ -40,6 +40,26 @@ class CommonMatingDatumTests(unittest.TestCase):
         self.assertEqual(numbering["model_to_drawing_orientation"], "NOT_ESTABLISHED_FOR_GENERIC_KICAD_STEP")
         self.assertEqual(numbering["mating_pin_correspondence"], "NOT_CONFIRMED_WITH_AMPHENOL_UNSHROUDED_POSTS")
 
+    def test_amphenol_pin_retention_is_not_mating_pair_retention(self):
+        male = self.data["male_header"]
+        retention = male["retention"]
+        self.assertEqual(retention["connector_product_page_feature"], "NO")
+        pin_retention = retention["pin_to_housing_retention_before_reflow"]
+        self.assertEqual(pin_retention["minimum_lbf"], 2.0)
+        self.assertEqual(pin_retention["minimum_kg"], 0.9)
+        self.assertEqual(pin_retention["direction"], "Either direction")
+        self.assertEqual(pin_retention["assembly_state"], "Before reflow")
+        self.assertEqual(pin_retention["source"], "Amphenol 10129382 Rev E, sheet 2, note 5")
+        self.assertEqual(
+            retention["mating_pair_withdrawal_force"],
+            "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
+        )
+        self.assertEqual(
+            retention["board_level_retention_rating"],
+            "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
+        )
+        self.assertIn("not a mating-pair withdrawal force", retention["critical_distinction"])
+
     def test_amphenol_post_tip_grid_is_a_2p54_mm_eight_position_matrix(self):
         grid = self.data["male_header"]["transformed_post_tip_grid"]
         self.assertEqual(grid["x_column_centres_board_mm"], [77.160286, 79.700286, 82.240286, 84.780286])
