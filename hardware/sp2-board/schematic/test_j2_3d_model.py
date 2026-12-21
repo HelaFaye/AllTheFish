@@ -101,16 +101,21 @@ class AmphenolJ2StepModelTests(unittest.TestCase):
         }
         self.assertEqual(len(tips), 8)
 
-        anchor = re.search(r"\(at\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\s+90\\)", self.j2_block)
-        self.assertIsNotNone(anchor)
-        board_x, board_y = float(anchor.group(1)), float(anchor.group(2))
-
-        offset = re.search(
-            r"\(offset\s+\(xyz\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\)\\)",
-            self.j2_block,
+        anchor_line = next(
+            line.strip() for line in self.j2_block.splitlines()
+            if line.strip().startswith("(at ")
         )
-        self.assertIsNotNone(offset)
-        offset_x, offset_y = float(offset.group(1)), float(offset.group(2))
+        anchor_parts = anchor_line.strip("()").split()
+        self.assertEqual(anchor_parts[3], "90")
+        board_x, board_y = float(anchor_parts[1]), float(anchor_parts[2])
+
+        offset_line = next(
+            line.strip() for line in self.j2_block.splitlines()
+            if line.strip().startswith("(offset ")
+        )
+        offset_values = offset_line[len("(offset (xyz"):].split(")")[0].split()
+        self.assertEqual(len(offset_values), 3)
+        offset_x, offset_y = float(offset_values[0]), float(offset_values[1])
         self.assertEqual((offset_x, offset_y), (6.4, -8.89))
 
         # KiCad STEP frame: X=board_x-offset_y+native_y;
