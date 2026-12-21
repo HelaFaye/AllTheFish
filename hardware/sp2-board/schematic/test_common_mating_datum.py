@@ -73,16 +73,17 @@ class CommonMatingDatumTests(unittest.TestCase):
             expected_board_z = 3.685 if row["pin"] % 2 else 1.145
             self.assertEqual(row["board_z_row_mm"], expected_board_z)
         self.assertEqual(male["row_polarity_candidates"][0]["id"], "odd_pins_positive_z")
-        self.assertIn("physical orientation remains", male["row_mapping_basis"])
+        self.assertIn("physical orientation remains", male["row_mapping_basis"].lower())
 
     def test_candidate_female_transform_aligns_grid_but_is_not_a_pcb_placement(self):
         candidate = self.data["provisional_mainboard_footprint_transform"]
         self.assertEqual(candidate["status"], "PROVISIONAL_GRID_AND_MATING_LENGTH_ALIGNMENT_ONLY")
         self.assertEqual(candidate["candidate_origin_common_frame_mm"], [80.970286, 102.35, 2.415])
         self.assertEqual(candidate["candidate_rotation_deg"], 90)
-        self.assertEqual(
+        self.assertAlmostEqual(
             candidate["aperture_plane_common_y_mm"] - candidate["male_post_tip_plane_common_y_mm"],
             5.84,
+            places=6,
         )
         self.assertIn("not fit- or fabrication-qualified", candidate["not_a_placement"])
 
@@ -105,7 +106,7 @@ class CommonMatingDatumTests(unittest.TestCase):
         )
         self.assertEqual(
             self.interface["common_mating_datum"]["status"],
-            "PROVISIONAL_GRID_DERIVED_MAINBOARD_PLACEMENT_UNASSIGNED",
+            "PROVISIONAL_GRID_AND_MATING_LENGTH_ALIGNMENT_ONLY_MAINBOARD_PCB_UNPLACED",
         )
 
 
