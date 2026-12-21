@@ -223,13 +223,13 @@
     "The PCB metadata says 1.6 mm, while the public README explicitly says to order the inner PCB at 1.2 mm. Under the owner's Pro-equivalence instruction, use 1.2 mm / ENIG minimum for the provisional daughterboard baseline and 2.0 mm for the horizontal/outside board; retain the 1.6 mm KiCad metadata as a source discrepancy, not the working thickness.",
     "First-generation and Pro 2.0 outline primitive counts differ (30 vs 38) despite identical bounding boxes and extracted connector placement/route statistics. Do not assume their contours are interchangeable.",
     "The Pro 2.0 BOM names Amphenol 10129382-908002BLF-ND; the embedded inner PCB footprint is the generic KiCad horizontal 2x4 header. Verify the actual manufacturer's drawing against the component before use.",
-    "The Pro 2.0 outer J2 source instance is the Samtec SSW-104-22-F-D-VS-K-TR BOM part and stock KiCad footprint. Its 5.04 mm SMT solder-land row spacing is distinct from the 2.54 × 2.54 mm mating-aperture pitch. Preserve the Pro lands per owner direction, but compare them against the current Samtec SSW-DVS recommended PCB layout before fabrication."
+    "The Pro 2.0 outer J2 source instance is the Samtec SSW-104-22-F-D-VS-K-TR BOM part and stock KiCad footprint. Its 5.04 mm SMT solder-land row spacing is distinct from the 2.54 × 2.54 mm mating-aperture pitch. Preserve the Pro lands per owner direction; the 6.10 mm / 2.54 × 1.27 mm Samtec recommendation remains a comparison datum. No supplier-acceptance request or footprint change is required; ordinary fabricator DFM/solderability and physical mating checks remain open."
   ],
   "limits": [
     "The public source files establish the Pro CAD baseline; this analysis is not a qualification of the commercial SD2SP TF V1.3 specimen, which has not been measured. Its Pro-equivalent construction is the owner's approved working assumption unless they say otherwise.",
     "The AllTheFish mainboard schematic assigns the exact Pro BOM Samtec female and Pro outer J2 stock footprint ID, but no mainboard PCB placement or complete common two-board 3D mating/retention model is created by this study.",
     "The curved/arc SP2-bay reserve remains unallocated.",
-    "Known Samtec SSW-DVS copper mismatch: Pro outer J2 uses 5.04 mm row centres / 3 x 1 mm pads; Samtec Rev A recommends 6.10 mm / 2.54 x 1.27 mm. Preserve donor geometry per owner instruction; no fabrication pending written Samtec acceptance or owner approval to change footprint."
+    "Known Samtec SSW-DVS copper variance: Pro outer J2 uses 5.04 mm row centres / 3 x 1 mm pads; Samtec Rev A recommends 6.10 mm / 2.54 x 1.27 mm. Preserve donor geometry per owner instruction. No written Samtec acceptance or footprint change is required, and this does not imply supplier approval. Complete ordinary fabricator DFM/solderability and physical engagement/contact/retention checks before fabrication release."
   ],
   "working_assumptions": {
     "inner_board_thickness_mm": 1.2,
