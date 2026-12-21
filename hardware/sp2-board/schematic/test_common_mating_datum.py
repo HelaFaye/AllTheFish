@@ -31,10 +31,10 @@ class CommonMatingDatumTests(unittest.TestCase):
     def test_samtec_manufacturer_numbering_and_optional_polarization_are_scoped(self):
         female = self.data["female_socket"]
         numbering = female["manufacturer_numbering"]
-        self.assertEqual(numbering["source"], "Samtec SSW series print, sheet 1 section 2, Connector Layouts and Position Numbering")
+        self.assertEqual(numbering["source"], "Samtec SSW series print, sheet 1 Figure 1 (-VS, double-row top view)")
         self.assertEqual(numbering["pin_1_location"], "Lower row, rightmost contact column")
         self.assertEqual(numbering["pin_2_location"], "Upper row, rightmost contact column")
-        self.assertEqual(numbering["selected_mpn_options"]["K"], "Kapton pick-and-place pad; not a mechanical key")
+        self.assertEqual(numbering["selected_mpn_options"]["K"], "Kapton pad option (series print sheet 3 Figure 6); not a mechanical key")
         self.assertFalse(numbering["optional_polarization_position"]["present_in_selected_mpn"])
         self.assertEqual(numbering["optional_polarization_position"]["code"], "XX")
         self.assertEqual(numbering["model_to_drawing_orientation"], "NOT_ESTABLISHED_FOR_GENERIC_KICAD_STEP")

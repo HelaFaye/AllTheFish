@@ -200,7 +200,7 @@ The Pro outer J2 embeds a generic KiCad VRML model, not an exact Samtec vendor S
 
 Source assembly references (pinned Pro commit `ea0657616986a5dfb90fe1a38fafc9c63941c21b`): [assembly photograph](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/Assets/assembly.jpeg) confirms the qualitative perpendicular-board layout and connector engagement; [installed side view](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/Assets/side.jpg) gives qualitative bay/console context; [outer-board STEP export](https://github.com/silverstee1/SD2SP2-Pro/blob/ea0657616986a5dfb90fe1a38fafc9c63941c21b/Kicad/Outer/Gamecube_SD2SP2PRO-Gamecube_SD2SP2PRO.step) provides source outer-board geometry. That STEP is the outer board only, not a combined two-board assembly. The photographs are not dimensional evidence. No Pro PCB/STEP/photo binaries were copied into this repository; the source repository declares MIT licensing.
 
-Sources: [pinned SD2SP2 Pro 2.0 repository](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b), [Samtec product page](https://www.samtec.com/products/ssw-104-22-f-d-vs-k), [Samtec SSW series drawing](https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-vs-xx-x-x-xx-mkt.pdf), [Amphenol Rev E](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf).
+Sources: [pinned SD2SP2 Pro 2.0 repository](https://github.com/silverstee1/SD2SP2-Pro/tree/ea0657616986a5dfb90fe1a38fafc9c63941c21b), [Samtec product page](https://www.samtec.com/products/ssw-104-22-f-d-vs-k), [Samtec SSW series drawing](https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf), [Amphenol Rev E](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf).
 
 
 ## Donor BOM reuse beyond the connector pair
@@ -321,7 +321,7 @@ The common-mating-datum regression transforms all eight generic KiCad female ape
 
 ## Samtec numbering-source correction
 
-The official [Samtec SSW series print](https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf) shows the -D double-row pin-numbering view in sheet 1 section 2: pin 01 is lower-row/rightmost and pin 02 is upper-row/rightmost in the top view as drawn. Sheet 2 Figure 4 depicts the optional -XX polarized-position feature. The selected `SSW-104-22-F-D-VS-K-TR` has no -XX code; -K is the Kapton pick-and-place pad, not a mechanical key. This supersedes older Figure 3 / sheet 3 polarization references.
+The official [Samtec SSW series print](https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf) shows the -D pin-numbering view in sheet 1 Figure 1 (-VS, double-row top view): pin 01 is lower-row/rightmost and pin 02 is upper-row/rightmost. Sheet 2 Figure 4 depicts the optional -XX polarized-position feature. The selected `SSW-104-22-F-D-VS-K-TR` has no -XX code; -K is the Kapton pad option in sheet 3 Figure 6, not a mechanical key. This supersedes older Figure 3 / sheet 3 polarization references.
 
 This establishes numbering in the Samtec drawing view only. It does not establish the generic KiCad STEP orientation against that view or the physical row polarity/pin-1 identity of the unmarked Amphenol male. Keep the mainboard female unplaced.
 

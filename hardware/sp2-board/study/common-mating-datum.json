@@ -33,7 +33,7 @@
       "part_number": "SSW-104-22-F-D-VS-K-TR",
       "series_print": "https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf",
       "pcb_layout": "https://suddendocs.samtec.com/prints/ssw-dvs.pdf",
-      "revision": "SSW-DVS Rev A for recommended PCB land pattern; series print sheet 1 section 2 for double-row numbering; sheet 2 Figure 4 for the optional -XX polarized-position feature."
+      "revision": "SSW-DVS Rev A for recommended PCB land pattern; series print sheet 1 Figure 1 (-VS, double-row top view) for pin numbering; sheet 2 Figure 4 for optional -XX polarization; sheet 3 Figure 6 for the -K Kapton pad option."
     },
     "amphenol_drawing": {
       "manufacturer": "Amphenol",
@@ -457,7 +457,7 @@
           ]
         }
       ],
-      "pin_numbering_basis": "Manufacturer numbering is defined by female_socket.manufacturer_numbering (Samtec SSW series print, sheet 1 section 2). The generic KiCad aperture model has not been aligned to that drawing view; the Pro outer J2 pad numbering remains the PCB source reference. This does not pair Samtec contacts with physical Amphenol posts."
+      "pin_numbering_basis": "Manufacturer numbering is defined by female_socket.manufacturer_numbering (Samtec SSW series print, sheet 1 Figure 1 (-VS, double-row top view)). The generic KiCad aperture model has not been aligned to that drawing view; the Pro outer J2 pad numbering remains the PCB source reference. This does not pair Samtec contacts with physical Amphenol posts."
     },
     "housing_height_comparison": {
       "generic_kicad_step_z_envelope_mm": 7.3,
@@ -467,15 +467,15 @@
     },
     "model_status": "Generic KiCad model; not Samtec-native CAD and not qualified to the exact SSW-104-22-F-D-VS-K-TR body dimensions.",
     "manufacturer_numbering": {
-      "source": "Samtec SSW series print, sheet 1 section 2, Connector Layouts and Position Numbering",
+      "source": "Samtec SSW series print, sheet 1 Figure 1 (-VS, double-row top view)",
       "source_url": "https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf",
-      "drawing_view": "Double-row (-D) top view as shown on the manufacturer print",
+      "drawing_view": "Samtec series print sheet 1 Figure 1, -VS double-row top view.",
       "pin_1_location": "Lower row, rightmost contact column",
       "pin_2_location": "Upper row, rightmost contact column",
       "selected_mpn_options": {
         "D": "Double-row body",
         "VS": "Vertical surface-mount orientation",
-        "K": "Kapton pick-and-place pad; not a mechanical key",
+        "K": "Kapton pad option (series print sheet 3 Figure 6); not a mechanical key",
         "TR": "Tape-and-reel packaging"
       },
       "optional_polarization_position": {
