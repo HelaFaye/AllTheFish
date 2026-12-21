@@ -12,7 +12,7 @@ FOOTPRINT_PATH = BOARD_DIR / "AllTheFish_SP2.pretty" / "Amphenol_EconoStik_10129
 BOARD_PATH = BOARD_DIR / "AllTheFish_SP2_Daughterboard.kicad_pcb"
 PROJECT_PATH = BOARD_DIR / "AllTheFish_SP2_Daughterboard.kicad_pro"
 MODEL_BLOCK = r'''  (model "${KIPRJMOD}/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp"
-    (offset (xyz 6.4 -1.27 2.415))
+    (offset (xyz 6.4 -8.89 2.415))
     (scale (xyz 1 1 1))
     (rotate (xyz 0 0 180))
   )'''
@@ -96,7 +96,7 @@ class AmphenolJ2StepModelTests(unittest.TestCase):
         }
         # Z=180 degrees, unit scale, then the local model offset.
         transformed = {
-            (round(6.4 - x, 3), round(-1.27 - y, 3))
+            (round(8.89 + y, 3), round(6.4 - x, 3))
             for x, y in model_grid
         }
         pads = {

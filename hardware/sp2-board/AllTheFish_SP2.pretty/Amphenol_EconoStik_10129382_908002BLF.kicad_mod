@@ -873,7 +873,7 @@
 			
 		)
   (model "${KIPRJMOD}/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp"
-    (offset (xyz 6.4 -1.27 2.415))
+    (offset (xyz 6.4 -8.89 2.415))
     (scale (xyz 1 1 1))
     (rotate (xyz 0 0 180))
   )

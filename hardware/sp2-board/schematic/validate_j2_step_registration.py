@@ -83,16 +83,23 @@ def parse_axis_placements(text: str) -> list[tuple[int, Vec3, Vec3, Vec3]]:
 
 
 def source_post_tips(source_step: str) -> list[Vec3]:
-    """Extract eight unique supplier post-tip centres on the z=-4.705 mm plane."""
+    """Extract the eight terminal post-tip centres from the native Amphenol STEP.
+
+    The supplier solid contains many vertices on the terminal-tip plane. The
+    eight electrical post centres are the intersections of x={3.86, 6.40},
+    y={-1.27, -3.81, -6.35, -8.89}, z=-4.705 mm.
+    """
     tips = {
         tuple(round(value, 6) for value in point)
         for point in parse_points(source_step)
         if abs(point[2] + 4.705) <= 1e-5
+        and min(abs(point[0] - value) for value in (3.86, 6.4)) <= 1e-5
+        and min(abs(point[1] - value) for value in (-1.27, -3.81, -6.35, -8.89)) <= 1e-5
     }
     if len(tips) != 8:
         raise ValueError(
-            "Expected eight Amphenol post-tip centres on vendor STEP z=-4.705 mm; "
-            f"found {len(tips)}"
+            "Expected eight Amphenol post-tip centres on vendor STEP "
+            f"grid x={{3.86, 6.40}}, y={{-1.27, -3.81, -6.35, -8.89}}, z=-4.705 mm; found {{len(tips)}}"
         )
     return [tuple(float(value) for value in point) for point in sorted(tips)]
 
@@ -179,6 +186,9 @@ def validate(board_path: Path, source_model_path: Path, exported_step_path: Path
         pads_xy,
     )
     print(f"J2 pads: {', '.join(pad_numbers)}")
+    print("KiCad pad centres in exported STEP XY frame (mm):")
+    for number, point in zip(pad_numbers, pads_xy):
+        print(f"  pad {number}: ({point[0]:.6f}, {point[1]:.6f})")
     print(f"STEP component origin: ({origin[0]:.6f}, {origin[1]:.6f}, {origin[2]:.6f}) mm")
     print("Amphenol post-tip centre -> KiCad pad centre (mm):")
     for model_point, pad_point, error in matches:
