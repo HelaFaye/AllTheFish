@@ -18,6 +18,14 @@
 - Regenerated the rendered review image from the corrected CI STEP export. The corrected image is a conversation deliverable, not committed source. It omits copper artwork, mainboard/Samtec female, support bracket and DOL-001; it is not a complete assembly or clearance assessment.
 - Next work remains common connector datum, female housing CAD, mainboard placement, board-to-board assembly, DOL-001 clearance and independent retention; these are still open. PR #6 remains draft; Issue #1 remains open.
 
+## 2026-12-21 — Pin-indexing limits recorded for corrected Amphenol J2 model
+
+- The common-mating-datum record now uses the corrected Amphenol model offset `(6.4, -8.89, 2.415)`, matching the daughterboard board instance and project footprint library.
+- Terminology was corrected in the validator: the eight STEP points at `z=-4.705 mm` are the bent through-hole tail-tip centres, not the exposed mating-post tips. Exact-code-head CI [50746388797](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388797) checked the bent tail-tip grid against the eight J2 drilled-pad centres: 8/8, maximum XY residual 0.000000 mm, tolerance 0.02 mm; artifact [17414945169](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388797/artifacts/17414945169).
+- **Scope limit:** this is an unordered spatial-grid comparison. It does not prove which physical unshrouded post is pin 1, pin-indexed tail-to-pad correspondence, odd/even mating-row polarity or electrical mapping. The Amphenol drawing/STEP does not provide a pin-numbered view. The revised common-datum JSON explicitly preserves those as open questions; mainboard/Samtec placement remains unassigned.
+- Commit `cbfb796c5b2d1e1f6f202853e63089d64b60c244` updates the common-datum JSON, regression contract and validator nomenclature. Documentation follow-up `4860563fa6b9690a52ccda4dc66dd00263aaf58c` updates root guidance and plan. New exact-head CI results are pending.
+- Next sequence: validate this exact head; retrieve/verify exact Samtec housing CAD and common functional datums; establish physical pin-row polarity; only then advance mainboard footprint placement and full assembly/console-clearance work.
+
 > The entries below are a chronological engineering log. Older PR/branch statuses are historical snapshots; the authoritative current state is recorded in the final merge closeout section.
 
 
