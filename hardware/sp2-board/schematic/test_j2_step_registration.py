@@ -31,17 +31,17 @@ class J2StepRegistrationTests(unittest.TestCase):
             (84.780286, -116.25), (84.780286, -113.71),
         ]
 
-    def test_vendor_post_tip_plane_has_eight_unique_centres(self):
+    def test_vendor_bent_tail_tip_plane_has_eight_unique_centres(self):
         entities = [
             f"#{index}=CARTESIAN_POINT('',({x},{y},{z}));"
             for index, (x, y, z) in enumerate(self.native_tips, start=1)
         ]
         self.assertEqual(
-            set(validator.source_post_tips("\n".join(entities))),
+            set(validator.source_tail_tip_centres("\n".join(entities))),
             set(self.native_tips),
         )
 
-    def test_corrected_transform_registers_all_eight_post_centres(self):
+    def test_corrected_transform_registers_all_eight_tail_centres(self):
         # Expected KiCad STEP assembly frame for the corrected model offset.
         origin = (86.050286, -109.85, 3.61)
         axis_z = (0.0, 0.0, 1.0)

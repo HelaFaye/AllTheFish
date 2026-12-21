@@ -83,7 +83,7 @@
     "model_transform": {
       "offset_xyz_mm": [
         6.4,
-        -1.27,
+        -8.89,
         2.415
       ],
       "rotation_xyz_deg": [
@@ -95,7 +95,8 @@
         1,
         1,
         1
-      ]
+      ],
+      "registration_note": "The corrected embedded/model-library offset is confirmed in the KiCad STEP export. CI verifies the eight bent terminal tail-tip centres against the eight J2 drilled-pad centres as an unordered spatial grid; it does not establish pin-indexed tail-to-pad identity or male mating-post pin polarity."
     },
     "local_to_board_transform": "After model transform and the +90 degree footprint placement: board_x = 77.160286 + model_y_after_offset_and_rotation; board_y = 116.25 - model_x_after_offset_and_rotation; board_z = model_z_after_offset_and_rotation.",
     "raw_step_post_tip_centres_model_mm": [
@@ -200,13 +201,13 @@
       ],
       "data_basis": "Raw tip centers at x=-6.04 mm, y=-1.27/-3.81/-6.35/-8.89 mm and z=±1.27 mm in the integrated Amphenol STEP file; apply the recorded model transform and the daughterboard J2 +90 degree placement."
     },
-    "pin_number_to_z_row": "STEP_MODEL_GEOMETRY_DERIVED_PENDING_PHYSICAL_ORIENTATION_CONFIRMATION",
+    "pin_number_to_z_row": "STEP_GEOMETRY_CANDIDATE_NOT_PIN_INDEXED_OR_PHYSICALLY_CONFIRMED",
     "row_polarity_candidates": [
       {
         "id": "odd_pins_positive_z",
         "pins_1_3_5_7_z_mm": 3.685,
         "pins_2_4_6_8_z_mm": 1.145,
-        "status": "STEP/footprint-derived candidate; verify against the actual mounted unshrouded header and physical Samtec mating orientation before release."
+        "status": "Unshrouded STEP/footprint-derived candidate only. The 8-point CI grid check is unordered and does not label physical pins; verify the actual mounted header and Samtec mating orientation."
       }
     ],
     "drawing_constraints": {
@@ -331,7 +332,21 @@
         "board_z_row_mm": 1.145
       }
     ],
-    "row_mapping_basis": "The model's tail-end coordinates align to the daughterboard footprint pads after its 180-degree Z model transform, XY offset and +90-degree PCB footprint rotation. At each y station, the tail profile at model x=6.4 corresponds to the +Z mating-post profile; the tail at x=3.86 corresponds to the -Z profile. The existing footprint maps x=6.4 tails to odd pads 1/3/5/7 and x=3.86 tails to even pads 2/4/6/8. Thus odd pads map to +Z and even pads to -Z in this model transform. Amphenol's released drawing has no pin-numbered view; treat this as a provisional CAD correlation and verify physical orientation."
+    "row_mapping_basis": "The Amphenol STEP contains eight bent tails and eight mating posts, but the released Amphenol drawing has no pin-numbered view or pin-1 marker. The KiCad footprint assigns pad numbers; source model geometry alone does not establish which unshrouded physical post is pin 1. The exported KiCad STEP regression verifies only that the eight bent tail centres coincide as an unordered set with the eight drilled-hole centres. Odd/even post-row polarity remains a STEP/footprint-derived candidate and must be checked against the physical mounted header and Samtec mating orientation before release.",
+    "board_export_registration": {
+      "workflow_run": 50746388797,
+      "artifact_id": 17414945169,
+      "validated_code_head": "dcccd511bc5a8a6acd120551d84f4e2a27b3790f",
+      "check_script": "hardware/sp2-board/schematic/validate_j2_step_registration.py",
+      "check_scope": "EIGHT_BENT_TAIL_TIP_CENTRES_TO_EIGHT_DRILLED_PAD_CENTRES_UNORDERED_GRID",
+      "registered_points": 8,
+      "expected_points": 8,
+      "maximum_xy_residual_mm": 0,
+      "tolerance_mm": 0.02,
+      "pin_indexed_tail_to_pad_mapping": "NOT_ESTABLISHED_BY_THIS_GRID_CHECK",
+      "mating_post_pin_row_polarity": "CANDIDATE_ONLY_PENDING_PHYSICAL_ORIENTATION_CONFIRMATION",
+      "interpretation": "The model tail grid coincides with the 2x4 drilled-hole grid in the exported KiCad assembly. The checker spatially sorts both grids; it does not prove pin-number identity, mating orientation, housing clearance, contact engagement or physical qualification."
+    }
   },
   "female_socket": {
     "manufacturer": "Samtec",
@@ -460,7 +475,7 @@
     ],
     "candidate_origin_basis": "Align the generic KiCad model's eight aperture centers to the projected male post grid and use the Amphenol 5.84 mm mating-length dimension to locate the aperture plane 5.84 mm beyond the male tip plane. The 7.30 mm generic-model Z envelope then gives a model-origin Y of 102.35 mm.",
     "not_a_placement": "This candidate translation is a geometry check only. The model is generic, Samtec's drawing/model body-height datums differ by 1.21 mm, and male pin row polarity is unresolved. No mainboard PCB footprint coordinate, board-to-board stand-off or assembly placement is assigned.",
-    "candidate_socket_aperture_to_male_pin_mapping": "Candidate alignment maps aperture pin 1 to the +Z row (3.685 mm) and pin 2 to the -Z row (1.145 mm), then repeats 3/4, 5/6 and 7/8 along the four X columns. Female model apertures are paired to the stock KiCad female footprint pad numbers; physical MPN-specific polarization and mounted orientation remain to be verified."
+    "candidate_socket_aperture_to_male_pin_mapping": "Unverified candidate mapping only: model aperture geometry can be placed over the unlabelled male post grid, but physical pin-number correlation and mounted row polarity are not established. No mainboard footprint or electrical mapping is committed."
   },
   "mainboard_footprint_placement": {
     "status": "NOT_ASSIGNED",
@@ -470,7 +485,7 @@
     "rotation_deg": null
   },
   "unresolved": [
-    "Confirm the STEP/footprint-derived odd/even row polarity against the actual mounted Amphenol header and the physical Samtec mating orientation. Amphenol Rev E does not define pin numbers or a pin-1 marker for this unshrouded header; the PCB footprint assigns pad numbers.",
+    "Confirm pin-number identity and odd/even physical row polarity against the actual mounted unshrouded Amphenol header and Samtec mating orientation. The current CI check compares an unordered 2x4 tail-to-hole grid and is not a pin-number map.",
     "Resolve the 7.30 mm generic KiCad female STEP height envelope versus Samtec SSW Figure 1's 8.51 mm body dimension and exact datum endpoints before freezing mainboard Y placement, stand-off or insertion depth.",
     "Verify actual cross-vendor post/socket engagement depth, accepted post dimensions, contact resistance/force and mating-cycle durability.",
     "Only after the housing datum and physical row polarity are verified, commit the candidate Samtec transform to a mainboard PCB and run common assembly/collision/console-clearance checks.",

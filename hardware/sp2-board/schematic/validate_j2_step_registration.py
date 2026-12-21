@@ -82,8 +82,8 @@ def parse_axis_placements(text: str) -> list[tuple[int, Vec3, Vec3, Vec3]]:
     return result
 
 
-def source_post_tips(source_step: str) -> list[Vec3]:
-    """Extract the eight terminal post-tip centres from the native Amphenol STEP.
+def source_tail_tip_centres(source_step: str) -> list[Vec3]:
+    """Extract the eight terminal tail-tip centres from the native Amphenol STEP.
 
     The supplier solid contains many vertices on the terminal-tip plane. The
     eight electrical post centres are the intersections of x={3.86, 6.40},
@@ -98,7 +98,7 @@ def source_post_tips(source_step: str) -> list[Vec3]:
     }
     if len(tips) != 8:
         raise ValueError(
-            "Expected eight Amphenol post-tip centres on vendor STEP "
+            "Expected eight Amphenol tail-tip centres on vendor STEP "
             f"grid x={{3.86, 6.40}}, y={{-1.27, -3.81, -6.35, -8.89}}, z=-4.705 mm; found {{len(tips)}}"
         )
     return [tuple(float(value) for value in point) for point in sorted(tips)]
@@ -143,7 +143,7 @@ def compare_grids(
     model_sorted = sorted(model_xy, key=lambda point: (point[1], point[0]))
     pads_sorted = sorted(pad_xy, key=lambda point: (point[1], point[0]))
     if len(model_sorted) != 8 or len(pads_sorted) != 8:
-        raise ValueError(f"Expected 8 model posts and 8 pads; got {len(model_sorted)} and {len(pads_sorted)}")
+        raise ValueError(f"Expected 8 model tails and 8 pads; got {len(model_sorted)} and {len(pads_sorted)}")
     matches = []
     for model_point, pad_point in zip(model_sorted, pads_sorted):
         error = math.hypot(model_point[0] - pad_point[0], model_point[1] - pad_point[1])
@@ -178,7 +178,7 @@ def validate(board_path: Path, source_model_path: Path, exported_step_path: Path
     pads_xy, pad_numbers = load_j2_pads(board_path)
     source = source_model_path.read_text(encoding="utf-8")
     exported = exported_step_path.read_text(encoding="utf-8")
-    tips = source_post_tips(source)
+    tips = source_tail_tip_centres(source)
     origin, axis_z, axis_x = component_placement(exported, pads_xy)
     model_points = [transform_point(point, origin, axis_z, axis_x) for point in tips]
     maximum_error, matches = compare_grids(
@@ -190,19 +190,19 @@ def validate(board_path: Path, source_model_path: Path, exported_step_path: Path
     for number, point in zip(pad_numbers, pads_xy):
         print(f"  pad {number}: ({point[0]:.6f}, {point[1]:.6f})")
     print(f"STEP component origin: ({origin[0]:.6f}, {origin[1]:.6f}, {origin[2]:.6f}) mm")
-    print("Amphenol post-tip centre -> KiCad pad centre (mm):")
+    print("Amphenol bent-tail tip centre -> KiCad drilled-pad centre (mm):")
     for model_point, pad_point, error in matches:
         print(
             f"  ({model_point[0]:.6f}, {model_point[1]:.6f}) -> "
             f"({pad_point[0]:.6f}, {pad_point[1]:.6f}) : {error:.6f}"
         )
-    print(f"Registration: 8/8; maximum XY residual {maximum_error:.6f} mm")
+    print(f"Unordered tail-grid registration: 8/8; maximum XY residual {maximum_error:.6f} mm")
     if maximum_error > tolerance_mm:
         raise ValueError(
-            f"J2 STEP post grid misregistered: {maximum_error:.6f} mm exceeds "
+            f"J2 STEP tail grid misregistered: {maximum_error:.6f} mm exceeds "
             f"{tolerance_mm:.6f} mm"
         )
-    print("Scope: geometry registration only; not pin-number orientation, housing fit, mating, or physical qualification.")
+    print("Scope: unordered bent-tail-to-hole grid coincidence only; not pin-indexed electrical mapping, mating-post polarity, housing fit, mating, or physical qualification.")
     return maximum_error
 
 

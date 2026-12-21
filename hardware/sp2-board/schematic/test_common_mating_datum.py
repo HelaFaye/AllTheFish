@@ -40,6 +40,23 @@ class CommonMatingDatumTests(unittest.TestCase):
         self.assertEqual(zs, [1.145, 3.685])
         self.assertEqual(grid["grid_pitch_mm"], [2.54, 2.54])
 
+    def test_corrected_amphenol_offset_and_registration_scope_are_current(self):
+        male = self.data["male_header"]
+        self.assertEqual(male["model_transform"]["offset_xyz_mm"], [6.4, -8.89, 2.415])
+        registration = male["board_export_registration"]
+        self.assertEqual(registration["registered_points"], 8)
+        self.assertEqual(registration["expected_points"], 8)
+        self.assertEqual(registration["maximum_xy_residual_mm"], 0.0)
+        self.assertEqual(registration["tolerance_mm"], 0.02)
+        self.assertEqual(
+            registration["pin_indexed_tail_to_pad_mapping"],
+            "NOT_ESTABLISHED_BY_THIS_GRID_CHECK",
+        )
+        self.assertEqual(
+            male["pin_number_to_z_row"],
+            "STEP_GEOMETRY_CANDIDATE_NOT_PIN_INDEXED_OR_PHYSICALLY_CONFIRMED",
+        )
+
     def test_female_aperture_grid_is_distinct_from_donor_solder_land_grid(self):
         female = self.data["female_socket"]
         aperture = female["mating_aperture_grid"]
