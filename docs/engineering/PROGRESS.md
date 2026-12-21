@@ -1,3 +1,11 @@
+## 2026-12-21 — Same Sky MSD-4-A land pattern transcribed
+
+- Retrieved the Same Sky MSD-4-A datasheet rev 1.02 (dated 11/01/2024; SHA-256 `a428e633693ea79637c2151a98cb5a5858d94f207d4374ab3b6c3049c9fbd74c`) and read page 3 "Recommended PCB Layout, Top View" from a 200 dpi render. Pixel measurements (40.9 px/mm from the 8.80 mm span) agree with every labelled dimension within about 0.05 mm.
+- Recorded the labelled dimensions and derived lands in `hardware/sp2-board/study/msd-4-a-land-pattern.json`. Origin: connector centre line (x) and mounting-hole line (y), KiCad +y down. Signal row: pads 1–8 and CD (pad 9) are 0.70 × 1.60 mm at 1.10 mm pitch, centred at y = −11.00 mm, pin 1 at x = +2.25 mm, CD at −6.55 mm. Cover ground (pad 10): upper-left 1.20 × 1.80 mm at (−7.75, −9.70), upper-right 1.60 × 1.50 mm at (6.85, −9.95), lower pair 1.20 × 2.20 mm at (±7.75, −0.40). Two Ø1.00 mm NPTH at (−4.95, 0) and (3.05, 0).
+- Added `hardware/sp2-board/AllTheFish_SP2.pretty/SameSky_MSD-4-A.kicad_mod` and `hardware/sp2-board/schematic/test_msd4a_footprint.py`, which re-derives every labelled dimension from the footprint, checks land-to-land gaps (minimum 0.25 mm, CD to upper-left ground) and matches pad numbers 1–10 to the `SameSky_MSD-4-A` symbol. Local: 78/78 board tests.
+- Not done: courtyard covers the lands only (housing/card envelope from datasheet page 2 not transcribed), no 3D model, not assigned to schematic J2, not placed, not loaded by KiCad in CI. Pad numbering follows the existing symbol (9 = CD switch, 10 = cover ground).
+- CI for `8bc0288` (TPS22917 CT screen): board workflow [50891675781](https://github.com/HelaFaye/AllTheFish/actions/runs/50891675781) passed.
+
 ## 2026-12-21 — TPS22917 CT (C2) screen; DRC findings compared with Pro project rules
 
 - Allowed `www.ti.com`, `www.sameskydevices.com` and `suddendocs.samtec.com` in this cloud environment (owner approved the change card) to read primary datasheets.

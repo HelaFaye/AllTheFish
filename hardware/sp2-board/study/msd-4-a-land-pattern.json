@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "part": "Same Sky MSD-4-A",
+  "source": {
+    "document": "Same Sky MSD-4-A datasheet rev 1.02, dated 11/01/2024, page 3 'Recommended PCB Layout, Top View'",
+    "url": "https://www.sameskydevices.com/product/resource/msd-4-a.pdf",
+    "sha256": "a428e633693ea79637c2151a98cb5a5858d94f207d4374ab3b6c3049c9fbd74c",
+    "pcb_tolerance_mm": 0.05
+  },
+  "frame": "Footprint origin on the connector centre line (x) and the mounting-hole centre line (y); +x right, +y down (KiCad), top view as drawn.",
+  "labelled_dimensions_mm": {
+    "signal_pitch": 1.1,
+    "cd_to_pin1_span": 8.8,
+    "cd_centre_to_centreline": 6.55,
+    "signal_pad_width": 0.7,
+    "signal_pad_length": 1.6,
+    "signal_pad_bottom_to_hole_line": 10.2,
+    "ul_gnd_edge_to_cd_centre": 0.6,
+    "ul_gnd_width": 1.2,
+    "ul_gnd_height": 1.8,
+    "ul_gnd_bottom_to_hole_line": 8.8,
+    "ur_gnd_width": 1.6,
+    "ur_gnd_height": 1.5,
+    "ur_gnd_bottom_to_hole_line": 9.2,
+    "right_hole_to_ur_gnd_left_edge": 3.0,
+    "lower_gnd_width": 1.2,
+    "lower_gnd_height": 2.2,
+    "lower_gnd_bottom_below_hole_line": 0.7,
+    "lower_gnd_inner_edge_span": 14.3,
+    "hole_diameter": 1.0,
+    "hole_spacing": 8.0,
+    "left_hole_to_centreline": 4.95
+  },
+  "interpretation": "Pixel measurements of the 200 dpi render (40.9 px/mm, from the 8.80 mm span) agree with every labelled dimension within about 0.05 mm. The 0.60 mm callout runs from the upper-left ground land's right edge to the CD land centre. The CD switch land is the ninth land in the signal row; the four large lands are cover ground.",
+  "unresolved": [
+    "Courtyard covers the lands only; the housing/card envelope on datasheet page 2 has not been transcribed, so body clearance is not modelled.",
+    "No 3D model; Same Sky's footprint and 3D resources were unavailable when checked.",
+    "Not yet assigned to schematic J2 or placed on a PCB."
+  ],
+  "derived_lands_mm": [
+    {
+      "pad": "1",
+      "x": 2.25,
+      "y": -11.0,
+      "w": 0.7,
+      "h": 1.6
+    },
+    {
+      "pad": "2",
+      "x": 1.15,
+      "y": -11.0,
+      "w": 0.7,
+      "h": 1.6
+    },
+    {
+      "pad": "3",
+      "x": 0.05,
+      "y": -11.0,
+      "w": 0.7,
+      "h": 1.6
+    },
+    {
+      "pad": "4",
+      "x": -1.05,
+      "y": -11.0,
+      "w": 0.7,
+      "h": 1.6
+    },
+    {
+      "pad": "5",
+      "x": -2.15,
+      "y": -11.0,
+      "w": 0.7,
+      "h": 1.6
+    },
+    {
+      "pad": "6",
+      "x": -3.25,
+      "y": -11.0,
+      "w": 0.7,
+      "h": 1.6
+    },
+    {
+      "pad": "7",
+      "x": -4.35,
+      "y": -11.0,
+      "w": 0.7,
+      "h": 1.6
+    },
+    {
+      "pad": "8",
+      "x": -5.45,
+      "y": -11.0,
+      "w": 0.7,
+      "h": 1.6
+    },
+    {
+      "pad": "9",
+      "x": -6.55,
+      "y": -11.0,
+      "w": 0.7,
+      "h": 1.6
+    },
+    {
+      "pad": "10",
+      "x": -7.75,
+      "y": -9.7,
+      "w": 1.2,
+      "h": 1.8
+    },
+    {
+      "pad": "10",
+      "x": 6.85,
+      "y": -9.95,
+      "w": 1.6,
+      "h": 1.5
+    },
+    {
+      "pad": "10",
+      "x": -7.75,
+      "y": -0.4,
+      "w": 1.2,
+      "h": 2.2
+    },
+    {
+      "pad": "10",
+      "x": 7.75,
+      "y": -0.4,
+      "w": 1.2,
+      "h": 2.2
+    }
+  ],
+  "derived_npth_mm": [
+    {
+      "x": -4.95,
+      "y": 0.0,
+      "d": 1.0
+    },
+    {
+      "x": 3.05,
+      "y": 0.0,
+      "d": 1.0
+    }
+  ]
+}
