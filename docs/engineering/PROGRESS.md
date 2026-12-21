@@ -1,22 +1,33 @@
 # AllTheFish engineering progress
 
-**Last updated:** 2026-12-20  
+**Last updated:** 2026-12-21  
 **Repository:** [HelaFaye/AllTheFish](https://github.com/HelaFaye/AllTheFish)  
 **Mainline integration:** PRs #2–#4 merged as recorded below; PR #5 guidance correction merged at `f328a571a26899a9eae6a7e6eab6b01f21f9e216`  
 **Active work branch:** `claude/sp2-board-design` (preliminary board concept; not merged)  
 **Integrated PRs:** [#2 — GPIO resources and SPI slave constraints](https://github.com/HelaFaye/AllTheFish/pull/2), [#3 — vector result scope](https://github.com/HelaFaye/AllTheFish/pull/3), and [#4 — capture-profile status separation](https://github.com/HelaFaye/AllTheFish/pull/4) — merged  
 **Primary blocker tracker:** [Issue #1](https://github.com/HelaFaye/AllTheFish/issues/1)
 
+## 2026-12-21 — Amphenol J2 3D placement corrected and CI-verified
+
+- User review identified that the prior STEP-derived image showed the right-angle connector displaced from the insertion board. That render is **withdrawn**. The first attempted diagnosis blamed the 2D footprint; subsequent coordinate analysis corrected that diagnosis.
+- The locked 2D J2 footprint anchor `(77.160286, 116.25, 90°)` and all eight 2×4 pad centres were already on the board and match the Pro-derived placement. No 2D footprint anchor, rotation, pad, drill, copper, route, board outline or connector MPN was changed.
+- Actual cause: the attached Amphenol STEP model offset was `(6.4, -1.27, 2.415)`, displacing the model post grid up to 7.62 mm from the holes. Corrected offset is `(6.4, -8.89, 2.415)`. The .pretty library footprint and embedded board footprint now carry the same offset.
+- Added `hardware/sp2-board/schematic/validate_j2_step_registration.py`, regression tests, and a step in the existing KiCad STEP export gate. The validator reads eight Amphenol source-model post-tip centres, loads actual KiCad J2 pad centres through `pcbnew`, applies the exported STEP assembly transform, and checks all eight centres with a 0.02 mm maximum tolerance. The old transform has a regression proving its 7.62 mm error; the 90° parent footprint rotation is included in the legacy local test.
+- Exact code head `dcccd511bc5a8a6acd120551d84f4e2a27b3790f` passed board workflow [50746388797](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388797) 2/2 and platform/QEMU [50746388912](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388912) 4/4. Board suite: **58 tests passed**; mainboard ERC 0 errors / 2 warnings; daughterboard ERC 0 errors / 1 warning; five report-only DRC findings; 0 unconnected pads and 0 footprint errors. Artifact [17414945169](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388797/artifacts/17414945169). KiCad-export check: **8/8 post centres, maximum XY residual 0.000000 mm**.
+- Platform/QEMU passed both firmware builds and both runtime jobs. EXI and HW-747 are still emulation evidence only; no physical electrical, timing or mechanical qualification follows.
+- Regenerated the rendered review image from the corrected CI STEP export. The corrected image is a conversation deliverable, not committed source. It omits copper artwork, mainboard/Samtec female, support bracket and DOL-001; it is not a complete assembly or clearance assessment.
+- Next work remains common connector datum, female housing CAD, mainboard placement, board-to-board assembly, DOL-001 clearance and independent retention; these are still open. PR #6 remains draft; Issue #1 remains open.
+
 > The entries below are a chronological engineering log. Older PR/branch statuses are historical snapshots; the authoritative current state is recorded in the final merge closeout section.
 
 
 
-## 2026-12-20 — source-derived daughterboard render and current-head CI green
+## 2026-12-20 — prior daughterboard render checkpoint (superseded; render withdrawn)
 
-- Current branch head `b464aea58c13f13e405cf5151a82062721c43e5b` passed board validation [50738303459](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303459) (2/2 jobs) and platform/QEMU [50738303496](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303496) (4/4 jobs). PR #6 remains open/draft/mergeable; Issue #1 remains open.
+- The branch head `b464aea58c13f13e405cf5151a82062721c43e5b` passed board validation [50738303459](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303459) (2/2 jobs) and platform/QEMU [50738303496](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303496) (4/4 jobs). PR #6 remains open/draft/mergeable; Issue #1 remains open.
 - Board suite: **54 tests passed**. Mainboard ERC 0 errors / 2 warnings; daughterboard ERC 0 errors / 1 warning; five report-only daughterboard DRC findings; zero unconnected pads and zero footprint errors. Current-head artifact [17411925141](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303459/artifacts/17411925141).
 - Platform suite: EXI fixture passed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz; current-head artifact [17411457406](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303496/artifacts/17411457406). HW-747 V0.0.2 QEMU passed 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM and internal-DMA-heap checks; artifact [17410639025](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303496/artifacts/17410639025). These remain emulator-only results.
-- Retrieved current-head KiCad artifact and generated a source-derived rendered view from `AllTheFish_SP2_Daughterboard_board_plus_J2.step`. The exported geometry contains the actual daughterboard PCB body and placed Amphenol J2 model. Mainboard PCB/Samtec female are not present; there is no assembled mating view, support bridge, console shell, copper artwork, or clearance result. The render is a conversation deliverable, not committed to the repository; source geometry remains the CI STEP artifact.
+- That earlier render was later found to show the attached Amphenol STEP model offset from the board and is withdrawn. See the 2026-12-21 correction entry at the top of this log; no 2D footprint or PCB geometry was moved.
 - Connector pair and Pro outer J2 land pattern remain unchanged. Mainboard placement, mating datums, row orientation, authorized Samtec MPN STEP, independent retention and DOL-001 clearance remain open. Samtec technical-data request remains **NOT SENT**. No fabrication or physical/hardware qualification is claimed.
 
 ## 2026-12-20 — provenance CI complete; independent support architecture screened

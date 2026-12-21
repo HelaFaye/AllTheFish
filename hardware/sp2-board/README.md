@@ -288,6 +288,12 @@ The current daughterboard PCB has zero NPTH mounting holes; all eight plated thr
 No support dimensions, edge-capture location, anchor pattern, material, load case, FEA or physical retention test has been established. The mainboard PCB, exact Samtec housing CAD, functional datum reconciliation and DOL-001 shell/arc clearance are still missing. Keep all support geometry unplaced and the mainboard footprint unplaced. Do not change the Pro lands or claim mechanical qualification.
 
 
-### Current daughterboard render source — 2026-12-20
 
-The current-head [board CI artifact 17411925141](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303459/artifacts/17411925141) contains `AllTheFish_SP2_Daughterboard_board_plus_J2.step`, exported from the current KiCad PCB source. It includes the daughterboard body and placed Amphenol J2 model. It does not include the not-yet-placed mainboard PCB/Samtec female, copper artwork, support bridge or DOL-001 enclosure. A rendered image generated from that STEP is a visual review aid only; it does not establish mating, clearance or fabrication readiness.
+
+### Amphenol J2 placement correction and validated STEP render — 2026-12-21
+
+The earlier render generated from artifact 17411925141 is withdrawn. Its J2 2D footprint anchor and pads were on the PCB, but its attached native STEP model offset was wrong. The old offset `(6.4, -1.27, 2.415)` displaced post centres by up to 7.62 mm. The corrected offset is `(6.4, -8.89, 2.415)` in both the embedded board footprint and project footprint library. Do not move the 2D anchor `(77.160286, 116.25, 90°)` or change pads, holes, copper or board outline to compensate.
+
+The existing board workflow now validates the KiCad-exported STEP against all eight real pad centres through `hardware/sp2-board/schematic/validate_j2_step_registration.py`. Exact code head `dcccd511bc5a8a6acd120551d84f4e2a27b3790f` passed [board CI 50746388797](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388797) (58 tests, 2/2) and [platform/QEMU CI 50746388912](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388912) (4/4). Registration: **8/8; maximum XY residual 0.000000 mm**. Corrected STEP and CI report: [artifact 17414945169](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388797/artifacts/17414945169). This does not prove pin-number orientation, housing clearance, cross-vendor mating, contact performance or physical qualification.
+
+The replacement render was generated from the corrected CI STEP; it is a review image, not a committed CAD source file. It contains only the daughterboard and Amphenol connector model. Copper artwork, mainboard/Samtec female, support bridge and DOL-001 enclosure are absent.
