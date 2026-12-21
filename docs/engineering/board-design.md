@@ -481,7 +481,7 @@ The female MPN/footprint are selected and assigned in the AllTheFish mainboard s
 
 ## 2026-12-20 — Samtec land-pattern discrepancy confirmed
 
-Samtec SSW-DVS Rev A recommends 6.10 mm between pad-row centres and 2.54 × 1.27 mm lands. The 8.64 mm callout is outside-edge span; 1.78 mm is centreline-to-inner-pad-edge. Pro outer J2 instead has 5.04 mm row centres and 3 × 1 mm lands. Preserve the Pro footprint/numbering as directed, but keep fabrication blocked until Samtec confirms the donor copper in writing or the owner authorizes use of the manufacturer-recommended land pattern.
+Samtec SSW-DVS Rev A recommends 6.10 mm between pad-row centres and 2.54 × 1.27 mm lands. The 8.64 mm callout is outside-edge span; 1.78 mm is centreline-to-inner-pad-edge. Pro outer J2 instead has 5.04 mm row centres and 3 × 1 mm lands. The owner directs that the exact Pro 2.0 BOM pair and donor footprint/copper be retained as-is; there is no Samtec written-acceptance or alternate-footprint prerequisite. This is an owner-selected variance, not a claim of supplier approval or manufacturer-recommended geometry. Ordinary fabricator DFM/solderability, common mating-axis/pin-1 verification, physical engagement/contact testing and independent retention remain release checks.
 
 
 ## Current schematic and validation disposition — 2026-12-20
@@ -495,3 +495,8 @@ The streamlined KiCad Python parity regression passed: J1 and J2 each have their
 Platform/QEMU workflow [50671846370](https://github.com/HelaFaye/AllTheFish/actions/runs/50671846370) passed all four jobs on the same tested PR head. HW-747 firmware built and booted under QEMU; 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM checks and internal DMA heap test passed; artifact [17384852098](https://github.com/HelaFaye/AllTheFish/actions/runs/50671846370/artifacts/17384852098). The ESP-IDF 6.1.1 SP2 EXI fixture completed 24 two-phase reads at 27 MHz and 24 at 1 MHz, 48/48 full-length and successful, with status through `a7f11700`; artifact [17384252645](https://github.com/HelaFaye/AllTheFish/actions/runs/50671846370/artifacts/17384252645). Turnaround is QEMU virtual time only.
 
 The board-source PCB remains commit `aec12b5fc3609e68ad151253c461eb9a48f1972a`. Comparison through tested head `a187219` shows the intervening changes were limited to the board-validation workflow and documentation, not the schematic or PCB. The five DRC findings, Same Sky footprint, Samtec land-pattern mismatch and physical qualification gates remain open. The one-page mainboard and daughterboard PDFs in the artifact were visually inspected at overview scale and retain PRELIMINARY markings; this is a rendering check, not detailed schematic review or physical qualification.
+
+
+## 2026-12-20 — owner confirms SD2SP2 Pro connector pair and footprint as-is
+
+Use the exact SD2SP2 Pro 2.0 BOM pair without substitution: Samtec `SSW-104-22-F-D-VS-K-TR` female on the horizontal board and Amphenol `10129382-908002BLF` right-angle male on the vertical daughterboard. Preserve Pro outer J2's stock KiCad footprint, copper geometry (3 × 1 mm lands; 5.04 mm land-row spacing), numbering and orientation unchanged. This supersedes earlier language requesting written Samtec acceptance or owner authorization to change the pattern. The dimensional difference from Samtec SSW-DVS Rev A remains documented as a variance; it is not supplier approval. Keep common 3D pose/pin-1, ordinary fabricator DFM/solderability, physical mating/engagement/contact, independent retention, DOL-001/arc, electrical, power, EXI and RF checks open.
