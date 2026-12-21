@@ -162,7 +162,6 @@ def build_report(input_path: Path = DEFAULT_INPUT, datum_path: Path = DEFAULT_DA
             "board_level_retention_rating": spec["inputs"]["component_retention"]["board_level_retention_rating"],
             "retention_disposition": "OPEN_INDEPENDENT_SUPPORT_REQUIRED",
             "independent_retention_designed": spec["inputs"]["assembly"]["independent_retention_designed"],
-            "retention_disposition": "OPEN_INDEPENDENT_SUPPORT_REQUIRED",
             "mechanical_support": {
                 "samtec_pss_section": spec["inputs"]["mechanical_support"]["samtec_pss_section"],
                 "published_context": spec["inputs"]["mechanical_support"]["published_context"],
