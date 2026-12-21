@@ -229,7 +229,7 @@
     "The public source files establish the Pro CAD baseline; this analysis is not a qualification of the commercial SD2SP TF V1.3 specimen, which has not been measured. Its Pro-equivalent construction is the owner's approved working assumption unless they say otherwise.",
     "The AllTheFish mainboard schematic assigns the exact Pro BOM Samtec female and Pro outer J2 stock footprint ID, but no mainboard PCB placement or complete common two-board 3D mating/retention model is created by this study.",
     "The curved/arc SP2-bay reserve remains unallocated.",
-    "Known Samtec SSW-DVS copper variance: Pro outer J2 uses 5.04 mm row centres / 3 x 1 mm pads; Samtec Rev A recommends 6.10 mm / 2.54 x 1.27 mm. Preserve donor geometry per owner instruction. No written Samtec acceptance or footprint change is required, and this does not imply supplier approval. Complete ordinary fabricator DFM/solderability and physical engagement/contact/retention checks before fabrication release."
+    "Known Samtec SSW-DVS copper mismatch (owner-selected variance): Pro outer J2 uses 5.04 mm row centres / 3 x 1 mm pads; Samtec Rev A recommends 6.10 mm / 2.54 x 1.27 mm. Preserve donor geometry per owner instruction. No written Samtec acceptance or footprint change is required, and this does not imply supplier approval. Complete ordinary fabricator DFM/solderability and physical engagement/contact/retention checks before fabrication release."
   ],
   "working_assumptions": {
     "inner_board_thickness_mm": 1.2,
