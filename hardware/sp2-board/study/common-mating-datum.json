@@ -604,7 +604,9 @@
     "footprint_placed": false,
     "board_path": null,
     "origin_mm": null,
-    "rotation_deg": null
+    "rotation_deg": null,
+    "pro_donor_default_rotation_deg": 0,
+    "pro_donor_rotation_scope": "Future mainboard PCB-local default only; footprint_placed remains false and rotation_deg remains null until physical pin correspondence, housing datums and clearance are established."
   },
   "unresolved": [
     "Confirm pin-number identity and odd/even physical row polarity against the actual mounted unshrouded Amphenol header and Samtec mating orientation. The current CI check compares an unordered 2x4 tail-to-hole grid and is not a pin-number map.",
@@ -638,5 +640,36 @@
     "separation_mm": 5.84,
     "basis": "The candidate 90-degree footprint rotation maps the stock model X axis to common +Z and model Y to common +X. The aperture grid aligns with the model-derived Amphenol post-tip grid. The 5.84 mm separation uses Amphenol Rev E DIM F as a mating-length constraint, not as an independently measured cross-vendor insertion depth.",
     "not_a_placement": "This is a geometry-only candidate. The female model is generic KiCad geometry, and its 7.30 mm envelope differs from the 8.51 mm Samtec Figure 1 body dimension by 1.21 mm. The mainboard Y/board-plane datum, standoff and collision envelope are therefore not fit- or fabrication-qualified. No footprint is placed on a mainboard PCB."
+  },
+  "pro_2_0_board_local_footprint_orientation_defaults": {
+    "source_repository": "silverstee1/SD2SP2-Pro",
+    "source_commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+    "interpretation": "Source-verified footprint placement rotations in each donor PCB's own local coordinate frame. They are default references for the corresponding AllTheFish split-board functions, not an assembled common-frame transform or pin-indexed mating result.",
+    "mainboard_female": {
+      "board_path": "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
+      "designator": "J2",
+      "footprint_id": "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
+      "origin_board_local_mm": [
+        89.064,
+        65
+      ],
+      "rotation_board_local_deg": 0,
+      "use_as_allthefish_default": true,
+      "scope": "Use 0 degrees relative to the future AllTheFish horizontal mainboard's own PCB axes unless a verified project constraint requires otherwise. This does not place the footprint."
+    },
+    "daughterboard_male": {
+      "board_path": "SD2SP2-Pro 2.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb",
+      "designator": "J1",
+      "origin_board_local_mm": [
+        77.160286,
+        116.25
+      ],
+      "rotation_board_local_deg": 90,
+      "allthefish_equivalent": "J2 on hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb",
+      "allthefish_rotation_board_local_deg": 90,
+      "scope": "The current AllTheFish daughterboard male-header footprint retains the donor's 90-degree board-local orientation."
+    },
+    "coordinate_frame_warning": "Do not conflate either board-local rotation with provisional_mainboard_footprint_transform.candidate_rotation_deg (90 degrees), which is the generic female model's candidate orientation in the common assembly frame. The coordinate frames and transformations are different.",
+    "qualification_boundary": "This source audit does not resolve generic STEP-to-Samtec drawing orientation, physical Amphenol pin-1/row polarity, pin-indexed mating, functional housing datums, final assembly pose, mainboard placement, DOL-001/arc clearance or mechanical retention."
   }
 }

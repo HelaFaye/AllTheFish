@@ -211,5 +211,40 @@ class CommonMatingDatumTests(unittest.TestCase):
         )
 
 
+    def test_pro_2_0_board_local_connector_rotations_are_the_default(self):
+        defaults = self.data["pro_2_0_board_local_footprint_orientation_defaults"]
+        self.assertEqual(
+            defaults["source_commit"],
+            "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+        )
+        female = defaults["mainboard_female"]
+        self.assertEqual(female["designator"], "J2")
+        self.assertEqual(female["origin_board_local_mm"], [89.064, 65.0])
+        self.assertEqual(female["rotation_board_local_deg"], 0)
+        self.assertEqual(
+            female["footprint_id"],
+            "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
+        )
+        self.assertTrue(female["use_as_allthefish_default"])
+
+        male = defaults["daughterboard_male"]
+        self.assertEqual(male["designator"], "J1")
+        self.assertEqual(male["origin_board_local_mm"], [77.160286, 116.25])
+        self.assertEqual(male["rotation_board_local_deg"], 90)
+        self.assertEqual(male["allthefish_rotation_board_local_deg"], 90)
+        self.assertEqual(self.data["male_header"]["footprint_rotation_deg"], 90)
+
+        placement = self.data["mainboard_footprint_placement"]
+        self.assertEqual(placement["pro_donor_default_rotation_deg"], 0)
+        self.assertFalse(placement["footprint_placed"])
+        self.assertIsNone(placement["rotation_deg"])
+        self.assertEqual(
+            self.data["provisional_mainboard_footprint_transform"]["candidate_rotation_deg"],
+            90,
+        )
+        self.assertIn("different", defaults["coordinate_frame_warning"].lower())
+        self.assertIn("does not resolve", defaults["qualification_boundary"].lower())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,3 +1,12 @@
+## 2026-12-21 — Pro 2.0 donor board-local connector orientation audit
+
+- Re-fetched the pinned official donor CAD at `silverstee1/SD2SP2-Pro@ea0657616986a5dfb90fe1a38fafc9c63941c21b` and inspected the Pro 2.0 outer/inner PCB files directly.
+- Pro outer female J2 is at 0° in its own board-local frame (origin 89.064, 65.000 mm); Pro inner male J1 is at 90° in its own board-local frame (origin 77.160286, 116.250 mm). The AllTheFish daughterboard male J2 already retains the 90° donor-local orientation.
+- Set the corresponding future AllTheFish horizontal mainboard female J1 default to 0° board-local rotation. This is not a PCB placement: `mainboard_footprint_placement.footprint_placed` remains false and `rotation_deg` remains null. The existing 90° candidate generic-STEP rotation is an independent common-assembly-frame transform and must not be conflated with the donor PCB-local rotations.
+- Added these source-backed defaults to `hardware/sp2-board/study/common-mating-datum.json`, with regression coverage in `hardware/sp2-board/schematic/test_common_mating_datum.py`; documented the default in `AGENTS.md`, the SP2 README and the design record.
+- No schematic, PCB copper, footprint geometry, firmware or connector model changed. Donor J2 lands/copper remain unchanged. Male physical row polarity, female drawing-to-model orientation, pin-indexed mating, housing datums, DOL-001/arc clearance and independent retention remain open.
+- Exact prior head `9151d1f19b46f94128fe5086cac6c4bb347057f8` has passed board workflow [50774238472](https://github.com/HelaFaye/AllTheFish/actions/runs/50774238472) (2/2 jobs; 64/64 tests) and platform workflow [50774238649](https://github.com/HelaFaye/AllTheFish/actions/runs/50774238649) (4/4 jobs). The new source-data/regression change requires fresh exact-head CI. No physical qualification is claimed.
+
 # AllTheFish engineering progress
 
 ## 2026-12-21 — exact 60b head CI complete; enclosure-source audit
