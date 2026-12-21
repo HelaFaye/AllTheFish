@@ -186,11 +186,14 @@ class CommonMatingDatumTests(unittest.TestCase):
         self.assertEqual(overlay["axial_separation_mm"], 5.84)
 
     def test_model_height_difference_blocks_freezing_a_board_standoff(self):
-        h = self.data["female_socket"]["housing_height_comparison"]
+        h = self.data["female_socket"]["body_envelope_reference_comparison"]
         self.assertEqual(h["generic_kicad_step_z_envelope_mm"], 7.3)
-        self.assertEqual(h["samtec_series_print_figure_1_body_dimension_mm"], 8.51)
-        self.assertEqual(h["delta_mm"], 1.21)
-        self.assertIn("different datum endpoints", h["note"])
+        self.assertEqual(h["samtec_series_print_figure_1_reference_dimension_mm"], 8.51)
+        self.assertEqual(h["numeric_difference_mm"], 1.21)
+        self.assertEqual(h["samtec_dimension_location"], "VERTICAL_SIDE_PROFILE_REFERENCE_DIMENSION_ON_SHEET_1_FIGURE_1")
+        self.assertEqual(h["datum_endpoint_mapping"], "NOT_RECONCILED_TO_GENERIC_KICAD_STEP_Z_ENVELOPE")
+        self.assertEqual(h["comparison_status"], "NOT_VALIDATED_AS_EQUIVALENT_DIMENSION")
+        self.assertIn("not a qualified housing-height error", h["note"])
 
     def test_no_mainboard_footprint_or_final_placement_is_claimed(self):
         placement = self.data["mainboard_footprint_placement"]

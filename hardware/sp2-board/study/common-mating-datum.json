@@ -499,12 +499,6 @@
       ],
       "pin_numbering_basis": "Manufacturer numbering is defined by female_socket.manufacturer_numbering (Samtec SSW series print, sheet 1 Figure 1 (-VS, double-row top view)). The generic KiCad aperture model has not been aligned to that drawing view; the Pro outer J2 pad numbering remains the PCB source reference. This does not pair Samtec contacts with physical Amphenol posts."
     },
-    "housing_height_comparison": {
-      "generic_kicad_step_z_envelope_mm": 7.3,
-      "samtec_series_print_figure_1_body_dimension_mm": 8.51,
-      "delta_mm": 1.21,
-      "note": "The stock KiCad model is generic and its Z envelope differs from the Samtec drawing's Figure 1 body dimension. These dimensions may use different datum endpoints; do not use either alone to finalize PCB standoff or insertion depth."
-    },
     "model_status": "Generic KiCad model; not Samtec-native CAD and not qualified to the exact SSW-104-22-F-D-VS-K-TR body dimensions.",
     "manufacturer_numbering": {
       "source": "Samtec SSW series print, sheet 1 Figure 1 (-VS, double-row top view)",
@@ -547,6 +541,15 @@
       "mating_pair_withdrawal_force": "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
       "board_level_retention_rating": "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
       "critical_distinction": "The 1.5 lbf contact pushout note is not a mating-pair withdrawal-force rating or board-to-board retention rating. It cannot be combined with Amphenol's 2 lbf pin-to-housing pre-reflow note to infer connector-pair retention. Independent structural support is required."
+    },
+    "body_envelope_reference_comparison": {
+      "generic_kicad_step_z_envelope_mm": 7.3,
+      "samtec_series_print_figure_1_reference_dimension_mm": 8.51,
+      "numeric_difference_mm": 1.21,
+      "samtec_dimension_location": "VERTICAL_SIDE_PROFILE_REFERENCE_DIMENSION_ON_SHEET_1_FIGURE_1",
+      "datum_endpoint_mapping": "NOT_RECONCILED_TO_GENERIC_KICAD_STEP_Z_ENVELOPE",
+      "comparison_status": "NOT_VALIDATED_AS_EQUIVALENT_DIMENSION",
+      "note": "The 8.51 mm value is the reference dimension shown on the Samtec Figure 1 side-profile view. The generic KiCad solid has a 7.30 mm Z envelope. The endpoints have not been reconciled between the manufacturer drawing and the surrogate STEP, so 1.21 mm is only a numerical difference, not a qualified housing-height error, interference or placement correction."
     }
   },
   "provisional_common_mating_datum": {
