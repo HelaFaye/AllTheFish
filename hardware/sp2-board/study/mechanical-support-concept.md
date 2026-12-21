@@ -69,3 +69,11 @@ Once geometry, material and loads are known, the bridge study should calculate b
 6. Verify mating depth and contact behaviour on physical samples, then run a separate mechanical retention/deflection test.
 
 Until these gates close, keep the mainboard footprint unplaced, do not freeze a support datum or gap, and make no fabrication or hardware-qualification claim.
+
+
+## 7. Enclosure reference-source review — 2026-12-21
+
+A public BitBuilt [GameCube Console Scan](https://bitbuilt.net/forums/threads/gamecube-console-scan.4136/) post lists meshes for the shell lid, top and bottom shells, and Serial/BBA covers (the GBA expansion port is explicitly absent). The post reports roughly 2.5 million triangles per mesh and warns that inaccessible-light regions may contain scan "blobs"; the meshes are provided as reference only. The post does not provide a DOL-001-specific dimensional-accuracy/scale statement or a license for the scan asset. It has **not** been downloaded, imported or redistributed, and it is not an accepted clearance datum.
+
+A separate BitBuilt [DOL-001/DOL-101 rear-backplate model](https://bitbuilt.net/forums/threads/nintendo-gamecube-backplate-dol-001-dol-101.6857/) is explicitly marked CC0 1.0, but models the rear backplate rather than the underside SP2 bay/slot and therefore does not close this gate. Do not substitute either source for a measured bottom-shell/slot envelope. Continue to require a licensed/authorized or owner-supplied model with a documented scale/reference frame, local validation against physical datums, and physical fit review before using it for DOL-001/arc clearance or support placement.
+

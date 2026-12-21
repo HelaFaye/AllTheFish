@@ -1,6 +1,17 @@
 # AllTheFish engineering progress
 
-## 2026-12-21 — exact b671 source head revalidated; status synchronized
+## 2026-12-21 — exact 60b head CI complete; enclosure-source audit
+
+- Exact PR branch head `60b436c391b6e3b43be74683605a7fb4e5fef633` passed both workflows: board [50766138208](https://github.com/HelaFaye/AllTheFish/actions/runs/50766138208) 2/2 jobs, **64/64 tests**, KiCad artifact [17423271534](https://github.com/HelaFaye/AllTheFish/actions/runs/50766138208/artifacts/17423271534); platform/QEMU [50766138140](https://github.com/HelaFaye/AllTheFish/actions/runs/50766138140) 4/4 jobs.
+- KiCad ERC: mainboard 0 errors/2 warnings; daughterboard 0 errors/1 warning. Five report-only daughterboard DRC findings remain; 0 unconnected pads and 0 footprint errors.
+- EXI emulator logs show 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz, each sweep reaching `a7f11700`. Turnaround is virtual QEMU time. Artifacts: EXI [17422943595](https://github.com/HelaFaye/AllTheFish/actions/runs/50766138140/artifacts/17422943595) and [17421349579](https://github.com/HelaFaye/AllTheFish/actions/runs/50766138140/artifacts/17421349579).
+- HW-747 V0.0.2 QEMU boot passed with 4 MiB flash image/physical flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM pattern tests and internal-DMA-heap test. Free internal DMA heap 381,152 bytes; minimum free heap 2,205,368 bytes. Artifacts: QEMU [17422773667](https://github.com/HelaFaye/AllTheFish/actions/runs/50766138140/artifacts/17422773667), platform [17422298338](https://github.com/HelaFaye/AllTheFish/actions/runs/50766138140/artifacts/17422298338). Emulator/software only.
+- J2 registration remains an unordered geometric grid match; no pin-index or physical mating claim. No schematic, PCB, firmware or connector geometry changed.
+- **Enclosure-source audit:** BitBuilt's [GameCube Console Scan](https://bitbuilt.net/forums/threads/gamecube-console-scan.4136/) post identifies top/bottom shell meshes and serial/BBA covers, approximately 2.5 million triangles per mesh, but warns of "blobs" where light could not reach and marks the scans reference-only. No DOL-001-specific scale/accuracy certification or asset license is shown in the post; the asset was not downloaded or redistributed. The separate [CC0 rear-backplate model](https://bitbuilt.net/forums/threads/nintendo-gamecube-backplate-dol-001-dol-101.6857/) is not an underside SP2 bay envelope. Neither is accepted as clearance geometry.
+- The next mechanical task remains source acquisition/validation for exact Samtec female datums and an admissible DOL-001 bottom-shell/slot envelope. Keep the female footprint unplaced and preserve all donor copper. Independent support stays conceptual until loads, boundary conditions and clearance are known.
+- PR #6 remains open/draft/unmerged/mergeable; Issue #1 remains open.
+
+## Superseded checkpoint — exact b671 source head revalidated
 
 - Live GitHub state before this docs-only update: PR #6 open/draft/unmerged/mergeable on `claude/sp2-board-design`; Issue #1 open; last validated source/data/test head `b671f8b72afdd4c3d31903a971a1f3ddbc9de948`.
 - Board workflow [50763894492](https://github.com/HelaFaye/AllTheFish/actions/runs/50763894492) completed 2/2 jobs successfully. Its validation job reports **64/64 tests**; the KiCad job produced artifact [17421318017](https://github.com/HelaFaye/AllTheFish/actions/runs/50763894492/artifacts/17421318017). ERC remains mainboard 0 errors/2 warnings and daughterboard 0 errors/1 warning. Report-only daughterboard DRC: five findings; 0 unconnected items/pads and 0 footprint errors.
