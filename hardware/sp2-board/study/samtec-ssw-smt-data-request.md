@@ -40,3 +40,15 @@ The official [Samtec product page](https://www.samtec.com/products/ssw-104-22-f-
 - Keep cross-vendor mating acceptance, pin-row polarity, SSW-SMT fixed-board alignment, contact behavior, cycle life and physical engagement unverified.
 - Develop an independent structural support/load path before the boards are treated as a mechanical interconnect. Do not use the connector solder lands as the sole retention system.
 - After any response, record the exact source/answer revision and revise the simulator inputs/tests only when the evidence supports a measurable acceptance criterion.
+
+
+## Public CAD access review — 2026-12-21
+
+The public model routes were checked again for the exact selected female `SSW-104-22-F-D-VS-K-TR`:
+
+- **Samtec official product page:** exact `-TR` variant is listed, but instant 3D model access prompts for an email address/submission. No email, account or contact request was submitted.
+- **Ultra Librarian:** exact `SSW-104-22-F-D-VS-K-TR` search entry advertises STEP/IGES/STL formats, but the download route requires login/registration. No login or account was used.
+- **SnapMagic:** the visible model page resolves to the base `SSW-104-22-F-D-VS-K` item rather than the exact `-TR` package variant, and its model route is an AI Model Generator/custom request rather than a verified manufacturer-native download. It is not accepted as the exact vendor model.
+- **Adom exact-MPN record:** the downloadable STEP is identified as KiCad's generic `PinSocket_2x04_P2.54mm_Vertical_SMD` model. The record explicitly says package-fit verification was skipped because the drawing does not give the body outline dimensions. It is a useful grid surrogate only, not Samtec-native or MPN-specific housing CAD.
+
+No exact MPN-specific Samtec vendor STEP was obtained. The model-access checklist remains **NOT SENT**. No credential, personal email or account was supplied, and no message was sent to Samtec or a third party. Continue to keep the mainboard footprint unplaced and do not use the generic KiCad STEP for housing clearance, standoff, body fit or mechanical-support dimensions.

@@ -302,3 +302,8 @@ The replacement render was generated from the corrected CI STEP; it is a review 
 ### Common mating-datum state after J2 model correction — 2026-12-21
 
 The common-mating-datum study records the corrected J2 model offset `(6.4, -8.89, 2.415)`. The transformed male post grid remains a provisional geometry set, and the candidate Samtec placement stays unassigned. Current board CI validated the eight bent terminal tail-tip centres against the eight drilled pad centres as an unordered grid (8/8, maximum XY residual 0.000000 mm). This is not a pin-numbered tail-to-pad map or mating-post polarity proof. Preserve pin-number identity, physical row polarity, housing datum and full mating orientation as open gates.
+
+
+### Exact Samtec housing CAD access — 2026-12-21
+
+Public access routes were checked for SSW-104-22-F-D-VS-K-TR. Samtec's instant model download prompts for email submission; Ultra Librarian lists STEP/IGES/STL but gates download behind login/registration; SnapMagic's accessible record is not a verified exact -TR vendor model; Adom's exact-MPN record identifies a generic KiCad STEP and skipped package-fit validation. No exact Samtec-native -TR housing model was obtained. No email/account/contact request was submitted. The mainboard footprint remains unplaced; do not use generic STEP geometry for body clearance or standoff decisions.

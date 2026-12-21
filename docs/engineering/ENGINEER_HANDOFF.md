@@ -1961,3 +1961,6 @@ Branch/ref at start: claude/sp2-board-design, parent 0a156161ed81d5475301716a69c
 
 Samtec SSW/TSW PSS Revision B §1.1 explicitly defaults the specification to a through-hole socket / through-hole terminal mated configuration unless otherwise noted. Its §§4.1.1–4.1.2 initial/final alignment clauses describe applications where one connector half is free to float. The selected SSW-104-22-F-D-VS-K-TR is an SMT socket, so those figures are retained as family-level context only and not used as SSW-SMT acceptance limits. Obtain exact variant-specific guidance from Samtec before applying an alignment tolerance or requiring a float arrangement. This correction supersedes broad interpretations of the alignment limits in earlier notes. Source: https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf.
 
+
+
+> **Exact Samtec CAD access (2026-12-21):** no exact MPN-native STEP has been obtained. Official Samtec instant downloads require email submission; Ultra Librarian's exact -TR download route requires login/registration; SnapMagic's accessible model route is for the base non-TR variant/AI custom model; Adom's exact-MPN STEP is generic KiCad geometry with package-fit validation skipped. No account or email was supplied and no request was sent. See the unsent checklist. Keep mainboard placement and full-body clearance blocked.

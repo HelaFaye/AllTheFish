@@ -603,3 +603,8 @@ The common mating-datum JSON now records the corrected Amphenol model offset `(6
 
 The exact-code-head board artifact [17414945169](https://github.com/HelaFaye/AllTheFish/actions/runs/50746388797/artifacts/17414945169) confirms eight bent terminal tail-tip centres coincide with the eight drilled pad centres with 0.000000 mm maximum XY residual. Importantly, this is an **unordered spatial grid check**, not a pin-indexed electrical mapping. Amphenol's reviewed drawing/model does not provide a pin-numbered view. The common-datum record now states that physical pin-number identity and odd/even row polarity remain unconfirmed; the candidate Samtec aperture mapping must not be promoted to a placed/electrical assembly.
 
+
+
+## 2026-12-21 — Exact Samtec CAD remains inaccessible through public routes
+
+The public exact-MPN routes were checked: Samtec's instant model download requires email submission; Ultra Librarian lists STEP/IGES/STL for the -TR MPN but gates downloads behind login/registration; SnapMagic's visible model page is the base non-TR item and routes to an AI/custom model flow; Adom's exact-MPN record is generic KiCad socket STEP with package-fit validation skipped. No exact Samtec-native -TR STEP was obtained, and no email/account/contact was submitted. See [the unsent CAD/data checklist](../hardware/sp2-board/study/samtec-ssw-smt-data-request.md). Keep the mainboard footprint unplaced and the generic model out of housing-clearance/standoff decisions.

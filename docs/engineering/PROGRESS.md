@@ -26,6 +26,14 @@
 - Commit `cbfb796c5b2d1e1f6f202853e63089d64b60c244` updates the common-datum JSON, regression contract and validator nomenclature. Documentation follow-up `4860563fa6b9690a52ccda4dc66dd00263aaf58c` updates root guidance and plan. New exact-head CI results are pending.
 - Next sequence: validate this exact head; retrieve/verify exact Samtec housing CAD and common functional datums; establish physical pin-row polarity; only then advance mainboard footprint placement and full assembly/console-clearance work.
 
+## 2026-12-21 — Public exact-MPN Samtec CAD routes reviewed
+
+- Rechecked exact SSW-104-22-F-D-VS-K-TR model access. Samtec's official product page gates instant 3D access behind email submission; Ultra Librarian lists STEP/IGES/STL for the exact -TR MPN but gates download behind login/registration; SnapMagic's accessible page is the base non-TR item and routes to an AI/custom model flow; Adom's exact-MPN record exposes generic KiCad socket STEP and reports package-fit validation skipped.
+- No exact Samtec-native -TR STEP was obtained. No account, email, or customer contact was submitted. Existing request checklist remains NOT SENT.
+- Do not use the generic model for body clearance, standoff, housing fit or mechanical support dimensions. Mainboard footprint remains unplaced.
+- Current exact code head `3841e4ca0ffd9bd56c5124e883500ec8c45ad183`: board CI [50749937771](https://github.com/HelaFaye/AllTheFish/actions/runs/50749937771) passed 2/2; platform/QEMU [50749937736](https://github.com/HelaFaye/AllTheFish/actions/runs/50749937736) was still running its EXI and HW-747 runtime jobs at the latest check. Do not call the platform suite green until both complete.
+- The common-datum data and tests now distinguish unordered bent-tail-grid registration from a pin-indexed electrical map. Physical pin-row polarity remains open.
+  
 > The entries below are a chronological engineering log. Older PR/branch statuses are historical snapshots; the authoritative current state is recorded in the final merge closeout section.
 
 
