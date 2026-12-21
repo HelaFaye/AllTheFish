@@ -11,6 +11,17 @@
 
 
 
+## 2026-12-20 — provenance CI complete; independent support architecture screened
+
+- Exact design head `39e033b22d1d06bca3902e1fab850332605bce76` passed board workflow [50737299734](https://github.com/HelaFaye/AllTheFish/actions/runs/50737299734) (2/2; **54 tests**) and platform/QEMU [50737299728](https://github.com/HelaFaye/AllTheFish/actions/runs/50737299728) (4/4).
+- Board output: mainboard ERC 0 errors / 2 warnings; daughterboard ERC 0 errors / 1 warning; five report-only DRC findings; 0 unconnected pads / 0 footprint errors. Artifact [17409859478](https://github.com/HelaFaye/AllTheFish/actions/runs/50737299734/artifacts/17409859478).
+- Platform output: EXI fixture 24/24 full-length two-phase reads at 27 MHz and 24/24 at 1 MHz; artifact [17410109966](https://github.com/HelaFaye/AllTheFish/actions/runs/50737299728/artifacts/17410109966). HW-747 QEMU: 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB tests PASS, internal DMA heap PASS; artifact [17410214783](https://github.com/HelaFaye/AllTheFish/actions/runs/50737299728/artifacts/17410214783). These are virtual/emulated tests, not physical qualification.
+- Exact -TR MPN DigiKey listing reports 3.00 µin mating gold; Samtec SSW-SMT catalog's 100-cycle rating is for 10 µin Au, so selected-variant cycle life remains unestablished. The public Adom exact-MPN record uses generic KiCad stock geometry and says package-fit verification was skipped; it is not exact Samtec vendor CAD.
+- Checked the actual daughterboard PCB source: zero NPTH mounting holes; its eight THT pads are all connector pads. Do not use them for independent retention.
+- Added `hardware/sp2-board/study/mechanical-support-concept.md`: mainboard-anchored dielectric edge-capture bridge is the preferred architecture to investigate. It captures an accessible daughterboard perimeter segment and transfers loads through two separated mainboard anchors; it avoids drilling the insertion board in this concept. This is not a dimensioned part, a selected mounting location, FEA, a load-qualified design or a physical retention result.
+- Mainboard PCB, exact female housing, shared mating datum, physical pin-row orientation and DOL-001 enclosure/arc envelope remain unavailable/unresolved. No daughterboard holes or support anchor placements were made. The Samtec data request remains **NOT SENT**.
+- Owner-selected Pro footprint/copper and connector pair remain unchanged. PR #6 remains draft/open/unmerged; Issue #1 remains open. No fabrication or hardware qualification is claimed.
+
 ## 2026-12-20 — exact-head CI passed; MPN plating and CAD provenance recorded
 
 - Commit `3f4d403d5f920891c78b8730960f60c264520354` passed exact-head board workflow [50736290419](https://github.com/HelaFaye/AllTheFish/actions/runs/50736290419) (2/2 jobs) and platform/QEMU workflow [50736290410](https://github.com/HelaFaye/AllTheFish/actions/runs/50736290410) (4/4 jobs).

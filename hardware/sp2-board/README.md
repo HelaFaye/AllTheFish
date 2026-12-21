@@ -279,3 +279,10 @@ The exact [DigiKey listing](https://www.digikey.com/en/products/detail/samtec-in
 The public [Adom exact-MPN CAD record](https://wiki.adom.inc/adom/ssw-104-22-f-d-vs-k-tr/files/README.md) identifies its 3D model as KiCad's generic `PinSocket_2x04_P2.54mm_Vertical_SMD` family and explicitly says package-fit verification was skipped. It is not exact Samtec vendor housing CAD and must not be used for full-body clearance. The current STEP remains a grid surrogate only.
 
 The simulator records these provenance sources separately. The MPN-specific Samtec model, cross-vendor post acceptance, functional datums, physical pin-row orientation and independent retention remain open. The Pro connector lands remain unchanged and the mainboard footprint unplaced.
+
+
+### Independent mechanical support concept — study only
+
+The current daughterboard PCB has zero NPTH mounting holes; all eight plated through-holes are connector pins and must not be reused as mounting points. The [mechanical-support concept study](study/mechanical-support-concept.md) identifies a mainboard-anchored dielectric edge-capture bridge as the preferred architecture to examine. It would transfer daughterboard pull-out/push-in and bending loads through two separated mainboard anchors, without drilling the insertion board or making the connector solder joints the structural retention system.
+
+No support dimensions, edge-capture location, anchor pattern, material, load case, FEA or physical retention test has been established. The mainboard PCB, exact Samtec housing CAD, functional datum reconciliation and DOL-001 shell/arc clearance are still missing. Keep all support geometry unplaced and the mainboard footprint unplaced. Do not change the Pro lands or claim mechanical qualification.
