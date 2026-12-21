@@ -11,6 +11,14 @@
 
 
 
+## 2026-12-20 — source-derived daughterboard render and current-head CI green
+
+- Current branch head `b464aea58c13f13e405cf5151a82062721c43e5b` passed board validation [50738303459](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303459) (2/2 jobs) and platform/QEMU [50738303496](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303496) (4/4 jobs). PR #6 remains open/draft/mergeable; Issue #1 remains open.
+- Board suite: **54 tests passed**. Mainboard ERC 0 errors / 2 warnings; daughterboard ERC 0 errors / 1 warning; five report-only daughterboard DRC findings; zero unconnected pads and zero footprint errors. Current-head artifact [17411925141](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303459/artifacts/17411925141).
+- Platform suite: EXI fixture passed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz; current-head artifact [17411457406](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303496/artifacts/17411457406). HW-747 V0.0.2 QEMU passed 4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM and internal-DMA-heap checks; artifact [17410639025](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303496/artifacts/17410639025). These remain emulator-only results.
+- Retrieved current-head KiCad artifact and generated a source-derived rendered view from `AllTheFish_SP2_Daughterboard_board_plus_J2.step`. The exported geometry contains the actual daughterboard PCB body and placed Amphenol J2 model. Mainboard PCB/Samtec female are not present; there is no assembled mating view, support bridge, console shell, copper artwork, or clearance result. The render is a conversation deliverable, not committed to the repository; source geometry remains the CI STEP artifact.
+- Connector pair and Pro outer J2 land pattern remain unchanged. Mainboard placement, mating datums, row orientation, authorized Samtec MPN STEP, independent retention and DOL-001 clearance remain open. Samtec technical-data request remains **NOT SENT**. No fabrication or physical/hardware qualification is claimed.
+
 ## 2026-12-20 — provenance CI complete; independent support architecture screened
 
 - Exact design head `39e033b22d1d06bca3902e1fab850332605bce76` passed board workflow [50737299734](https://github.com/HelaFaye/AllTheFish/actions/runs/50737299734) (2/2; **54 tests**) and platform/QEMU [50737299728](https://github.com/HelaFaye/AllTheFish/actions/runs/50737299728) (4/4).

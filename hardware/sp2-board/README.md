@@ -286,3 +286,8 @@ The simulator records these provenance sources separately. The MPN-specific Samt
 The current daughterboard PCB has zero NPTH mounting holes; all eight plated through-holes are connector pins and must not be reused as mounting points. The [mechanical-support concept study](study/mechanical-support-concept.md) identifies a mainboard-anchored dielectric edge-capture bridge as the preferred architecture to examine. It would transfer daughterboard pull-out/push-in and bending loads through two separated mainboard anchors, without drilling the insertion board or making the connector solder joints the structural retention system.
 
 No support dimensions, edge-capture location, anchor pattern, material, load case, FEA or physical retention test has been established. The mainboard PCB, exact Samtec housing CAD, functional datum reconciliation and DOL-001 shell/arc clearance are still missing. Keep all support geometry unplaced and the mainboard footprint unplaced. Do not change the Pro lands or claim mechanical qualification.
+
+
+### Current daughterboard render source — 2026-12-20
+
+The current-head [board CI artifact 17411925141](https://github.com/HelaFaye/AllTheFish/actions/runs/50738303459/artifacts/17411925141) contains `AllTheFish_SP2_Daughterboard_board_plus_J2.step`, exported from the current KiCad PCB source. It includes the daughterboard body and placed Amphenol J2 model. It does not include the not-yet-placed mainboard PCB/Samtec female, copper artwork, support bridge or DOL-001 enclosure. A rendered image generated from that STEP is a visual review aid only; it does not establish mating, clearance or fabrication readiness.
