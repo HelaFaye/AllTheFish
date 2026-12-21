@@ -900,8 +900,8 @@
           2.54,
           1.27
         ],
-        "disposition": "KNOWN_MANUFACTURER_LAND_PATTERN_MISMATCH",
-        "release_gate": "Do not fabricate or claim manufacturer compliance unless Samtec confirms in writing that Pro outer J2's 3 x 1 mm / 5.04 mm pattern is acceptable for SSW-104-22-F-D-VS-K-TR, or the owner authorizes the Samtec-recommended pattern. Keep Pro footprint assignment/pin numbering unchanged meanwhile."
+        "disposition": "KNOWN_MANUFACTURER_LAND_PATTERN_VARIANCE_OWNER_DIRECTED_DONOR_GEOMETRY_RETAINED",
+        "release_gate": "Preserve Pro outer J2's 3 x 1 mm / 5.04 mm donor pattern as-is per owner direction. No Samtec written-acceptance request or alternate footprint is required; this is not supplier approval. Complete ordinary fabricator DFM/solderability and physical mating/engagement/contact/retention checks before fabrication release."
       }
     },
     "mating_assessment": "Use the exact Samtec SSW-104-22-F-D-VS-K-TR female and Amphenol 10129382-908002BLF male MPNs listed in the pinned Pro 2.0 README/BOM. The male right-angle header belongs on the vertical insertion board and the female vertical-SMT/top-entry socket on the horizontal mainboard. Preserve the donor board footprint/pad numbering. The donor source establishes the intended connector pair and topology, not AllTheFish's common pin-1 transform, insertion depth, cross-vendor accepted-post tolerance, contact performance, retention or physical mating. Owner direction is to preserve the exact Pro pair and donor land pattern as-is; no written Samtec acceptance or land-pattern substitution is required. This does not imply supplier approval; physical mating and qualification remain open.",
@@ -1003,5 +1003,10 @@
       }
     },
     "preference": "For every same-function component, use the exact Pro 2.0 README MPN and Pro footprint/model where manufacturer/source data supports that identity. The README MPN is authoritative over stale or contradictory embedded LCSC properties. Do not import donor-only circuitry that has no same-function equivalent in AllTheFish."
+  },
+  "common_mating_datum": {
+    "file": "hardware/sp2-board/study/common-mating-datum.json",
+    "status": "PROVISIONAL_GRID_DERIVED_MAINBOARD_PLACEMENT_UNASSIGNED",
+    "note": "The derived datum study records male post-tip and female aperture grids, the model-axis candidate, unresolved male pin-row polarity and the generic-versus-Samtec body-height discrepancy. It does not place a mainboard footprint or establish physical mating."
   }
 }

@@ -349,8 +349,8 @@
         2.54,
         1.27
       ],
-      "disposition": "KNOWN_MANUFACTURER_LAND_PATTERN_MISMATCH",
-      "release_gate": "Do not fabricate or claim manufacturer compliance unless Samtec confirms in writing that Pro outer J2's 3 x 1 mm / 5.04 mm pattern is acceptable for SSW-104-22-F-D-VS-K-TR, or the owner authorizes the Samtec-recommended pattern. Keep Pro footprint assignment/pin numbering unchanged meanwhile."
+      "disposition": "KNOWN_MANUFACTURER_LAND_PATTERN_VARIANCE_OWNER_DIRECTED_DONOR_GEOMETRY_RETAINED",
+      "release_gate": "Preserve Pro outer J2's 3 x 1 mm / 5.04 mm donor pattern as-is per owner direction. No written Samtec acceptance or footprint change is required; this is not supplier approval. Complete ordinary fabricator DFM/solderability and physical mating/engagement/contact/retention checks before fabrication release."
     }
   }
 }

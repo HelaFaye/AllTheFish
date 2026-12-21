@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_GRID_DERIVED_MAINBOARD_PLACEMENT_UNASSIGNED",
+  "purpose": "Derive the perpendicular 2x4 connector grid and candidate axis mapping from the pinned SD2SP2 Pro 2.0 donor CAD, the AllTheFish daughterboard PCB and the selected connector STEP/stock-model geometry. This is a coordinate study, not a final mainboard layout or physical mating qualification.",
+  "source_revisions": {
+    "pro_donor": {
+      "repository": "silverstee1/SD2SP2-Pro",
+      "commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+      "outer_board": "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
+      "inner_board": "SD2SP2-Pro 2.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb"
+    },
+    "allthefish": {
+      "repository": "HelaFaye/AllTheFish",
+      "branch": "claude/sp2-board-design",
+      "daughterboard_pcb": "hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb",
+      "interface_contract": "hardware/sp2-board/schematic/split-board-interface.json"
+    },
+    "amphenol_step": {
+      "repository": "HelaFaye/AllTheFish",
+      "path": "hardware/sp2-board/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp",
+      "blob_sha": "bd22779c4b2aee79495d7baaa2051d22a62a33c7",
+      "description": "DigiKey-distributed STEP model used by the selected Amphenol 10129382-908002BLF daughterboard footprint. The 8 post-tip centers are extracted from the model and transformed by the existing KiCad model offset/rotation."
+    },
+    "female_stock_step": {
+      "repository": "KiCad/kicad-packages3D",
+      "commit": "b8b3cfdfad88ba66f21002b3de51dc6f7d55ba5a",
+      "blob_sha": "7912b849b04e82d78b4b929fad74e3027705ec28",
+      "path": "Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x04_P2.54mm_Vertical_SMD.step",
+      "description": "Generic KiCad STEP surrogate for the stock footprint model family. It is not Samtec-native CAD and is not an MPN-specific model for SSW-104-22-F-D-VS-K-TR."
+    },
+    "samtec_drawing": {
+      "manufacturer": "Samtec",
+      "part_number": "SSW-104-22-F-D-VS-K-TR",
+      "series_print": "https://suddendocs.samtec.com/prints/ssw-1xx-xx-xxx-x-xx-xxx-xx-mkt.pdf",
+      "pcb_layout": "https://suddendocs.samtec.com/prints/ssw-dvs.pdf",
+      "revision": "SSW-DVS Rev A for recommended PCB land pattern; series print sheet 3 Figure 3 for polarization location."
+    },
+    "amphenol_drawing": {
+      "manufacturer": "Amphenol",
+      "part_number": "10129382-908002BLF",
+      "url": "https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf",
+      "revision": "E"
+    }
+  },
+  "coordinate_frames": {
+    "daughterboard_pcb": {
+      "units": "mm",
+      "origin": "KiCad PCB origin",
+      "x_axis": "right on the board drawing",
+      "y_axis": "down on the board drawing",
+      "z_axis": "out of F.Cu",
+      "board_origin_for_header": [
+        77.160286,
+        116.25
+      ],
+      "header_rotation_deg": 90
+    },
+    "assembly_reference": {
+      "x_axis": "daughterboard +X",
+      "y_axis": "daughterboard +Y",
+      "z_axis": "daughterboard +Z",
+      "male_post_direction": "-Y; from the vertical daughterboard toward the horizontal mainboard",
+      "female_socket_approach_direction": "+Y; the female aperture faces the incoming male posts"
+    },
+    "female_model_candidate_axis_map": {
+      "model_x_axis": "daughterboard +Z",
+      "model_y_axis": "daughterboard +X",
+      "model_z_axis": "daughterboard +Y",
+      "handedness": "right-handed",
+      "status": "candidate axis map only; male pin-row polarity and exact MPN-specific female housing datum remain unverified"
+    }
+  },
+  "male_header": {
+    "manufacturer": "Amphenol",
+    "part_number": "10129382-908002BLF",
+    "daughterboard_footprint": "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF",
+    "footprint_origin_mm": [
+      77.160286,
+      116.25
+    ],
+    "footprint_rotation_deg": 90,
+    "model_transform": {
+      "offset_xyz_mm": [
+        6.4,
+        -1.27,
+        2.415
+      ],
+      "rotation_xyz_deg": [
+        0,
+        0,
+        180
+      ],
+      "scale_xyz": [
+        1,
+        1,
+        1
+      ]
+    },
+    "local_to_board_transform": "After model transform and the +90 degree footprint placement: board_x = 77.160286 + model_y_after_offset_and_rotation; board_y = 116.25 - model_x_after_offset_and_rotation; board_z = model_z_after_offset_and_rotation.",
+    "raw_step_post_tip_centres_model_mm": [
+      [
+        -6.04,
+        -1.27,
+        -1.27
+      ],
+      [
+        -6.04,
+        -1.27,
+        1.27
+      ],
+      [
+        -6.04,
+        -3.81,
+        -1.27
+      ],
+      [
+        -6.04,
+        -3.81,
+        1.27
+      ],
+      [
+        -6.04,
+        -6.35,
+        -1.27
+      ],
+      [
+        -6.04,
+        -6.35,
+        1.27
+      ],
+      [
+        -6.04,
+        -8.89,
+        -1.27
+      ],
+      [
+        -6.04,
+        -8.89,
+        1.27
+      ]
+    ],
+    "transformed_post_tip_grid": {
+      "x_column_centres_board_mm": [
+        77.160286,
+        79.700286,
+        82.240286,
+        84.780286
+      ],
+      "y_tip_plane_board_mm": 103.81,
+      "z_row_centres_board_mm": [
+        1.145,
+        3.685
+      ],
+      "grid_pitch_mm": [
+        2.54,
+        2.54
+      ],
+      "tip_centres_xyz_board_mm": [
+        [
+          77.160286,
+          103.81,
+          1.145
+        ],
+        [
+          77.160286,
+          103.81,
+          3.685
+        ],
+        [
+          79.700286,
+          103.81,
+          1.145
+        ],
+        [
+          79.700286,
+          103.81,
+          3.685
+        ],
+        [
+          82.240286,
+          103.81,
+          1.145
+        ],
+        [
+          82.240286,
+          103.81,
+          3.685
+        ],
+        [
+          84.780286,
+          103.81,
+          1.145
+        ],
+        [
+          84.780286,
+          103.81,
+          3.685
+        ]
+      ],
+      "data_basis": "Raw tip centers at x=-6.04 mm, y=-1.27/-3.81/-6.35/-8.89 mm and z=±1.27 mm in the integrated Amphenol STEP file; apply the recorded model transform and the daughterboard J2 +90 degree placement."
+    },
+    "pin_number_to_z_row": "UNRESOLVED_FROM_REVIEWED_STEP_TO_FOOTPRINT_CORRELATION",
+    "row_polarity_candidates": [
+      {
+        "id": "odd_pins_positive_z",
+        "pins_1_3_5_7_z_mm": 3.685,
+        "pins_2_4_6_8_z_mm": 1.145,
+        "status": "candidate; requires native manufacturer pin-number datum or physical confirmation"
+      },
+      {
+        "id": "odd_pins_negative_z",
+        "pins_1_3_5_7_z_mm": 1.145,
+        "pins_2_4_6_8_z_mm": 3.685,
+        "status": "alternate row-polarity candidate; not confirmed"
+      }
+    ],
+    "drawing_constraints": {
+      "mating_length_mm": 5.84,
+      "mating_length_tolerance_mm": 0.2,
+      "recommended_hole_grid_pitch_mm": 2.54,
+      "recommended_hole_diameter_mm": 1.02,
+      "recommended_hole_diameter_tolerance_mm": 0.08
+    },
+    "drawing_constraint_source": "Amphenol 10129382 Rev E, sheet 1. The 5.84 mm mating length is a component dimension; it is not by itself a board-to-board stand-off or mating-depth measurement."
+  },
+  "female_socket": {
+    "manufacturer": "Samtec",
+    "part_number": "SSW-104-22-F-D-VS-K-TR",
+    "mainboard_stock_footprint_id": "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
+    "pro_2_0_stock_footprint_origin_mm": [
+      89.064,
+      65
+    ],
+    "pro_2_0_stock_footprint_rotation_deg": 0,
+    "donor_smt_land_grid": {
+      "pad_size_mm": [
+        3,
+        1
+      ],
+      "row_spacing_mm": 5.04,
+      "along_row_pitch_mm": 2.54,
+      "note": "The 5.04 mm donor value is SMT solder-land row spacing; it is not the mating aperture grid."
+    },
+    "mating_aperture_grid": {
+      "source_model": "Generic KiCad STEP for the stock footprint model family; not exact Samtec vendor geometry",
+      "model_aperture_plane_z_mm": 7.3,
+      "pitch_mm": [
+        2.54,
+        2.54
+      ],
+      "centres_in_model_frame_mm": [
+        {
+          "pin": 1,
+          "xyz": [
+            1.27,
+            -3.81,
+            7.3
+          ]
+        },
+        {
+          "pin": 2,
+          "xyz": [
+            -1.27,
+            -3.81,
+            7.3
+          ]
+        },
+        {
+          "pin": 3,
+          "xyz": [
+            1.27,
+            -1.27,
+            7.3
+          ]
+        },
+        {
+          "pin": 4,
+          "xyz": [
+            -1.27,
+            -1.27,
+            7.3
+          ]
+        },
+        {
+          "pin": 5,
+          "xyz": [
+            1.27,
+            1.27,
+            7.3
+          ]
+        },
+        {
+          "pin": 6,
+          "xyz": [
+            -1.27,
+            1.27,
+            7.3
+          ]
+        },
+        {
+          "pin": 7,
+          "xyz": [
+            1.27,
+            3.81,
+            7.3
+          ]
+        },
+        {
+          "pin": 8,
+          "xyz": [
+            -1.27,
+            3.81,
+            7.3
+          ]
+        }
+      ],
+      "pin_numbering_basis": "Samtec SSW series print, sheet 3 Figure 3 (polarization location): pin 01 is lower-right and pin 02 upper-right in the double-row view. The Pro outer J2 source pad numbering is retained as the PCB reference."
+    },
+    "housing_height_comparison": {
+      "generic_kicad_step_z_envelope_mm": 7.3,
+      "samtec_series_print_figure_1_body_dimension_mm": 8.51,
+      "delta_mm": 1.21,
+      "note": "The stock KiCad model is generic and its Z envelope differs from the Samtec drawing's Figure 1 body dimension. These dimensions may use different datum endpoints; do not use either alone to finalize PCB standoff or insertion depth."
+    },
+    "model_status": "Generic KiCad model; not Samtec-native CAD and not qualified to the exact SSW-104-22-F-D-VS-K-TR body dimensions."
+  },
+  "provisional_common_mating_datum": {
+    "status": "GRID_AND_AXIS_CANDIDATE_ONLY",
+    "projected_post_grid_xz_mm": {
+      "x_columns": [
+        77.160286,
+        79.700286,
+        82.240286,
+        84.780286
+      ],
+      "z_rows": [
+        1.145,
+        3.685
+      ]
+    },
+    "candidate_socket_model_axis_map": {
+      "model_x_to_board": " +Z",
+      "model_y_to_board": "+X",
+      "model_z_to_board": "+Y"
+    },
+    "candidate_socket_model_origin_board_xyz_mm": [
+      80.970286,
+      102.35,
+      2.415
+    ],
+    "candidate_origin_basis": "Align the generic KiCad model's eight aperture centers to the projected male post grid and use the Amphenol 5.84 mm mating-length dimension to locate the aperture plane 5.84 mm beyond the male tip plane. The 7.30 mm generic-model Z envelope then gives a model-origin Y of 102.35 mm.",
+    "not_a_placement": "This candidate translation is a geometry check only. The model is generic, Samtec's drawing/model body-height datums differ by 1.21 mm, and male pin row polarity is unresolved. No mainboard PCB footprint coordinate, board-to-board stand-off or assembly placement is assigned."
+  },
+  "mainboard_footprint_placement": {
+    "status": "NOT_ASSIGNED",
+    "footprint_placed": false,
+    "board_path": null,
+    "origin_mm": null,
+    "rotation_deg": null
+  },
+  "unresolved": [
+    "Correlate the Amphenol male STEP post-tip Z rows with the numbered pins using native manufacturer CAD/drawing or a physical part; the current model-to-pad evidence does not establish odd/even row polarity.",
+    "Resolve the 7.30 mm generic KiCad female STEP height envelope versus the 8.51 mm Samtec Figure 1 body dimension and their exact datum endpoints.",
+    "Verify actual cross-vendor post/socket engagement depth, accepted post dimensions, contact resistance/force and mating-cycle durability.",
+    "Only after pin-1/polarity and housing datums are resolved, assign the Samtec footprint to a provisional mainboard PCB and run a common assembly/collision/console-clearance study.",
+    "Design independent retention/support so solder lands do not carry console insertion/extraction loads alone.",
+    "No physical measurement of the in-hand SD2SP TF V1.3, no DOL-001/curved-arc qualification and no fabrication or hardware-release evidence is provided by this coordinate study."
+  ],
+  "limits": [
+    "No mainboard PCB instance is added by this study; the existing hardware/sp2-board/AllTheFish_SP2.kicad_pcb remains the legacy single-board envelope and is not repurposed as the horizontal mainboard.",
+    "No final pin-1 or insertion-depth decision is made; both are explicit open gates.",
+    "No fabrication, physical mating, console fit, electrical timing, power, RF or hardware qualification is implied."
+  ]
+}

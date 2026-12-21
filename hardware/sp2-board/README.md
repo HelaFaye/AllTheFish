@@ -221,3 +221,10 @@ The PCB geometry source remains `aec12b5fc3609e68ad151253c461eb9a48f1972a`. Exac
 The board run's mainboard ERC is 0 errors / 2 warnings; daughterboard ERC is 0 errors / 1 warning. Both netlist contracts pass. DRC remains report-only; its green workflow status does not clear the five remaining findings for fabrication. The daughterboard remains preliminary and not for fabrication.
 
 Platform/QEMU workflow [50671846370](https://github.com/HelaFaye/AllTheFish/actions/runs/50671846370) passed all four jobs on the same tested PR head. HW-747 firmware boot and memory smoke passed (4 MiB flash, 2 MiB PSRAM, 4/64/256 KiB PSRAM tests and internal DMA heap); artifact [17384852098](https://github.com/HelaFaye/AllTheFish/actions/runs/50671846370/artifacts/17384852098). The SP2 EXI fixture completed 24 two-phase reads at 27 MHz and 24 at 1 MHz, 48/48 full-length successful, status `a7f10000` through `a7f11700`; artifact [17384252645](https://github.com/HelaFaye/AllTheFish/actions/runs/50671846370/artifacts/17384252645). Emulator turnaround values are virtual QEMU time only and do not qualify physical timing or hardware.
+
+
+## Provisional common mating-datum study
+
+See [study/common-mating-datum.json](study/common-mating-datum.json). It derives the Amphenol male post-tip grid and the generic KiCad female aperture grid in a common candidate frame. Both grids are 2.54 × 2.54 mm, but the Amphenol pin-number-to-Z-row correlation is not resolved by the reviewed STEP/footprint data. The generic KiCad female model's 7.30 mm height envelope also differs from the 8.51 mm Samtec SSW Figure 1 body dimension. Do not treat the candidate model origin as a board-placement coordinate. The mainboard PCB remains unplaced; reconcile the row polarity and housing datums before assigning its connector.
+
+The exact Pro pair and original Pro female stock land geometry remain selected as-is by owner direction. No written Samtec acceptance or alternate footprint is required. This is not supplier approval; complete normal fabricator DFM/solderability and physical mating/contact/retention validation before release.
