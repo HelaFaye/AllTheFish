@@ -500,3 +500,10 @@ The board-source PCB remains commit `aec12b5fc3609e68ad151253c461eb9a48f1972a`. 
 ## 2026-12-20 — owner confirms SD2SP2 Pro connector pair and footprint as-is
 
 Use the exact SD2SP2 Pro 2.0 BOM pair without substitution: Samtec `SSW-104-22-F-D-VS-K-TR` female on the horizontal board and Amphenol `10129382-908002BLF` right-angle male on the vertical daughterboard. Preserve Pro outer J2's stock KiCad footprint, copper geometry (3 × 1 mm lands; 5.04 mm land-row spacing), numbering and orientation unchanged. This supersedes earlier language requesting written Samtec acceptance or owner authorization to change the pattern. The dimensional difference from Samtec SSW-DVS Rev A remains documented as a variance; it is not supplier approval. Keep common 3D pose/pin-1, ordinary fabricator DFM/solderability, physical mating/engagement/contact, independent retention, DOL-001/arc, electrical, power, EXI and RF checks open.
+
+
+## 2026-12-20 — provisional common mating datum
+
+The source-backed common grid and candidate axes are recorded in [hardware/sp2-board/study/common-mating-datum.json](../../hardware/sp2-board/study/common-mating-datum.json). The selected Amphenol STEP model projects the male post-tip grid to four daughterboard-X columns at 2.54 mm pitch and two daughterboard-Z rows at 2.54 mm pitch. The generic KiCad stock STEP surrogate for the Samtec footprint has the matching 2.54 × 2.54 mm aperture grid. The Pro 5.04 mm SMT land-row spacing remains a separate PCB-footprint datum, not an aperture pitch.
+
+The study keeps the male STEP row-to-pin assignment unresolved and lists both polarity candidates. It also records the generic KiCad female model's 7.30 mm Z envelope versus Samtec SSW Figure 1's 8.51 mm body dimension (1.21 mm difference); their exact datum endpoints must be reconciled before any board standoff is fixed. Amphenol's 5.84 mm mating-length drawing dimension is not itself proof of cross-vendor insertion depth. No mainboard PCB footprint or final common assembly transform is assigned. The study does not modify the daughterboard PCB or schematic and is not physical fit/fabrication qualification.
