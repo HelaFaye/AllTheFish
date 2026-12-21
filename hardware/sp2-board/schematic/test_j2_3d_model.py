@@ -101,12 +101,12 @@ class AmphenolJ2StepModelTests(unittest.TestCase):
         }
         self.assertEqual(len(tips), 8)
 
-        anchor = re.search(r"\\(at\\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\s+90\\)", self.j2_block)
+        anchor = re.search(r"\(at\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\s+90\\)", self.j2_block)
         self.assertIsNotNone(anchor)
         board_x, board_y = float(anchor.group(1)), float(anchor.group(2))
 
         offset = re.search(
-            r"\\(offset\\s+\\(xyz\\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\)\\)",
+            r"\(offset\s+\(xyz\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\s+(" + NUMBER + r")\\)\\)",
             self.j2_block,
         )
         self.assertIsNotNone(offset)
