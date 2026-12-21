@@ -321,8 +321,8 @@
       "locking_lead_option": "Sheet 2, Figure 4",
       "note": "Preserve pin numbering/orientation from Pro outer J2; do not label Figure 4 as a pin-number view."
     },
-    "land_pattern_status": "KNOWN MISMATCH: Pro donor J2 is 5.04 mm row centres / 3 x 1 mm; Samtec SSW-DVS Rev A recommends 6.10 mm / 2.54 x 1.27 mm. Preserve the Pro footprint per owner instruction; no fabrication pending written Samtec acceptance or owner authorization to change it.",
-    "design_disposition": "Exact Pro BOM MPN and stock footprint ID selected and assigned. Copper land pattern is not manufacturer-qualified: donor and Samtec recommended geometry differ by 1.06 mm in row spacing and in pad dimensions. No mainboard PCB placement or assembly transform.",
+    "land_pattern_status": "OWNER-DIRECTED PRO DONOR GEOMETRY RETAINED AS-IS. Pro outer J2 is 5.04 mm row centres / 3 x 1 mm; Samtec SSW-DVS Rev A recommends 6.10 mm / 2.54 x 1.27 mm. Preserve donor copper, footprint, pad numbering and orientation unchanged. No written Samtec acceptance or footprint change is required; this is not supplier approval. Complete normal fabricator DFM/solderability and physical engagement/contact/retention checks.",
+    "design_disposition": "Exact Pro BOM MPN and stock footprint retained as-is by owner direction. Copper land geometry remains an explicitly documented dimensional variance from Samtec's published recommendation, not a supplier-approved or manufacturer-recommended pattern. No mainboard PCB placement or common assembly transform exists; ordinary DFM/solderability and physical mating/retention qualification remain open.",
     "samtec_recommended_land_pattern": {
       "source": "Samtec SSW-DVS recommended PCB layout, Rev A",
       "url": "https://suddendocs.samtec.com/prints/ssw-dvs.pdf",
@@ -334,7 +334,8 @@
       ],
       "outer_edge_to_outer_edge_mm": 8.64,
       "centerline_to_inner_pad_edge_mm": 1.78,
-      "derivation": "8.64 mm is outside-edge span; 1.78 mm is centreline to inner pad edge. With 2.54 mm pad length, recommended pad-row centres are 6.10 mm apart."
+      "derivation": "8.64 mm is outside-edge span; 1.78 mm is centreline to inner pad edge. With 2.54 mm pad length, recommended pad-row centres are 6.10 mm apart.",
+      "release_gate": "The owner has selected the Pro donor geometry as-is; no written Samtec acceptance or alternate-footprint request is pending. This does not imply supplier approval. Preserve the 5.04 mm / 3 x 1 mm donor lands and complete ordinary fabricator DFM/solderability plus physical mating/engagement/contact/retention checks before fabrication release."
     },
     "land_pattern_comparison": {
       "donor_row_spacing_mm": 5.04,
