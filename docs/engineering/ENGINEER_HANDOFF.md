@@ -1935,3 +1935,9 @@ Branch/ref at start: claude/sp2-board-design, parent 0a156161ed81d5475301716a69c
 - CI integration: the test is within the existing validate-board.yml unittest discovery; the existing KiCad artifact now also receives mating-interface-tolerance-report.json. No redundant workflow or new board source geometry is introduced.
 - Next steps: obtain MPN-specific Samtec CAD by an authorized route, reconcile functional datums, choose a float-compliant interface or establish a rigid tolerance stack, design independent retention, then advance to provisional mainboard placement/full-body collision analysis. Keep the Pro donor lands unchanged.
 
+
+
+## Specification scope correction — Samtec SSW/TSW alignment data
+
+Samtec SSW/TSW PSS Revision B §1.1 explicitly defaults the specification to a through-hole socket / through-hole terminal mated configuration unless otherwise noted. Its §§4.1.1–4.1.2 initial/final alignment clauses describe applications where one connector half is free to float. The selected SSW-104-22-F-D-VS-K-TR is an SMT socket, so those figures are retained as family-level context only and not used as SSW-SMT acceptance limits. Obtain exact variant-specific guidance from Samtec before applying an alignment tolerance or requiring a float arrangement. This correction supersedes broad interpretations of the alignment limits in earlier notes. Source: https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf.
+

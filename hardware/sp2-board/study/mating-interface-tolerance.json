@@ -25,7 +25,7 @@
       "title": "Samtec SSW/TSW Product Specification",
       "url": "https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf",
       "revision": "Version B, 2018-11-15",
-      "applicable_facts": "Initial alignment ±0.67 mm in X/Y and final alignment ±0.08 mm in X/Y are specified where at least one connector half is free to float; board-to-board standoffs are recommended."
+      "applicable_facts": "Revision B, Section 1.1 defaults the specification data to a through-hole socket / through-hole terminal mated configuration unless otherwise noted. Sections 4.1.1 and 4.1.2 give initial/final X/Y alignment allowances only for applications with at least one half free to float. These allowances are not treated as SSW surface-mount variant acceptance data in this study."
     },
     "amphenol_drawing": {
       "title": "Amphenol EconoStik 10129382 drawing",
@@ -65,7 +65,10 @@
     "alignment": {
       "initial_allowance_mm_each_axis": 0.67,
       "final_allowance_mm_each_axis": 0.08,
-      "condition": "At least one half of the mated interface must be free to float; this is not demonstrated by the current fixed-board concept."
+      "condition": "PSS Version B says its performance data default to through-hole mated configurations. Its 4.1.1/4.1.2 alignment figures describe applications with at least one half free to float; their applicability to the selected SSW surface-mount variant is not confirmed. Do not use them as SSW-SMT acceptance limits without variant-specific confirmation.",
+      "published_scope": "PSS_REV_B_SCOPE_DEFAULTS_TO_THROUGH_HOLE_MATED_CONFIGURATION_UNLESS_OTHERWISE_NOTED",
+      "selected_ssw_application": "SURFACE_MOUNT_VARIANT; SECTIONS_4_1_1_AND_4_1_2_NOT_EXPLICITLY_EXEMPTED_FROM_DEFAULT_SCOPE",
+      "use_classification": "GENERAL_FAMILY_CONTEXT_ONLY_NOT_SSW_SMT_ACCEPTANCE"
     },
     "assembly": {
       "interface_float_provided": false,

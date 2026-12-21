@@ -1699,3 +1699,11 @@ The official MSD-4-A datasheet specifies a 0.5 A rated current, 30 V rated volta
 - The simulator also recomputes the candidate 90° transform's eight same-numbered aperture/post grid centres. This is coordinate arithmetic on a generic KiCad STEP surrogate, not exact Samtec CAD or a body-collision/physical mating simulation. The report is generated into the existing KiCad CI artifact and tests are added to existing unittest discovery; no new workflow was created.
 - No PCB/schematic geometry, connector selection, donor footprints or copper were modified. The mainboard female remains unplaced. Follow-on design sequence: obtain exact MPN-specific Samtec CAD; reconcile functional datums; decide float versus fixed-datum tolerance strategy; design independent retention; only then develop mainboard placement and body/console collision simulation. Keep fabrication and physical qualification blocked.
 
+
+
+## 2026-12-20 — Samtec alignment-specification scope correction
+
+- Reviewed Samtec SSW/TSW Product Specification Revision B, including the scope statement in §1.1 and alignment clauses §§4.1.1–4.1.2. Section 1.1 says all specification information defaults to a through-hole socket / through-hole terminal mated configuration unless otherwise noted. The alignment clauses specify initial/final allowances for cases where at least one half can float.
+- The selected SSW-104 female is surface-mount. The general PSS alignment figures are now explicitly classified as family-level context only, not SSW-SMT acceptance limits. Variant-specific alignment guidance remains to be obtained from Samtec. No float requirement is inferred solely from the through-hole-scoped PSS, and no fixed-board alignment pass is claimed.
+- Updated the machine-readable input, simulator report, regression, AGENTS.md and engineering/board documentation to preserve this scope boundary. No connector or PCB geometry changed.
+

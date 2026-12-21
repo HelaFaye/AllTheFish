@@ -255,3 +255,9 @@ The simulator reads study/mating-interface-tolerance.json and study/common-matin
 
 Interpret the calculated 0–1.957 mm datum-gap interval only as a conditional mathematical overlap. It does not establish a common functional datum or set board spacing. Post-size acceptance, fixed-board alignment/float, independent retention, contact performance and cycle life remain unresolved. The script intentionally leaves the mainboard footprint unplaced; no physical mating or qualification is claimed.
 
+
+
+### SSW alignment PSS scope
+
+Samtec SSW/TSW PSS Revision B §1.1 defaults the specification's performance data to through-hole socket / through-hole terminal mating unless otherwise noted. The initial/final alignment figures in §§4.1.1–4.1.2 are for applications where at least one half can float. Because the selected SSW-104 socket is surface-mount, do not treat those generic PSS alignment figures as SSW-SMT acceptance limits without variant-specific confirmation. The simulator marks them as family-level context only. The insertion-depth range is separately shown in Samtec's SSW surface-mount catalog. PSS Rev B: https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf; SSW-SMT catalog: https://suddendocs.samtec.com/catalog_english/ssw_sm.pdf.
+

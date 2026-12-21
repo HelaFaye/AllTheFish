@@ -43,7 +43,19 @@ class MatingInterfaceSimulationTests(unittest.TestCase):
         self.assertTrue(by_gap[1.957]["interval_inside_samtec_window"])
         self.assertFalse(by_gap[2.0]["interval_inside_samtec_window"])
 
-    def test_alignment_float_requirement_is_not_assumed_satisfied(self):
+    def test_alignment_data_scope_is_not_overstated_for_surface_mount_variant(self):
+        result = self.report["alignment_and_retention"]
+        self.assertEqual(
+            result["samtec_alignment_pSS_scope"],
+            "PSS_REV_B_SCOPE_DEFAULTS_TO_THROUGH_HOLE_MATED_CONFIGURATION_UNLESS_OTHERWISE_NOTED",
+        )
+        self.assertEqual(
+            result["samtec_alignment_use_classification"],
+            "GENERAL_FAMILY_CONTEXT_ONLY_NOT_SSW_SMT_ACCEPTANCE",
+        )
+        self.assertIn("selected SSW surface-mount variant is not confirmed", result["samtec_alignment_condition"])
+
+    def test_float_condition_is_recorded_without_inferring_an_ssw_smt_requirement(self):
         result = self.report["alignment_and_retention"]
         self.assertEqual(result["samtec_initial_alignment_allowance_mm_each_axis"], 0.67)
         self.assertEqual(result["samtec_final_alignment_allowance_mm_each_axis"], 0.08)

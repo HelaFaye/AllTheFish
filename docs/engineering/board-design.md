@@ -534,3 +534,9 @@ Samtec's SSW/TSW product specification gives initial ±0.67 mm and final ±0.08 
 
 The simulator rechecks the eight same-numbered grid residuals under the candidate 90° transform. It does not model exact Samtec housing CAD, contact mechanics, board-plane stack, console body or retention. CI runs the regression using existing test discovery and places the generated JSON report in the existing KiCad artifact. The result advances the tolerance analysis; it does not qualify physical mating or authorize mainboard placement.
 
+
+
+## Samtec SSW/TSW alignment-data scope correction — 2026-12-20
+
+Samtec's SSW/TSW Product Specification Revision B §1.1 defaults its specification data to through-hole socket / through-hole terminal mating unless otherwise noted. The initial/final alignment figures in §§4.1.1–4.1.2 are for cases where at least one half can float. Because the selected SSW-104 female is surface-mount, those figures are not treated as SSW-SMT acceptance limits in this design screen. They are recorded as family-level context only; request SSW-SMT variant-specific alignment guidance before using them as a design requirement. The fixed-board tolerance and alignment disposition remains open; this does not establish that a float mechanism is required by the selected SMT part. Samtec SSW/TSW PSS Rev B: https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf.
+

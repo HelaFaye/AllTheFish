@@ -490,3 +490,8 @@ The canonical component list is the pinned Pro 2.0 README's explicit BOM section
 - **Inner J1 → daughterboard J2:** exact Amphenol `10129382-908002BLF` / LCSC `C492432` already reused.
 
 The rule for future work is same-function reuse of exact Pro 2.0 README MPNs and sound existing CAD assets; do not copy stale embedded distributor properties in place of the explicit BOM. Deviations need a documented technical reason and owner approval.
+
+
+### Samtec PSS scope correction — 2026-12-20
+
+Samtec SSW/TSW Product Specification Revision B, Section 1.1, says the specification information defaults to a through-hole socket / through-hole terminal mated configuration unless otherwise noted. Sections 4.1.1 and 4.1.2 describe initial and final alignment allowances for applications where at least one half can float. The selected SSW-104 part is surface-mount; the general PSS alignment numbers are therefore family-level context only, not guaranteed acceptance limits for this SSW-SMT variant. Obtain variant-specific guidance from Samtec before using those numbers as requirements. Keep the fixed-board tolerance/alignment gate open without inferring a float requirement solely from this through-hole-scoped PSS. Source: https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf, §§1.1, 4.1.1–4.1.2.
