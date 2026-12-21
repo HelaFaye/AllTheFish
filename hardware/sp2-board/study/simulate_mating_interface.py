@@ -157,6 +157,10 @@ def build_report(input_path: Path = DEFAULT_INPUT, datum_path: Path = DEFAULT_DA
                 "selected_variant_cycle_life": spec["inputs"]["samtec_ssw_surface_mount_catalog"]["cycles_rating"]["selected_variant_cycle_life"],
             },
             "amphenol_retention_feature": "NONE_PER_SELECTED_PART_PRODUCT_DATA",
+            "connector_component_retention": spec["inputs"]["component_retention"],
+            "mating_pair_withdrawal_force": spec["inputs"]["component_retention"]["mating_pair_withdrawal_force"],
+            "board_level_retention_rating": spec["inputs"]["component_retention"]["board_level_retention_rating"],
+            "retention_disposition": "OPEN_INDEPENDENT_SUPPORT_REQUIRED",
             "independent_retention_designed": spec["inputs"]["assembly"]["independent_retention_designed"],
             "retention_disposition": "OPEN_INDEPENDENT_SUPPORT_REQUIRED",
             "mechanical_support": {

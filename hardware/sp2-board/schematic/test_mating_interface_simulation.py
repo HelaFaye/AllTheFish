@@ -105,6 +105,24 @@ class MatingInterfaceSimulationTests(unittest.TestCase):
             "GENERAL_FAMILY_CONTEXT_ONLY_NOT_SSW_SMT_ACCEPTANCE",
         )
 
+    def test_component_retention_values_are_not_mating_pair_or_board_retention(self):
+        result = self.report["alignment_and_retention"]
+        specs = result["connector_component_retention"]
+        samtec = specs["samtec_female_contact"]
+        amphenol = specs["amphenol_male_pin"]
+        self.assertEqual(samtec["property"], "CONTACT_PUSHOUT")
+        self.assertEqual(samtec["minimum_lbf"], 1.5)
+        self.assertEqual(samtec["source"], "Samtec SSW series print, sheet 1, note 10")
+        self.assertEqual(samtec["direction"], "NOT_SPECIFIED_IN_REVIEWED_DRAWING")
+        self.assertEqual(amphenol["property"], "PIN_TO_HOUSING_RETENTION_BEFORE_REFLOW")
+        self.assertEqual(amphenol["minimum_lbf"], 2.0)
+        self.assertEqual(amphenol["minimum_kg"], 0.9)
+        self.assertEqual(amphenol["assembly_state"], "BEFORE_REFLOW")
+        self.assertEqual(specs["amphenol_product_feature"], "NO_CONNECTOR_RETENTION_FEATURE")
+        self.assertEqual(result["mating_pair_withdrawal_force"], "NOT_PUBLISHED_IN_REVIEWED_SOURCES")
+        self.assertEqual(result["board_level_retention_rating"], "NOT_PUBLISHED_IN_REVIEWED_SOURCES")
+        self.assertEqual(result["retention_disposition"], "OPEN_INDEPENDENT_SUPPORT_REQUIRED")
+
     def test_generic_standoff_guidance_does_not_close_orthogonal_retention(self):
         result = self.report["alignment_and_retention"]["mechanical_support"]
         self.assertEqual(result["samtec_pss_section"], "4.8")

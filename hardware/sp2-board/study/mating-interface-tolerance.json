@@ -31,7 +31,7 @@
       "title": "Amphenol EconoStik 10129382 drawing",
       "url": "https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10129382.pdf",
       "revision": "E",
-      "applicable_facts": "Selected 0.025 ±0.001 inch square post size, 5.84 ±0.20 mm mating-length dimension, and a ⌀0.51 mm positional tolerance at MMC. The drawing datum frame has not been reconciled to Samtec's alignment specification."
+      "applicable_facts": "Selected 0.025 ±0.001 inch square post size, 5.84 ±0.20 mm mating-length dimension, and a ⌀0.51 mm positional tolerance at MMC. The drawing datum frame has not been reconciled to Samtec's alignment specification. Sheet 2 note 5 specifies 2 lbf / 0.9 kg minimum individual pin-to-housing retention in either direction before reflow; this is not a mating-pair withdrawal-force or board-level retention rating."
     },
     "amphenol_product": {
       "title": "Amphenol 10129382-908002BLF product page",
@@ -51,6 +51,11 @@
       "title": "Adom public CAD record for SSW-104-22-F-D-VS-K-TR",
       "url": "https://wiki.adom.inc/adom/ssw-104-22-f-d-vs-k-tr/files/README.md",
       "applicable_facts": "The record identifies its footprint/3D model family as KiCad official PinSocket_2x04_P2.54mm_Vertical_SMD CAD and explicitly marks package-fit verification as skipped. It is useful provenance for the generic surrogate family, not exact MPN-specific Samtec vendor housing geometry."
+    },
+    "samtec_ssw_series_print": {
+      "title": "Samtec SSW series print",
+      "url": "https://suddendocs.samtec.com/prints/ssw-1xx-22-xxx-x-xx-xx-x-xx-mkt.pdf",
+      "applicable_facts": "Sheet 1 Figure 1 is the -VS double-row pin-number view; sheet 1 note 10 specifies a 1.5 lbf minimum contact pushout force. This is an individual female contact retention/pushout value and is not a mated pair withdrawal-force or board retention rating."
     }
   },
   "inputs": {
@@ -121,6 +126,27 @@
         "selected_variant_gold_thickness_source": "DigiKey distributor listing for exact -TR MPN; not a Samtec cycle-life qualification"
       },
       "cross_vendor_mating": "NOT_DOCUMENTED_FOR_SELECTED_AMPHENOL_POST_IN_REVIEWED_CATALOG"
+    },
+    "component_retention": {
+      "samtec_female_contact": {
+        "property": "CONTACT_PUSHOUT",
+        "minimum_lbf": 1.5,
+        "source": "Samtec SSW series print, sheet 1, note 10",
+        "direction": "NOT_SPECIFIED_IN_REVIEWED_DRAWING",
+        "test_condition": "NOT_SPECIFIED_IN_REVIEWED_DRAWING"
+      },
+      "amphenol_male_pin": {
+        "property": "PIN_TO_HOUSING_RETENTION_BEFORE_REFLOW",
+        "minimum_lbf": 2,
+        "minimum_kg": 0.9,
+        "direction": "EITHER_DIRECTION",
+        "source": "Amphenol 10129382 Rev E, sheet 2, note 5",
+        "assembly_state": "BEFORE_REFLOW"
+      },
+      "amphenol_product_feature": "NO_CONNECTOR_RETENTION_FEATURE",
+      "mating_pair_withdrawal_force": "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
+      "board_level_retention_rating": "NOT_PUBLISHED_IN_REVIEWED_SOURCES",
+      "disposition": "COMPONENT_RETENTION_VALUES_ARE_NOT_ASSEMBLY_RETENTION_RATINGS; INDEPENDENT_STRUCTURAL_SUPPORT_REQUIRED"
     }
   },
   "datum_gap_scenarios_mm": [
