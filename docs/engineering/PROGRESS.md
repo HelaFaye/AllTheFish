@@ -1,6 +1,16 @@
 # AllTheFish engineering progress
 
-## 2026-12-21 — component retention and datum scope, exact-head CI complete
+## 2026-12-21 — exact b671 source head revalidated; status synchronized
+
+- Live GitHub state before this docs-only update: PR #6 open/draft/unmerged/mergeable on `claude/sp2-board-design`; Issue #1 open; last validated source/data/test head `b671f8b72afdd4c3d31903a971a1f3ddbc9de948`.
+- Board workflow [50763894492](https://github.com/HelaFaye/AllTheFish/actions/runs/50763894492) completed 2/2 jobs successfully. Its validation job reports **64/64 tests**; the KiCad job produced artifact [17421318017](https://github.com/HelaFaye/AllTheFish/actions/runs/50763894492/artifacts/17421318017). ERC remains mainboard 0 errors/2 warnings and daughterboard 0 errors/1 warning. Report-only daughterboard DRC: five findings; 0 unconnected items/pads and 0 footprint errors.
+- Platform/QEMU workflow [50763894599](https://github.com/HelaFaye/AllTheFish/actions/runs/50763894599) completed 4/4 jobs successfully. EXI job logs show 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz, ending at status `a7f11700` for both sweeps. Turnaround figures are virtual QEMU time.
+- HW-747 platform QEMU log says `QEMU platform smoke test passed`: 4,194,304 bytes flash image and physical flash, 2,097,152 bytes PSRAM, `psram_test_4k/64k/256k=PASS`, and `internal_dma_heap_test=PASS`; reported free internal DMA heap 381,152 bytes and minimum free heap 2,205,368 bytes. This is emulator evidence, not HW-747 physical qualification.
+- Artifacts: EXI emulation [17422445535](https://github.com/HelaFaye/AllTheFish/actions/runs/50763894599/artifacts/17422445535), EXI QEMU [17422221598](https://github.com/HelaFaye/AllTheFish/actions/runs/50763894599/artifacts/17422221598), HW-747 QEMU [17421932509](https://github.com/HelaFaye/AllTheFish/actions/runs/50763894599/artifacts/17421932509), and HW-747 platform qualification [17421039637](https://github.com/HelaFaye/AllTheFish/actions/runs/50763894599/artifacts/17421039637).
+- No schematic, PCB, firmware or geometry changed in this status-only continuation. Keep the Pro donor land pattern unchanged, mainboard footprint unplaced, and independent retention, datum/pin-index mapping, DOL-001/arc clearance, fabricator DFM and physical qualification gates open.
+- Ordered work remains: exact female housing/datums; male-to-female physical pin mapping; full-body common assembly and console clearance; independent mechanical support; then DFM/DRC and physical electrical/EXI tests. Do not infer fit or hardware behavior from CI/QEMU.
+
+## Superseded checkpoint — component retention and datum scope at b4c4b35
 
 - Live state immediately before this status refresh: PR #6 open/draft/unmerged/mergeable; Issue #1 open; branch `claude/sp2-board-design` at `b4c4b35d9432a4b12b7da4d32865f4d1dbad62bc`.
 - Exact board/source/data/test head `b4c4b35d9432a4b12b7da4d32865f4d1dbad62bc`: board workflow [50762216152](https://github.com/HelaFaye/AllTheFish/actions/runs/50762216152) passed 2/2 jobs and **64 tests**; KiCad/ERC/render artifact [17420478420](https://github.com/HelaFaye/AllTheFish/actions/runs/50762216152/artifacts/17420478420). Regression coverage includes Amphenol pin-retention vs mating-pair scope, Samtec contact-pushout vs mating-pair scope, analytical report retention scope, and the non-equivalent Samtec/STEP dimension datum.
