@@ -1964,3 +1964,6 @@ Samtec SSW/TSW PSS Revision B §1.1 explicitly defaults the specification to a t
 
 
 > **Exact Samtec CAD access (2026-12-21):** no exact MPN-native STEP has been obtained. Official Samtec instant downloads require email submission; Ultra Librarian's exact -TR download route requires login/registration; SnapMagic's accessible model route is for the base non-TR variant/AI custom model; Adom's exact-MPN STEP is generic KiCad geometry with package-fit validation skipped. No account or email was supplied and no request was sent. See the unsent checklist. Keep mainboard placement and full-body clearance blocked.
+
+
+> **Current aperture-grid screen (2026-12-21):** a new common-datum regression computes all eight generic female model aperture centres in the candidate common frame and compares them against the male post-grid X/Z set as an **unordered** pattern. It protects the 2.54 mm grid and candidate 5.84 mm axial separation only; it deliberately does not pair the aperture pins with physical unshrouded Amphenol pins. Mainboard footprint remains unplaced. Exact Samtec MPN-native housing CAD remains unavailable through checked public routes: Samtec is email-gated, Ultra Librarian requires login, SnapMagic is the base non-`-TR` page with request-only 3D model, Adom is a generic KiCad model with package-fit validation skipped. No request was sent.

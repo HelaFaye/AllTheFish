@@ -307,3 +307,8 @@ The common-mating-datum study records the corrected J2 model offset `(6.4, -8.89
 ### Exact Samtec housing CAD access — 2026-12-21
 
 Public access routes were checked for SSW-104-22-F-D-VS-K-TR. Samtec's instant model download prompts for email submission; Ultra Librarian lists STEP/IGES/STL but gates download behind login/registration; SnapMagic's accessible record is not a verified exact -TR vendor model; Adom's exact-MPN record identifies a generic KiCad STEP and skipped package-fit validation. No exact Samtec-native -TR housing model was obtained. No email/account/contact request was submitted. The mainboard footprint remains unplaced; do not use generic STEP geometry for body clearance or standoff decisions.
+
+
+### Exact Samtec model-source review — 2026-12-21 (clarified)
+
+The official page lists `SSW-104-22-F-D-VS-K-TR` as a tape-and-reel packaging option and prompts for email to access instant model downloads. Ultra Librarian lists exact -TR STEP/IGES/STL formats but requires login; its source geometry could not be inspected. SnapMagic's visible page is for base `SSW-104-22-F-D-VS-K`, has no 3D preview and offers a model request within one business day; no request was made. Adom's exact-MPN page supplies an installable package whose STEP is the generic KiCad socket model, explicitly skips package-fit verification, and notes that pin numbering follows library convention because the datasheet has no pin numbers. No exact Samtec-native -TR housing CAD was obtained. No email or account was submitted; the checklist remains NOT SENT.
