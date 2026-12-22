@@ -1,3 +1,9 @@
+## 2026-12-22 — Polymer bulk capacitor verified; height evidence
+
+- Read KEMET's T52X/T530 datasheet (2026-12-03; `content.kemet.com` allowed in this environment on the owner's approval). Corrected the candidate to **T520V477M006ATE035**: 470 µF, 6.3 V, V case 7.3 × 4.3 × 1.9 ± 0.1 mm, 35 mΩ max ESR, 2.3 A rms ripple; the previously named "ATE015" does not exist. 3.3 V is 52 % of rating. Stock not checked.
+- Height: KiCad's 7343-20 Kemet-V model is 2.0 mm tall (OpenCascade); the microSD is 1.836 mm; the Samtec socket on the same board is 8.51 mm. No DOL-001 bay model exists; the SD2SP2 Pro (MIT) outer board has the same outline and the same 8.51 mm socket at the same position and fits DOL-001, so 2.0 mm parts beside it are very likely clear (inference, not a measurement). The Pro 2.0 cover STL is an unregistered 11.55 × 21.20 × 17.10 mm plug, not an envelope. The Pro README recommends JLCPCB.
+- Cloned the Pro repo read-only at the pinned commit to read these files. Details in `hardware/sp2-board/study/component-selection.md`.
+
 ## 2026-12-22 — Bulk capacitance on +3V3
 
 - Owner direction: add bulk capacitance (no 5 V/12 V supply). C3/C4 changed from 22 µF 0805 to 470 µF 6.3 V polymer tantalum, EIA 7343-20 (`Capacitor_Tantalum_SMD:CP_EIA-7343-20_Kemet-V`), pin 1 on +3V3 = anode. Candidate MPN KEMET T520V477M006ATE015, unverified.

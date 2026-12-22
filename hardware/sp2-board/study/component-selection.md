@@ -7,13 +7,20 @@
 | Ref | Value | Source |
 |---|---|---|
 | L1 (VDD3P3 LC filter) | 2.0 nH ±0.1 nH, rated ≥500 mA, 0402 | Espressif ESP32-S3 reference schematic in the ESP32-S3 hardware design guidelines, schematic checklist, "Analog Power Supply" ("L1 2.0nH(0.1nH) 500 mA"; "The inductor's rated current is preferably 500 mA and above"). https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html (guidelines source at espressif/esp-hardware-design-guidelines `8f537c0`) |
-| C3, C4 (bulk on +3V3) | 470 µF 6.3 V polymer tantalum each, EIA 7343-20 (Kemet V case, ≤2.0 mm tall); polarized, pin 1 (+3V3) = anode | Owner direction 2026-12-22: add bulk capacitance rather than any 5 V/12 V supply. Sizing below. Candidate part KEMET T520V477M006ATE015 (470 µF, 6.3 V, V case, 15 mΩ class) — not verified from KEMET's datasheet here. |
+| C3, C4 (bulk on +3V3) | 470 µF 6.3 V polymer tantalum each, EIA 7343-20 (Kemet V case, ≤2.0 mm tall); polarized, pin 1 (+3V3) = anode | Owner direction 2026-12-22: add bulk capacitance rather than any 5 V/12 V supply. Sizing below. Candidate part **KEMET T520V477M006ATE035**, checked against KEMET T52X/T530 datasheet T2076_T52X-530 (2026-12-03, SHA-256 `3e09ebf0…efd52ac`): 470 µF, 6.3 V, V case (listed as V/7343-19 in the ratings table and 7343-20 in the dimensions table: 7.3 ± 0.3 × 4.3 ± 0.3 × 1.9 ± 0.1 mm), ESR 35 mΩ max at 25 °C, ripple 2.3 A rms, MSL 3, 105 °C. A 55 mΩ variant (…ATE055) also exists. The earlier "ATE015" was wrong; KEMET lists no 15 mΩ version. 3.3 V is 52 % of rated voltage. Distributor stock not checked. |
 | C2 (TPS22917 CT) | 47 nF X7R ≥10 V, 0402 | `study/power_entry_ct.py` with the 2 × 470 µF bulk: 57.6 mA bracketed inrush, ~179 ms typical turn-on, 33 ms CHIP_PU margin. |
 | C20 (CHIP_PU RC) | 10 µF, 0603 (was 1 µF 0402) | Needed with the slower rail ramp: with 1 µF no CT value passes both the inrush and the reset-timing bound. R1 stays 10 kΩ (τ = 100 ms). |
 
+### Height check (2026-12-22)
+
+- KiCad's `CP_EIA-7343-20_Kemet-V` model (kicad-packages3D 9.0.0) measures 7.5 × 4.6 × 2.0 mm with OpenCascade; KEMET gives 1.9 ± 0.1 mm, so ≤2.0 mm. The microSD (Same Sky STEP) is 1.836 mm; the Samtec female socket on the same board is 8.51 mm per Samtec's SSW drawing.
+- No DOL-001 SP2 bay model is available. The pinned SD2SP2 Pro repo (MIT, `silverstee1/SD2SP2-Pro@ea06576`) has an outer-board outline identical to this mainboard and carries the same 8.51 mm Samtec socket at the same position, and it fits DOL-001 consoles. C3/C4 sit 6–10 mm from that socket position and are under a quarter of its height, so a 2.0 mm part there is very likely clear; this is inference, not a bay measurement.
+- The Pro repo's `SD2SP2-Pro 2.0/STL Cover/SD2SP2 Cover.stl` (README: "fits flush with the outside pcb") is a small printed plug, 11.55 × 21.20 × 17.10 mm (base to 2.6 mm, post to 14.6 mm, rounded cap to 17.1 mm). Its 21.20 mm side matches the board's lower section, but the files do not register it to the board, so it is not a clearance envelope.
+- The Pro README recommends JLCPCB for PCB production (1.2 mm inner, 2.0 mm outer, ENIG minimum). That is a lead for the open fabricator-rules question, not a decision.
+
 ### Bulk capacitance sizing (derived, not measured)
 
-The bulk supplies the part of a TX burst above what FIL22 and the console rail deliver; FIL22 still has to carry the average current. Droop ΔV ≈ ΔI·t/C (polymer ESR, ~15 mΩ class, adds a few mV):
+The bulk supplies the part of a TX burst above what FIL22 and the console rail deliver; FIL22 still has to carry the average current. Droop ΔV ≈ ΔI·t/C (two 35 mΩ-max polymer parts in parallel, ~17.5 mΩ, add about 4 mV at 240 mA):
 
 | Excess ΔI | 0.3 ms | 0.6 ms | 1 ms |
 |---|---|---|---|
@@ -79,6 +86,9 @@ Generic estimates in that summary, not measurements of the GameCube: small 0603/
 - **Fabricator capabilities** (copper-to-edge, minimum silk height, thermal spokes) depend on the chosen fabricator.
 
 ## Sources
+
+- KEMET T52X/T530 Polymer Electrolytic Capacitors datasheet T2076_T52X-530 (2026-12-03): https://content.kemet.com/datasheets/KEM_T2076_T52X-530.pdf
+- SD2SP2 Pro repository (MIT), pinned `ea0657616986a5dfb90fe1a38fafc9c63941c21b`: README and `SD2SP2-Pro 2.0/STL Cover/SD2SP2 Cover.stl`.
 
 - Espressif ESP32-S3 hardware design guidelines, schematic checklist (online, retrieved 2026-12-22).
 - onsemi ESD10201/D Rev. 2: https://www.onsemi.com/download/data-sheet/pdf/esd10201-d.pdf
