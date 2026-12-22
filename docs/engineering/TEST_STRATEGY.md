@@ -1,7 +1,7 @@
 # AllTheFish test strategy: GameCube EXI, ESP32-S3, and scenario simulation
 
 **Date:** 2026-12-22  
-**Status:** proposed test architecture; this document adds no executable tests and does not change firmware, emulator pins, schematic, or PCB sources.  
+**Status:** architecture plus initial P1/P2 implementation in AllTheFish CI; this update adds host-side fixture contract checks and QTest execution without changing the QEMU pins, firmware source, schematic or PCB. Exact-head CI is pending.  
 **Target:** the unified-slave SP2 design: the ESP32-S3 is the sole GameCube SP2 device; the microSD card is behind the ESP32-S3 on its separate 4-bit SDMMC interface.
 
 ## 1. Purpose and evidence boundary
@@ -24,7 +24,7 @@ No result from Dolphin, QEMU, OpenEMS, host tests, compilation, KiCad ERC/DRC, o
 
 ### AllTheFish
 
-The existing PR #6 branch is claude/sp2-board-design. The branch tip before this documentation change is 1f0b56680129fdab413f527368cb473024b8d1aa; it is a documentation-only descendant of the latest source/test checkpoint f8fdc4752a144fcde0294082baa1acfcc2e66442.
+The existing PR #6 branch is claude/sp2-board-design. The branch tip before this implementation is 7cd1d01326c711b8656d723c2e0f993f463e95a0; it is a documentation-only descendant of the latest source/test checkpoint f8fdc4752a144fcde0294082baa1acfcc2e66442.
 
 At f8fdc47, the exact-head board workflow passed 2/2 jobs and 96/96 regression tests, plus the 22-test Phase A record-validator suite: [board workflow 51001226754](https://github.com/HelaFaye/AllTheFish/actions/runs/51001226754). The exact-head platform workflow passed 4/4 jobs: [platform workflow 51001226845](https://github.com/HelaFaye/AllTheFish/actions/runs/51001226845).
 
@@ -247,3 +247,24 @@ Every report must state what was not tested. In particular, do not report a gene
 - [OpenEMS simulator component test example](https://github.com/OpenEMS/openems/blob/517119ccaf1906666676cfeeee2662b4513e5aad/io.openems.edge.simulator/test/io/openems/edge/simulator/io/SimulatorIoDigitalInputOutputImplTest.java)
 - [OpenEMS ComponentTest harness](https://github.com/OpenEMS/openems/blob/517119ccaf1906666676cfeeee2662b4513e5aad/io.openems.edge.common/src/io/openems/edge/common/test/ComponentTest.java)
 - [OpenEMS simulator app test and lifecycle](https://github.com/OpenEMS/openems/blob/517119ccaf1906666676cfeeee2662b4513e5aad/io.openems.edge.simulator/test/io/openems/edge/simulator/app/SimulatorAppImplTest.java)
+
+
+## 8. Initial CI implementation boundary
+
+The first executable slice adds a source-derived GPIO validator and host-side tests for the
+pinned fixture's current header/status/payload contract. The pin validator derives GPIO
+numbers from the ESP32-S3 symbol and checks both U1 pin/net and SP2 connector-contact
+assignments; it does not maintain a second GPIO-number table. The host tests parse protocol
+constants and the synthetic payload expression from the fetched `main.c`, then test byte
+order, count/LBA limits, status sequence/state, reserved zeros and payload bytes.
+
+The same tests perform static source checks for DMA-capable receive-buffer allocation,
+four-byte-compatible descriptor sizes, maximum transfer capacity and retrieval of a queued
+payload descriptor. They do not prove runtime pointer alignment, queue exhaustion/timeout,
+ISR callback safety or recovery from partial transfers.
+
+The existing SP2 QEMU build/cache now includes four documented QTests:
+`esp32s3-exi-host-test`, `esp32s3-gpspi-test`, `esp32s3-gpio-test` and
+`esp32s3-brownout-test`. They remain emulator-model tests. The QEMU pin and the separate
+HW-747 QEMU pin remain independent, and the SD-over-SPI test is not treated as 4-bit SDMMC
+coverage.

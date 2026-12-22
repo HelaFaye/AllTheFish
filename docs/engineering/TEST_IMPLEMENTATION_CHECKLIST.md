@@ -1,7 +1,7 @@
 # AllTheFish test implementation checklist
 
 **Date:** 2026-12-22  
-**Status:** proposed; no executable test implementation is included in this documentation change.  
+**Status:** P1 source-derived and host-contract checks implemented; P2 QTests integrated into the existing platform workflow; exact-head CI pending. Runtime negative/recovery and queue/timeout tests remain open.  
 **Parent strategy:** [TEST_STRATEGY.md](TEST_STRATEGY.md)  
 **Execution branch:** claude/sp2-board-design (PR #6).
 
@@ -20,21 +20,21 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 
 ## P1 — pin-map and ESP-IDF driver-contract coverage
 
-- [ ] Add a deterministic validator that compares the five schematic/netlist SP2 signal assignments with the constants in the exact pinned EXI-slave fixture fetched by CI.
-- [ ] Add host-side framing tests for byte order, command/count/LBA fields, reserved bytes, status sequence/state, and expected payload pattern.
-- [ ] Add firmware-side tests for descriptor capacity, 4-byte RX DMA alignment, multiple-of-four RX lengths, actual trans_len, queue-full behavior, timeout/retrieval, and buffer ownership.
-- [ ] Add negative/recovery tests for short headers, unsupported opcodes, zero/oversized counts, partial transfers, missing ready, stuck ready and reset/re-arm.
-- [ ] Keep test-only fixture framing separate from any eventual production protocol header/codec.
+- [x] Add a deterministic validator that follows the five fixture GPIO macros through the ESP32-S3 symbol pins, generated U1 net assignments, connector contacts and `nets.json`.
+- [x] Add host-side framing tests for byte order, opcode/count/LBA fields, zero-filled reserved bytes, status sequence/state, and the synthetic payload pattern.
+- [x] Add static source-contract checks for DMA-capable RX allocations, alignment-compatible buffer lengths, maximum transfer capacity, descriptor length reporting and queue/result retrieval ordering. These are not runtime DMA/queue stress tests.
+- [ ] Add runtime tests for queue-full behavior, host timeout, descriptor ownership under delayed completion, short/partial transfers, missing/stuck ready and reset/re-arm.
+- [x] Keep this fixture's test-only framing in a host test helper; do not present it as the production protocol.
 
 **Exit:** wrong GPIO wiring, descriptor misuse and malformed-frame handling produce deterministic, actionable failures.
 
 ## P2 — QEMU device-model QTests
 
-- [ ] In the existing build-sp2-exi-qemu path, build and run esp32s3-exi-host-test.
-- [ ] Build and run esp32s3-gpspi-test for the GP-SPI controller and modeled pin behavior.
-- [ ] Build and run esp32s3-gpio-test for the INT/open-drain/pull/interrupt model.
-- [ ] Build and run esp32s3-brownout-test for modeled supply and reset transitions.
-- [ ] Upload QTest logs and emulator/base revision metadata as artifacts.
+- [x] Integrate esp32s3-exi-host-test into the existing SP2 QEMU build path (CI result pending).
+- [x] Integrate esp32s3-gpspi-test for the GP-SPI controller and modeled pin behavior (CI result pending).
+- [x] Integrate esp32s3-gpio-test for the INT/open-drain/pull/interrupt model (CI result pending).
+- [x] Integrate esp32s3-brownout-test for modeled supply and reset transitions (CI result pending).
+- [x] Add QTest build/run logs and AllTheFish, qemu_esp32 and Espressif-QEMU revision metadata to the SP2 QEMU artifact (CI result pending).
 - [ ] Keep the SD-card SPI-device test out of any claim of 4-bit SDMMC coverage.
 - [ ] Run the QEMU test suite under ASan/UBSan when QEMU model code is changed, as directed by qemu_esp32 testing documentation.
 

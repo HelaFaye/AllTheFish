@@ -80,8 +80,10 @@ jobs:
         id: sp2-qemu-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.temp }}/sp2-exi-qemu-dist
-          key: sp2-exi-qemu-${{ runner.os }}-${{ hashFiles('firmware/sp2-exi/qemu_esp32.commit') }}
+          path: |
+            ${{ runner.temp }}/sp2-esp-qemu
+            ${{ runner.temp }}/sp2-exi-qemu-dist
+          key: sp2-exi-qemu-qtests-${{ runner.os }}-${{ hashFiles('firmware/sp2-exi/qemu_esp32.commit') }}
       - name: Install QEMU build dependencies
         if: steps.sp2-qemu-cache.outputs.cache-hit != 'true'
         run: |
@@ -112,8 +114,37 @@ jobs:
           test "$(cat "$RUNNER_TEMP/sp2-exi-qemu-dist/qemu_esp32.commit")" = "$EXPECTED_QEMU"
           test -s "$RUNNER_TEMP/sp2-exi-qemu-dist/qemu-system-xtensa"
           test -f "$RUNNER_TEMP/sp2-exi-qemu-dist/firmware/boards.py"
+          test -f "$RUNNER_TEMP/sp2-exi-qemu-dist/firmware/exi-slave/main/main.c"
           test -f "$RUNNER_TEMP/sp2-exi-qemu-dist/firmware/exi-slave/check.py"
+          test -f "$RUNNER_TEMP/sp2-esp-qemu/build/build.ninja"
+      - name: Install SP2 QTest runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0
+      - name: Run SP2-relevant QEMU device QTests
+        run: |
+          DIST="$RUNNER_TEMP/sp2-exi-qemu-dist"
+          BUILD="$RUNNER_TEMP/sp2-esp-qemu/build"
+          mkdir -p "$DIST/qtests"
+          printf 'AllTheFish source: %s\\n' "${{ github.event.pull_request.head.sha || github.sha }}" > "$DIST/qtests/manifest.txt"
+          printf 'qemu_esp32 pin: %s\\n' "$(cat "$DIST/qemu_esp32.commit")" >> "$DIST/qtests/manifest.txt"
+          printf 'Espressif QEMU base: %s\\n' "$(cat "$DIST/espressif-qemu.BASE")" >> "$DIST/qtests/manifest.txt"
+          printf 'QTests: esp32s3-exi-host-test, esp32s3-gpspi-test, esp32s3-gpio-test, esp32s3-brownout-test\\n' >> "$DIST/qtests/manifest.txt"
+          cd "$BUILD"
+          for qtest in esp32s3-exi-host-test esp32s3-gpspi-test esp32s3-gpio-test esp32s3-brownout-test; do
+            ninja "tests/qtest/$qtest" 2>&1 | tee "$DIST/qtests/$qtest.build.log"
+            QTEST_QEMU_BINARY=./qemu-system-xtensa ./tests/qtest/"$qtest" > "$DIST/qtests/$qtest.log" 2>&1
+            cat "$DIST/qtests/$qtest.log"
+            printf 'PASS: %s\\n' "$qtest" | tee -a "$DIST/qtests/manifest.txt"
+          done
+      - name: Validate pinned fixture pin map and host contracts
+        env:
+          SP2_EXI_FIXTURE_MAIN: ${{ runner.temp }}/sp2-exi-qemu-dist/firmware/exi-slave/main/main.c
+        run: |
+          python3 firmware/sp2-exi/validate_fixture_pinmap.py --fixture "$SP2_EXI_FIXTURE_MAIN"
+          python3 -m unittest discover -s firmware/sp2-exi -p 'test_*.py' -v
       - name: Upload SP2 EXI QEMU
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sp2-exi-qemu

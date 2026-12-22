@@ -19,3 +19,7 @@ These instructions inherit the repository root AGENTS.md.
 - Do not flash physical hardware from routine CI. Keep failed-run logs and build artifacts for triage.
 
 - The experimental unified-slave SP2 protocol fixture is exercised by the separate `firmware/sp2-exi/` workflow path. It uses a distinct qemu_esp32 commit pin with the GP-SPI slave/EXI-host model; do not change the existing HW-747 QEMU pin as a side effect. The sample firmware is sourced from that exact companion-repository revision, and the CI job tests it with ESP-IDF v6.1.1. Treat the result as virtual software/protocol coverage only: no real EXI timing, pin electrical behavior, SDMMC, Wi-Fi/BBA or GameCube compatibility is established.
+
+
+- The unified SP2 EXI fixture is fetched from the exact revision in firmware/sp2-exi/qemu_esp32.commit. The existing platform workflow also runs source-derived GPIO/netlist checks and host-side fixture framing tests against that exact main.c; these are source/codec checks, not runtime coverage of queue exhaustion, timeouts, ISR callback behavior or recovery.
+- The same platform job builds and runs the four SP2-relevant QTests (esp32s3-exi-host-test, esp32s3-gpspi-test, esp32s3-gpio-test, esp32s3-brownout-test) from the cached pinned patched-QEMU build. Logs and the QEMU/base/source revisions are included in the sp2-exi-qemu artifact. These test the emulator models only; they do not qualify the GameCube electrical interface or 4-bit SDMMC.

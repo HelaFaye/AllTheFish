@@ -62,3 +62,22 @@ QEMU PR #7 (linked GDMA and pending-reset/re-arm qtests) and PR #8 (GPIO-matrix 
 remain separate stacked changes; neither is included in this pin. This fixture continues to cover
 synthetic firmware/protocol behavior only, not GameCube EXI timing, electrical behavior, SDMMC,
 Wi-Fi/BBA, Swiss integration or hardware qualification.
+
+
+## CI contracts and device-model tests
+
+The AllTheFish platform workflow fetches this fixture from the exact commit recorded in
+`qemu_esp32.commit`. It runs:
+
+- `validate_fixture_pinmap.py`, which follows each fixture GPIO macro through the generated
+  ESP32-S3 symbol, U1 net assignment, SP2 connector map and `nets.json`;
+- `test_fixture_contract.py`, which tests the source-derived 8-byte read header, big-endian
+  LBA, status sequence/state, synthetic payload pattern, DMA-capable RX buffer declarations,
+  descriptor sizing, and queue/result retrieval ordering;
+- the pinned qemu_esp32 QTests for EXI-host/GDMA, GP-SPI, GPIO and brown-out models.
+
+Set `SP2_EXI_FIXTURE_MAIN` to the pinned fixture's `main/main.c` before running the host
+contract tests locally. These host tests include static source checks; they do not exercise
+queue-full or timeout behavior, ISR callbacks, short-transfer recovery, or physical signal
+timing. The QTests validate QEMU models, not GameCube EXI channel arbitration, board wiring,
+4-bit SDMMC or physical power behavior.
