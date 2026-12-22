@@ -82,5 +82,48 @@ class Msd4aFootprintTests(unittest.TestCase):
         self.assertEqual(pins, {str(n) for n in range(1, 11)})
 
 
+    def _rects(self, layer):
+        text = FOOTPRINT.read_text(encoding="utf-8")
+        pts = re.findall(r'\(fp_line \(start ([-\d.]+) ([-\d.]+)\) \(end ([-\d.]+) ([-\d.]+)\)\n\s+\(stroke [^\n]*\(layer "%s"\)' % re.escape(layer), text)
+        return [tuple(float(v) for v in p) for p in pts]
+
+    def test_housing_envelope_is_registered_to_the_lands(self):
+        H = self.dims["housing_mm"]
+        lab, der = H["labelled"], H["derived"]
+        self.assertAlmostEqual(der["body_x"][1] - der["body_x"][0], lab["body_width"], places=6)
+        self.assertAlmostEqual(der["overall_x_incl_tabs"][1] - der["overall_x_incl_tabs"][0], lab["overall_width_incl_side_tabs"], places=6)
+        self.assertAlmostEqual(der["body_y"][1] - der["body_y"][0], lab["body_depth"], places=6)
+        self.assertAlmostEqual(-der["body_y"][0], lab["body_top_to_peg_line"], places=6)
+        # Contact tips (0.60 mm beyond the body top) must land on the signal pads.
+        tip = der["body_y"][0] - lab["contact_tip_beyond_body_top"]
+        self.assertAlmostEqual(tip, der["contact_tip_y"], places=6)
+        signal = [p for p in self.smd if p[0] == "1"][0]
+        self.assertLess(signal[3] - signal[5] / 2, tip)
+        self.assertGreater(signal[3] + signal[5] / 2, tip)
+        card_centre = (der["card_x"][0] + der["card_x"][1]) / 2
+        self.assertAlmostEqual(card_centre, -lab["card_centre_left_of_connector_centre"], places=6)
+        self.assertAlmostEqual(der["card_x"][1] - der["card_x"][0], lab["card_width"], places=6)
+        self.assertAlmostEqual(der["card_push_y_max"] - der["body_y"][1], lab["card_protrusion_push_ref"], places=6)
+        self.assertAlmostEqual(der["card_latched_y_max"] - der["body_y"][1], lab["card_protrusion_latched_ref"], places=6)
+
+    def test_courtyard_encloses_lands_holes_and_housing(self):
+        lines = self._rects("F.CrtYd")
+        self.assertEqual(len(lines), 4)
+        xs = [v for l in lines for v in (l[0], l[2])]
+        ys = [v for l in lines for v in (l[1], l[3])]
+        box = (min(xs), min(ys), max(xs), max(ys))
+        self.assertEqual(list(box[::2]), self.dims["courtyard_mm"]["x"])
+        self.assertEqual([box[1], box[3]], self.dims["courtyard_mm"]["y"])
+        der = self.dims["housing_mm"]["derived"]
+        items = [(p[2] - p[4] / 2, p[3] - p[5] / 2, p[2] + p[4] / 2, p[3] + p[5] / 2) for p in self.pads]
+        items.append((der["overall_x_incl_tabs"][0], der["body_y"][0], der["overall_x_incl_tabs"][1], der["body_y"][1]))
+        for x0, y0, x1, y1 in items:
+            self.assertGreaterEqual(x0 - box[0], 0.25 - 1e-9)
+            self.assertGreaterEqual(box[2] - x1, 0.25 - 1e-9)
+            self.assertGreaterEqual(y0 - box[1], 0.25 - 1e-9)
+            self.assertGreaterEqual(box[3] - y1, 0.25 - 1e-9)
+        # Fab layer carries the body and the card eject envelope.
+        self.assertGreaterEqual(len(self._rects("F.Fab")), 8)
+
 if __name__ == "__main__":
     unittest.main()

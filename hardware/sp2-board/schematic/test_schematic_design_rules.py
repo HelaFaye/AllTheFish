@@ -82,7 +82,7 @@ class SchematicDesignRules(unittest.TestCase):
         card = self.parts["J2"]
         self.assertEqual(card["lib_id"], "AllTheFish_SP2:SameSky_MSD-4-A")
         self.assertEqual(card["value"], "Same Sky MSD-4-A")
-        self.assertEqual(card["fp"], "")
+        self.assertEqual(card["fp"], "AllTheFish_SP2:SameSky_MSD-4-A")
         self.assertEqual(card["pins"]["1"], "SD_D2")
         self.assertEqual(card["pins"]["2"], "SD_D3")
         self.assertEqual(card["pins"]["3"], "SD_CMD")
@@ -97,7 +97,7 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertIn("J2.10", self.net_table["GND"])
         self.assertIn('(symbol "AllTheFish_SP2:SameSky_MSD-4-A"', self.schematic)
         self.assertIn('(property "Value" "Same Sky MSD-4-A"', self.schematic)
-        self.assertIn('(property "Footprint" ""', self.schematic)
+        self.assertIn('(property "Footprint" "AllTheFish_SP2:SameSky_MSD-4-A"', self.schematic)
         self.assertIn('(global_label "SD_CD_SW" (shape passive) (at 350.52 190.50 0)', self.schematic)
         self.assertNotIn('(wire (pts (xy 350.52 190.50) (xy 353.06 190.50))', self.schematic)
         self.assertIn('(number "9"', self.schematic)

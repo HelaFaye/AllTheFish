@@ -174,7 +174,7 @@ def project_symbols():
     (property "Value" "Same Sky MSD-4-A" (at 0 -20.32 0) %s)
     (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "https://www.sameskydevices.com/product/resource/msd-4-a.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-    (property "Description" "Same Sky MSD-4-A microSD connector; pins 1-8 are card contacts, pin 9 is the separate card-detect switch terminal, and pin 10 is cover ground. Footprint unassigned pending dimension-checked manufacturer land pattern." (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Description" "Same Sky MSD-4-A microSD connector; pins 1-8 are card contacts, pin 9 is the separate card-detect switch terminal, and pin 10 is cover ground. Footprint AllTheFish_SP2:SameSky_MSD-4-A from datasheet rev 1.02 pages 2-3." (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (symbol "SameSky_MSD-4-A_0_1"
       (rectangle (start -19.05 13.97) (end 16.51 -16.51) (stroke (width 0.254) (type default)) (fill (type background)))
     )
@@ -328,12 +328,12 @@ def parts():
 
     # Same Sky MSD-4-A from the Pro 2.0 BOM: do not reuse the mismatched Pro J3 footprint.
     # Pin 9 is the separate CD switch terminal and is reserved as SD_CD_SW; no MCU GPIO is
-    # allocated yet. Pin 10 is cover ground. Keep the physical footprint blank until drawing
-    # dimensions are independently checked; never infer it from C113206 or the legacy Molex pad.
-    add("J2", "AllTheFish_SP2:SameSky_MSD-4-A", "Same Sky MSD-4-A", "",
+    # allocated yet. Pin 10 is cover ground. The footprint is transcribed from the Same Sky
+    # datasheet (study/msd-4-a-land-pattern.json); never infer it from C113206 or the Molex pad.
+    add("J2", "AllTheFish_SP2:SameSky_MSD-4-A", "Same Sky MSD-4-A", "AllTheFish_SP2:SameSky_MSD-4-A",
         (330.2, 177.8), {"1": "SD_D2", "2": "SD_D3", "3": "SD_CMD", "4": "+3V3", "5": "SD_CLK",
                          "6": "GND", "7": "SD_D0", "8": "SD_D1", "9": "SD_CD_SW", "10": "GND"},
-        "Exact Pro 2.0 BOM MPN. Dedicated CD switch is represented on pin 9 but not routed to an MCU GPIO yet; pin 10 is cover ground. No PCB footprint assigned pending dimension-checked Same Sky land pattern.")
+        "Exact Pro 2.0 BOM MPN. Dedicated CD switch is represented on pin 9 but not routed to an MCU GPIO yet; pin 10 is cover ground. Footprint transcribed from Same Sky datasheet rev 1.02 pages 2-3.")
     add("R7", "Device:R", "33R", F_R0201, (279.4, 152.4), {"1": "SD_CLK_MCU", "2": "SD_CLK"}, "CLK series 22-33 R")
     for k, (ref, net) in enumerate((("R8", "SD_CMD"), ("R9", "SD_D0"), ("R10", "SD_D1"),
                                     ("R11", "SD_D2"), ("R12", "SD_D3"))):

@@ -5,7 +5,11 @@
     "document": "Same Sky MSD-4-A datasheet rev 1.02, dated 11/01/2024, page 3 'Recommended PCB Layout, Top View'",
     "url": "https://www.sameskydevices.com/product/resource/msd-4-a.pdf",
     "sha256": "a428e633693ea79637c2151a98cb5a5858d94f207d4374ab3b6c3049c9fbd74c",
-    "pcb_tolerance_mm": 0.05
+    "pcb_tolerance_mm": 0.05,
+    "pages_used": [
+      "page 2 Mechanical Drawing (housing envelope, card travel, height)",
+      "page 3 Recommended PCB Layout, Top View (lands, holes)"
+    ]
   },
   "frame": "Footprint origin on the connector centre line (x) and the mounting-hole centre line (y); +x right, +y down (KiCad), top view as drawn.",
   "labelled_dimensions_mm": {
@@ -33,9 +37,8 @@
   },
   "interpretation": "Pixel measurements of the 200 dpi render (40.9 px/mm, from the 8.80 mm span) agree with every labelled dimension within about 0.05 mm. The 0.60 mm callout runs from the upper-left ground land's right edge to the CD land centre. The CD switch land is the ninth land in the signal row; the four large lands are cover ground.",
   "unresolved": [
-    "Courtyard covers the lands only; the housing/card envelope on datasheet page 2 has not been transcribed, so body clearance is not modelled.",
     "No 3D model; Same Sky's footprint and 3D resources were unavailable when checked.",
-    "Not yet assigned to schematic J2 or placed on a PCB."
+    "Not placed on a PCB; card-access clearance to the enclosure is unverified."
   ],
   "derived_lands_mm": [
     {
@@ -141,5 +144,55 @@
       "y": 0.0,
       "d": 1.0
     }
-  ]
+  ],
+  "housing_mm": {
+    "labelled": {
+      "body_width": 14.75,
+      "overall_width_incl_side_tabs": 16.15,
+      "body_depth": 14.5,
+      "body_top_to_peg_line": 10.5,
+      "contact_tip_beyond_body_top": 0.6,
+      "card_width": 11.0,
+      "card_centre_left_of_connector_centre": 0.95,
+      "card_protrusion_latched_ref": 2.3,
+      "card_protrusion_push_ref": 5.6,
+      "height_min": 1.8,
+      "height_max": 2.0,
+      "peg_diameter": 0.8
+    },
+    "derived": {
+      "body_x": [
+        -7.375,
+        7.375
+      ],
+      "overall_x_incl_tabs": [
+        -8.075,
+        8.075
+      ],
+      "body_y": [
+        -10.5,
+        4.0
+      ],
+      "card_x": [
+        -6.45,
+        4.55
+      ],
+      "card_latched_y_max": 6.3,
+      "card_push_y_max": 9.6,
+      "contact_tip_y": -11.1
+    },
+    "interpretation": "Page 2 shares page 3's orientation (contact row at top, card entry at bottom) and connector centre line. The 10.50 mm side-view dimension runs from the body top edge to the mounting-peg centre, which is the page 3 hole line (y = 0). Body x extents assume the 14.75 mm body is centred on the connector centre line; pixel measurement of the 200 dpi render gives 7.33 mm left and 7.41 mm right (24.3 px/mm), within the 0.25 mm X.XX tolerance. Contact tips at y = -11.10 mm fall inside the -11.80 to -10.20 mm signal lands, cross-checking the page 2/page 3 registration."
+  },
+  "courtyard_mm": {
+    "rule": "bounding box of lands, NPTH and housing including side tabs, plus 0.25 mm",
+    "x": [
+      -8.6,
+      8.6
+    ],
+    "y": [
+      -12.05,
+      4.25
+    ]
+  },
+  "card_access_keepout_note": "The card protrudes up to 5.60 mm REF beyond the body during push-to-eject (y up to 9.60 mm, x -6.45 to 4.55 mm). This is drawn on F.Fab and must be kept clear of the board edge/enclosure for card access; it is not part of the courtyard."
 }

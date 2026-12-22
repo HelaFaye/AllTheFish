@@ -185,6 +185,38 @@ jobs:
               raise SystemExit("Missing footprint instances: " + ", ".join(sorted(missing)))
           PY
 
+      - name: Load Same Sky MSD-4-A project footprint with KiCad and compare to datasheet transcription
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import pcbnew
+
+          root = Path.cwd()
+          library = root / "hardware/sp2-board/AllTheFish_SP2.pretty"
+          dims = json.loads((root / "hardware/sp2-board/study/msd-4-a-land-pattern.json").read_text())
+          fp = pcbnew.FootprintLoad(str(library), "SameSky_MSD-4-A", True)
+          if fp is None:
+              raise SystemExit("KiCad failed to load AllTheFish_SP2:SameSky_MSD-4-A")
+          mm = pcbnew.ToMM
+          smd = sorted(
+              (str(p.GetNumber()), round(mm(p.GetPosition().x), 4), round(mm(p.GetPosition().y), 4),
+               round(mm(p.GetSize().x), 4), round(mm(p.GetSize().y), 4))
+              for p in fp.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD
+          )
+          expected = sorted((d["pad"], d["x"], d["y"], d["w"], d["h"]) for d in dims["derived_lands_mm"])
+          if smd != expected:
+              raise SystemExit(f"SMD lands differ from transcription:\n{smd}\n{expected}")
+          npth = sorted(
+              (round(mm(p.GetPosition().x), 4), round(mm(p.GetPosition().y), 4), round(mm(p.GetDrillSize().x), 4))
+              for p in fp.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH
+          )
+          if npth != sorted((d["x"], d["y"], d["d"]) for d in dims["derived_npth_mm"]):
+              raise SystemExit(f"NPTH differ from transcription: {npth}")
+          print(f"SameSky_MSD-4-A loaded by KiCad: {len(smd)} SMD lands and {len(npth)} NPTH match the datasheet transcription")
+          PY
+
       - name: Export and validate Amphenol J2 component STEP geometry
         shell: bash
         run: |

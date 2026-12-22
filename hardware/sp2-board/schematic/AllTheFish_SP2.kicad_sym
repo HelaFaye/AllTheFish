@@ -130,7 +130,7 @@
     (property "Value" "Same Sky MSD-4-A" (at 0 -20.32 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "https://www.sameskydevices.com/product/resource/msd-4-a.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-    (property "Description" "Same Sky MSD-4-A microSD connector; pins 1-8 are card contacts, pin 9 is the separate card-detect switch terminal, and pin 10 is cover ground. Footprint unassigned pending dimension-checked manufacturer land pattern." (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Description" "Same Sky MSD-4-A microSD connector; pins 1-8 are card contacts, pin 9 is the separate card-detect switch terminal, and pin 10 is cover ground. Footprint AllTheFish_SP2:SameSky_MSD-4-A from datasheet rev 1.02 pages 2-3." (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (symbol "SameSky_MSD-4-A_0_1"
       (rectangle (start -19.05 13.97) (end 16.51 -16.51)
         (stroke (width 0.254) (type default))
