@@ -90,3 +90,12 @@ reports which. The pinned qemu_esp32 GP-SPI slave model (patch 0044) stores
 checked against the chip; `spi_slave_hal_store_result()` adds the bit back only for a full
 transfer, so QEMU yields 15. Real ESP32-S3 short-transfer behaviour is unmeasured; fixing the
 model belongs in qemu_esp32.
+
+The runtime test prints through `rt_printf()`. ESP-IDF's USB-Serial-JTAG console rejects writes
+while its SOF-based connection monitor thinks the host is gone (about four FreeRTOS ticks without
+SOF), and printf then drops the line. Under the pinned QEMU model and `-icount sleep=off` this
+happened intermittently (a marker vanished, the firmware carried on, and the runner waited for it;
+reproduced locally in 4 of 8 runs). `rt_printf()` waits, bounded, for the monitor to see the host
+and retries a rejected line; the counts are printed as `CONSOLE_RECONNECT_WAITS` and recorded in
+`result.txt`. The runtime test also uses its own `main/CMakeLists.txt`
+(`driver_runtime_CMakeLists.txt`) to add `esp_driver_usb_serial_jtag`.

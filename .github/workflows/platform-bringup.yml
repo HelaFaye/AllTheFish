@@ -234,6 +234,7 @@ jobs:
           mkdir -p "$TEST"
           cp -R "$DIST/firmware/exi-slave" "$PROJECT"
           cp firmware/sp2-exi/driver_runtime_main.c "$PROJECT/main/main.c"
+          cp firmware/sp2-exi/driver_runtime_CMakeLists.txt "$PROJECT/main/CMakeLists.txt"
           if ! sh "$PROJECT/build.sh" "$RUNNER_TEMP/sp2-driver-runtime-build" > "$TEST/build.log" 2>&1; then
             cat "$TEST/build.log"
             exit 1

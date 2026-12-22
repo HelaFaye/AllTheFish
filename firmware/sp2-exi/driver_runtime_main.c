@@ -6,6 +6,7 @@
  * transfers, ready-line fault behavior, driver free/re-init, and SoC reset/re-arm.
  * It is test-only and does not define the production SP2 protocol.
  */
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -14,6 +15,7 @@
 #include "driver/gpio.h"
 #include "driver/spi_slave.h"
 #include "driver/spi_common.h"
+#include "driver/usb_serial_jtag.h"
 #include "esp_err.h"
 #include "esp_attr.h"
 #include "freertos/FreeRTOS.h"
@@ -47,11 +49,54 @@ static spi_slave_transaction_t trans_c;
 static spi_slave_transaction_t trans_d;
 static volatile uint32_t armed_token;
 
+/*
+ * The console is ESP-IDF's USB-Serial-JTAG VFS. Its writes fail with EIO, and printf drops the
+ * text, while usb_serial_jtag_is_connected() is false: the connection monitor clears it from the
+ * FreeRTOS tick hook after about four ticks without a USB SOF interrupt
+ * (usb_serial_jtag_connection_monitor.c, v6.1.1). The pinned QEMU model raises SOF from a 1 ms
+ * virtual-clock timer; under -icount sleep=off a few ticks occasionally pass without one, and a
+ * marker printed then was lost while the firmware itself behaved correctly (the runner then
+ * waited forever). rt_printf() formats one complete line, waits (bounded) for the monitor to see
+ * the host again, and retries the line if the write was still rejected; the VFS rejects a whole
+ * write call, so a retry never repeats part of a line. The counts are reported at the end.
+ */
+#define CONSOLE_CONNECT_WAIT_TICKS 200u
+#define CONSOLE_PRINT_ATTEMPTS 5u
+static unsigned console_waits;
+static unsigned console_retries;
+
+static void console_ready(void)
+{
+    if (usb_serial_jtag_is_connected()) {
+        return;
+    }
+    ++console_waits;
+    for (unsigned i = 0; i < CONSOLE_CONNECT_WAIT_TICKS && !usb_serial_jtag_is_connected(); ++i) {
+        vTaskDelay(1);
+    }
+}
+
+static void rt_printf(const char *fmt, ...)
+{
+    char line[192];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(line, sizeof(line), fmt, ap);
+    va_end(ap);
+    for (unsigned attempt = 0; attempt < CONSOLE_PRINT_ATTEMPTS; ++attempt) {
+        console_ready();
+        clearerr(stdout);
+        if (fputs(line, stdout) >= 0 && fflush(stdout) == 0 && !ferror(stdout)) {
+            return;
+        }
+        ++console_retries;
+    }
+}
+
 static void runtime_fail(const char *stage, esp_err_t actual, esp_err_t expected)
 {
-    printf("SP2_DRIVER_RUNTIME_FAIL: stage=%s actual=%s expected=%s\n",
+    rt_printf("SP2_DRIVER_RUNTIME_FAIL: stage=%s actual=%s expected=%s\n",
            stage, esp_err_to_name(actual), esp_err_to_name(expected));
-    fflush(stdout);
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
@@ -59,8 +104,7 @@ static void runtime_fail(const char *stage, esp_err_t actual, esp_err_t expected
 
 static void runtime_fail_text(const char *stage, const char *detail)
 {
-    printf("SP2_DRIVER_RUNTIME_FAIL: stage=%s detail=%s\n", stage, detail);
-    fflush(stdout);
+    rt_printf("SP2_DRIVER_RUNTIME_FAIL: stage=%s detail=%s\n", stage, detail);
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
@@ -132,17 +176,15 @@ static void check_result(const char *stage, spi_slave_transaction_t *actual,
     if (actual == NULL) {
         runtime_fail_text(stage, "driver returned a NULL descriptor");
     }
-    printf("runtime: OBS stage=%s actual=%p expected=%p trans_len=%u expected_bits=%u rx=",
-           stage, (void *)actual, (void *)expected, (unsigned)actual->trans_len, (unsigned)bits);
-    for (size_t i = 0; i < rx_len; ++i) {
-        printf("%02x", rx[i]);
+    char rx_hex[2 * MAX_TRANSFER_BYTES + 1] = "";
+    char expected_hex[2 * MAX_TRANSFER_BYTES + 1] = "";
+    for (size_t i = 0; i < rx_len && i < MAX_TRANSFER_BYTES; ++i) {
+        snprintf(rx_hex + 2 * i, 3, "%02x", rx[i]);
+        snprintf(expected_hex + 2 * i, 3, "%02x", expected_rx[i]);
     }
-    printf(" expected_rx=");
-    for (size_t i = 0; i < rx_len; ++i) {
-        printf("%02x", expected_rx[i]);
-    }
-    printf("\n");
-    fflush(stdout);
+    rt_printf("runtime: OBS stage=%s actual=%p expected=%p trans_len=%u expected_bits=%u rx=%s expected_rx=%s\n",
+              stage, (void *)actual, (void *)expected, (unsigned)actual->trans_len, (unsigned)bits,
+              rx_hex, expected_hex);
     if (actual != expected) {
         runtime_fail_text(stage, "driver returned a different transaction descriptor");
     }
@@ -184,7 +226,7 @@ static void app_test(void)
     };
     require_error("dma_descriptor_capacity_rejected",
                   spi_slave_queue_trans(SPI2_HOST, &too_large, 0), ESP_ERR_INVALID_ARG);
-    printf("runtime: DMA_DESCRIPTOR_CAPACITY_REJECT_PASS\n");
+    rt_printf("runtime: DMA_DESCRIPTOR_CAPACITY_REJECT_PASS\n");
 
     memset(rx_a, 0xCC, sizeof(rx_a));
     memset(rx_b, 0xCC, sizeof(rx_b));
@@ -218,25 +260,22 @@ static void app_test(void)
                   spi_slave_get_trans_result(SPI2_HOST, &done, 0), ESP_ERR_TIMEOUT);
     require_true("rx_buffer_owned_until_completion",
                  rx_a[0] == 0xCC && rx_b[0] == 0xCC && rx_c[0] == 0xCC);
-    printf("runtime: QUEUE_FULL_TIMEOUT_PASS\n");
-    printf("runtime: EMPTY_RESULT_TIMEOUT_PASS\n");
-    printf("runtime: RX_BUFFER_OWNERSHIP_PASS\n");
-    printf("runtime: READY\n");
-    fflush(stdout);
+    rt_printf("runtime: QUEUE_FULL_TIMEOUT_PASS\n");
+    rt_printf("runtime: EMPTY_RESULT_TIMEOUT_PASS\n");
+    rt_printf("runtime: RX_BUFFER_OWNERSHIP_PASS\n");
+    rt_printf("runtime: READY\n");
 
     require_error("result_A", spi_slave_get_trans_result(SPI2_HOST, &done, portMAX_DELAY), ESP_OK);
     const uint8_t rx_a_expected[TRANSFER_BYTES] = {0x11, 0x12, 0x13, 0x14};
     check_result("result_A", done, &trans_a, TRANSFER_BITS, 0, rx_a, rx_a_expected, sizeof(rx_a_expected));
     wait_for_armed_token(2, "queue_B_armed");
-    printf("runtime: A_PASS\n");
-    fflush(stdout);
+    rt_printf("runtime: A_PASS\n");
 
     /* B is armed but no master clocks it: get_trans_result must time out. */
     require_error("delayed_result_timeout",
                   spi_slave_get_trans_result(SPI2_HOST, &done, pdMS_TO_TICKS(100)),
                   ESP_ERR_TIMEOUT);
-    printf("runtime: B_TIMEOUT_PASS\n");
-    fflush(stdout);
+    rt_printf("runtime: B_TIMEOUT_PASS\n");
 
     require_error("result_B_partial", spi_slave_get_trans_result(SPI2_HOST, &done, portMAX_DELAY), ESP_OK);
     /*
@@ -251,9 +290,9 @@ static void app_test(void)
     const uint8_t rx_b_expected[2] = {0x21, 0x22};
     check_result("result_B_partial", done, &trans_b, 16, 15, rx_b, rx_b_expected, sizeof(rx_b_expected));
     require_true("partial_rx_tail_unchanged", rx_b[2] == 0xCC && rx_b[3] == 0xCC);
-    printf("runtime: PARTIAL_TRANS_LEN observed=%u contract=16 qemu_model_limitation=%s\n",
+    rt_printf("runtime: PARTIAL_TRANS_LEN observed=%u contract=16 qemu_model_limitation=%s\n",
            (unsigned)done->trans_len, done->trans_len == 16 ? "no" : "yes");
-    printf("runtime: PARTIAL_TRANS_LEN_PASS\n");
+    rt_printf("runtime: PARTIAL_TRANS_LEN_PASS\n");
     wait_for_armed_token(3, "queue_C_without_ready_armed");
 
     /*
@@ -262,25 +301,21 @@ static void app_test(void)
      * window to detect a stuck-low line before the line is released for the missing-ready
      * check on C.
      */
-    printf("runtime: B_DONE_STUCK_LOW\n");
-    fflush(stdout);
+    rt_printf("runtime: B_DONE_STUCK_LOW\n");
     vTaskDelay(pdMS_TO_TICKS(5000));
     require_error("release_stuck_ready", gpio_set_level(PIN_INT, 1), ESP_OK);
     require_true("ready_line_released", gpio_get_level(PIN_INT) == 1);
-    printf("runtime: READY_RELEASED\n");
-    fflush(stdout);
+    rt_printf("runtime: READY_RELEASED\n");
 
     require_error("missing_ready_result_timeout",
                   spi_slave_get_trans_result(SPI2_HOST, &done, pdMS_TO_TICKS(100)),
                   ESP_ERR_TIMEOUT);
-    printf("runtime: MISSING_READY_TIMEOUT_PASS\n");
-    fflush(stdout);
+    rt_printf("runtime: MISSING_READY_TIMEOUT_PASS\n");
 
     require_error("result_C", spi_slave_get_trans_result(SPI2_HOST, &done, portMAX_DELAY), ESP_OK);
     const uint8_t rx_c_expected[TRANSFER_BYTES] = {0x31, 0x32, 0x33, 0x34};
     check_result("result_C", done, &trans_c, TRANSFER_BITS, 0, rx_c, rx_c_expected, sizeof(rx_c_expected));
-    printf("runtime: C_PASS\n");
-    fflush(stdout);
+    rt_printf("runtime: C_PASS\n");
 
     /* Drain every descriptor, then prove the ESP-IDF driver can be freed and re-armed. */
     require_error("spi_slave_free", spi_slave_free(SPI2_HOST), ESP_OK);
@@ -290,8 +325,7 @@ static void app_test(void)
     configure_spi();
     require_error("queue_D_after_reinit", spi_slave_queue_trans(SPI2_HOST, &trans_d, 0), ESP_OK);
     wait_for_armed_token(4, "queue_D_rearmed");
-    printf("runtime: DRIVER_REINIT_READY\n");
-    fflush(stdout);
+    rt_printf("runtime: DRIVER_REINIT_READY\n");
 
     require_error("result_D_after_reinit",
                   spi_slave_get_trans_result(SPI2_HOST, &done, portMAX_DELAY), ESP_OK);
@@ -299,9 +333,9 @@ static void app_test(void)
     check_result("result_D_after_reinit", done, &trans_d, TRANSFER_BITS, 0,
                  rx_d, rx_d_expected, sizeof(rx_d_expected));
     require_error("ready_high_after_D", gpio_set_level(PIN_INT, 1), ESP_OK);
-    printf("runtime: D_PASS\n");
-    printf("runtime: PASS\n");
-    fflush(stdout);
+    rt_printf("runtime: D_PASS\n");
+    rt_printf("runtime: CONSOLE_RECONNECT_WAITS %u retries=%u\n", console_waits, console_retries);
+    rt_printf("runtime: PASS\n");
 }
 
 void app_main(void)

@@ -84,6 +84,9 @@ def wait_marker(node, name, occurrence, timeout=120):
 # the pinned qemu_esp32 slave model stores DATA_BITLEN = bits - 1 for every transfer, so 15
 # is accepted and reported as a model limitation (see driver_runtime_main.c).
 PARTIAL_OBSERVATIONS = []
+# (waits, retries) per boot: times the firmware held a console line until ESP-IDF's USB-Serial-JTAG
+# connection monitor saw the QEMU host again (see rt_printf() in driver_runtime_main.c).
+CONSOLE_WAITS = []
 
 
 def require(condition, message):
@@ -137,6 +140,9 @@ def run_cycle(node, host, hz, cycle):
     transfer(host, hz, "D transfer after driver free/re-init",
              bytes.fromhex("41 42 43 44"), bytes.fromhex("d1 d2 d3 d4"))
     wait_marker(node, "D_PASS", cycle)
+    waits = re.findall(r"runtime: CONSOLE_RECONNECT_WAITS (\d+) retries=(\d+)", node.log())
+    require(len(waits) > cycle, f"cycle {cycle + 1}: console reconnect count missing")
+    CONSOLE_WAITS.append((int(waits[cycle][0]), int(waits[cycle][1])))
     wait_marker(node, "PASS", cycle)
 
 
@@ -188,6 +194,8 @@ def main():
             f"Partial transfer trans_len per boot: {PARTIAL_OBSERVATIONS} bits "
             "(ESP-IDF contract 16; 15 = pinned QEMU slave-model DATA_BITLEN limitation; "
             "real ESP32-S3 short-transfer behaviour unmeasured).\n"
+            f"Console reconnect waits/retries per boot: {CONSOLE_WAITS} "
+            "(QEMU USB-Serial-JTAG SOF timing; see driver_runtime_main.c).\n"
         )
         result_path.write_text(result, encoding="utf-8")
         print(result, end="")
