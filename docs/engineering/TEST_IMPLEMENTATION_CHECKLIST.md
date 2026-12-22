@@ -1,7 +1,7 @@
 # AllTheFish test implementation checklist
 
 **Date:** 2026-12-22  
-**Status:** P1 source-derived and host-contract checks passed on 9d7e8ae57b4f40998fbcec847172058c296c83e8; P2 QTests passed (22 cases) in the existing platform workflow. Board workflow passed 2/2. The full platform workflow's separate SP2 firmware-in-QEMU repeat-read job was still pending runner initialization when recorded. Runtime negative/recovery and queue/timeout tests remain open.  
+**Status:** P1 source-derived/host-contract checks passed (9/9 tests and 5/5 GPIO mappings); P2 QTests passed (22/22 cases). Board CI passed 2/2 and platform CI passed 4/4 on implementation checkpoint 9d7e8ae57b4f40998fbcec847172058c296c83e8. Runtime negative/recovery and queue/timeout tests remain open.  
 **Parent strategy:** [TEST_STRATEGY.md](TEST_STRATEGY.md)  
 **Execution branch:** claude/sp2-board-design (PR #6).
 
@@ -12,9 +12,9 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 - [x] Keep the HW-747 QEMU pin and its cache independent from the SP2 EXI QEMU pin/cache.
 - [x] Keep ESP-IDF v6.1.1 pinned to commit 051e4c4eb20346e043cdd47bc388fde75ff8af63.
 - [x] Keep the SP2 fixture QEMU pin at 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff; no emulator pin bump was needed.
-- [x] Preserve the existing 24-read sweeps at 27 MHz and 1 MHz, full payload byte checks, status sequence/state checks, ready-line checks and descriptor-length checks. The original checkpoint passed; exact-head rerun is the one remaining platform job.
+- [x] Preserve the existing 24-read sweeps at 27 MHz and 1 MHz, full payload byte checks, status sequence/state checks, ready-line checks and descriptor-length checks. the exact-head platform rerun also passed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz.
 - [x] Add exact AllTheFish, qemu_esp32 and Espressif QEMU base revisions to the SP2 QTest artifact manifest; the separate ESP-IDF jobs verify the pinned ESP-IDF version.
-- [x] Re-run both existing board and platform workflows on the first code-bearing follow-up. Board workflow passed; platform QEMU/QTest and HW-747 jobs passed, with the SP2 firmware-in-QEMU repeat-read job pending.
+- [x] Re-run both existing board and platform workflows on the first code-bearing follow-up. Board workflow passed 2/2; platform workflow passed 4/4, including the QEMU/QTest job, HW-747 qualification and SP2 firmware-in-QEMU repeat-read sweeps.
 
 **Exit:** baseline evidence remains independently reproducible and its limitations remain explicit.
 
@@ -106,7 +106,7 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 
 - Source/test checkpoint: [9d7e8ae57b4f40998fbcec847172058c296c83e8](https://github.com/HelaFaye/AllTheFish/commit/9d7e8ae57b4f40998fbcec847172058c296c83e8).
 - Board workflow: [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432), 2/2 jobs passed.
-- Platform workflow: [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773); both QEMU build jobs, HW-747 qualification, and SP2 QTest/host-contract job passed. The separate SP2 firmware-in-QEMU sweep remained pending runner/container initialization at the time recorded.
+- Platform workflow: [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773); both QEMU build jobs, HW-747 qualification, and SP2 QTest/host-contract job passed. The separate SP2 firmware-in-QEMU sweep completed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz; both ended at status a7f11700.
 - Host/source-contract suite: 9/9 tests passed. Fixture GPIO/netlist validator: all five pins passed.
 - QTest suite: 22/22 cases passed across the four named targets. Artifact: [17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059).
 - Remaining P1 work is runtime queue exhaustion/timeout, delayed completion and ownership, partial transfers, ready-line faults, and reset/re-arm. QTest coverage does not supply those ESP-IDF driver-runtime cases.

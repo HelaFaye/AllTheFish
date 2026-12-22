@@ -2034,7 +2034,7 @@ Samtec SSW/TSW PSS Revision B §1.1 explicitly defaults the specification to a t
 - The pin validator follows the actual pinned QEMU fixture GPIO macros through the AllTheFish ESP32-S3 symbol, generated U1 pin/net assignments, nets.json and SP2 connector contacts. All five mappings pass (CS GPIO10, SCLK GPIO12, GC_OUT GPIO11, GC_IN GPIO13, INT GPIO14).
 - Host/source-contract tests passed 9/9. They cover a golden 8-byte read header, count/LBA validation, fixed status signature/sequence/state/reserved bytes, fixed payload vectors, DMA-capable receive-buffer allocation and multiple-of-four sizes, descriptor sizing/length fields, and queued descriptor retrieval ordering. They do not simulate the ESP-IDF queue-full/timeout/ISR/recovery behavior.
 - The existing build-sp2-exi-qemu workflow now builds and runs four QTests: EXI-host 3/3, GP-SPI 8/8, GPIO 8/8 and brown-out 3/3 (22/22 total). Build/run logs and source/pin manifest are retained in [artifact 17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059).
-- Board workflow [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432) passed 2/2. Platform workflow [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773) passed both QEMU build jobs, the SP2 QTest/host-contract job, and the HW-747 platform job. The existing firmware-in-QEMU repeated-read job was still in runner/container initialization; check the run before claiming the entire platform workflow passed.
+- Board workflow [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432) passed 2/2. Platform workflow [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773) passed both QEMU build jobs, the SP2 QTest/host-contract job, and the HW-747 platform job. The firmware-in-QEMU repeated-read job passed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz, both ending at a7f11700. The platform workflow concluded success (4/4 jobs).
 - No QEMU or ESP-IDF pin change: ESP-IDF 051e4c4eb20346e043cdd47bc388fde75ff8af63, qemu_esp32 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff, Espressif QEMU base 7411393a2f61e6f0b05af00276d30780769e0839. HW-747 and SP2 QEMU build caches remain independent.
 - No firmware or QEMU source, schematic, PCB or connector changes were made. No real hardware was accessed.
 
@@ -2045,3 +2045,15 @@ Samtec SSW/TSW PSS Revision B §1.1 explicitly defaults the specification to a t
 3. P4: implement the Dolphin↔QEMU bridge only after an explicit persistent-CS/session contract is specified; distinguish EXI DMA from ESP32 GDMA.
 4. P5: add deterministic scenario profiles/result schema without OpenEMS as dependency or runtime.
 5. P6: physical continuity/electrical/timing/power/inrush/4-bit SDMMC/Swiss/RF/mechanical qualification remains separate and cannot be replaced by emulator results.
+
+
+### Full exact-head platform result
+
+The P1/P2 implementation checkpoint 9d7e8ae57b4f40998fbcec847172058c296c83e8 has complete exact-head CI:
+- Board workflow [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432): 2/2 jobs passed.
+- Platform workflow [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773): 4/4 jobs passed.
+- SP2 QEMU job: 22/22 QTest cases, 5/5 pin mappings and 9/9 host/source-contract tests passed. Artifact [17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059).
+- SP2 firmware-in-QEMU emulation: 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz, payload byte checks and status/ready sequencing passed; both sweeps ended at a7f11700. Artifact [17532684020](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17532684020).
+- HW-747 platform: 4/4 KiB, 64 KiB and 256 KiB PSRAM tests and internal DMA heap test passed, with 4 MiB flash and 2 MiB PSRAM reported. Artifact [17534187603](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534187603).
+
+The EXI read turnaround is virtual QEMU time. This does not validate a physical GameCube interface, actual ESP32 DMA timing, real 4-bit SDMMC, rail/inrush, RF, mechanical fit or Swiss compatibility. Runtime queue-full/timeout, delayed descriptor completion, partial-transfer, ready-line fault and reset/re-arm tests remain the next firmware test task.

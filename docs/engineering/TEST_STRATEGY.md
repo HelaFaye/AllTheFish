@@ -1,7 +1,7 @@
 # AllTheFish test strategy: GameCube EXI, ESP32-S3, and scenario simulation
 
 **Date:** 2026-12-22  
-**Status:** P1 source-derived/host-contract checks and P2 device-model QTests passed on implementation checkpoint 9d7e8ae57b4f40998fbcec847172058c296c83e8. Board CI passed; the full platform workflow's separate repeated firmware-in-QEMU EXI job was still pending runner initialization when recorded. No QEMU/ESP-IDF pin, firmware source, schematic or PCB was changed.  
+**Status:** P1 source-derived/host-contract checks and P2 device-model QTests passed on implementation checkpoint 9d7e8ae57b4f40998fbcec847172058c296c83e8; board CI passed 2/2 and platform CI passed 4/4, including the repeated firmware-in-QEMU EXI sweeps. No QEMU/ESP-IDF pin, firmware source, schematic or PCB was changed.  
 **Target:** the unified-slave SP2 design: the ESP32-S3 is the sole GameCube SP2 device; the microSD card is behind the ESP32-S3 on its separate 4-bit SDMMC interface.
 
 ## 1. Purpose and evidence boundary
@@ -275,10 +275,15 @@ coverage.
 Implementation checkpoint: [9d7e8ae57b4f40998fbcec847172058c296c83e8](https://github.com/HelaFaye/AllTheFish/commit/9d7e8ae57b4f40998fbcec847172058c296c83e8).
 
 - Board workflow [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432): 2/2 jobs passed.
-- Platform workflow [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773): QEMU build, SP2 QEMU/QTest, and HW-747 platform jobs passed. The separate repeated EXI firmware-in-QEMU job was waiting for runner/container initialization at the time this note was written; the whole workflow was therefore not yet green.
+- Platform workflow [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773): QEMU build, SP2 QEMU/QTest, and HW-747 platform jobs passed. The repeated EXI firmware-in-QEMU job passed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz, both ending at a7f11700; all four platform jobs passed.
 - Pin-map validator: all five fixture macros match the ESP32-S3 symbol, U1 net assignment, nets.json, and connector contact: GPIO10/12/11/13/14.
 - Host/source-contract suite: 9/9 tests passed, including the golden read-header vector, fixed status signature, fixed payload byte vectors, DMA buffer/length constraints, descriptor capacity and queue/result retrieval ordering.
 - QEMU QTests: 22/22 cases passed — EXI-host 3, GP-SPI 8, GPIO 8, brown-out 3. Logs and manifest: [SP2 QEMU artifact 17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059).
 - Exact pins: ESP-IDF 051e4c4eb20346e043cdd47bc388fde75ff8af63; qemu_esp32 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff; Espressif QEMU base 7411393a2f61e6f0b05af00276d30780769e0839.
 
 This evidence validates the named host/source contracts and emulator models. It does not validate the real GameCube EXI controller or channel arbitration, GameCube-side DMA, physical timing/levels, 4-bit SDMMC, board power/inrush, RF, mechanical fit, or Swiss compatibility. P1 runtime queue/timeout/recovery cases remain open.
+
+
+### Completed existing fixture regression
+
+The same exact-head platform run also rebuilt the synthetic ESP-IDF v6.1.1 fixture and ran the existing two-phase GP-SPI2 EXI host scenario. It completed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz, with all payload bytes checked, ready/status sequencing intact, and final status a7f11700 for both sweeps. Artifact: [SP2 firmware-in-QEMU 17532684020](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17532684020). These results remain virtual-model evidence only.

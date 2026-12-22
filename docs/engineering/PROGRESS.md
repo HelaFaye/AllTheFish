@@ -2041,8 +2041,21 @@ Implementation commit [9d7e8ae57b4f40998fbcec847172058c296c83e8](https://github.
 - fixture_contract.py parses the pinned fixture's own constants/status/payload expression and hosts test-only encode/decode helpers; it does not define a production protocol.
 - test_fixture_contract.py passed 9/9 source/host tests, including fixed golden header/status/payload vectors, malformed-header/count rejection, source checks for DMA-capable receive allocations, 4-byte-compatible lengths, descriptor max length, actual trans_len handling and queue/result ordering.
 - Added esp32s3-exi-host-test, esp32s3-gpspi-test, esp32s3-gpio-test and esp32s3-brownout-test to the existing SP2 QEMU build job. All 22 QTest cases passed (3 + 8 + 8 + 3). Artifact: [17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059).
-- Board workflow [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432) passed 2/2 jobs. Platform workflow [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773) passed both QEMU builds, SP2 QTest/host-contract job and HW-747 platform qualification. The separate repeated SP2 firmware-in-QEMU EXI sweep was still pending runner/container initialization when this record was written; do not count the complete platform workflow as green until it finishes.
+- Board workflow [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432) passed 2/2 jobs. Platform workflow [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773) passed both QEMU builds, SP2 QTest/host-contract job and HW-747 platform qualification. The separate SP2 firmware-in-QEMU EXI sweep subsequently passed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz, both ending at a7f11700. Platform workflow concluded success (4/4).
 - Pins unchanged: ESP-IDF 051e4c4eb20346e043cdd47bc388fde75ff8af63, qemu_esp32 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff, Espressif QEMU base 7411393a2f61e6f0b05af00276d30780769e0839; the HW-747 QEMU pin/cache remains separate. No firmware, emulator source, schematic or PCB content changed.
 - Boundaries: QTests and source/host tests are not physical timing/voltage tests, GameCube EXI controller/DMA tests, SDMMC tests, or power/RF/mechanical/Swiss qualification. The fixture's 8-byte frame is synthetic-only.
 
 Next: implement the missing runtime queue/timeout/partial-transfer/ready-fault/reset-rearm tests; P3/P4 remain fork-only in Dolphin; P5 remains a separate deterministic scenario runner; P6 remains physical measurement and review.
+
+
+## 2026-12-22 — complete exact-head P1/P2 and platform regression
+
+The exact-head platform workflow [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773) completed successfully **4/4 jobs** on implementation checkpoint 9d7e8ae57b4f40998fbcec847172058c296c83e8:
+- build-qemu: passed.
+- build-sp2-exi-qemu: passed; four QTests 22/22, pin-map validator 5/5, host/source tests 9/9.
+- hw747-platform: passed. The FH4R2 QEMU profile reported 4,194,304-byte flash, 2,097,152-byte PSRAM, 4/64/256 KiB PSRAM tests pass, internal-DMA-heap test pass; 381,152 bytes free in internal DMA heap and 2,205,368 bytes minimum free heap.
+- sp2-exi-emulation: passed. The ESP-IDF v6.1.1 fixture passed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz. All bytes were checked; both sweeps reached status a7f11700. The observed turnarounds are virtual QEMU timestamps only.
+
+The board workflow [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432) passed 2/2 jobs. Artifacts from platform run: SP2 QEMU [17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059), SP2 EXI emulation [17532684020](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17532684020), HW-747 QEMU [17533297408](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17533297408), HW-747 platform [17534187603](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534187603).
+
+No QEMU/ESP-IDF pin, firmware, schematic, PCB or connector source changed. Physical electrical, timing, power/inrush, RF, SDMMC, mechanical and Swiss qualification remain open.
