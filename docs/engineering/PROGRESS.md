@@ -1,7 +1,7 @@
 ## 2026-12-22 — Pro cover envelope over the microSD slot
 
 - Owner: the SD2SP2 Pro's printed cover sits on top of the microSD card slot and takes the remaining clearance above it. Registered (inferred from its 11.55 × 21.20 mm footprint) at x 99.01–110.56, y 79.78–101.00 on the mainboard. New regression `test_only_the_microsd_sits_under_the_pro_cover_envelope`: of 252 pads, only 4 fall inside, all J2's (its lower cover-ground tabs and holes at the card-entry end). Recorded in AGENTS.md, the SP2 README and `study/component-selection.md`. Local: 96/96 board tests.
-- Still open: the separate projection under the microSD slot (owner exception to the height assumption) needs a position and size.
+- Owner clarification: the "projection under the microSD slot" exception is the mainboard's own lower-right section (Pro outer outline, x 102.10–110.56, y 79.78–101.00), already in the outline; its clearance is the Pro cover's. No new keep-out needed; AGENTS.md, README and handoff corrected.
 - CI for `ac1977b` (daughterboard bulk) passed the board workflow: daughterboard netlist 8 nets/20 pins matches, ERC 0 errors, DRC 6 report-only, 95/95 tests.
 
 ## 2026-12-22 — Daughterboard bulk capacitors; height assumption
