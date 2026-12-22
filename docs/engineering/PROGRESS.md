@@ -1,3 +1,11 @@
+## 2026-12-22 — Two-board assembly view: mainboard placement crosses the daughterboard
+
+- Added `hardware/sp2-board/assembly/` (`make_assembly_pcb.py`, `check_interference.py`, `README.md`). The assembly is a mainboard copy with the daughterboard's KiCad STEP export (board plus all parts) attached as a board-only footprint's 3D model, placed by the provisional mating transform (`study/common-mating-datum.json`); it renders in KiCad 9.0.9's raytracer. A STEP export of it was checked: the daughterboard lands at mainboard x 85.40–86.61, y 58.09–94.59 as derived.
+- Derived result: the daughterboard stands on a 1.2 mm strip at mainboard x 85.45–86.65, y 58.09–94.59. With the generic 7.30 mm socket model its edge is 1.35 mm inside the mainboard (not physical); with Samtec's 8.51 mm body height it rests on the board (0.14 mm). The daughterboard's 0.5 mm top-edge step falls exactly over J1's lands.
+- OpenCascade solid overlap (Samtec height): C3 9.91 mm³, U1 (ESP32-S3) 6.62 mm³, Y1 0.12 mm³ collide; J1 body and board contact are tangent. All Pro 2.0 outer parts lie on the front-face side (x > 86.65), which supports the transform.
+- Earlier VTK/VRML assembly screenshots dropped repeated part models (importer handling of shared model instances plus a stray-actor filter); that was a viewer artifact, superseded by the KiCad render.
+- Next: move C3, U1 and Y1 off the strip; decide whether the back-face side (x < 85.45) has bay height. Not committed: generated STEP/assembly files.
+
 ## 2026-12-22 — CI results through `f8fdc47`
 
 All runs passed except the `282fec5` board run, which failed the then-new mainboard DRC gate (28 clearance violations at KiCad's default 0.20 mm because the mainboard `.kicad_pro` holding the 0.15 mm net class was not committed); `cb2850e` fixed it.
