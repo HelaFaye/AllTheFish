@@ -1,3 +1,12 @@
+## 2026-12-22 — Mainboard placement moved off the daughterboard strip; top-edge notch rule
+
+- Owner direction: rework the placement; parts may sit under the daughterboard (interposer) top edge only with mechanical clearance notches.
+- Mainboard (`mainboard/gen_mainboard_placement.py`, regenerated): U1 (81.0, 82.0, 90°) with its GPIO side toward the strip and RF/VDD3P3/crystal pins toward the antenna corner; C3 (80.0, 71.5); crystal, RF pi network and decoupling regrouped by pin; D1 (88.0, 72.8). Measured pad-to-pin distances: C8/C9/C10/C11/C14 1.9–2.2 mm, C13 under the notch, crystal 5.9 mm. Rule areas `DAUGHTERBOARD_EDGE_STRIP_1..3` keep footprints and pads out of the strip except in notch windows.
+- Daughterboard: new top-edge notch x 97.55–99.60, 0.6 mm deep, over mainboard C13 (0201, assumed ≤0.33 mm + 0.2 mm clearance). The Pro's 0.5 mm step is the J1 notch. Outline bbox unchanged; DRC findings unchanged (6 report-only); arc reserve untouched.
+- Checks: KiCad 9.0.9 DRC on the mainboard: 2 `isolated_copper` + library warning, 113 unrouted (report-only). OpenCascade interference with Samtec height: only J1 contacts and the resting edge remain. Local regression 97/97 pass; the new notch test fails on the previous placement (C3, U1, Y1, D1).
+- Routability regressed: Freerouting 1.9.0 leaves 12 signal connections (was 4) plus 40 unattempted plane fan-outs (`mainboard/ROUTABILITY.md`).
+- Not verified: bay height behind the daughterboard, the 0201 height assumption, fabricator notch/router-radius limits, the mating datums themselves.
+
 ## 2026-12-22 — Two-board assembly view: mainboard placement crosses the daughterboard
 
 - Added `hardware/sp2-board/assembly/` (`make_assembly_pcb.py`, `check_interference.py`, `README.md`). The assembly is a mainboard copy with the daughterboard's KiCad STEP export (board plus all parts) attached as a board-only footprint's 3D model, placed by the provisional mating transform (`study/common-mating-datum.json`); it renders in KiCad 9.0.9's raytracer. A STEP export of it was checked: the daughterboard lands at mainboard x 85.40–86.61, y 58.09–94.59 as derived.

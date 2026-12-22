@@ -34,3 +34,11 @@ An earlier run with tracks forbidden in the antenna corner routed 107 of 113 and
 **Result (Freerouting 1.9.0, same options; routing 2 min 5 s):** 354 segments and 28 vias, all on F.Cu and B.Cu. Four signal connections were left unrouted (`TXD`, `SD_D0`, `SP2_CLK`, `VDD3P3`), down from five. Freerouting's command line did not fan GND and +3V3 pads out to the planes, so 41 pad-to-plane connections stayed open; that fan-out (via next to each GND/+3V3 pad) is layout work and was not attempted. DRC on the routed copy also flagged three `copper_edge_clearance` findings on one `TXD` track: the Specctra export does not carry KiCad's 0.5 mm board-edge clearance, so the autorouter does not respect it.
 
 **Interpretation:** with planes, signal routing nearly closes on the outer layers alone. A real layout still needs plane fan-out vias, exposed-pad stitching, edge clearance and the RF feed geometry.
+
+## 2026-12-22 — Third run after the daughterboard-strip rework
+
+**Change:** the two-board assembly check (`../assembly/README.md`) showed C3, U1 and Y1 standing where the daughterboard sits. U1 moved behind the daughterboard (81.0, 82.0, rotated 90°), C3 to (80.0, 71.5), the crystal and RF network around U1's bottom-left corner, and C13 under a new 0.6 mm daughterboard top-edge notch. Same method and options as the second run (planes on, 60 passes; routing 2 min 42 s).
+
+**Result:** 258 segments, 22 vias. Twelve signal connections left unrouted (`CHIP_PU` ×3, `BOOT`, `SD_CMD`, `SD_D0`, `SP2_CLK`, `SP2_GC_IN`, `SP2_GC_OUT`, `SP2_INT`, `USB_DM_MCU`, `USB_DP_MCU`), up from four, plus the 40 unattempted GND/+3V3 plane fan-outs. Three `copper_edge_clearance` findings (Specctra does not carry the 0.5 mm edge rule). A 200-pass run on the intermediate placement plateaued (Freerouting reported ~16 changes per 60 passes) and was stopped.
+
+**Interpretation:** the GPIO side of U1 now faces a ~1.7 mm corridor between U1's courtyard and the strip, and every SP2, SD and USB signal must cross the strip to reach J1, the SD resistors or the test points. Routing is tighter than before and needs manual work or a further placement pass (for example, moving the SD series resistors and USB/test-point parts nearer U1, or more notch windows). Not a layout.

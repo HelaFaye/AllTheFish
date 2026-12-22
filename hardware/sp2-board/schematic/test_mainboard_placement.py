@@ -150,5 +150,70 @@ class MainboardPlacementTests(unittest.TestCase):
                 by = fy - px * math.sin(rot) + py * math.cos(rot)
                 self.assertFalse(x0 <= bx <= x1 and y0 <= by <= y1, msg=(ref, round(bx, 3), round(by, 3)))
 
+    def test_parts_under_the_daughterboard_edge_sit_in_notches(self):
+        # Derived in hardware/sp2-board/assembly/README.md: under the provisional mating transform the
+        # daughterboard stands on mainboard x 85.45-86.65, y 58.09-94.59, its top edge (daughterboard
+        # y 101.0) resting on the board, and daughterboard x maps to mainboard y = x - 15.9703.
+        # A mainboard part may reach into the strip x 85.2-86.9, y 57.8-94.9 only inside a top-edge
+        # notch whose depth covers the part's maximum height plus 0.2 mm.
+        import math
+        strip = (85.2, 57.8, 86.9, 94.9)
+        clearance = 0.2
+        # Assumed maximum heights (mm): KiCad 0201 model 0.30 mm + 10 %; J1 lands, copper + solder.
+        max_height = {"C_0201_0603Metric": 0.33, "J1_LANDS": 0.10}
+        dtext = (HERE.parent / "AllTheFish_SP2_Daughterboard.kicad_pcb").read_text(encoding="utf-8")
+        notches = []
+        for block in top_level_blocks(dtext, "gr_line"):
+            if '"Edge.Cuts"' not in block:
+                continue
+            (sx, sy), (ex, ey) = [(float(x), float(y)) for x, y in re.findall(r"\((?:start|end) ([-\d.]+) ([-\d.]+)\)", block)]
+            if abs(sy - ey) < 1e-9 and 101.0 + 1e-6 < sy < 103.0:
+                lo, hi = sorted((sx, ex))
+                notches.append((lo - 15.9703, hi - 15.9703, sy - 101.0))
+        self.assertGreaterEqual(len(notches), 2, notches)
+        zones = [b for b in top_level_blocks(self.text, "zone") if "DAUGHTERBOARD_EDGE_STRIP" in b]
+        self.assertTrue(zones)
+        for z in zones:
+            self.assertIn("(footprints not_allowed)", z)
+            self.assertIn("(pads not_allowed)", z)
+
+        def to_board(fx, fy, rot, pts):
+            return ([fx + px * math.cos(rot) + py * math.sin(rot) for px, py in pts],
+                    [fy - px * math.sin(rot) + py * math.cos(rot) for px, py in pts])
+
+        def in_strip(xs, ys):
+            return min(xs) < strip[2] and max(xs) > strip[0] and min(ys) < strip[3] and max(ys) > strip[1]
+
+        def check(ref, key, ys, xs):
+            ok = [n for n in notches if n[0] <= min(ys) and max(ys) <= n[1]]
+            self.assertTrue(ok, msg=(ref, "in strip outside any notch", round(min(ys), 2), round(max(ys), 2)))
+            self.assertIn(key, max_height, ref)
+            self.assertGreaterEqual(ok[0][2] + 1e-9, max_height[key] + clearance, (ref, ok[0]))
+
+        under = []
+        for block in top_level_blocks(self.text, "footprint"):
+            ref = re.search(r'\(property "Reference" "([^"]+)"', block).group(1)
+            lib = re.match(r'\(footprint "([^"]+)"', block).group(1).split(":")[-1]
+            at = re.search(r"\n\t\t\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)", block)
+            fx, fy, rot = float(at.group(1)), float(at.group(2)), math.radians(float(at.group(3) or 0))
+            if ref == "J1":
+                # The socket body stands beside the daughterboard; only its lands lie under the edge.
+                for px, py, w, h in re.findall(r'\(pad "[^"]*" smd \w+\s*\(at ([-\d.]+) ([-\d.]+)[^)]*\)\s*\(size ([-\d.]+) ([-\d.]+)\)', block):
+                    px, py, w, h = map(float, (px, py, w, h))
+                    xs, ys = to_board(fx, fy, rot, [(px - w / 2, py - h / 2), (px + w / 2, py + h / 2)])
+                    if in_strip(xs, ys):
+                        check(ref, "J1_LANDS", ys, xs)
+                        under.append(ref)
+                continue
+            pts = []
+            for shape in re.findall(r"\(fp_(?:line|rect|poly|circle)\s(.*?)\(layer \"F\.CrtYd\"\)", block, re.S):
+                pts += [(float(a), float(b)) for a, b in re.findall(r"\((?:start|end|xy|center) ([-\d.]+) ([-\d.]+)\)", shape)]
+            self.assertTrue(pts, ref)
+            xs, ys = to_board(fx, fy, rot, pts)
+            if in_strip(xs, ys):
+                check(ref, lib, ys, xs)
+                under.append(ref)
+        self.assertEqual(sorted(set(under)), ["C13", "J1"])
+
 if __name__ == "__main__":
     unittest.main()

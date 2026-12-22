@@ -59,8 +59,33 @@ Corroboration (source fact): every Pro 2.0 outer-board part (J2 89.064/65,
 J3 95.8/87.8, U1 97.84/67.80, C1 94.01/90.40) lies at x > 86.65, on the
 daughterboard's front-face side; nothing is placed across the strip.
 
-**Placement rule (provisional):** keep the strip x 85.2–86.9, y 57.8–94.9 on
-the mainboard free of parts, except J1. Whether the region at x < 85.45 (behind
-the daughterboard's back face) has usable height in the SP2 bay is unknown.
+**Placement rule (provisional):** mainboard parts may reach into the strip
+x 85.2–86.9, y 57.8–94.9 only under a daughterboard top-edge notch whose depth
+covers the part's maximum height plus 0.2 mm. Daughterboard x maps to mainboard
+y = x − 15.9703. The Pro's 0.5 mm step is the J1 notch. Whether the region at
+x < 85.45 (behind the daughterboard's back face) has usable height in the SP2
+bay is unknown; the owner's height assumption covers the Pro daughterboard
+envelope.
+
+## Rework (2026-12-22, after `c49696f`)
+
+- U1 (81.0, 82.0, 90°), C3 (80.0, 71.5), crystal and RF network moved behind
+  the daughterboard; the GPIO side (pins 15–28) faces the strip.
+- New daughterboard notch: x 97.55–99.60, 0.6 mm deep (top edge y 101.0 → 101.6),
+  over C13 (0201, VDD3P3_RTC) at mainboard (85.7, 82.6). Nearest daughterboard
+  copper: GND via at (96.31, 102.31), 0.8 mm from the notch; daughterboard DRC
+  findings unchanged (6 report-only).
+- Mainboard rule areas `DAUGHTERBOARD_EDGE_STRIP_1..3` (F.Cu: footprints and pads
+  not allowed) cover the strip outside the notch windows; KiCad DRC is clean
+  apart from the expected plane islands and unrouted connections.
+- `check_interference.py` on the reworked board (Samtec height): only J1
+  contacts remain (posts in the generic socket holes, socket body tangent to
+  the daughterboard face) plus the daughterboard edge resting on the board.
+- Regression: `test_parts_under_the_daughterboard_edge_sit_in_notches` reads
+  the notches from the daughterboard outline and fails if any mainboard part
+  reaches under the edge outside a deep-enough notch (it fails on the old
+  placement: C3, U1, Y1, D1).
+- Freerouting on the reworked board leaves 12 signal connections unrouted
+  (was 4); see `../mainboard/ROUTABILITY.md`.
 
 Not verified: real socket datums, insertion depth, console clearance, DOL-001 fit.
