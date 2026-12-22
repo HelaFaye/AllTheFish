@@ -31,12 +31,15 @@ class PowerEntryCtTests(unittest.TestCase):
     def test_inrush_falls_as_ct_rises(self):
         values = [self.rows[ct]["inrush_max_ma"] for ct in sorted(self.rows)]
         self.assertEqual(values, sorted(values, reverse=True))
-        # 101.4 uF x 2300/2200 mV/us
-        self.assertAlmostEqual(self.rows[2200]["inrush_max_ma"], 106.0, places=1)
+        # (2 x 470 + 40.5) uF x 1.2 = 1176.6 uF; x 2300/47000 mV/us
+        self.assertAlmostEqual(self.report["cl_max_uf"], 1176.6, places=1)
+        self.assertAlmostEqual(self.rows[47000]["inrush_max_ma"], 57.6, places=1)
+        # The old 2.2 nF value would now draw well over an amp.
+        self.assertGreater(self.rows[2200]["inrush_max_ma"], 1000)
 
     def test_large_ct_releases_reset_before_rail_is_stable(self):
-        self.assertFalse(self.rows[10000]["reset_timing_ok"])
-        self.assertLess(self.rows[10000]["chip_pu"]["vdd_at_release_v"], power_entry_ct.VDD_STABLE_V)
+        self.assertFalse(self.rows[100000]["reset_timing_ok"])
+        self.assertLess(self.rows[100000]["chip_pu"]["vdd_at_release_v"], power_entry_ct.VDD_STABLE_V)
 
     def test_recommended_ct_passes_both_bounds(self):
         rec = self.rows[self.cfg["recommendation"]["ct_pf"]]

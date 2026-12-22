@@ -7,6 +7,22 @@
 | Ref | Value | Source |
 |---|---|---|
 | L1 (VDD3P3 LC filter) | 2.0 nH ±0.1 nH, rated ≥500 mA, 0402 | Espressif ESP32-S3 reference schematic in the ESP32-S3 hardware design guidelines, schematic checklist, "Analog Power Supply" ("L1 2.0nH(0.1nH) 500 mA"; "The inductor's rated current is preferably 500 mA and above"). https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html (guidelines source at espressif/esp-hardware-design-guidelines `8f537c0`) |
+| C3, C4 (bulk on +3V3) | 470 µF 6.3 V polymer tantalum each, EIA 7343-20 (Kemet V case, ≤2.0 mm tall); polarized, pin 1 (+3V3) = anode | Owner direction 2026-12-22: add bulk capacitance rather than any 5 V/12 V supply. Sizing below. Candidate part KEMET T520V477M006ATE015 (470 µF, 6.3 V, V case, 15 mΩ class) — not verified from KEMET's datasheet here. |
+| C2 (TPS22917 CT) | 47 nF X7R ≥10 V, 0402 | `study/power_entry_ct.py` with the 2 × 470 µF bulk: 57.6 mA bracketed inrush, ~179 ms typical turn-on, 33 ms CHIP_PU margin. |
+| C20 (CHIP_PU RC) | 10 µF, 0603 (was 1 µF 0402) | Needed with the slower rail ramp: with 1 µF no CT value passes both the inrush and the reset-timing bound. R1 stays 10 kΩ (τ = 100 ms). |
+
+### Bulk capacitance sizing (derived, not measured)
+
+The bulk supplies the part of a TX burst above what FIL22 and the console rail deliver; FIL22 still has to carry the average current. Droop ΔV ≈ ΔI·t/C (polymer ESR, ~15 mΩ class, adds a few mV):
+
+| Excess ΔI | 0.3 ms | 0.6 ms | 1 ms |
+|---|---|---|---|
+| 140 mA | 45–56 mV | 89–112 mV | 149–186 mV |
+| 240 mA | 77–96 mV | 153–191 mV | 255–319 mV |
+
+(940 µF nominal / 752 µF at −20 %.) ΔI = 240 mA is ESP32-S3 TX peak 340 mA plus ~100 mA SD write minus an assumed 200 mA from FIL22; 140 mA assumes 300 mA from FIL22. A 1500-byte frame lasts about 0.2 ms at 802.11n MCS7 HT20 (65 Mbps) but about 12 ms at 802.11b 1 Mbps, so the bulk covers high-rate frames and cannot cover long low-rate frames: firmware should avoid 802.11b/low rates and cap TX power. ESP32-S3 needs ≥3.0 V on VDD3P3, so with a 3.3 V SP2 rail the budget for bead drop plus droop is about 0.3 V before measurement.
+
+Turn-on is slower with this much capacitance: about 179 ms typical for the rail, then the 100 ms CHIP_PU RC. Whether that suits GameCube boot timing (when Swiss or IPL first touches SP2) is unverified.
 
 ## Confirmed against Espressif (no change)
 
@@ -58,7 +74,7 @@ Generic estimates in that summary, not measurements of the GameCube: small 0603/
 **Mitigations to evaluate:**
 - Cap Wi-Fi TX power in firmware (`esp_wifi_set_max_tx_power`) and avoid 802.11b at 21 dBm; the datasheet does not list Wi-Fi current at reduced power, so measure it.
 - Schedule firmware so SD writes and Wi-Fi TX bursts do not overlap.
-- Keep local bulk capacitance after U2 (C3/C4/C5/C22) for TX-burst transients; the load switch CT (C2) bounds turn-on inrush only, not steady draw.
+- **Adopted:** 2 × 470 µF polymer bulk after U2 (C3/C4), with C2 and C20 resized; see "Adopted" above. The load switch CT (C2) bounds turn-on inrush only, not steady draw.
 - Measure on a DOL-001 with FIL22 fitted: SP2 3.3 V at the connector, idle and during TX bursts, and the console's own rail, before fixing the power budget.
 - **Fabricator capabilities** (copper-to-edge, minimum silk height, thermal spokes) depend on the chosen fabricator.
 

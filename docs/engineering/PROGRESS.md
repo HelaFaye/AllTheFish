@@ -1,3 +1,11 @@
+## 2026-12-22 — Bulk capacitance on +3V3
+
+- Owner direction: add bulk capacitance (no 5 V/12 V supply). C3/C4 changed from 22 µF 0805 to 470 µF 6.3 V polymer tantalum, EIA 7343-20 (`Capacitor_Tantalum_SMD:CP_EIA-7343-20_Kemet-V`), pin 1 on +3V3 = anode. Candidate MPN KEMET T520V477M006ATE015, unverified.
+- Re-ran `study/power_entry_ct.py`: with ~1.18 mF worst-case output capacitance and C20 = 1 µF no CT value satisfied both bounds. Changed C20 to 10 µF 0603 (τ = 100 ms with R1 10 kΩ) and C2 to 47 nF: 57.6 mA bracketed inrush, ~179 ms typical turn-on, 33 ms reset margin. `power-entry-ct.json` keeps a history of both recommendations; `test_power_entry_ct.py` updated.
+- Burst ride-through (derived): 940 µF holds droop to ~45–190 mV for 0.3–0.6 ms bursts at 140–240 mA excess, enough for high-rate 802.11n frames (~0.2 ms) but not 802.11b at 1 Mbps (~12 ms per 1500-byte frame). Recorded in `study/component-selection.md`.
+- Schematic (committed sheet and `gen_schematic.py`) values/footprints changed for C2, C3, C4, C20; mainboard generator moves C3/C4 to (84.8, 76.6) and (95.8, 76.6). Local DRC: no placement violations; 90/90 tests.
+- Unverified: GameCube boot timing against the slower power-up, actual FIL22 drop, polymer part availability and height in the bay.
+
 ## 2026-12-22 — SP2 power budget
 
 - Recorded an owner-supplied summary on SP2 power (sources cited but not re-read here: ConsoleArtisan, Reddit, GBAtemp): no official rating; SP2 3.3 V comes off the main 3.3 V rail through ferrite bead FIL22, which later DOL-001 boards leave unpopulated. Its bead/trace current figures are generic estimates, not GameCube measurements.

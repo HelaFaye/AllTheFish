@@ -27,25 +27,55 @@
   "circuit": {
     "vin_nominal_v": 3.3,
     "vout_capacitors_nominal_uf": {
-      "+3V3": {"C3": 22.0, "C4": 22.0, "C5": 10.0, "C22": 10.0, "C9": 0.1, "C10": 0.1, "C13": 0.1, "C21": 0.1},
-      "VDD3P3 (behind L1)": {"C6": 10.0, "C7": 10.0, "C8": 0.1}
+      "+3V3": {
+        "C3": 470.0,
+        "C4": 470.0,
+        "C5": 10.0,
+        "C22": 10.0,
+        "C9": 0.1,
+        "C10": 0.1,
+        "C13": 0.1,
+        "C21": 0.1
+      },
+      "VDD3P3 (behind L1)": {
+        "C6": 10.0,
+        "C7": 10.0,
+        "C8": 0.1
+      }
     },
     "capacitance_tolerance_upper": 0.2,
-    "chip_pu_rc": {"R1_ohm": 10000, "R1_tolerance": 0.05, "C20_uf": 1.0, "C20_min_fraction_assumed": 0.5},
+    "chip_pu_rc": {
+      "R1_ohm": 10000,
+      "R1_tolerance": 0.05,
+      "C20_uf": 10.0,
+      "C20_min_fraction_assumed": 0.5
+    },
     "assumptions": [
-      "All output capacitance is charged by the switch ramp; L1 is treated as a short. Nominal values plus 20% tolerance give the largest inrush; DC-bias derating would lower it.",
+      "All output capacitance is charged by the switch ramp; L1 is treated as a short. Nominal values plus 20% tolerance give the largest inrush; C3/C4 are polymer tantalum (little DC-bias loss), so their nominal value is used as is.",
       "SRON at VIN 3.3 V is not tabulated. The inrush bound uses 2300 (the 5.0 V value, highest listed); the timing bound uses 1100 (the 1.8 V value, lowest listed). Both bracket the 3.3 V value.",
-      "C20 minimum is taken as 50% of nominal to cover 0402 X5R DC-bias loss at 3.3 V plus tolerance; R1 at -5%.",
+      "C20 (10 uF, 0603 X5R/X7R) minimum is taken as 50% of nominal to cover DC-bias loss at 3.3 V plus tolerance; R1 at -5%.",
       "VOUT is modelled as a linear ramp at the switch slew rate to VIN; the switch's turn-on delay shifts VOUT and CHIP_PU equally and is ignored.",
       "ESP32-S3 load current during the ramp is ignored. The SP2 3.3 V source current limit is unknown."
     ]
   },
   "inrush_budget_ma_provisional": 120,
-  "candidate_ct_pf": [470, 1000, 1500, 2200, 3300, 4700, 6800, 10000],
+  "candidate_ct_pf": [
+    2200,
+    10000,
+    22000,
+    33000,
+    47000,
+    68000,
+    100000
+  ],
   "recommendation": {
-    "ct_pf": 2200,
-    "dielectric_and_rating": "C0G or X7R, at least 10 V (datasheet recommends a 7 V rating), 0402",
+    "ct_pf": 47000,
+    "dielectric_and_rating": "X7R, at least 10 V (datasheet recommends a 7 V rating), 0402",
     "status": "PROVISIONAL_PENDING_MEASURED_SP2_SOURCE_LIMIT",
-    "basis": "Largest bracketed inrush stays under the provisional 120 mA budget while the worst-case CHIP_PU release still waits for VDD >= 2.8 V with margin. The final value depends on the measured SP2 3.3 V source capability and ramp tolerance."
-  }
+    "basis": "With 2 x 470 uF bulk (owner direction 2026-12-22: add bulk capacitance, no 5 V/12 V), 47 nF keeps bracketed inrush under the provisional 120 mA budget (57.6 mA) while CHIP_PU, now 10 kOhm/10 uF, still waits for VDD >= 2.8 V with about 33 ms margin. Typical turn-on is about 179 ms at 3.6 V. The previous 2.2 nF recommendation applied to the 22 uF bulk design and no longer holds."
+  },
+  "history": [
+    "2026-12-22 first screen: C3/C4 22 uF, C20 1 uF, recommended CT 2.2 nF (106 mA, 4.66 ms margin).",
+    "2026-12-22 bulk revision: C3/C4 470 uF polymer, C20 10 uF, recommended CT 47 nF."
+  ]
 }

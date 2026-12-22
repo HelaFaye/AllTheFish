@@ -271,11 +271,11 @@ def parts():
     add("U2", "Power_Management:TPS22917DBV", "TPS22917DBV", "Package_TO_SOT_SMD:SOT-23-6", (76.2, 104.14),
         {"1": "SP2_3V3", "2": "GND", "3": "SP2_3V3", "4": "SW_CT", "5": "", "6": "+3V3"},
         "load switch: ON tied to VIN; CT sets the rise (candidate part)", texts=((0, -8.89), (0, 10.16)))
-    add("C2", "Device:C", "TBD (rise time)", F_C0402, (88.9, 116.84), {"1": "SW_CT", "2": "SP2_3V3"},
-        "CT-to-VIN timing capacitor; value TBD after slew-rate and supply review")
-    add("C3", "Device:C", "22uF TBD", F_C0805, (101.6, 104.14), {"1": "+3V3", "2": "GND"},
-        "bulk: sized from the SP2 supply measurement")
-    add("C4", "Device:C", "22uF TBD", F_C0805, (111.76, 104.14), {"1": "+3V3", "2": "GND"}, "bulk")
+    add("C2", "Device:C", "47nF X7R >=10V", F_C0402, (88.9, 116.84), {"1": "SW_CT", "2": "SP2_3V3"},
+        "CT-to-VIN timing capacitor; 47 nF from study/power_entry_ct.py with the bulk capacitors")
+    add("C3", "Device:C", "470uF 6.3V polymer", "Capacitor_Tantalum_SMD:CP_EIA-7343-20_Kemet-V", (101.6, 104.14), {"1": "+3V3", "2": "GND"},
+        "bulk: rides through Wi-Fi TX bursts so FIL22 sees closer to average current; polarized, pin 1 = anode")
+    add("C4", "Device:C", "470uF 6.3V polymer", "Capacitor_Tantalum_SMD:CP_EIA-7343-20_Kemet-V", (111.76, 104.14), {"1": "+3V3", "2": "GND"}, "bulk")
     add("C5", "Device:C", "10uF", F_C0603, (121.92, 104.14), {"1": "+3V3", "2": "GND"},
         "10 uF before the chip (Espressif PCB layout guide)")
 
@@ -318,7 +318,7 @@ def parts():
 
     # Enable, boot, console
     add("R1", "Device:R", "10k", F_R0201, (279.4, 50.8), {"1": "+3V3", "2": "CHIP_PU"}, "EN RC")
-    add("C20", "Device:C", "1uF", F_C0402, (289.56, 60.96), {"1": "CHIP_PU", "2": "GND"}, "EN RC")
+    add("C20", "Device:C", "10uF", F_C0603, (289.56, 60.96), {"1": "CHIP_PU", "2": "GND"}, "EN RC")
     add("R2", "Device:R", "10k", F_R0201, (304.8, 50.8), {"1": "+3V3", "2": "BOOT"}, "GPIO0 pull-up")
     add("R3", "Device:R", "499R", F_R0201, (330.2, 71.12), {"1": "TXD_MCU", "2": "TXD"}, "U0TXD series")
     add("R4", "Device:R", "22R", F_R0201, (330.2, 101.6), {"1": "USB_DM_MCU", "2": "USB_DM"}, "optional USB")
