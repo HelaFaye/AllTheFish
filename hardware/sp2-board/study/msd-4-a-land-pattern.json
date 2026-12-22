@@ -37,7 +37,7 @@
   },
   "interpretation": "Pixel measurements of the 200 dpi render (40.9 px/mm, from the 8.80 mm span) agree with every labelled dimension within about 0.05 mm. The 0.60 mm callout runs from the upper-left ground land's right edge to the CD land centre. The CD switch land is the ninth land in the signal row; the four large lands are cover ground.",
   "unresolved": [
-    "No 3D model; Same Sky's footprint and 3D resources were unavailable when checked.",
+    "Vendor STEP not committed pending Same Sky CAD Model Terms review; no 3D model linked in the footprint.",
     "Not placed on a PCB; card-access clearance to the enclosure is unverified."
   ],
   "derived_lands_mm": [
@@ -162,12 +162,12 @@
     },
     "derived": {
       "body_x": [
-        -7.375,
-        7.375
+        -7.4,
+        7.35
       ],
       "overall_x_incl_tabs": [
-        -8.075,
-        8.075
+        -8.102,
+        8.052
       ],
       "body_y": [
         -10.5,
@@ -181,7 +181,7 @@
       "card_push_y_max": 9.6,
       "contact_tip_y": -11.1
     },
-    "interpretation": "Page 2 shares page 3's orientation (contact row at top, card entry at bottom) and connector centre line. The 10.50 mm side-view dimension runs from the body top edge to the mounting-peg centre, which is the page 3 hole line (y = 0). Body x extents assume the 14.75 mm body is centred on the connector centre line; pixel measurement of the 200 dpi render gives 7.33 mm left and 7.41 mm right (24.3 px/mm), within the 0.25 mm X.XX tolerance. Contact tips at y = -11.10 mm fall inside the -11.80 to -10.20 mm signal lands, cross-checking the page 2/page 3 registration."
+    "interpretation": "Page 2 shares page 3's orientation (contact row at top, card entry at bottom) and connector centre line. The 10.50 mm side-view dimension runs from the body top edge to the mounting-peg centre, which is the page 3 hole line (y = 0). Body and tab x extents are taken from Same Sky's STEP model (see vendor_step_crosscheck): the body is 0.025 mm left of the connector centre line. Contact tips at y = -11.10 mm fall inside the -11.80 to -10.20 mm signal lands, cross-checking the page 2/page 3 registration."
   },
   "courtyard_mm": {
     "rule": "bounding box of lands, NPTH and housing including side tabs, plus 0.25 mm",
@@ -194,5 +194,212 @@
       4.25
     ]
   },
-  "card_access_keepout_note": "The card protrudes up to 5.60 mm REF beyond the body during push-to-eject (y up to 9.60 mm, x -6.45 to 4.55 mm). This is drawn on F.Fab and must be kept clear of the board edge/enclosure for card access; it is not part of the courtyard."
+  "card_access_keepout_note": "The card protrudes up to 5.60 mm REF beyond the body during push-to-eject (y up to 9.60 mm, x -6.45 to 4.55 mm). This is drawn on F.Fab and must be kept clear of the board edge/enclosure for card access; it is not part of the courtyard.",
+  "vendor_step_crosscheck": {
+    "status": "MODEL_INSPECTED_LOCALLY_NOT_COMMITTED",
+    "source": "Same Sky CAD model library, STEP AP214 export for MSD-4-A (file name inside: CUI_DEVICES_MSD-4-A.step, SolidWorks 2024, dated 2024-08-01), retrieved 2026-12-22 via the product page's 3D-model download",
+    "zip_url": "https://3dcadfiles.3dexchange.net/step_ap214/205/8638047/Same_Sky_MSD-4-A.zip",
+    "step_sha256": "054d9b5c65a2245df39bf612f587a42f69ec54ee486423f37f5e3fd448e5b06e",
+    "why_not_committed": "The download form requires agreeing to Same Sky's CAD Model Terms; their text could not be read from this environment, so redistribution rights are unconfirmed.",
+    "method": "OpenCascade (cadquery-ocp) read the STEP (inch units, one solid). Peg cylinders and downward-facing planar faces at the board plane were located and mapped to the footprint frame.",
+    "model_frame": "model +Y is height above board, model Z runs along the card axis; footprint x = model x - 7.47, footprint y = model z + 4.00",
+    "measured": {
+      "overall_bbox_model_mm": {
+        "x": [
+          -0.632,
+          15.522
+        ],
+        "y": [
+          -0.602,
+          1.836
+        ],
+        "z": [
+          -15.052,
+          0.002
+        ]
+      },
+      "pegs_model_mm": [
+        {
+          "x": 2.52,
+          "z": -4.0,
+          "d": 0.8
+        },
+        {
+          "x": 10.52,
+          "z": -4.0,
+          "d": 0.8
+        }
+      ],
+      "body_underside_model_mm": {
+        "x": [
+          0.07,
+          14.82
+        ],
+        "z": [
+          -14.5,
+          0.0
+        ]
+      },
+      "height_above_board_mm": 1.836
+    },
+    "terminal_feet_footprint_mm": [
+      {
+        "pad": "9",
+        "x": [
+          -6.7,
+          -6.4
+        ],
+        "y": [
+          -11.05,
+          -10.633
+        ]
+      },
+      {
+        "pad": "8",
+        "x": [
+          -5.6,
+          -5.3
+        ],
+        "y": [
+          -11.05,
+          -10.515
+        ]
+      },
+      {
+        "pad": "7",
+        "x": [
+          -4.5,
+          -4.2
+        ],
+        "y": [
+          -11.05,
+          -10.515
+        ]
+      },
+      {
+        "pad": "6",
+        "x": [
+          -3.4,
+          -3.1
+        ],
+        "y": [
+          -11.05,
+          -10.515
+        ]
+      },
+      {
+        "pad": "5",
+        "x": [
+          -2.3,
+          -2.0
+        ],
+        "y": [
+          -11.05,
+          -10.515
+        ]
+      },
+      {
+        "pad": "4",
+        "x": [
+          -1.2,
+          -0.9
+        ],
+        "y": [
+          -11.05,
+          -10.515
+        ]
+      },
+      {
+        "pad": "3",
+        "x": [
+          -0.1,
+          0.2
+        ],
+        "y": [
+          -11.05,
+          -10.515
+        ]
+      },
+      {
+        "pad": "2",
+        "x": [
+          1.0,
+          1.3
+        ],
+        "y": [
+          -11.05,
+          -10.515
+        ]
+      },
+      {
+        "pad": "1",
+        "x": [
+          2.1,
+          2.4
+        ],
+        "y": [
+          -11.05,
+          -10.515
+        ]
+      },
+      {
+        "pad": "10",
+        "x": [
+          -8.1,
+          -7.5
+        ],
+        "y": [
+          -10.5,
+          -9.5
+        ]
+      },
+      {
+        "pad": "10",
+        "x": [
+          6.55,
+          7.15
+        ],
+        "y": [
+          -10.5,
+          -9.5
+        ]
+      },
+      {
+        "pad": "10",
+        "x": [
+          -8.1,
+          -7.5
+        ],
+        "y": [
+          -1.0,
+          0.2
+        ]
+      },
+      {
+        "pad": "10",
+        "x": [
+          7.45,
+          8.05
+        ],
+        "y": [
+          -1.0,
+          0.2
+        ]
+      }
+    ],
+    "result": "All 13 terminal feet lie inside the transcribed lands; the nine signal/CD tails are centred on the land centres. Pegs at footprint (-4.95, 0) and (3.05, 0), \u00d80.80 mm, match the \u00d81.00 mm NPTH. Height 1.836 mm is within the datasheet 1.80-2.00 mm.",
+    "kicad_model_transform_candidate": {
+      "rotate_xyz_deg": [
+        -90,
+        0,
+        0
+      ],
+      "offset_xyz_mm": [
+        -7.47,
+        -4.0,
+        0
+      ],
+      "status": "NOT_VERIFIED_IN_KICAD; the X-rotation sign follows KiCad's usual Y-up import convention and must be checked by a KiCad STEP export before use"
+    }
+  }
 }

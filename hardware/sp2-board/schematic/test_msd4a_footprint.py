@@ -91,7 +91,7 @@ class Msd4aFootprintTests(unittest.TestCase):
         H = self.dims["housing_mm"]
         lab, der = H["labelled"], H["derived"]
         self.assertAlmostEqual(der["body_x"][1] - der["body_x"][0], lab["body_width"], places=6)
-        self.assertAlmostEqual(der["overall_x_incl_tabs"][1] - der["overall_x_incl_tabs"][0], lab["overall_width_incl_side_tabs"], places=6)
+        self.assertAlmostEqual(der["overall_x_incl_tabs"][1] - der["overall_x_incl_tabs"][0], lab["overall_width_incl_side_tabs"], delta=0.01)
         self.assertAlmostEqual(der["body_y"][1] - der["body_y"][0], lab["body_depth"], places=6)
         self.assertAlmostEqual(-der["body_y"][0], lab["body_top_to_peg_line"], places=6)
         # Contact tips (0.60 mm beyond the body top) must land on the signal pads.
@@ -124,6 +124,32 @@ class Msd4aFootprintTests(unittest.TestCase):
             self.assertGreaterEqual(box[3] - y1, 0.25 - 1e-9)
         # Fab layer carries the body and the card eject envelope.
         self.assertGreaterEqual(len(self._rects("F.Fab")), 8)
+
+    def test_vendor_step_terminals_lie_inside_lands(self):
+        cross = self.dims["vendor_step_crosscheck"]
+        self.assertEqual(len(cross["step_sha256"]), 64)
+        feet = cross["terminal_feet_footprint_mm"]
+        self.assertEqual(len(feet), 13)
+        for foot in feet:
+            lands = [p for p in self.smd if p[0] == foot["pad"]]
+            inside = [
+                p for p in lands
+                if p[2] - p[4] / 2 <= foot["x"][0] and foot["x"][1] <= p[2] + p[4] / 2
+                and p[3] - p[5] / 2 <= foot["y"][0] and foot["y"][1] <= p[3] + p[5] / 2
+            ]
+            self.assertEqual(len(inside), 1, msg=foot)
+        for n in range(1, 10):
+            foot = [f for f in feet if f["pad"] == str(n)][0]
+            land = [p for p in self.smd if p[0] == str(n)][0]
+            self.assertAlmostEqual((foot["x"][0] + foot["x"][1]) / 2, land[2], places=6)
+        holes = sorted((h[2], h[3]) for h in self.holes)
+        pegs = sorted((p["x"] - 7.47, p["z"] + 4.0) for p in cross["measured"]["pegs_model_mm"])
+        for (hx, hy), (px, py) in zip(holes, pegs):
+            self.assertAlmostEqual(hx, px, places=6)
+            self.assertAlmostEqual(hy, py, places=6)
+        h = cross["measured"]["height_above_board_mm"]
+        lab = self.dims["housing_mm"]["labelled"]
+        self.assertTrue(lab["height_min"] <= h <= lab["height_max"])
 
 if __name__ == "__main__":
     unittest.main()
