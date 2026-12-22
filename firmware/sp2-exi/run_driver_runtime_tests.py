@@ -93,7 +93,7 @@ def transfer(host, hz, name, tx, expected_rx):
 
 
 def run_cycle(node, host, hz, cycle):
-    wait_marker(node, "OVERSIZE_REJECT_PASS", cycle)
+    wait_marker(node, "DMA_DESCRIPTOR_CAPACITY_REJECT_PASS", cycle)
     wait_marker(node, "QUEUE_FULL_TIMEOUT_PASS", cycle)
     wait_marker(node, "EMPTY_RESULT_TIMEOUT_PASS", cycle)
     wait_marker(node, "RX_BUFFER_OWNERSHIP_PASS", cycle)

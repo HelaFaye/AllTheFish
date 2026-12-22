@@ -13,6 +13,7 @@
 
 #include "driver/gpio.h"
 #include "driver/spi_slave.h"
+#include "driver/spi_common.h"
 #include "esp_err.h"
 #include "esp_attr.h"
 #include "freertos/FreeRTOS.h"
@@ -146,14 +147,18 @@ static void app_test(void)
     configure_spi();
     armed_token = 0;
 
-    /* The configured descriptor ceiling is enforced by the live ESP-IDF driver. */
+    /*
+     * ESP-IDF 6.1.1 rounds max_transfer_sz up to DMA descriptor granularity.
+     * A requested 16-byte buffer therefore permits one 4092-byte descriptor.
+     * The driver must reject a transaction that exceeds that real descriptor capacity.
+     */
     spi_slave_transaction_t too_large = {
-        .length = (MAX_TRANSFER_BYTES + 1) * 8,
+        .length = (SPI_MAX_DMA_LEN + 1) * 8,
         .tx_buffer = tx_a,
     };
-    require_error("oversized_descriptor_rejected",
+    require_error("dma_descriptor_capacity_rejected",
                   spi_slave_queue_trans(SPI2_HOST, &too_large, 0), ESP_ERR_INVALID_ARG);
-    printf("runtime: OVERSIZE_REJECT_PASS\n");
+    printf("runtime: DMA_DESCRIPTOR_CAPACITY_REJECT_PASS\n");
 
     memset(rx_a, 0xCC, sizeof(rx_a));
     memset(rx_b, 0xCC, sizeof(rx_b));
