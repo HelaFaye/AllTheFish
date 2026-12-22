@@ -1,3 +1,9 @@
+## 2026-12-22 — Mainboard 3D models
+
+- The pinned `kicad/kicad:9.0.9` image ships no `3dmodels` directory, so earlier local renders showed stock parts as bare pads. Every stock footprint on the mainboard already links KiCad's official model via `${KICAD9_3DMODEL_DIR}`; no board change is needed.
+- Fetched the 14 linked STEP files from `gitlab.com/kicad/libraries/kicad-packages3D` (tag `9.0.0`; `Crystal_SMD_2016-4Pin_2.0x1.6mm.step` from `master`, where it was added after 9.0.0) for local renders only; they are not committed. `D_0201_0603Metric.step` and `D_0402_1005Metric.step` do not exist in KiCad's library on any branch even though the stock footprints reference them, so D1 (TVS, value TBD) and D2 (RF ESD, value TBD) have no 3D body until real parts with vendor models are selected. Test points have no model by design.
+- A Freerouting 2.1.0 routability run (headless, analytics off, its update/telemetry host not allowed) did not finish within the 9-minute limit and produced no session file; routability remains unassessed.
+
 ## 2026-12-22 — Mainboard antenna corner sized from the Johanson datasheet
 
 - CI for `cb2850e9b7ad7e275741780b1c52b8efd03d827b` (mainboard placement + project file) passed: board [50949582229](https://github.com/HelaFaye/AllTheFish/actions/runs/50949582229) 2/2 jobs, `Ran 88 tests ... OK`, `Ran 22 tests ... OK`, `Mainboard placement DRC: {}; unconnected (unrouted, report-only): 113`, MSD-4-A footprint and STEP checks 13/13; platform [50949582235](https://github.com/HelaFaye/AllTheFish/actions/runs/50949582235) 4/4 jobs. PR #6 open, draft, mergeable at `cb2850e`.
