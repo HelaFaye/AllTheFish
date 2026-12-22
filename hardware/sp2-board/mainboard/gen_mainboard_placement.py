@@ -63,11 +63,12 @@ PLACEMENT = {
     "C14": (87.9, 88.0, 90), "C15": (87.9, 90.2, 90),
     "R1": (88.6, 81.6, 0), "C20": (91.0, 81.6, 0), "R2": (88.6, 80.2, 0),
     # Crystal.
-    "Y1": (83.0, 94.6, 0), "C16": (80.6, 94.6, 90), "C17": (85.4, 94.6, 90), "L3": (85.4, 96.8, 90),
-    # RF path to the corner antenna.
-    "C11": (78.0, 92.0, 90), "L2": (78.0, 93.6, 90), "C12": (78.0, 95.2, 90), "L4": (79.6, 96.6, 0),
-    "C18": (81.0, 98.0, 90), "C19": (78.0, 97.0, 90), "D2": (82.6, 98.0, 90), "R3": (88.6, 93.0, 0),
-    "AE1": (77.0, 99.3, 0),
+    "Y1": (86.6, 95.2, 0), "C16": (84.4, 95.2, 90), "C17": (88.8, 95.2, 90), "L3": (88.8, 97.4, 90),
+    # RF path: matching network just above the antenna no-ground corner; antenna feed (pad 1)
+    # points toward the ground plane (+270 deg puts pad 1 at -y).
+    "C11": (78.0, 90.2, 90), "L2": (78.0, 91.7, 90), "C12": (78.0, 93.2, 90), "L4": (79.6, 93.9, 0),
+    "C18": (76.6, 92.6, 90), "C19": (76.6, 94.1, 90), "D2": (81.8, 93.6, 0), "R3": (88.6, 93.0, 0),
+    "AE1": (77.3, 98.4, 270),
     # SD card series and pull-up resistors, between U1 and the card contacts.
     "R7": (92.8, 88.0, 90), "R8": (92.8, 84.8, 90), "R9": (92.8, 86.4, 90), "R10": (92.8, 89.6, 90),
     "R11": (92.8, 91.2, 90), "R12": (92.8, 92.8, 90), "C21": (93.4, 82.0, 0), "C22": (93.6, 95.0, 90),
@@ -77,8 +78,11 @@ PLACEMENT = {
     "R4": (82.2, 66.0, 90), "R5": (82.2, 68.0, 90),
 }
 
-# Provisional antenna copper keep-out at the bottom-left corner (all copper layers).
-ANTENNA_KEEPOUT = [(74.064286, 96.4), (80.4, 96.4), (80.4, 101.0), (74.064286, 101.0)]
+# Antenna no-ground corner: 6.5 x 6.5 mm, as on Johanson's 2450AT18A100-EB1SMA evaluation board
+# (datasheet 2450AT18A100E-AEC, 12/22/2017, page 2), with the feed end toward the ground plane.
+# Tracks, vias and copper pours are excluded on all copper layers; the matching network sits just
+# outside. Matching values must be re-tuned on this board.
+ANTENNA_KEEPOUT = [(74.064286, 94.5), (80.564286, 94.5), (80.564286, 101.0), (74.064286, 101.0)]
 
 
 def schematic_parts() -> dict[str, str]:
@@ -162,7 +166,7 @@ def build(footprint_dir: Path, output: Path) -> None:
     zone.SetDoNotAllowPads(False)
     zone.SetDoNotAllowCopperPour(True)
     zone.SetDoNotAllowFootprints(False)
-    zone.SetZoneName("ANTENNA_KEEPOUT_PROVISIONAL")
+    zone.SetZoneName("ANTENNA_NO_GROUND_6P5MM")
     lset = pcbnew.LSET()
     for layer in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
         lset.AddLayer(layer)

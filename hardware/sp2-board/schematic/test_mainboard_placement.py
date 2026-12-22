@@ -94,5 +94,25 @@ class MainboardPlacementTests(unittest.TestCase):
         default = [c for c in project["net_settings"]["classes"] if c["name"] == "Default"][0]
         self.assertAlmostEqual(default["clearance"], 0.15, places=6)
 
+    def test_antenna_sits_in_a_6p5_mm_no_ground_corner_with_feed_inward(self):
+        zone = [b for b in top_level_blocks(self.text, "zone") if "ANTENNA_NO_GROUND_6P5MM" in b]
+        self.assertEqual(len(zone), 1)
+        z = zone[0]
+        for rule in ("(tracks not_allowed)", "(vias not_allowed)", "(copperpour not_allowed)"):
+            self.assertIn(rule, z)
+        pts = [(float(x), float(y)) for x, y in re.findall(r"\(xy ([-\d.]+) ([-\d.]+)\)", z)]
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        self.assertAlmostEqual(max(xs) - min(xs), 6.5, places=6)
+        self.assertAlmostEqual(max(ys) - min(ys), 6.5, places=6)
+        self.assertAlmostEqual(min(xs), 74.064286, places=6)  # left board edge
+        self.assertAlmostEqual(max(ys), 101.0, places=6)  # bottom board edge
+        x, y, rot = self.footprints["AE1"][1]
+        self.assertTrue(min(xs) < x < max(xs) and min(ys) < y < max(ys))
+        # Johanson footprint pad 1 (feed) is at local x = -1.45; at 270 deg it points to -y.
+        self.assertEqual(rot % 360, 270.0)
+        rf_parts = ["C11", "L2", "C12", "C18", "L4", "D2"]
+        for ref in rf_parts:
+            self.assertLess(self.footprints[ref][1][1], min(ys), ref)
+
 if __name__ == "__main__":
     unittest.main()

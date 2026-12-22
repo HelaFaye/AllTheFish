@@ -1,3 +1,10 @@
+## 2026-12-22 — Mainboard antenna corner sized from the Johanson datasheet
+
+- CI for `cb2850e9b7ad7e275741780b1c52b8efd03d827b` (mainboard placement + project file) passed: board [50949582229](https://github.com/HelaFaye/AllTheFish/actions/runs/50949582229) 2/2 jobs, `Ran 88 tests ... OK`, `Ran 22 tests ... OK`, `Mainboard placement DRC: {}; unconnected (unrouted, report-only): 113`, MSD-4-A footprint and STEP checks 13/13; platform [50949582235](https://github.com/HelaFaye/AllTheFish/actions/runs/50949582235) 4/4 jobs. PR #6 open, draft, mergeable at `cb2850e`.
+- Read Johanson 2450AT18A100E-AEC detail specification (12/22/2017, SHA-256 `91a9d35c…87e1cb`) pages 1–2. Page 1: the 50 Ω feed meets pad 1 (feeding point) and the antenna footprint (4.2 × 1.6 mm land span) sits beyond the ground edge, 1.6 mm from it; Johanson recommends leaving pi-network slots and says matching values differ per board. Page 2: the 2450AT18A100-EB1SMA evaluation board uses a 6.5 × 6.5 mm no-ground corner with the antenna's long axis perpendicular to the board edge and the feed end toward the ground.
+- Regenerated the mainboard with a 6.5 × 6.5 mm no-ground rule area in the bottom-left corner (x 74.064–80.564, y 94.5–101.0; tracks, vias and copper pour excluded on all layers), AE1 at (77.3, 98.4, 270°) so pad 1 (feed) points toward the ground, and the matching network (C11, L2, C12, C18, C19, L4) and ESD diode D2 just above the corner. The crystal group moved right to make room. Local DRC: no violations apart from unrouted connections and local library-table warnings. New regression `test_antenna_sits_in_a_6p5_mm_no_ground_corner_with_feed_inward`; local 89/89 board tests.
+- Not established: matching values (must be tuned on this board), antenna performance inside the DOL-001 bay and next to the console's metal, and whether the 6.5 mm corner suits the final enclosure.
+
 ## 2026-12-22 — Preliminary mainboard placement study
 
 - CI for `4cb92d3` (docs: `d7dc04e` CI record) passed: board [50947454176](https://github.com/HelaFaye/AllTheFish/actions/runs/50947454176) and platform [50947454192](https://github.com/HelaFaye/AllTheFish/actions/runs/50947454192).
