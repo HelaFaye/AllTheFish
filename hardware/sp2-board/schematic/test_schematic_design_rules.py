@@ -217,12 +217,18 @@ class SchematicDesignRules(unittest.TestCase):
         expected = {}
         for row in self.interface["connector_map"]:
             daughterboard_net = row.get("daughterboard_net", row["net"])
-            expected.setdefault(daughterboard_net, []).extend(
-                [f'J1.{row["contact"]}', f'J2.{row["pin"]}']
-            )
+            contact_net = row.get("daughterboard_contact_net", daughterboard_net)
+            expected.setdefault(contact_net, []).append(f'J1.{row["contact"]}')
+            expected.setdefault(daughterboard_net, []).append(f'J2.{row["pin"]}')
         # 2026-12-22: bulk capacitors C101/C102 between SP2_3V3 and SP2_GND_CONTACT_2.
         expected["SP2_3V3"].extend(["C101.1", "C102.1"])
         expected["SP2_GND_CONTACT_2"].extend(["C101.2", "C102.2"])
+        # 2026-12-22: input ideal diode U101 and hold-up bank (R101, C103-C108, ideal diode U102).
+        expected["SP2_3V3_RAW"].append("U101.1")
+        expected["SP2_3V3"].extend(["U101.3", "U101.6", "U102.3", "U102.6", "R101.1"])
+        bank = [f"C{i}" for i in range(103, 109)]
+        expected["SP2_BANK"] = [f"{c}.1" for c in bank] + ["R101.2", "U102.1"]
+        expected["SP2_GND_CONTACT_2"].extend(["U101.2", "U101.5", "U102.2", "U102.5"] + [f"{c}.2" for c in bank])
         expected = {net: sorted(pins) for net, pins in sorted(expected.items())}
         self.assertEqual(self.daughterboard_nets, expected)
         self.assertIn(
@@ -243,13 +249,17 @@ class SchematicDesignRules(unittest.TestCase):
         self.assertEqual(rows[2]["daughterboard_net"], "SP2_GND_CONTACT_2")
         self.assertEqual(rows[8]["daughterboard_net"], "SP2_GND_CONTACT_8")
         self.assertNotEqual(rows[2]["daughterboard_net"], rows[8]["daughterboard_net"])
-        # Contact 2 also returns the C101/C102 bulk capacitors (2026-12-22); contact 8 stays a lone pass-through.
-        self.assertEqual(self.daughterboard_nets["SP2_GND_CONTACT_2"], ["C101.2", "C102.2", "J1.2", "J2.2"])
+        # Contact 2 also returns the C101/C102 bulk capacitors and the 2026-12-22 power-path parts
+        # (U101/U102 GND and ST, hold-up capacitors C103-C108); contact 8 stays a lone pass-through.
+        bank = [f"C{i}.2" for i in range(103, 109)]
+        self.assertEqual(self.daughterboard_nets["SP2_GND_CONTACT_2"],
+                         sorted(["C101.2", "C102.2", "J1.2", "J2.2", "U101.2", "U101.5", "U102.2", "U102.5"] + bank))
         self.assertEqual(self.daughterboard_nets["SP2_GND_CONTACT_8"], ["J1.8", "J2.8"])
-        self.assertEqual(len(self.daughterboard_nets), 8)
+        self.assertEqual(len(self.daughterboard_nets), 10)
         for row in self.interface["connector_map"]:
             local_net = row["daughterboard_net"]
-            self.assertEqual(daughter_parts["J1"]["pins"][str(row["contact"])], local_net)
+            contact_net = row.get("daughterboard_contact_net", local_net)
+            self.assertEqual(daughter_parts["J1"]["pins"][str(row["contact"])], contact_net)
             self.assertEqual(daughter_parts["J2"]["pins"][str(row["pin"])], local_net)
     def test_split_board_power_path_matches_current_schematic(self):
         switch = self.parts["U2"]

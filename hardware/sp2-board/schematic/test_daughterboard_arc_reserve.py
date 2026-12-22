@@ -76,23 +76,38 @@ class DaughterboardArcReserveTests(unittest.TestCase):
             self.assertFalse(segment_hits_box(a, b, width / 2, RESERVE), msg=(a, b, net))
 
     def test_pro_routing_deviation_is_the_documented_one(self):
-        # 40 / 19 Pro items plus the C101/C102 bulk feed (4 segments, 1 via).
-        self.assertEqual(len(self.segments), 44)
-        self.assertEqual(len(self.vias), 20)
+        # 2026-12-22 power path: the C101/C102 feed was rebuilt with the input ideal diode U101 and the
+        # hold-up bank (R101, C103-C108, U102): 70 segments and 21 vias. Three Pro ground-stitching vias that
+        # collided with it were removed; four small GND vias and one SP2_BANK via were added.
+        self.assertEqual(len(self.segments), 70)
+        self.assertEqual(len(self.vias), 21)
         positions = {p for p, _s in self.vias}
+        for removed in ((102.02, 110.391), (102.02, 117.6), (108.4, 117.5), (103.0, 111.6)):
+            self.assertFalse(any(math.dist(removed, p) < 0.01 for p in positions), removed)
+        for added in ((97.6, 111.0), (102.65, 111.1), (104.55, 115.0), (108.7, 113.9), (107.487, 112.7)):
+            self.assertTrue(any(math.dist(added, p) < 0.01 for p in positions), added)
         for moved_from in ((76.5, 102.7), (82.88, 102.7), (89.2, 103.5995)):
             self.assertNotIn(moved_from, positions)
         for moved_to in ((75.0, 104.0), (88.6, 102.2), (90.6, 102.2)):
             self.assertIn(moved_to, positions)
 
-    def test_bulk_capacitors_sit_on_the_header_side_outside_the_reserve(self):
-        for ref, x in (("C101", 104.0), ("C102", 106.5)):
+    def test_power_path_parts_sit_outside_the_reserve(self):
+        # 2026-12-22: C101/C102 moved to B.Cu beside the input ideal diode; the hold-up bank is on F.Cu.
+        expected = {
+            "C101": ("B.Cu", 101.2, 106.3), "C102": ("B.Cu", 101.2, 104.1),
+            "U101": ("B.Cu", 100.5, 111.1), "U102": ("B.Cu", 106.6, 115.0), "R101": ("B.Cu", 106.5, 118.6),
+        }
+        for i, (x, y) in enumerate(((102.5, 103.5), (107.7, 103.5), (102.5, 106.9), (107.7, 106.9), (102.5, 110.3), (107.7, 110.3))):
+            expected["C%d" % (103 + i)] = ("F.Cu", x, y)
+        for ref, (layer, x, y) in expected.items():
             fp = [b for b in blocks(self.text, "footprint") if '"Reference" "%s"' % ref in b]
             self.assertEqual(len(fp), 1, ref)
-            self.assertIn('(layer "F.Cu")', fp[0].split("(property", 1)[0])
+            self.assertIn('(layer "%s")' % layer, fp[0].split("(property", 1)[0], ref)
             at = re.search(r"\n\t\t\(at (%s) (%s)(?: %s)?\)" % (NUM, NUM, NUM), fp[0])
-            self.assertEqual(float(at.group(1)), x)
-            self.assertIn('"C_0805_2012Metric"', fp[0].split("\n", 1)[0].replace("Capacitor_SMD:", ""))
+            self.assertAlmostEqual(float(at.group(1)), x, places=3, msg=ref)
+            self.assertAlmostEqual(float(at.group(2)), y, places=3, msg=ref)
+            # nothing of the power path inside the arc reserve (x 75.56-87.56, y 101.5-103.0)
+            self.assertFalse(75.56 <= x <= 87.56 and 101.5 <= y <= 103.0, ref)
 
     def test_rerouted_3v3_keeps_roughly_the_pro_length(self):
         new = [((98.064286, 109.164286), (92.4, 103.5)), ((92.4, 103.5), (84.2, 103.5)), ((84.2, 103.5), (83.0, 104.7))]

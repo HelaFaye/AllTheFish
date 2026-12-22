@@ -31,11 +31,11 @@ class PowerEntryCtTests(unittest.TestCase):
     def test_inrush_falls_as_ct_rises(self):
         values = [self.rows[ct]["inrush_max_ma"] for ct in sorted(self.rows)]
         self.assertEqual(values, sorted(values, reverse=True))
-        # (2 x 470 + 40.5) uF x 1.2 = 1176.6 uF; x 2300/47000 mV/us
-        self.assertAlmostEqual(self.report["cl_max_uf"], 1176.6, places=1)
-        self.assertAlmostEqual(self.rows[47000]["inrush_max_ma"], 57.6, places=1)
-        # The old 2.2 nF value would now draw well over an amp.
-        self.assertGreater(self.rows[2200]["inrush_max_ma"], 1000)
+        # (470 + 40.5) uF x 1.2 = 612.6 uF (C4 removed 2026-12-22); x 2300/22000 mV/us
+        self.assertAlmostEqual(self.report["cl_max_uf"], 612.6, places=1)
+        self.assertAlmostEqual(self.rows[22000]["inrush_max_ma"], 64.0, places=1)
+        # 2.2 nF would draw several times the provisional budget.
+        self.assertGreater(self.rows[2200]["inrush_max_ma"], 600)
 
     def test_large_ct_releases_reset_before_rail_is_stable(self):
         self.assertFalse(self.rows[100000]["reset_timing_ok"])
@@ -48,6 +48,23 @@ class PowerEntryCtTests(unittest.TestCase):
         self.assertGreaterEqual(rec["reset_release_margin_us"], 1000)
         self.assertTrue(self.report["recommendation_passes"])
         self.assertEqual(self.cfg["recommendation"]["status"], "PROVISIONAL_PENDING_MEASURED_SP2_SOURCE_LIMIT")
+
+    def test_holdup_bank_figures(self):
+        bank = self.report["holdup_bank"]
+        self.assertEqual(self.cfg["recommendation"]["ct_pf"], 22000)
+        self.assertAlmostEqual(bank["capacitance_nominal_uf"], 1980.0)
+        self.assertAlmostEqual(bank["charge_peak_ma"], 100.0)
+        self.assertAlmostEqual(bank["charge_tau_ms_nominal"], 65.3, places=1)
+        # Console draw at power-up: bank charge peak plus the bracketed switch inrush.
+        self.assertAlmostEqual(bank["power_up_console_peak_ma_bound"], 164.0, places=1)
+        self.assertAlmostEqual(bank["hold_time_for_deficit_ms"]["300"]["min_c_ms"], 1.32, places=2)
+
+    def test_bank_matches_daughterboard_net_table(self):
+        nets = json.loads((HERE / "daughterboard-nets.json").read_text(encoding="utf-8"))
+        bank_caps = sorted(p.split(".")[0] for p in nets["SP2_BANK"] if p.startswith("C"))
+        self.assertEqual(bank_caps, sorted(self.cfg["holdup_bank"]["capacitors_nominal_uf"]))
+        self.assertIn("R101.2", nets["SP2_BANK"])
+        self.assertIn("U102.1", nets["SP2_BANK"])
 
     def test_ct_below_datasheet_range_is_rejected(self):
         cfg = json.loads(json.dumps(self.cfg))

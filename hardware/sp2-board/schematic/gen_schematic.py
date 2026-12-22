@@ -271,11 +271,10 @@ def parts():
     add("U2", "Power_Management:TPS22917DBV", "TPS22917DBV", "Package_TO_SOT_SMD:SOT-23-6", (76.2, 104.14),
         {"1": "SP2_3V3", "2": "GND", "3": "SP2_3V3", "4": "SW_CT", "5": "", "6": "+3V3"},
         "load switch: ON tied to VIN; CT sets the rise (candidate part)", texts=((0, -8.89), (0, 10.16)))
-    add("C2", "Device:C", "47nF X7R >=10V", F_C0402, (88.9, 116.84), {"1": "SW_CT", "2": "SP2_3V3"},
-        "CT-to-VIN timing capacitor; 47 nF from study/power_entry_ct.py with the bulk capacitors")
+    add("C2", "Device:C", "22nF X7R >=10V", F_C0402, (88.9, 116.84), {"1": "SW_CT", "2": "SP2_3V3"},
+        "CT-to-VIN timing capacitor; 22 nF from study/power_entry_ct.py (C3 plus ceramics; hold-up bank on the daughterboard)")
     add("C3", "Device:C", "470uF 6.3V polymer", "Capacitor_Tantalum_SMD:CP_EIA-7343-20_Kemet-V", (101.6, 104.14), {"1": "+3V3", "2": "GND"},
         "bulk: rides through Wi-Fi TX bursts so FIL22 sees closer to average current; polarized, pin 1 = anode")
-    add("C4", "Device:C", "470uF 6.3V polymer", "Capacitor_Tantalum_SMD:CP_EIA-7343-20_Kemet-V", (111.76, 104.14), {"1": "+3V3", "2": "GND"}, "bulk")
     add("C5", "Device:C", "10uF", F_C0603, (121.92, 104.14), {"1": "+3V3", "2": "GND"},
         "10 uF before the chip (Espressif PCB layout guide)")
 
@@ -362,17 +361,20 @@ def daughterboard_parts():
     """Passive eight-way pass-through: SP2 edge contacts to same-numbered 2x4 header pins.
 
     The committed daughterboard sheet has since been edited by hand (Pro footprints, and
-    2026-12-22 bulk capacitors C101/C102, 22 uF on SP2_3V3 to SP2_GND_CONTACT_2), so this
-    function no longer reproduces it; edit the committed sheet and daughterboard-nets.json.
+    2026-12-22 bulk capacitors C101/C102, 22 uF on SP2_3V3 to SP2_GND_CONTACT_2, and the input
+    ideal diode U101 plus hold-up bank R101/C103-C108/U102), so this function no longer
+    reproduces it; edit the committed sheet and daughterboard-nets.json. Edge contact 1 is
+    SP2_3V3_RAW (into U101); header pin 1 stays SP2_3V3.
     """
     nets = {
         "1": "SP2_3V3", "2": "SP2_GND_CONTACT_2", "3": "SP2_INT", "4": "SP2_CLK",
         "5": "SP2_GC_OUT", "6": "SP2_GC_IN", "7": "SP2_CS", "8": "SP2_GND_CONTACT_8",
     }
+    contact_nets = dict(nets, **{"1": "SP2_3V3_RAW"})
     return [
         dict(ref="J1", lib_id="AllTheFish_SP2:SP2_EdgeFinger", value="SP2 edge fingers",
              fp="AllTheFish_SP2:SP2_EdgeFinger_SD2SP2", at=(60.96, 76.20),
-             pins=nets, note="Passive insertion daughterboard; reference edge-finger CAD geometry only.",
+             pins=contact_nets, note="Passive insertion daughterboard; reference edge-finger CAD geometry only.",
              texts=((0, -13.97), (0, 13.97))),
         dict(ref="J2", lib_id="AllTheFish_SP2:SP2_2x4_LogicalConnector", value="male right-angle 2x4 header (TBD)",
              fp="", at=(165.10, 76.20), pins=nets,

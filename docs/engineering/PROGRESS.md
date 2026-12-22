@@ -1,3 +1,12 @@
+## 2026-12-22 — Hold-up power path on the daughterboard; mainboard routing pass
+
+- Owner direction: move most bulk capacitance to the interposer daughterboard, supplement on the mainboard; address the CT/boot-timing limit. Options reviewed: retune CT only; split rail with a current-limited hold-up bank and ideal diode (adopted); supercapacitors (rejected for now: 2.7 V cells, ESR, leakage); console FIL22/power mod (optional future upgrade, not required).
+- Daughterboard schematic and PCB: edge contact 1 becomes `SP2_3V3_RAW` into U101 (TI LM66100, CE to VOUT); `SP2_3V3` keeps feeding header pin 1. R101 33 Ω charges `SP2_BANK` = C103–C108 (6 × KEMET T520B337M006ATE040, 330 µF); U102 (LM66100) feeds the bank back when the rail sags 80–250 mV (datasheet SLVSEZ8A, sha256 `a2900bf8…e188`). Project symbol `AllTheFish_SP2:LM66100DCK` types VIN/GND/VOUT passive so two OR-ed outputs pass ERC. C101/C102 moved to the back face. Three Pro ground-stitching vias that collided with the new copper were removed; five vias added. DRC: the original six report-only findings, 0 unconnected; ERC 0 errors locally. Daughterboard nets 10 nets/44 pins; split-board contract row 1 gains `daughterboard_contact_net`.
+- Power study (`study/power_entry_ct.py`, derived, not measured): C4 removed; CT (C2) 47 nF → 22 nF; switch inrush ≤ 64 mA; console peak at power-up ≤ 164 mA with the bank charging; typical turn-on ~84 ms (was ~179 ms); bank 1.98 mF, τ ≈ 65 ms; hold-up 1.32–1.65 ms at a 300 mA deficit.
+- Mainboard routing pass: Freerouting had been blocked by KiCad exporting the strip rule areas as F.Cu wiring keepouts; the study now drops them. C3 to the receptacle side, CHIP_PU/BOOT RC to the top left, C13 above the GPIO pins (daughterboard notch moved to x 92.90–94.95), RF pi network re-laid with shunts beside the series column. Result: 3 unrouted signal connections (was 4 before the strip rework, 12 reported in the artifact-affected third run), 308 segments, 25 vias (`mainboard/ROUTABILITY.md`).
+- 3D interference (all models, Samtec height): only J1 contacts and the resting daughterboard edge. Local regression 99/99.
+- Not verified: SP2 source limit, real inrush, bay clearance on daughterboard faces, LM66100 behaviour at the SP2 rail's actual droop, polymer capacitor sourcing.
+
 ## 2026-12-22 — CI results through `ab9bce7`
 
 | Commit | Board workflow | Platform workflow |

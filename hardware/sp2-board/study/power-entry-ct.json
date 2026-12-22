@@ -29,7 +29,6 @@
     "vout_capacitors_nominal_uf": {
       "+3V3": {
         "C3": 470.0,
-        "C4": 470.0,
         "C5": 10.0,
         "C22": 10.0,
         "C9": 0.1,
@@ -51,7 +50,7 @@
       "C20_min_fraction_assumed": 0.5
     },
     "assumptions": [
-      "All output capacitance is charged by the switch ramp; L1 is treated as a short. Nominal values plus 20% tolerance give the largest inrush; C3/C4 are polymer tantalum (little DC-bias loss), so their nominal value is used as is.",
+      "All output capacitance is charged by the switch ramp; L1 is treated as a short. Nominal values plus 20% tolerance give the largest inrush; C3 is polymer tantalum (little DC-bias loss), so their nominal value is used as is.",
       "SRON at VIN 3.3 V is not tabulated. The inrush bound uses 2300 (the 5.0 V value, highest listed); the timing bound uses 1100 (the 1.8 V value, lowest listed). Both bracket the 3.3 V value.",
       "C20 (10 uF, 0603 X5R/X7R) minimum is taken as 50% of nominal to cover DC-bias loss at 3.3 V plus tolerance; R1 at -5%.",
       "VOUT is modelled as a linear ramp at the switch slew rate to VIN; the switch's turn-on delay shifts VOUT and CHIP_PU equally and is ignored.",
@@ -69,13 +68,51 @@
     100000
   ],
   "recommendation": {
-    "ct_pf": 47000,
+    "ct_pf": 22000,
     "dielectric_and_rating": "X7R, at least 10 V (datasheet recommends a 7 V rating), 0402",
     "status": "PROVISIONAL_PENDING_MEASURED_SP2_SOURCE_LIMIT",
-    "basis": "With 2 x 470 uF bulk (owner direction 2026-12-22: add bulk capacitance, no 5 V/12 V), 47 nF keeps bracketed inrush under the provisional 120 mA budget (57.6 mA) while CHIP_PU, now 10 kOhm/10 uF, still waits for VDD >= 2.8 V with about 33 ms margin. Typical turn-on is about 179 ms at 3.6 V. The previous 2.2 nF recommendation applied to the 22 uF bulk design and no longer holds."
+    "basis": "2026-12-22 hold-up revision: the bulk bank moved ahead of the load switch onto the daughterboard (C103-C108, 6 x 330 uF polymer, charged through R101 33 ohm, fed back through ideal diode U102), and C4 was removed, so the switch output carries C3 (470 uF) plus ceramics. 22 nF keeps bracketed switch inrush at 64 mA (budget 120 mA) with about 47 ms CHIP_PU margin and about 84 ms typical turn-on at 3.6 V (was 179 ms with 47 nF and 2 x 470 uF). The bank charge current adds to the console draw at power-up; see holdup_bank."
   },
   "history": [
     "2026-12-22 first screen: C3/C4 22 uF, C20 1 uF, recommended CT 2.2 nF (106 mA, 4.66 ms margin).",
-    "2026-12-22 bulk revision: C3/C4 470 uF polymer, C20 10 uF, recommended CT 47 nF."
-  ]
+    "2026-12-22 bulk revision: C3/C4 470 uF polymer, C20 10 uF, recommended CT 47 nF.",
+    "2026-12-22 hold-up revision: C4 removed, bank C103-C108 (6 x 330 uF) on the daughterboard behind R101/U102, recommended CT 22 nF."
+  ],
+  "holdup_bank": {
+    "status": "ANALYTICAL_SCREEN_ONLY",
+    "location": "daughterboard, ahead of the mainboard load switch U2, after input ideal diode U101",
+    "capacitors_nominal_uf": {
+      "C103": 330.0,
+      "C104": 330.0,
+      "C105": 330.0,
+      "C106": 330.0,
+      "C107": 330.0,
+      "C108": 330.0
+    },
+    "capacitor_part": "KEMET T520B337M006ATE040 (330 uF, 6.3 V, B/3528-20, 40 mOhm ESR), KEMET T52X datasheet T2076_T52X-530 sha256 3e09ebf0eae98b94ae866603ddacfbbf74e45ce105d23728017f5bd46efd52ac",
+    "capacitance_tolerance": 0.2,
+    "charge_resistor_ohm": 33.0,
+    "source_v": 3.3,
+    "ideal_diode": "TI LM66100DCK, datasheet SLVSEZ8A sha256 a2900bf8275613ce2f1962c611d3750a9a97aa8568f6677b1c72152d34cfe188",
+    "ideal_diode_turn_on_mv": {
+      "min": 80,
+      "typ": 150,
+      "max": 250
+    },
+    "ideal_diode_ron_mohm_3v6": {
+      "typ": 91,
+      "max_25c": 110
+    },
+    "hold_up_window_v": 0.25,
+    "deficit_currents_ma": [
+      100,
+      200,
+      300
+    ],
+    "assumptions": [
+      "U102 conducts once SP2_3V3 falls 80-250 mV (VON) below the bank; the hold-up window is taken as 0.25 V of bank droop before the ESP32-S3 3.0 V minimum is approached (bank charged to about 3.3 V). Derived, not measured.",
+      "R101 charges the bank from SP2_3V3 at power-up concurrently with the load-switch ramp; peak charge current is 3.3 V / R101 with the bank empty. Console-side series resistance (FIL22, contacts) is ignored, which overstates the current.",
+      "Hold time is C x dV / I for a constant deficit current; ESR (about 40 mOhm / 6 in parallel) and U102 RON drops are ignored."
+    ]
+  }
 }

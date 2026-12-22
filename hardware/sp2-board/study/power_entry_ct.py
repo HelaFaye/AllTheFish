@@ -55,6 +55,31 @@ def chip_pu_release(slew_mv_per_us: float, vin: float, tau_us: float, step_us: f
     }
 
 
+def holdup_bank(bank: dict[str, Any] | None, rows: list[dict[str, Any]], ct_pf: int) -> dict[str, Any] | None:
+    """Derived figures for the daughterboard hold-up bank (R101 charge, U102 discharge)."""
+    if not bank:
+        return None
+    c_nom = sum(bank["capacitors_nominal_uf"].values())
+    tol = float(bank["capacitance_tolerance"])
+    r = float(bank["charge_resistor_ohm"])
+    peak_ma = round(1000.0 * float(bank["source_v"]) / r, 1)
+    tau_ms = round(r * c_nom / 1000.0, 1)
+    switch = next(row for row in rows if row["ct_pf"] == ct_pf)
+    hold = {str(i): {"min_c_ms": round(c_nom * (1 - tol) * bank["hold_up_window_v"] / i, 2),
+                     "nominal_c_ms": round(c_nom * bank["hold_up_window_v"] / i, 2)}
+            for i in bank["deficit_currents_ma"]}
+    return {
+        "status": bank["status"],
+        "capacitance_nominal_uf": round(c_nom, 1),
+        "capacitance_range_uf": [round(c_nom * (1 - tol), 1), round(c_nom * (1 + tol), 1)],
+        "charge_peak_ma": peak_ma,
+        "charge_tau_ms_nominal": tau_ms,
+        "charged_to_99pct_ms_max_c": round(4.6 * r * c_nom * (1 + tol) / 1000.0, 1),
+        "power_up_console_peak_ma_bound": round(peak_ma + switch["inrush_max_ma"], 1),
+        "hold_time_for_deficit_ms": hold,
+    }
+
+
 def evaluate(cfg: dict[str, Any]) -> dict[str, Any]:
     circuit = cfg["circuit"]
     vin = float(circuit["vin_nominal_v"])
@@ -83,6 +108,7 @@ def evaluate(cfg: dict[str, Any]) -> dict[str, Any]:
             "reset_timing_ok": margin_us >= T_STBL_US,
         })
     passing = [r["ct_pf"] for r in rows if r["inrush_within_budget"] and r["reset_timing_ok"]]
+    bank = holdup_bank(cfg.get("holdup_bank"), rows, cfg["recommendation"]["ct_pf"])
     return {
         "status": cfg["status"],
         "cl_max_uf": round(cl_max_uf, 3),
@@ -92,6 +118,7 @@ def evaluate(cfg: dict[str, Any]) -> dict[str, Any]:
         "passing_ct_pf": passing,
         "recommended_ct_pf": cfg["recommendation"]["ct_pf"],
         "recommendation_passes": cfg["recommendation"]["ct_pf"] in passing,
+        "holdup_bank": bank,
     }
 
 

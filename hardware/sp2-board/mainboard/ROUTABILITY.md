@@ -42,3 +42,19 @@ An earlier run with tracks forbidden in the antenna corner routed 107 of 113 and
 **Result:** 258 segments, 22 vias. Twelve signal connections left unrouted (`CHIP_PU` ×3, `BOOT`, `SD_CMD`, `SD_D0`, `SP2_CLK`, `SP2_GC_IN`, `SP2_GC_OUT`, `SP2_INT`, `USB_DM_MCU`, `USB_DP_MCU`), up from four, plus the 40 unattempted GND/+3V3 plane fan-outs. Three `copper_edge_clearance` findings (Specctra does not carry the 0.5 mm edge rule). A 200-pass run on the intermediate placement plateaued (Freerouting reported ~16 changes per 60 passes) and was stopped.
 
 **Interpretation:** the GPIO side of U1 now faces a ~1.7 mm corridor between U1's courtyard and the strip, and every SP2, SD and USB signal must cross the strip to reach J1, the SD resistors or the test points. Routing is tighter than before and needs manual work or a further placement pass (for example, moving the SD series resistors and USB/test-point parts nearer U1, or more notch windows). Not a layout.
+
+## 2026-12-22 — Fourth run: strip keepout artifact, C4 removed, RF and corridor fixes
+
+**Finding:** KiCad 9's Specctra export turns the `DAUGHTERBOARD_EDGE_STRIP_*` rule areas (footprints and pads not allowed, tracks allowed) into F.Cu wiring keepouts at x 85.2–86.9. Freerouting therefore could not cross the strip on F.Cu, which inflated the third run's 12 unrouted connections. The study now removes those three keepouts from the DSN before routing; real tracks may cross the strip under solder mask where the daughterboard edge rests.
+
+**Placement changes (generator):** C4 removed (hold-up bank moved to the daughterboard); C3 to the receptacle side (95.8, 76.6) to open the corridor beside the strip; R1/C20/R2 (CHIP_PU/BOOT RC) next to TP3/TP4 at the top left; C13 to (85.7, 77.9), above the GPIO pins, with its daughterboard notch moved to x 92.90–94.95; the RF chain re-laid as series L2/L4 in a column with shunts C11/C12/C18/C19 and D2 beside it (the earlier column put the shunt capacitors' ground pads in the RF path).
+
+**Result (Freerouting 1.9.0, 60 passes, planes on, strip keepouts dropped):**
+
+| Placement | Unrouted signal connections |
+|---|---|
+| Third-run placement minus C4 (baseline) | 7 |
+| + C3 move, RC move, C13 move | 5 (`CHIP_PU`, `USB_DP`, `RF_CHIP`, `SD_D1`, `XTAL_N`) |
+| + RF chain fix (committed) | 3 (`RXD`, `CHIP_PU`, `SD_D1`; another run gave `CHIP_PU`, `TXD`, `SD_D1`); 308 segments, 25 vias |
+
+Plane fan-out (43 GND/+3V3 connections) is still not attempted, and Specctra does not carry the 0.5 mm edge clearance (3 findings). The remaining nets are long, slow signals that a manual layout would finish.

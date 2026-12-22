@@ -171,13 +171,15 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
         self.assertIn('(copper_finish "ENIG")', board)
         self.assertIn("PRELIMINARY - NOT FOR FABRICATION", board)
         self.assertIn("Copyright (c) 2019 citrus300psi", board)
-        # Pro inner copper is 40 segments / 19 vias; 2026-12-22 adds the C101/C102 bulk
-        # feed (4 segments, 1 via). The arc-reserve reroute kept the Pro counts.
-        self.assertEqual(board.count("(segment"), 44)
-        self.assertEqual(len(re.findall(r'\(via\s+\(at ', board)), 20)
+        # Pro inner copper is 40 segments / 19 vias. 2026-12-22: the bulk feed, input ideal diode
+        # U101 and hold-up bank (R101, C103-C108, U102) bring it to 70 segments / 21 vias (three Pro
+        # ground-stitching vias removed, five added); see test_daughterboard_arc_reserve.py.
+        self.assertEqual(board.count("(segment"), 70)
+        self.assertEqual(len(re.findall(r'\(via\s+\(at ', board)), 21)
         hs = board.index('(footprint "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF"')
         es = board.index('(footprint "AllTheFish_SP2:SP2_EdgeFinger_Pro2"')
-        header, edge = board[hs:es], board[es:board.index('(gr_arc', es)]
+        header = board[hs:board.index('\n\t(footprint ', hs + 1)]
+        edge = board[es:board.index('\n\t(', es + 1)]
         self.assertIn('(property "Reference" "J2"', header)
         self.assertIn('(property "Value" "Amphenol EconoStik 10129382-908002BLF"', header)
         self.assertEqual(header.count("(drill 1.02)"), 8)
@@ -194,7 +196,15 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
             )
             return {int(pin): net for pin, net in pairs}
 
-        self.assertEqual(pad_net_map(edge), pad_net_map(header))
+        # Same-numbered pass-through, except edge contact 1, which enters the input ideal diode U101
+        # as SP2_3V3_RAW (2026-12-22); header pin 1 stays SP2_3V3.
+        contract = json.loads((HERE / "split-board-interface.json").read_text(encoding="utf-8"))
+        rows = {row["pin"]: row for row in contract["connector_map"]}
+        edge_map, header_map = pad_net_map(edge), pad_net_map(header)
+        self.assertEqual(sorted(edge_map), list(range(1, 9)))
+        for pin, row in rows.items():
+            self.assertEqual(header_map[pin], row["daughterboard_net"])
+            self.assertEqual(edge_map[row["contact"]], row.get("daughterboard_contact_net", row["daughterboard_net"]))
 
 
     def test_j2_mating_datum_matches_embedded_header_placement(self):

@@ -52,11 +52,12 @@ PLACEMENT = {
     # microSD: Pro outer J3 at (95.8, 87.8, 90) uses the same land pattern; our origin is the
     # hole line, (-2.25, 10.75) in Pro J3's frame, so the card face is flush with the +x edge.
     "J2": (106.55, 90.05, 90),
-    # Power entry next to the receptacle.
+    # Power entry next to the receptacle; CHIP_PU/BOOT RC (R1, C20, R2) by their test points TP3/TP4.
     "D1": (88.0, 72.8, 0), "C1": (90.4, 72.8, 0), "U2": (97.2, 64.8, 90), "C2": (99.9, 64.8, 90),
-    # C3/C4: 470 uF polymer bulk (7343-20). C3 sits behind the daughterboard (x < 85.2), next to
-    # the ESP32; C4 stays on the receptacle side by the power entry.
-    "C3": (80.0, 71.5, 0), "C4": (95.8, 76.6, 0), "C5": (99.9, 70.6, 90),
+    # C3: 470 uF polymer bulk (7343-20) on the receptacle side (the former C4 spot), which keeps the
+    # corridor beside the strip free for the SP2/USB lines. The hold-up bank (C103-C108) is on the
+    # daughterboard; C4 was removed 2026-12-22.
+    "C3": (95.8, 76.6, 0), "C5": (99.9, 70.6, 90),
     "R6": (93.0, 72.8, 0),
     # ESP32-S3 behind the daughterboard, rotated 90 deg so its GPIO side (pins 15-28) faces the
     # daughterboard strip and the RF/VDD3P3 corner (pins 1-3) and crystal pins (53/54) face the
@@ -65,16 +66,18 @@ PLACEMENT = {
     "U1": (81.0, 82.0, 90),
     "L1": (84.2, 88.0, 90), "C6": (81.3, 87.7, 90), "C7": (82.9, 87.7, 90), "C8": (80.0, 87.0, 90),
     "C9": (75.5, 80.6, 90), "C10": (75.5, 84.6, 90),
-    # C13 (VDD3P3_RTC, pin 20) sits under the daughterboard edge, in the C13 notch window below.
-    "C13": (85.7, 82.6, 90),
+    # C13 (VDD3P3_RTC, pin 20) sits under the daughterboard edge, in the C13 notch window below, above
+    # the GPIO pins so it does not block their exits toward the strip.
+    "C13": (85.7, 77.9, 90),
     "C14": (82.6, 77.2, 0), "C15": (80.6, 77.3, 0),
-    "R1": (88.6, 81.6, 0), "C20": (91.0, 81.6, 0), "R2": (88.6, 80.2, 0),
+    "R1": (82.2, 57.6, 90), "C20": (82.7, 60.4, 0), "R2": (83.6, 57.6, 90),
     # Crystal on the left of the RF column, next to XTAL pins 53/54.
-    "Y1": (76.0, 88.5, 90), "C16": (75.2, 91.0, 90), "C17": (76.6, 91.0, 90), "L3": (75.4, 86.3, 0),
-    # RF path: pi network in a column under pin 1, then the antenna in the no-ground corner;
-    # antenna feed (pad 1) points toward the ground plane (+270 deg puts pad 1 at -y).
-    "C11": (78.4, 87.2, 90), "L2": (78.4, 88.9, 90), "C12": (78.4, 90.6, 90), "L4": (78.4, 92.3, 90),
-    "C18": (79.6, 90.6, 90), "C19": (79.6, 92.6, 90), "D2": (80.9, 93.0, 0), "R3": (88.6, 93.0, 0),
+    "Y1": (75.9, 88.5, 90), "C16": (75.2, 91.0, 90), "C17": (76.6, 91.0, 90), "L3": (75.4, 86.3, 0),
+    # RF path from pin 1 (78.4, 85.44): series parts L2 and L4 in a column at x 78.4, shunt parts beside
+    # it with pin 1 on the column (C11 on RF_CHIP; C12/C18 on RF_50; C19 and ESD D2 on RF_ANT), then the
+    # antenna in the no-ground corner; antenna feed (pad 1) points toward the ground plane (+270 deg).
+    "C11": (78.72, 86.8, 0), "L2": (78.4, 88.0, 270), "C12": (78.72, 89.2, 0), "C18": (78.08, 89.9, 180),
+    "L4": (78.4, 91.1, 270), "C19": (78.72, 92.3, 0), "D2": (78.08, 93.1, 0), "R3": (88.6, 93.0, 0),
     "AE1": (77.3, 98.4, 270),
     # SD card series and pull-up resistors, between U1 and the card contacts.
     "R7": (92.8, 88.0, 90), "R8": (92.8, 84.8, 90), "R9": (92.8, 86.4, 90), "R10": (92.8, 89.6, 90),
@@ -97,7 +100,7 @@ ANTENNA_KEEPOUT = [(74.064286, 94.5), (80.564286, 94.5), (80.564286, 101.0), (74
 # its top edge resting on the board. Mainboard parts may sit under that edge only inside a
 # daughterboard top-edge notch; daughterboard x maps to mainboard y as y = x_d - 15.9703.
 # Notch windows (mainboard y): J1's lands under the Pro's 0.5 mm step (daughterboard x
-# 75.56-87.56) and C13 under a 0.6 mm notch (daughterboard x 97.55-99.60). Footprints and pads
+# 75.56-87.56) and C13 under a 0.6 mm notch (daughterboard x 92.90-94.95). Footprints and pads
 # are kept out of the rest of the strip.
 DAUGHTERBOARD_TO_MAINBOARD_Y = -15.9703
 DAUGHTERBOARD_STRIP = (85.2, 57.8, 86.9, 94.9)
@@ -105,7 +108,7 @@ DAUGHTERBOARD_NOTCH_WINDOWS = [
     # The step spans mainboard y 59.59-71.59; J1's pads (y 60.69-69.31) and generic body (from
     # y 59.92) are inside it, but its courtyard starts at 59.35, so the window opens at 59.3.
     ("J1_PRO_STEP", 59.3, 87.564286 + DAUGHTERBOARD_TO_MAINBOARD_Y),
-    ("C13_NOTCH", 97.55 + DAUGHTERBOARD_TO_MAINBOARD_Y, 99.60 + DAUGHTERBOARD_TO_MAINBOARD_Y),
+    ("C13_NOTCH", 92.9 + DAUGHTERBOARD_TO_MAINBOARD_Y, 94.95 + DAUGHTERBOARD_TO_MAINBOARD_Y),
 ]
 
 

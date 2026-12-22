@@ -98,6 +98,484 @@
         )
       )
     )
+    (symbol "AllTheFish_SP2:LM66100DCK"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (property "Reference" "U"
+      (at -5.08 6.096 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (justify left)
+      )
+    )
+    (property "Value" "LM66100DCK"
+      (at 0.254 -6.35 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (justify left)
+      )
+    )
+    (property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
+      (at 0 1.27 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm66100.pdf"
+      (at 0 -1.016 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Description" "TI LM66100 ideal diode, SC-70-6 (KiCad Power_Management:LM66100DCK copy). VIN, GND and VOUT typed passive so two VOUTs can OR onto one rail without a power-output conflict in ERC; datasheet SLVSEZ8A."
+      (at 0 -18.034 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "ki_keywords" "Texas Instruments"
+      (at 0 0 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "ki_fp_filters" "*SC?70*"
+      (at 0 0 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (symbol "LM66100DCK_0_1"
+      (rectangle
+        (start -5.08 5.08)
+        (end 5.08 -5.08)
+        (stroke
+          (width 0.254)
+          (type default)
+        )
+        (fill
+          (type background)
+        )
+      )
+    )
+    (symbol "LM66100DCK_1_1"
+      (pin passive line
+        (at -7.62 2.54 0)
+        (length 2.54)
+        (name "VIN"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+      )
+      (pin input line
+        (at -7.62 -2.54 0)
+        (length 2.54)
+        (name "~{CE}"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+        (number "3"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+      )
+      (pin no_connect line
+        (at 0 5.08 270)
+        (length 2.54)
+        (hide yes)
+        (name "NC"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+        (number "4"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+      )
+      (pin passive line
+        (at 0 -7.62 90)
+        (length 2.54)
+        (name "GND"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+      )
+      (pin passive line
+        (at 7.62 2.54 180)
+        (length 2.54)
+        (name "VOUT"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+        (number "6"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+      )
+      (pin open_collector line
+        (at 7.62 -2.54 180)
+        (length 2.54)
+        (name "ST"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+        (number "5"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+      )
+    )
+    (embedded_fonts no)
+  )
+    (symbol "Device:R"
+    (pin_numbers
+      (hide yes)
+    )
+    (pin_names
+      (offset 0)
+    )
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (property "Reference" "R"
+      (at 2.032 0 90)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+      )
+    )
+    (property "Value" "R"
+      (at 0 0 90)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+      )
+    )
+    (property "Footprint" ""
+      (at -1.778 0 90)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Datasheet" "~"
+      (at 0 0 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Description" "Resistor"
+      (at 0 0 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "ki_keywords" "R res resistor"
+      (at 0 0 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "ki_fp_filters" "R_*"
+      (at 0 0 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (symbol "R_0_1"
+      (rectangle
+        (start -1.016 -2.54)
+        (end 1.016 2.54)
+        (stroke
+          (width 0.254)
+          (type default)
+        )
+        (fill
+          (type none)
+        )
+      )
+    )
+    (symbol "R_1_1"
+      (pin passive line
+        (at 0 3.81 270)
+        (length 1.27)
+        (name "~"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+      )
+      (pin passive line
+        (at 0 -3.81 90)
+        (length 1.27)
+        (name "~"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+      )
+    )
+    (embedded_fonts no)
+  )
+    (symbol "Device:C_Polarized"
+    (pin_numbers
+      (hide yes)
+    )
+    (pin_names
+      (offset 0.254)
+    )
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (property "Reference" "C"
+      (at 0.635 2.54 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (justify left)
+      )
+    )
+    (property "Value" "C_Polarized"
+      (at 0.635 -2.54 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (justify left)
+      )
+    )
+    (property "Footprint" ""
+      (at 0.9652 -3.81 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Datasheet" "~"
+      (at 0 0 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Description" "Polarized capacitor"
+      (at 0 0 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "ki_keywords" "cap capacitor"
+      (at 0 0 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "ki_fp_filters" "CP_*"
+      (at 0 0 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (symbol "C_Polarized_0_1"
+      (rectangle
+        (start -2.286 0.508)
+        (end 2.286 1.016)
+        (stroke
+          (width 0)
+          (type default)
+        )
+        (fill
+          (type none)
+        )
+      )
+      (polyline
+        (pts
+          (xy -1.778 2.286) (xy -0.762 2.286)
+        )
+        (stroke
+          (width 0)
+          (type default)
+        )
+        (fill
+          (type none)
+        )
+      )
+      (polyline
+        (pts
+          (xy -1.27 2.794) (xy -1.27 1.778)
+        )
+        (stroke
+          (width 0)
+          (type default)
+        )
+        (fill
+          (type none)
+        )
+      )
+      (rectangle
+        (start 2.286 -0.508)
+        (end -2.286 -1.016)
+        (stroke
+          (width 0)
+          (type default)
+        )
+        (fill
+          (type outline)
+        )
+      )
+    )
+    (symbol "C_Polarized_1_1"
+      (pin passive line
+        (at 0 3.81 270)
+        (length 2.794)
+        (name "~"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+      )
+      (pin passive line
+        (at 0 -3.81 90)
+        (length 2.794)
+        (name "~"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27)
+            )
+          )
+        )
+      )
+    )
+    (embedded_fonts no)
+  )
   )
   (symbol (lib_id "AllTheFish_SP2:SP2_EdgeFinger") (at 60.96 76.20 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid d5f01000-2026-4c19-8c00-000000000010)
@@ -115,7 +593,7 @@
     (pin "8" (uuid d5f01000-2026-4c19-8c00-000000000018))
     (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "J1") (unit 1))))
   )
-  (label "SP2_3V3" (at 53.34 67.31 180) (effects (font (size 1.016 1.016)) (justify right bottom)) (uuid d5f01000-2026-4c19-8c00-000000000019))
+  (label "SP2_3V3_RAW" (at 53.34 67.31 180) (effects (font (size 1.016 1.016)) (justify right bottom)) (uuid d5f01000-2026-4c19-8c00-000000000019))
   (label "SP2_GND_CONTACT_2" (at 53.34 69.85 180) (effects (font (size 1.016 1.016)) (justify right bottom)) (uuid d5f01000-2026-4c19-8c00-000000000020))
   (label "SP2_INT" (at 53.34 72.39 180) (effects (font (size 1.016 1.016)) (justify right bottom)) (uuid d5f01000-2026-4c19-8c00-000000000021))
   (label "SP2_CLK" (at 53.34 74.93 180) (effects (font (size 1.016 1.016)) (justify right bottom)) (uuid d5f01000-2026-4c19-8c00-000000000022))
@@ -152,7 +630,7 @@
     (property "Reference" "C101" (at 113.03 104.14 0) (effects (font (size 1.27 1.27))))
     (property "Value" "22uF 10V X5R" (at 113.03 116.84 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 110.49 110.49 0) (effects (font (size 1.27 1.27)) hide))
-    (property "Note" "Bulk on raw SP2_3V3 ahead of the mainboard load switch: charges uncontrolled from the console at power-up, so keep it small (owner request 2026-12-22)." (at 110.49 110.49 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Note" "Bulk on SP2_3V3 after the input ideal diode U101 and ahead of the mainboard load switch: charges uncontrolled from the console at power-up, so keep it small (owner request 2026-12-22)." (at 110.49 110.49 0) (effects (font (size 1.27 1.27)) hide))
     (pin "1" (uuid d5f01000-2026-4c19-8c00-000000000201))
     (pin "2" (uuid d5f01000-2026-4c19-8c00-000000000202))
     (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "C101") (unit 1))))
@@ -164,12 +642,128 @@
     (property "Reference" "C102" (at 128.27 104.14 0) (effects (font (size 1.27 1.27))))
     (property "Value" "22uF 10V X5R" (at 128.27 116.84 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 125.73 110.49 0) (effects (font (size 1.27 1.27)) hide))
-    (property "Note" "Bulk on raw SP2_3V3 ahead of the mainboard load switch: charges uncontrolled from the console at power-up, so keep it small (owner request 2026-12-22)." (at 125.73 110.49 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Note" "Bulk on SP2_3V3 after the input ideal diode U101 and ahead of the mainboard load switch: charges uncontrolled from the console at power-up, so keep it small (owner request 2026-12-22)." (at 125.73 110.49 0) (effects (font (size 1.27 1.27)) hide))
     (pin "1" (uuid d5f01000-2026-4c19-8c00-000000000211))
     (pin "2" (uuid d5f01000-2026-4c19-8c00-000000000212))
     (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "C102") (unit 1))))
   )
   (label "SP2_3V3" (at 125.73 106.68 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid d5f01000-2026-4c19-8c00-000000000213))
   (label "SP2_GND_CONTACT_2" (at 125.73 114.30 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid d5f01000-2026-4c19-8c00-000000000214))
+  (symbol (lib_id "AllTheFish_SP2:LM66100DCK") (at 63.50 130.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
+    (uuid d707e303-8b84-437e-a83a-679c02d58567)
+    (property "Reference" "U101" (at 66.04 121.92 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "LM66100DCK" (at 66.04 140.97 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6" (at 63.50 130.81 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid f68e916b-cafc-429d-9384-35d55c2badc0))
+    (pin "2" (uuid e0752fc0-698a-4038-8df1-fecb8710e6c9))
+    (pin "3" (uuid 84a77119-dd2c-4fb5-bb3e-93a98dadca77))
+    (pin "4" (uuid 5e6b09ab-0854-4d65-b089-ffb338910e84))
+    (pin "5" (uuid 19014682-6a82-459d-a98a-baecb32ccefb))
+    (pin "6" (uuid 64102969-33e4-476a-ba63-f0793774a5a8))
+    (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "U101") (unit 1))))
+  )
+  (label "SP2_3V3_RAW" (at 55.88 128.27 180) (effects (font (size 1.016 1.016)) (justify right bottom)) (uuid 388e5ac3-b961-46cd-8996-d56579e590a6))
+  (label "SP2_3V3" (at 55.88 133.35 180) (effects (font (size 1.016 1.016)) (justify right bottom)) (uuid 41b25606-ec4c-4317-a2b1-2a433299cb6d))
+  (label "SP2_GND_CONTACT_2" (at 63.50 138.43 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 968bbb73-f83e-4496-83eb-2e53a06dfb7e))
+  (label "SP2_3V3" (at 71.12 128.27 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 7fff1918-2e5c-49e7-99fd-caffebb04662))
+  (label "SP2_GND_CONTACT_2" (at 71.12 133.35 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid db468918-182e-40ff-a2e4-851a4768d13f))
+  (no_connect (at 63.50 125.73) (uuid 6260db3e-c739-4e87-a974-b5bb3bde210e))
+  (symbol (lib_id "AllTheFish_SP2:LM66100DCK") (at 101.60 130.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
+    (uuid a31d3d20-8a93-464b-a1bc-83a00bc8a399)
+    (property "Reference" "U102" (at 104.14 121.92 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "LM66100DCK" (at 104.14 140.97 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6" (at 101.60 130.81 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid d7cc7b82-be33-422e-bd3a-f8831565dece))
+    (pin "2" (uuid 1895d074-e619-4e20-9d58-ec70fd800855))
+    (pin "3" (uuid 7dcb1746-4d32-4dd4-8344-8d3ade4f6398))
+    (pin "4" (uuid ff73e8d0-5809-469f-913e-76a444444449))
+    (pin "5" (uuid 100e0a4a-4ed3-4f68-97ff-8d3003d63c35))
+    (pin "6" (uuid d82655f8-ccb4-4bfc-9671-73b6ceffbd2f))
+    (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "U102") (unit 1))))
+  )
+  (label "SP2_BANK" (at 93.98 128.27 180) (effects (font (size 1.016 1.016)) (justify right bottom)) (uuid 73bd3534-1763-4b31-ba1a-642c2034dca2))
+  (label "SP2_3V3" (at 93.98 133.35 180) (effects (font (size 1.016 1.016)) (justify right bottom)) (uuid 25e94990-7807-4b92-8454-3cedd6bcbb14))
+  (label "SP2_GND_CONTACT_2" (at 101.60 138.43 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid dc58f618-b7b5-4565-bae3-87043e94d887))
+  (label "SP2_3V3" (at 109.22 128.27 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid e9de97a1-00ab-4800-a249-0e7cb133c2f2))
+  (label "SP2_GND_CONTACT_2" (at 109.22 133.35 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 8e3210c8-cd14-48a4-ad05-16e2779c2230))
+  (no_connect (at 101.60 125.73) (uuid 29dd7a8b-ff9e-4f74-9f08-7bbb591f1acc))
+  (symbol (lib_id "Device:R") (at 139.70 130.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
+    (uuid 39495859-c265-4982-93ee-3b2447c1749d)
+    (property "Reference" "R101" (at 142.24 121.92 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "33R 1% 1206 >=0.25W" (at 142.24 140.97 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Resistor_SMD:R_1206_3216Metric" (at 139.70 130.81 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid 8fc449bb-b97e-405b-8b93-b5a19fc5f79a))
+    (pin "2" (uuid 8fb944a6-97ec-402c-811f-db50fb93d249))
+    (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "R101") (unit 1))))
+  )
+  (label "SP2_3V3" (at 139.70 127.00 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 72bdbee1-0cd2-4947-b599-3f1f8d46947c))
+  (label "SP2_BANK" (at 139.70 134.62 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid b356eaf7-f1b0-4541-8852-cab080aab436))
+  (symbol (lib_id "Device:C_Polarized") (at 152.40 130.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
+    (uuid 13a27ad7-394e-4da6-8f70-b072927fe32c)
+    (property "Reference" "C103" (at 154.94 121.92 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "330uF 6.3V polymer T520B337M006ATE040" (at 154.94 140.97 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B" (at 152.40 130.81 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid aac33c08-7345-478b-943b-6335f07bf989))
+    (pin "2" (uuid c788ff28-2c8f-4e38-8b88-0c1d556a4ade))
+    (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "C103") (unit 1))))
+  )
+  (label "SP2_BANK" (at 152.40 127.00 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 9d9f0681-c1dd-4eae-8123-a4b4c21eaacd))
+  (label "SP2_GND_CONTACT_2" (at 152.40 134.62 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 8b5285c0-5261-44e7-91a1-e3d29a22419a))
+  (symbol (lib_id "Device:C_Polarized") (at 165.10 130.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
+    (uuid f8e23797-2455-4cce-a226-f04218e35bf8)
+    (property "Reference" "C104" (at 167.64 121.92 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "330uF 6.3V polymer T520B337M006ATE040" (at 167.64 140.97 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B" (at 165.10 130.81 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid cf4eb36f-bebb-4f0a-b8a2-60bfdd5fba2a))
+    (pin "2" (uuid 1e618d9b-b064-4467-b38f-007aaf0cea05))
+    (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "C104") (unit 1))))
+  )
+  (label "SP2_BANK" (at 165.10 127.00 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 63960061-5008-4737-9005-6427df191bff))
+  (label "SP2_GND_CONTACT_2" (at 165.10 134.62 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid a78e3b7f-e6c9-4cf9-a4aa-e6377c915ce6))
+  (symbol (lib_id "Device:C_Polarized") (at 177.80 130.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
+    (uuid 65db9332-9652-444a-a597-1255c47df7c2)
+    (property "Reference" "C105" (at 180.34 121.92 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "330uF 6.3V polymer T520B337M006ATE040" (at 180.34 140.97 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B" (at 177.80 130.81 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid a9c53054-cafb-42bf-b1fe-a463b210df6d))
+    (pin "2" (uuid 61793fc8-3f84-4d83-b919-65d1bb1f44a7))
+    (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "C105") (unit 1))))
+  )
+  (label "SP2_BANK" (at 177.80 127.00 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid d1badd8a-db6f-47fa-beb2-e1c34b09518d))
+  (label "SP2_GND_CONTACT_2" (at 177.80 134.62 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 49554dbd-097d-4de5-9f6a-a97c3292dad2))
+  (symbol (lib_id "Device:C_Polarized") (at 190.50 130.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
+    (uuid d769e165-71d1-4eaf-82c5-a5ab156025a1)
+    (property "Reference" "C106" (at 193.04 121.92 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "330uF 6.3V polymer T520B337M006ATE040" (at 193.04 140.97 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B" (at 190.50 130.81 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid 9359e5c1-0591-4068-81df-f3bced903aa5))
+    (pin "2" (uuid 8b0e3d61-cd30-42e2-8a25-0f2bad60d7b8))
+    (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "C106") (unit 1))))
+  )
+  (label "SP2_BANK" (at 190.50 127.00 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 20f02ad5-283d-4ea7-a47e-aca8fad27715))
+  (label "SP2_GND_CONTACT_2" (at 190.50 134.62 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 99b0395a-569c-473b-a88b-e4e51bf57e1e))
+  (symbol (lib_id "Device:C_Polarized") (at 203.20 130.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
+    (uuid 242c5d00-a0f5-415e-a1f4-b81294bf311a)
+    (property "Reference" "C107" (at 205.74 121.92 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "330uF 6.3V polymer T520B337M006ATE040" (at 205.74 140.97 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B" (at 203.20 130.81 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid 98757e78-ea1a-49c9-ae59-ec0fd6d96363))
+    (pin "2" (uuid 444242bf-88e5-4053-91ec-579ccc8dbde7))
+    (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "C107") (unit 1))))
+  )
+  (label "SP2_BANK" (at 203.20 127.00 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 3742ec4a-9471-4432-a1a4-b4bbb088f43a))
+  (label "SP2_GND_CONTACT_2" (at 203.20 134.62 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid ef3992ef-4a3c-46ba-98bf-43d1572461e4))
+  (symbol (lib_id "Device:C_Polarized") (at 215.90 130.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
+    (uuid b54d32aa-37e1-42a4-92bb-143e27045904)
+    (property "Reference" "C108" (at 218.44 121.92 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "330uF 6.3V polymer T520B337M006ATE040" (at 218.44 140.97 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B" (at 215.90 130.81 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid 6e9a5042-b405-4e02-be16-b91bba582582))
+    (pin "2" (uuid b2a8f6f1-cbca-4c62-9b7d-88deb6860214))
+    (instances (project "AllTheFish_SP2_Daughterboard" (path "/d5f01000-2026-4c19-8c00-000000000001" (reference "C108") (unit 1))))
+  )
+  (label "SP2_BANK" (at 215.90 127.00 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid d84cf8eb-ec1d-4405-87ce-3e8c38c4d346))
+  (label "SP2_GND_CONTACT_2" (at 215.90 134.62 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid 262ce52f-109f-4d37-852b-2cc89b202443))
+  (text "Input ideal diode U101 isolates the console rail; R101 charges the hold-up bank C103-C108 (SP2_BANK), which feeds SP2_3V3 through U102 when the rail sags 80-250 mV below it (LM66100 SLVSEZ8A). Values provisional." (at 55.88 152.4 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid c0145bd4-6c61-49df-ae0a-7185344532e5))
   (sheet_instances (path "/" (page "1")))
 )

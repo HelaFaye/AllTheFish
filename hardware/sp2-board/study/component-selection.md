@@ -15,6 +15,20 @@
 
 On the owner's request, two 22 µF 10 V X5R 0805 capacitors (C101, C102) sit on the daughterboard between `SP2_3V3` and `SP2_GND_CONTACT_2`, on the front (header) face at (104.0, 106.5) and (106.5, 106.5), fed by a back-layer tee from the 3.3 V finger track, one via at (103.0, 111.6) and a front-layer track. They are ahead of the mainboard load switch, so they charge straight from the console at power-up with no ramp control: inrush ≈ C × (console 3.3 V rise rate), and that rise rate is unknown. 44 µF nominal (roughly half that effective at 3.3 V for 0805 X5R, DC-bias derived, not measured) is twice the single 22 µF the SD2SP2 Pro puts directly on the same rail. They add little to TX-burst support next to the mainboard's 940 µF; their main value is local decoupling at the connector. Height: 0805 is about 1.25 mm, below the Amphenol header on the same face, so within the owner's height assumption.
 
+### Hold-up power path (2026-12-22, owner direction: most bulk on the daughterboard)
+
+| Ref | Part | Role | Source |
+|---|---|---|---|
+| U101 | TI LM66100DCK (SC-70-6) | Input ideal diode: edge contact 1 (`SP2_3V3_RAW`) to `SP2_3V3`; `CE` tied to `VOUT` (always-on reverse-current blocking) isolates the console rail | LM66100 datasheet SLVSEZ8A (Jun 2019), sha256 `a2900bf8…e188`: 1.5–5.5 V, 1.5 A, RON 91 mΩ typ / 110 mΩ max at 3.6 V; turns off when VOUT exceeds VIN by VOFF 0–80 mV, within tOFF 2 µs |
+| R101 | 33 Ω 1 % 1206 (≥0.25 W) | Charges the bank from `SP2_3V3`; peak 100 mA with the bank empty, τ ≈ 65 ms | derived |
+| C103–C108 | 6 × KEMET T520B337M006ATE040, 330 µF 6.3 V polymer, B/3528-20, 40 mΩ | Hold-up bank `SP2_BANK`, 1.98 mF nominal (1.58–2.38 mF) | KEMET T52X datasheet T2076_T52X-530, sha256 `3e09ebf0…2ac` |
+| U102 | TI LM66100DCK | Bank-to-rail ideal diode (`CE` to `VOUT`): conducts once `SP2_3V3` falls VON 80–250 mV (150 typ) below the bank; its hysteresis stops a top-off surge through the diode | SLVSEZ8A |
+| C4 | removed | the switch output keeps C3 (470 µF) plus ceramics; CT (C2) 47 nF → 22 nF | `study/power-entry-ct.json` |
+
+Derived from datasheet-typical values, not measured (`study/power_entry_ct.py`): switch inrush ≤ 64 mA with 22 nF; console draw at power-up ≤ 164 mA (bank charge + switch inrush, series resistance ignored); typical turn-on ~84 ms (was ~179 ms); hold-up of 1.32–1.65 ms for a 300 mA deficit and 3.96–4.95 ms for 100 mA over a 0.25 V window. Header pin 1 still carries the mainboard load-switch input, so the split-board contract is unchanged at the header.
+
+Why not supercapacitors: common EDLC cells are 2.7 V, so 3.3 V needs two in series with balancing (or a 3.8 V lithium-ion capacitor), small coin types have tens of ohms of ESR, and they leak and age with heat. They would only help behind this same R101/U102 path, for longer dips; the SP2 rail still supplies the average current.
+
 ### Height check (2026-12-22)
 
 - KiCad's `CP_EIA-7343-20_Kemet-V` model (kicad-packages3D 9.0.0) measures 7.5 × 4.6 × 2.0 mm with OpenCascade; KEMET gives 1.9 ± 0.1 mm, so ≤2.0 mm. The microSD (Same Sky STEP) is 1.836 mm; the Samtec female socket on the same board is 8.51 mm per Samtec's SSW drawing.

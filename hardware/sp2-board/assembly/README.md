@@ -71,8 +71,9 @@ envelope.
 
 - U1 (81.0, 82.0, 90°), C3 (80.0, 71.5), crystal and RF network moved behind
   the daughterboard; the GPIO side (pins 15–28) faces the strip.
-- New daughterboard notch: x 97.55–99.60, 0.6 mm deep (top edge y 101.0 → 101.6),
-  over C13 (0201, VDD3P3_RTC) at mainboard (85.7, 82.6). Nearest daughterboard
+- New daughterboard notch: 0.6 mm deep (top edge y 101.0 → 101.6) over C13 (0201,
+  VDD3P3_RTC). First at x 97.55–99.60 over C13 at mainboard (85.7, 82.6); moved the same day
+  to x 92.90–94.95 with C13 at (85.7, 77.9), so C13 no longer blocks the GPIO pin exits. Nearest daughterboard
   copper: GND via at (96.31, 102.31), 0.8 mm from the notch; daughterboard DRC
   findings unchanged (6 report-only).
 - Mainboard rule areas `DAUGHTERBOARD_EDGE_STRIP_1..3` (F.Cu: footprints and pads
@@ -89,3 +90,12 @@ envelope.
   (was 4); see `../mainboard/ROUTABILITY.md`.
 
 Not verified: real socket datums, insertion depth, console clearance, DOL-001 fit.
+
+## Hold-up power path (2026-12-22)
+
+The daughterboard gained U101, U102, R101 (back face) and the C103–C108 bank (front face, right
+block). With every 3D model present (KiCad 9.0.0 packages3D for the B-case capacitor, SC-70-6 and
+1206), `check_interference.py` with Samtec's height still finds only the J1 contacts and the
+resting daughterboard edge. Front-face bank capacitors sit at least about 1.4 mm above the
+mainboard surface (derived); bay clearance for parts on either daughterboard face remains the
+owner's height assumption, not a measurement.

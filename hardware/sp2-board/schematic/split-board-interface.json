@@ -32,7 +32,9 @@
       "direction": "console_to_mainboard",
       "donor_pin_name": "+3.3",
       "notes": "Raw SP2 input rail; must enter the mainboard load-switch input. It is not the post-switch +3V3 rail.",
-      "daughterboard_net": "SP2_3V3"
+      "daughterboard_net": "SP2_3V3",
+      "daughterboard_contact_net": "SP2_3V3_RAW",
+      "daughterboard_power_path": "2026-12-22: edge-finger contact 1 (SP2_3V3_RAW) enters ideal diode U101 (TI LM66100, CE tied to VOUT); its output SP2_3V3 goes to header pin 1. R101 (33 ohm) charges hold-up bank C103-C108 (6 x 330 uF polymer, net SP2_BANK), which feeds SP2_3V3 through ideal diode U102 when the rail sags 80-250 mV below the bank (LM66100 SLVSEZ8A, VON). Header pin 1 still carries the mainboard load-switch input; values are provisional and unmeasured."
     },
     {
       "pin": 2,
@@ -943,8 +945,7 @@
         "embedded_pcb_lcsc": "C1525",
         "embedded_lcsc_actual_mapping": "Samsung CL05B104KO5NNNC, 100nF, 16V, X7R, 0402",
         "allthefish_targets": [
-          "C3",
-          "C4"
+          "C3"
         ],
         "disposition": "PREFERRED_EXACT_PRO_MPN_PENDING_3V3_DC_BIAS_APPLICATION_SCOPE_AND_INRUSH_CHECK",
         "manufacturer_scope_note": "Murata reference sheet says for only mobile devices; resolve application-scope note before adoption outside that category."
