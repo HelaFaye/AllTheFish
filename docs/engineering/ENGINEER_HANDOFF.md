@@ -2022,3 +2022,26 @@ Samtec SSW/TSW PSS Revision B §1.1 explicitly defaults the specification to a t
 - ESP-IDF driver-test requirements include 4-byte RX DMA alignment and length, configured maximum transfer size, actual descriptor trans_len, buffer ownership until result retrieval, queue-full/timeout, ISR callback restrictions and recovery/re-arm cases.
 - No physical qualification is claimed. Actual SP2 timing/voltage, rail droop/inrush, 4-bit SDMMC, RF, mechanical fit and Swiss compatibility remain hardware/product gates.
 - **Next owner/engineer actions:** implement P1 and P2 in AllTheFish CI using the existing platform workflow; implement P3/P4 only in the HelaFaye Dolphin fork; add P5 scenario files/runner after the event/telemetry schema is agreed; plan P6 on the actual board with controlled 3.3 V instrumentation and the project's physical safety gates.
+
+
+## 2026-12-22 — P1/P2 CI implementation handoff
+
+**Implementation checkpoint:** [9d7e8ae57b4f40998fbcec847172058c296c83e8](https://github.com/HelaFaye/AllTheFish/commit/9d7e8ae57b4f40998fbcec847172058c296c83e8) on claude/sp2-board-design, PR #6.
+
+### Completed and verified
+
+- Added firmware/sp2-exi/fixture_contract.py, test_fixture_contract.py and validate_fixture_pinmap.py.
+- The pin validator follows the actual pinned QEMU fixture GPIO macros through the AllTheFish ESP32-S3 symbol, generated U1 pin/net assignments, nets.json and SP2 connector contacts. All five mappings pass (CS GPIO10, SCLK GPIO12, GC_OUT GPIO11, GC_IN GPIO13, INT GPIO14).
+- Host/source-contract tests passed 9/9. They cover a golden 8-byte read header, count/LBA validation, fixed status signature/sequence/state/reserved bytes, fixed payload vectors, DMA-capable receive-buffer allocation and multiple-of-four sizes, descriptor sizing/length fields, and queued descriptor retrieval ordering. They do not simulate the ESP-IDF queue-full/timeout/ISR/recovery behavior.
+- The existing build-sp2-exi-qemu workflow now builds and runs four QTests: EXI-host 3/3, GP-SPI 8/8, GPIO 8/8 and brown-out 3/3 (22/22 total). Build/run logs and source/pin manifest are retained in [artifact 17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059).
+- Board workflow [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432) passed 2/2. Platform workflow [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773) passed both QEMU build jobs, the SP2 QTest/host-contract job, and the HW-747 platform job. The existing firmware-in-QEMU repeated-read job was still in runner/container initialization; check the run before claiming the entire platform workflow passed.
+- No QEMU or ESP-IDF pin change: ESP-IDF 051e4c4eb20346e043cdd47bc388fde75ff8af63, qemu_esp32 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff, Espressif QEMU base 7411393a2f61e6f0b05af00276d30780769e0839. HW-747 and SP2 QEMU build caches remain independent.
+- No firmware or QEMU source, schematic, PCB or connector changes were made. No real hardware was accessed.
+
+### Remaining work
+
+1. Add real runtime tests for queue-full/timeout, delayed completion and buffer ownership, truncated/partial headers and payloads, missing/stuck ready, and reset/re-arm. Static source pattern checks are not substitutes.
+2. P3: add a deterministic SP2 mock device and guest through real EXI channel 2/device 0 only in HelaFaye/dolphin; upstream remains prohibited for AI-assisted contributions.
+3. P4: implement the Dolphin↔QEMU bridge only after an explicit persistent-CS/session contract is specified; distinguish EXI DMA from ESP32 GDMA.
+4. P5: add deterministic scenario profiles/result schema without OpenEMS as dependency or runtime.
+5. P6: physical continuity/electrical/timing/power/inrush/4-bit SDMMC/Swiss/RF/mechanical qualification remains separate and cannot be replaced by emulator results.

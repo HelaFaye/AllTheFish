@@ -544,3 +544,14 @@ The proposed test architecture is documented in [TEST_STRATEGY.md](TEST_STRATEGY
 The design separates GameCube EXI host behavior (Dolphin), ESP32-S3 device/firmware behavior (the exact pinned qemu_esp32 model and ESP-IDF v6.1.1 fixture), deterministic scenario scheduling/telemetry (patterns adapted from OpenEMS), and physical qualification. It does not add OpenEMS as a dependency, change either QEMU pin, alter firmware or PCB sources, or claim physical qualification.
 
 Priority order: preserve the current 24-read / 27 MHz and 1 MHz baseline; add schematic-to-fixture pin-map and ESP-IDF descriptor-contract tests; run the relevant QEMU device QTests in the existing SP2 QEMU build path; add a fork-only Dolphin SP2 mock-device test; then implement the explicitly framed Dolphin-to-QEMU bridge and deterministic scenario profiles. Physical SPI timing, power/inrush, SDMMC, RF and Swiss compatibility remain separate hardware/product gates.
+
+
+## 2026-12-22 — P1/P2 CI implementation checkpoint
+
+Implemented the fixture-derived GPIO/netlist validator, host-side header/status/payload and static driver-contract suite, and four relevant QEMU QTests in the existing SP2 platform workflow. The board workflow also triggers for changes under firmware/sp2-exi/**.
+
+On implementation checkpoint [9d7e8ae57b4f40998fbcec847172058c296c83e8](https://github.com/HelaFaye/AllTheFish/commit/9d7e8ae57b4f40998fbcec847172058c296c83e8), board CI [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432) passed 2/2. Platform CI [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773) passed its two QEMU build jobs, SP2 QTest/host-contract job, and HW-747 platform job. The separate SP2 firmware-in-QEMU repeated-read job was still pending runner initialization when written.
+
+P1/P2 results: 5/5 fixture GPIO mappings pass; 9/9 host/source-contract tests pass; 22/22 QTest cases pass (3 EXI-host, 8 GP-SPI, 8 GPIO, 3 brown-out). QEMU logs/manifest are retained in [artifact 17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059). ESP-IDF v6.1.1, qemu_esp32 and Espressif QEMU base pins remain unchanged.
+
+Next: complete runtime coverage for queue-full/timeout, delayed completion and buffer ownership, partial/short transfers, missing/stuck ready and reset/re-arm. Then proceed to the fork-only Dolphin mock and explicit CS-aware bridge. P5 deterministic scenario runner and P6 physical tests remain separate. No physical or production-protocol qualification is claimed.

@@ -1,7 +1,7 @@
 # AllTheFish test implementation checklist
 
 **Date:** 2026-12-22  
-**Status:** P1 source-derived and host-contract checks implemented; P2 QTests integrated into the existing platform workflow; exact-head CI pending. Runtime negative/recovery and queue/timeout tests remain open.  
+**Status:** P1 source-derived and host-contract checks passed on 9d7e8ae57b4f40998fbcec847172058c296c83e8; P2 QTests passed (22 cases) in the existing platform workflow. Board workflow passed 2/2. The full platform workflow's separate SP2 firmware-in-QEMU repeat-read job was still pending runner initialization when recorded. Runtime negative/recovery and queue/timeout tests remain open.  
 **Parent strategy:** [TEST_STRATEGY.md](TEST_STRATEGY.md)  
 **Execution branch:** claude/sp2-board-design (PR #6).
 
@@ -9,12 +9,12 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 
 ## P0 — preserve the validated baseline
 
-- [ ] Keep the HW-747 QEMU pin and its cache independent from the SP2 EXI QEMU pin/cache.
-- [ ] Keep ESP-IDF v6.1.1 pinned to commit 051e4c4eb20346e043cdd47bc388fde75ff8af63.
-- [ ] Keep the SP2 fixture QEMU pin at 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff until a separately reviewed emulator update is ready.
-- [ ] Preserve the existing 24-read sweeps at 27 MHz and 1 MHz, full payload byte checks, status sequence/state checks, ready-line checks and descriptor-length checks.
-- [ ] Attach the exact AllTheFish, ESP-IDF, QEMU and Espressif QEMU base revisions to every result artifact.
-- [ ] Re-run the existing board and platform workflows on the first code-bearing follow-up; docs-only updates must not be described as hardware or firmware revalidation.
+- [x] Keep the HW-747 QEMU pin and its cache independent from the SP2 EXI QEMU pin/cache.
+- [x] Keep ESP-IDF v6.1.1 pinned to commit 051e4c4eb20346e043cdd47bc388fde75ff8af63.
+- [x] Keep the SP2 fixture QEMU pin at 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff; no emulator pin bump was needed.
+- [x] Preserve the existing 24-read sweeps at 27 MHz and 1 MHz, full payload byte checks, status sequence/state checks, ready-line checks and descriptor-length checks. The original checkpoint passed; exact-head rerun is the one remaining platform job.
+- [x] Add exact AllTheFish, qemu_esp32 and Espressif QEMU base revisions to the SP2 QTest artifact manifest; the separate ESP-IDF jobs verify the pinned ESP-IDF version.
+- [x] Re-run both existing board and platform workflows on the first code-bearing follow-up. Board workflow passed; platform QEMU/QTest and HW-747 jobs passed, with the SP2 firmware-in-QEMU repeat-read job pending.
 
 **Exit:** baseline evidence remains independently reproducible and its limitations remain explicit.
 
@@ -30,12 +30,12 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 
 ## P2 — QEMU device-model QTests
 
-- [x] Integrate esp32s3-exi-host-test into the existing SP2 QEMU build path (CI result pending).
-- [x] Integrate esp32s3-gpspi-test for the GP-SPI controller and modeled pin behavior (CI result pending).
-- [x] Integrate esp32s3-gpio-test for the INT/open-drain/pull/interrupt model (CI result pending).
-- [x] Integrate esp32s3-brownout-test for modeled supply and reset transitions (CI result pending).
-- [x] Add QTest build/run logs and AllTheFish, qemu_esp32 and Espressif-QEMU revision metadata to the SP2 QEMU artifact (CI result pending).
-- [ ] Keep the SD-card SPI-device test out of any claim of 4-bit SDMMC coverage.
+- [x] Build and run esp32s3-exi-host-test: 3/3 cases passed.
+- [x] Build and run esp32s3-gpspi-test: 8/8 cases passed.
+- [x] Build and run esp32s3-gpio-test: 8/8 cases passed.
+- [x] Build and run esp32s3-brownout-test: 3/3 cases passed.
+- [x] Upload QTest build/run logs and AllTheFish, qemu_esp32 and Espressif-QEMU revision metadata: [artifact 17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059).
+- [x] Keep the SD-card SPI-device test out of any claim of 4-bit SDMMC coverage.
 - [ ] Run the QEMU test suite under ASan/UBSan when QEMU model code is changed, as directed by qemu_esp32 testing documentation.
 
 **Exit:** each used QEMU model has direct register-level regression evidence, not just a successful QEMU binary build.
@@ -100,3 +100,13 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 - [ ] Keep exact QEMU and ESP-IDF pins visible in logs and artifacts.
 - [ ] Update this checklist, TEST_STRATEGY.md, PLAN.md, PROGRESS.md and ENGINEER_HANDOFF.md when a gate changes.
 - [ ] Report passed, failed, skipped and not-yet-implemented cases separately.
+
+
+## Verified checkpoint — 2026-12-22
+
+- Source/test checkpoint: [9d7e8ae57b4f40998fbcec847172058c296c83e8](https://github.com/HelaFaye/AllTheFish/commit/9d7e8ae57b4f40998fbcec847172058c296c83e8).
+- Board workflow: [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432), 2/2 jobs passed.
+- Platform workflow: [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773); both QEMU build jobs, HW-747 qualification, and SP2 QTest/host-contract job passed. The separate SP2 firmware-in-QEMU sweep remained pending runner/container initialization at the time recorded.
+- Host/source-contract suite: 9/9 tests passed. Fixture GPIO/netlist validator: all five pins passed.
+- QTest suite: 22/22 cases passed across the four named targets. Artifact: [17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059).
+- Remaining P1 work is runtime queue exhaustion/timeout, delayed completion and ownership, partial transfers, ready-line faults, and reset/re-arm. QTest coverage does not supply those ESP-IDF driver-runtime cases.
