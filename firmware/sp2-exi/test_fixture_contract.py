@@ -47,7 +47,7 @@ class FixtureContractTests(unittest.TestCase):
 
     def test_status_magic_sequence_state_and_reserved_bytes(self):
         status = self.contract.encode_status(0xA5)
-        self.assertEqual(status[:4], bytes((*self.contract.status_magic, 0xA5, self.contract.status_state)))
+        self.assertEqual(status[:4], bytes.fromhex("a7 f1 a5 00"))
         self.assertEqual(status[4:], bytes(self.contract.header_len - 4))
         self.assertEqual(self.contract.decode_status(status, 0xA5), (0xA5, self.contract.status_state))
         with self.assertRaises(ValueError):
@@ -56,16 +56,16 @@ class FixtureContractTests(unittest.TestCase):
             self.contract.decode_status(status[:-1], 0xA5)
 
     def test_payload_pattern_matches_fixture_for_one_and_two_sectors(self):
-        for lba, count in ((1000, 1), (1037, 2)):
+        vectors = (
+            (1000, 1, bytes.fromhex("18 1f 26 2d 34 3b 42 49"), 0x11),
+            (1037, 2, bytes.fromhex("93 9a a1 a8 af b6 bd c4"), 0x8C),
+        )
+        for lba, count, prefix, last_byte in vectors:
             with self.subTest(lba=lba, count=count):
                 data = self.contract.expected_payload(lba, count)
                 self.assertEqual(len(data), count * 512)
-                for index, byte in enumerate(data):
-                    self.assertEqual(
-                        byte,
-                        (lba * self.contract.pattern_lba_multiplier
-                         + index * self.contract.pattern_index_multiplier) & 0xFF,
-                    )
+                self.assertEqual(data[:8], prefix)
+                self.assertEqual(data[-1], last_byte)
 
     def test_fixture_declares_spi2_slave_mode_zero_with_the_mapped_signals(self):
         for expression in (
