@@ -20,15 +20,18 @@ class ExiHost:
         end = time.time() + timeout
         last_error = None
         while time.time() < end:
+            sock = None
             try:
-                self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-                self.sock.settimeout(30)
-                self.sock.connect(socket_path)
+                sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                sock.settimeout(30)
+                sock.connect(socket_path)
+                self.sock = sock
                 self.stream = self.sock.makefile("rw", buffering=1)
                 break
             except OSError as exc:
                 last_error = exc
-                self.sock.close()
+                if sock is not None:
+                    sock.close()
                 time.sleep(0.2)
         else:
             raise TimeoutError(f"could not connect to QEMU EXI-host socket: {last_error}")
@@ -90,6 +93,10 @@ def transfer(host, hz, name, tx, expected_rx):
 
 
 def run_cycle(node, host, hz, cycle):
+    wait_marker(node, "OVERSIZE_REJECT_PASS", cycle)
+    wait_marker(node, "QUEUE_FULL_TIMEOUT_PASS", cycle)
+    wait_marker(node, "EMPTY_RESULT_TIMEOUT_PASS", cycle)
+    wait_marker(node, "RX_BUFFER_OWNERSHIP_PASS", cycle)
     wait_marker(node, "READY", cycle)
     require(host.waitint(0, 20_000_000), f"cycle {cycle + 1}: initial A ready did not assert")
     transfer(host, hz, "A full transfer", bytes.fromhex("11 12 13 14"),
@@ -99,6 +106,7 @@ def run_cycle(node, host, hz, cycle):
 
     transfer(host, hz, "B partial transfer", bytes.fromhex("21 22"),
              bytes.fromhex("b1 b2"))
+    wait_marker(node, "PARTIAL_TRANS_LEN_PASS", cycle)
     wait_marker(node, "B_DONE_STUCK_LOW", cycle)
     require(host.int_level() == 0, f"cycle {cycle + 1}: INT did not remain low after B")
     require(not host.waitint(1, 1_000_000),

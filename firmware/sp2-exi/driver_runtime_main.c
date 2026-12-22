@@ -14,6 +14,7 @@
 #include "driver/gpio.h"
 #include "driver/spi_slave.h"
 #include "esp_err.h"
+#include "esp_attr.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "soc/gpio_struct.h"
@@ -186,6 +187,9 @@ static void app_test(void)
                   spi_slave_get_trans_result(SPI2_HOST, &done, 0), ESP_ERR_TIMEOUT);
     require_true("rx_buffer_owned_until_completion",
                  rx_a[0] == 0xCC && rx_b[0] == 0xCC && rx_c[0] == 0xCC);
+    printf("runtime: QUEUE_FULL_TIMEOUT_PASS\n");
+    printf("runtime: EMPTY_RESULT_TIMEOUT_PASS\n");
+    printf("runtime: RX_BUFFER_OWNERSHIP_PASS\n");
     printf("runtime: READY\n");
     fflush(stdout);
 
@@ -207,6 +211,7 @@ static void app_test(void)
     const uint8_t rx_b_expected[2] = {0x21, 0x22};
     check_result("result_B_partial", done, &trans_b, 16, rx_b, rx_b_expected, sizeof(rx_b_expected));
     require_true("partial_rx_tail_unchanged", rx_b[2] == 0xCC && rx_b[3] == 0xCC);
+    printf("runtime: PARTIAL_TRANS_LEN_PASS\n");
     wait_for_armed_token(3, "queue_C_without_ready_armed");
 
     /*
