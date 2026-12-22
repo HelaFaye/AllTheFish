@@ -106,7 +106,7 @@ The pinned QEMU source has a documented device-test suite. Add the relevant QTes
 | esp32s3-gpio-test | GPIO matrix/pulls, open-drain behavior, interrupt transitions and logic-analyzer drive semantics used by INT | Board pull-up value, line capacitance, voltage thresholds or physical timing |
 | esp32s3-brownout-test | Modeled supply events, brown-out detector behavior and reset/power-cut state transitions | Actual SP2 source impedance, load-switch inrush, voltage droop or board reset ramp |
 
-Build and run the tests using the commands documented in the pinned QEMU docs/testing.md: build each selected tests/qtest/<name> target with Ninja, then run it with QTEST_QEMU_BINARY pointing at the matching qemu-system-xtensa. Preserve QEMU's test output as a CI artifact and record the exact QEMU pin and base commit.
+Build and run the tests using the commands documented in the pinned QEMU docs/testing.md: build each selected QTest target under tests/qtest with Ninja, then run it with QTEST_QEMU_BINARY pointing at the matching qemu-system-xtensa. Preserve QEMU's test output as a CI artifact and record the exact QEMU pin and base commit.
 
 Do not include the SD-card SPI-device QTest as evidence for AllTheFish's 4-bit SDMMC path. The board puts the microSD behind the ESP32-S3 SDMMC host; SPI-mode SD tests cover a different interface. Do not claim SDMMC coverage until the exact ESP32-S3 SDMMC path is modeled and validated, or the physical card test is run.
 
@@ -158,7 +158,7 @@ Implement this in two separable steps in the HelaFaye Dolphin fork:
 
 Only a passing E2 run demonstrates an end-to-end emulated GameCube-host-to-ESP32-firmware software path. It still does not prove console electrical compatibility or timing on a real DOL-001.
 
-Dolphin's repository-level AGENTS.md explicitly prohibits AI/LLM-assisted contributions upstream. Any AI-assisted test harness or bridge work must remain in the HelaFaye fork; do not submit it to dolphin-emu upstream.
+Dolphin's repository-level AGENTS.md and Contributing.md explicitly prohibit AI/LLM-assisted contributions upstream. Any AI-assisted test harness or bridge work must remain in the HelaFaye fork; do not submit it to dolphin-emu upstream. If fork-local C++ code is later added, follow the fork's coding-style requirements, including its clang-format version.
 
 ### Layer F — deterministic scenario profiles and telemetry
 
@@ -246,3 +246,5 @@ Every report must state what was not tested. In particular, do not report a gene
 - [OpenEMS simulator component test example](https://github.com/OpenEMS/openems/blob/517119ccaf1906666676cfeeee2662b4513e5aad/io.openems.edge.simulator/test/io/openems/edge/simulator/io/SimulatorIoDigitalInputOutputImplTest.java)
 - [OpenEMS ComponentTest harness](https://github.com/OpenEMS/openems/blob/517119ccaf1906666676cfeeee2662b4513e5aad/io.openems.edge.common/src/io/openems/edge/common/test/ComponentTest.java)
 - [OpenEMS simulator app test and lifecycle](https://github.com/OpenEMS/openems/blob/517119ccaf1906666676cfeeee2662b4513e5aad/io.openems.edge.simulator/test/io/openems/edge/simulator/app/SimulatorAppImplTest.java)
+
+- [Dolphin coding style and legal requirements](https://github.com/HelaFaye/dolphin/blob/dace086c4f9c1954bb9306a5a15b489dc5a98483/Contributing.md)
