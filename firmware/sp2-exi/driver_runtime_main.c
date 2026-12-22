@@ -161,7 +161,8 @@ static void app_test(void)
 {
     gpio_config_t ready_gpio = {
         .pin_bit_mask = 1ULL << PIN_INT,
-        .mode = GPIO_MODE_OUTPUT_OD,
+        /* Input enabled too: gpio_get_level() reads 0 on a pad without input (ESP-IDF gpio.h). */
+        .mode = GPIO_MODE_INPUT_OUTPUT_OD,
         .pull_up_en = GPIO_PULLUP_ENABLE,
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
         .intr_type = GPIO_INTR_DISABLE,
