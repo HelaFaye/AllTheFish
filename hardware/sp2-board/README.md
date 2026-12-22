@@ -61,6 +61,7 @@ The owner-approved Pro-equivalence assumption allows preliminary daughterboard P
 | `AllTheFish_SP2.pretty/Molex_1050270001_SD2SP2.kicad_mod` | **Historical only:** Molex 105027-0001 footprint inherited from SD2SP2 V1.2a; not the current schematic/procurement part |
 | `LICENSE.SD2SP2` | MIT notice for the geometry these are derived from |
 | `schematic/AllTheFish_SP2.kicad_sch`, `schematic/nets.json` | Horizontal mainboard schematic and SP2-receptacle/MCU/power/storage netlist contract |
+| `AllTheFish_SP2_Mainboard.kicad_pcb`, `mainboard/gen_mainboard_placement.py` | Preliminary, unrouted mainboard placement study on the Pro 2.0 outer outline (4 layers, 2.0 mm); generated with KiCad 9 `pcbnew`; not for fabrication |
 | `schematic/AllTheFish_SP2_Daughterboard.kicad_sch`, `schematic/daughterboard-nets.json` | Passive insertion daughterboard schematic: eight independent same-numbered edge-contact/header paths; contact 2 and contact 8 retain separate local ground-return nets |
 | `schematic/gen_schematic.py`, `schematic/AllTheFish_SP2.kicad_sym` | Generator and project symbols; `gen_schematic.py KICAD_SYMBOLS_7.0.9_DIR` writes both schematic sheets and both JSON netlist contracts |
 | `schematic/check_schematic.py` | Checks a KiCad-exported netlist against a selected expected JSON netlist; pass the second argument for the daughterboard contract |

@@ -124,6 +124,25 @@ jobs:
           cat "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
           test -s "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
 
+      - name: KiCad 9.0.9 DRC for preliminary mainboard placement study (fails on placement violations)
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          BOARD="hardware/sp2-board/AllTheFish_SP2_Mainboard.kicad_pcb"
+          kicad-cli pcb drc --severity-all --format json --output "$OUT/AllTheFish_SP2_Mainboard.drc.json" "$BOARD" || true
+          kicad-cli pcb drc --severity-all --output "$OUT/AllTheFish_SP2_Mainboard.drc.rpt" "$BOARD" || true
+          python3 - "$OUT/AllTheFish_SP2_Mainboard.drc.json" <<'PY'
+          import collections, json, sys
+          report = json.load(open(sys.argv[1]))
+          counts = collections.Counter(v["type"] for v in report.get("violations", []))
+          unconnected = len(report.get("unconnected_items", []))
+          print(f"Mainboard placement DRC: {dict(counts)}; unconnected (unrouted, report-only): {unconnected}")
+          allowed = {"lib_footprint_issues", "lib_footprint_mismatch"}
+          blocking = {k: v for k, v in counts.items() if k not in allowed}
+          if blocking:
+              raise SystemExit(f"Placement violations on preliminary mainboard: {blocking}")
+          PY
+
       - name: Verify embedded/project-library footprint parity with KiCad Python API
         shell: bash
         run: |
