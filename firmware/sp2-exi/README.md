@@ -93,9 +93,15 @@ model belongs in qemu_esp32.
 
 The runtime test prints through `rt_printf()`. ESP-IDF's USB-Serial-JTAG console rejects writes
 while its SOF-based connection monitor thinks the host is gone (about four FreeRTOS ticks without
-SOF), and printf then drops the line. Under the pinned QEMU model and `-icount sleep=off` this
-happened intermittently (a marker vanished, the firmware carried on, and the runner waited for it;
+SOF), and printf then drops the line. The tick ISR replays missed ticks back-to-back, so a tick
+serviced four or more ticks late looks like a disconnect; in QEMU this happened intermittently
+around `spi_slave_free()`/`spi_slave_initialize()` (a marker vanished, the firmware carried on, and the runner waited for it;
 reproduced locally in 4 of 8 runs). `rt_printf()` waits, bounded, for the monitor to see the host
 and retries a rejected line; the counts are printed as `CONSOLE_RECONNECT_WAITS` and recorded in
 `result.txt`. The runtime test also uses its own `main/CMakeLists.txt`
 (`driver_runtime_CMakeLists.txt`) to add `esp_driver_usb_serial_jtag`.
+
+Patch 0046 on `HelaFaye/qemu_esp32` branch `claude/esp32s3-gpspi-slave-bitlen` (`3a590aa`, not
+merged or pinned here) makes the slave model report short transfers as ESP-IDF expects; with it
+the runtime test reads `trans_len` 16. Once it is merged and `qemu_esp32.commit` is bumped, the
+test can require 16.

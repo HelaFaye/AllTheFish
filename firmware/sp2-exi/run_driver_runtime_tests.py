@@ -85,7 +85,7 @@ def wait_marker(node, name, occurrence, timeout=120):
 # is accepted and reported as a model limitation (see driver_runtime_main.c).
 PARTIAL_OBSERVATIONS = []
 # (waits, retries) per boot: times the firmware held a console line until ESP-IDF's USB-Serial-JTAG
-# connection monitor saw the QEMU host again (see rt_printf() in driver_runtime_main.c).
+# connection monitor saw the host again after late, replayed ticks (see rt_printf() in driver_runtime_main.c).
 CONSOLE_WAITS = []
 
 
@@ -195,7 +195,7 @@ def main():
             "(ESP-IDF contract 16; 15 = pinned QEMU slave-model DATA_BITLEN limitation; "
             "real ESP32-S3 short-transfer behaviour unmeasured).\n"
             f"Console reconnect waits/retries per boot: {CONSOLE_WAITS} "
-            "(QEMU USB-Serial-JTAG SOF timing; see driver_runtime_main.c).\n"
+            "(USB-Serial-JTAG connection monitor after late ticks; see driver_runtime_main.c).\n"
         )
         result_path.write_text(result, encoding="utf-8")
         print(result, end="")

@@ -1,3 +1,9 @@
+## 2026-12-22 — CI on `28e251f`; qemu_esp32 patch 0046 for slave DATA_BITLEN
+
+- CI on `28e251f`: board [51148552990](https://github.com/HelaFaye/AllTheFish/actions/runs/51148552990) pass (99/99 + 22; netlists 34/142 and 10/44 match; ERC 0 errors, 2 and 1 warnings; daughterboard DRC 6 report-only; mainboard gate `{'isolated_copper': 2}`, 111 unrouted); platform [51148553018](https://github.com/HelaFaye/AllTheFish/actions/runs/51148553018) pass (EXI `all reads ok` at both clocks; runtime test PASS, partial `trans_len` [15, 15], console waits [(1, 0), (0, 0)]).
+- `HelaFaye/qemu_esp32` branch `claude/esp32s3-gpspi-slave-bitlen` (`3a590aa`, pushed, no PR): patch 0046 sets slave `DATA_BITLEN` to the armed (TX DMA chain) length less one once reached and to the bits received for a shorter transfer, as ESP-IDF's `spi_slave_hal_store_result()` expects. Local: series 0001–0046 applies, 24 qtest suites / 102 tests pass, `firmware/exi-slave` check passes at 27 MHz and 1 MHz, and the AllTheFish runtime test reads `trans_len` 16 (three runs). Not pinned here until merged.
+- Correction: the dropped console markers come from ESP-IDF's tick ISR replaying missed ticks back-to-back after a late tick (the connection monitor then sees one SOF and none after), not from the QEMU SOF timer, which shares the virtual clock with the systimer. No model change for that; `rt_printf()` stays.
+
 ## 2026-12-22 — Hold-up power path on the daughterboard; mainboard routing pass
 
 - Owner direction: move most bulk capacitance to the interposer daughterboard, supplement on the mainboard; address the CT/boot-timing limit. Options reviewed: retune CT only; split rail with a current-limited hold-up bank and ideal diode (adopted); supercapacitors (rejected for now: 2.7 V cells, ESR, leakage); console FIL22/power mod (optional future upgrade, not required).

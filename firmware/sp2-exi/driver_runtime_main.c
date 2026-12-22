@@ -53,10 +53,11 @@ static volatile uint32_t armed_token;
  * The console is ESP-IDF's USB-Serial-JTAG VFS. Its writes fail with EIO, and printf drops the
  * text, while usb_serial_jtag_is_connected() is false: the connection monitor clears it from the
  * FreeRTOS tick hook after about four ticks without a USB SOF interrupt
- * (usb_serial_jtag_connection_monitor.c, v6.1.1). The pinned QEMU model raises SOF from a 1 ms
- * virtual-clock timer; under -icount sleep=off a few ticks occasionally pass without one, and a
- * marker printed then was lost while the firmware itself behaved correctly (the runner then
- * waited forever). rt_printf() formats one complete line, waits (bounded) for the monitor to see
+ * (usb_serial_jtag_connection_monitor.c, v6.1.1). SysTickIsrHandler (port_systick.c) replays
+ * missed ticks back-to-back, so when the tick is serviced four or more ticks late, the monitor sees
+ * one SOF and then none. In QEMU (dual core, -icount) that happened around spi_slave_free() and
+ * spi_slave_initialize(); a marker printed then was lost while the firmware itself behaved
+ * correctly (the runner then waited forever). rt_printf() formats one complete line, waits (bounded) for the monitor to see
  * the host again, and retries the line if the write was still rejected; the VFS rejects a whole
  * write call, so a retry never repeats part of a line. The counts are reported at the end.
  */
