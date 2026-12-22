@@ -221,6 +221,40 @@ jobs:
             --icount 2 --hz 1000000 --reads 24
           cp -R "$RUNNER_TEMP/sp2-exi/run-27mhz" "$RUNNER_TEMP/sp2-exi-qemu/run-27mhz"
           cp -R "$RUNNER_TEMP/sp2-exi/run-1mhz" "$RUNNER_TEMP/sp2-exi-qemu/run-1mhz"
+      - name: Build and run ESP-IDF SPI-slave runtime contracts
+        shell: bash
+        env:
+          QEMU_XTENSA: ${{ runner.temp }}/sp2-exi-qemu/qemu-system-xtensa
+          QEMU_BIOS: ${{ runner.temp }}/sp2-exi-qemu/bios
+        run: |
+          source "$IDF_PATH/export.sh"
+          DIST="$RUNNER_TEMP/sp2-exi-qemu"
+          TEST="$DIST/driver-runtime"
+          PROJECT="$RUNNER_TEMP/sp2-driver-runtime-project"
+          mkdir -p "$TEST"
+          cp -R "$DIST/firmware/exi-slave" "$PROJECT"
+          cp firmware/sp2-exi/driver_runtime_main.c "$PROJECT/main/main.c"
+          if ! sh "$PROJECT/build.sh" "$RUNNER_TEMP/sp2-driver-runtime-build" > "$TEST/build.log" 2>&1; then
+            cat "$TEST/build.log"
+            exit 1
+          fi
+          cat "$TEST/build.log"
+          cp "$RUNNER_TEMP/sp2-driver-runtime-build/flash.bin" "$TEST/"
+          cp "$RUNNER_TEMP/sp2-driver-runtime-build/exi-slave.elf" "$TEST/driver-runtime.elf"
+          cp "$RUNNER_TEMP/sp2-driver-runtime-build/SHA256SUMS" "$TEST/SHA256SUMS"
+          cp "$RUNNER_TEMP/sp2-driver-runtime-build/build/sdkconfig" "$TEST/sdkconfig"
+          printf 'AllTheFish source: %s\\n' "${{ github.event.pull_request.head.sha || github.sha }}" > "$TEST/manifest.txt"
+          printf 'ESP-IDF: %s\\n' "$(git -C "$IDF_PATH" rev-parse HEAD)" >> "$TEST/manifest.txt"
+          printf 'qemu_esp32: %s\\n' "$(cat "$DIST/qemu_esp32.commit")" >> "$TEST/manifest.txt"
+          printf 'Espressif QEMU base: %s\\n' "$(cat "$DIST/espressif-qemu.BASE")" >> "$TEST/manifest.txt"
+          sha256sum "$QEMU_XTENSA" "$TEST/flash.bin" "$TEST/driver-runtime.elf" >> "$TEST/manifest.txt"
+          if ! python3 firmware/sp2-exi/run_driver_runtime_tests.py \
+            "$TEST/flash.bin" "$TEST/run" --qemu-firmware "$DIST/firmware" --hz 1000000 \
+            > "$TEST/runtime-test.log" 2>&1; then
+            cat "$TEST/runtime-test.log"
+            exit 1
+          fi
+          cat "$TEST/runtime-test.log"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
