@@ -81,3 +81,12 @@ contract tests locally. These host tests include static source checks; they do n
 queue-full or timeout behavior, ISR callbacks, short-transfer recovery, or physical signal
 timing. The QTests validate QEMU models, not GameCube EXI channel arbitration, board wiring,
 4-bit SDMMC or physical power behavior.
+
+`driver_runtime_main.c` with `run_driver_runtime_tests.py` runs ESP-IDF's own SPI-slave
+driver on the pinned QEMU model. For the 16-bit partial transfer it accepts `trans_len` 16
+(the ESP-IDF contract: the actual length of a transfer shorter than `.length`) or 15, and
+reports which. The pinned qemu_esp32 GP-SPI slave model (patch 0044) stores
+`SLAVE1.DATA_BITLEN` as bits − 1 for every transfer and notes that short transfers were not
+checked against the chip; `spi_slave_hal_store_result()` adds the bit back only for a full
+transfer, so QEMU yields 15. Real ESP32-S3 short-transfer behaviour is unmeasured; fixing the
+model belongs in qemu_esp32.

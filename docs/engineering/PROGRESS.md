@@ -1,3 +1,9 @@
+## 2026-12-22 — SPI-slave runtime test: partial-transfer trans_len vs the QEMU model
+
+- Platform workflow `sp2-exi-emulation` failed on `9b49526`, `c49696f` and `9142f2d` (runs [51034163651](https://github.com/HelaFaye/AllTheFish/actions/runs/51034163651), [51041843391](https://github.com/HelaFaye/AllTheFish/actions/runs/51041843391), [51045390429](https://github.com/HelaFaye/AllTheFish/actions/runs/51045390429)) with `stage=result_B_partial detail=trans_len=15 expected=16 bits`; RX bytes matched.
+- Cause (source facts): ESP-IDF v6.1.1 `spi_slave_hal_store_result()` (`components/esp_hal_gpspi/spi_slave_hal_iram.c`) adds one bit only when `SLAVE1.DATA_BITLEN` reads `length - 1`; its comment and the ESP-IDF SPI-slave docs give the actual length for a short transfer. The pinned `HelaFaye/qemu_esp32@79ab3c1` patch 0044 stores `bits - 1` for every slave transfer and says short transfers were not checked against the chip. On the ESP32-S3, `spi_ll_slave_set_rx_bitlen` is a no-op, so what silicon reports for a short transfer is unmeasured.
+- Fix: `firmware/sp2-exi/driver_runtime_main.c` accepts exactly 16 (contract) or 15 (documented model limitation) and prints `PARTIAL_TRANS_LEN observed=…`; `run_driver_runtime_tests.py` records the per-boot value in `result.txt`. Also fixed a literal `\n` in the OBS diagnostic line. A faithful model fix belongs in qemu_esp32 (not done; that repository is read-only to this session).
+
 ## 2026-12-22 — Mainboard placement moved off the daughterboard strip; top-edge notch rule
 
 - Owner direction: rework the placement; parts may sit under the daughterboard (interposer) top edge only with mechanical clearance notches.

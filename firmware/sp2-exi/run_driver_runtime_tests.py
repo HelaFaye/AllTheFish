@@ -80,6 +80,12 @@ def wait_marker(node, name, occurrence, timeout=120):
         )
 
 
+# trans_len reported for the 16-bit partial transfer, per boot cycle. ESP-IDF documents 16;
+# the pinned qemu_esp32 slave model stores DATA_BITLEN = bits - 1 for every transfer, so 15
+# is accepted and reported as a model limitation (see driver_runtime_main.c).
+PARTIAL_OBSERVATIONS = []
+
+
 def require(condition, message):
     if not condition:
         raise AssertionError(message)
@@ -107,6 +113,10 @@ def run_cycle(node, host, hz, cycle):
     transfer(host, hz, "B partial transfer", bytes.fromhex("21 22"),
              bytes.fromhex("b1 b2"))
     wait_marker(node, "PARTIAL_TRANS_LEN_PASS", cycle)
+    observed = re.findall(r"runtime: PARTIAL_TRANS_LEN observed=(\d+) contract=16 "
+                          r"qemu_model_limitation=(yes|no)", node.log())
+    require(len(observed) > cycle, f"cycle {cycle + 1}: partial trans_len observation missing")
+    PARTIAL_OBSERVATIONS.append(int(observed[cycle][0]))
     wait_marker(node, "B_DONE_STUCK_LOW", cycle)
     require(host.int_level() == 0, f"cycle {cycle + 1}: INT did not remain low after B")
     require(not host.waitint(1, 1_000_000),
@@ -175,6 +185,9 @@ def main():
             "driver-reinit/reset-rearm runtime contracts passed on two QEMU boots.\n"
             "The EXI-host is a test-side GP-SPI master. This is emulated software evidence, "
             "not a physical GameCube or electrical timing qualification.\n"
+            f"Partial transfer trans_len per boot: {PARTIAL_OBSERVATIONS} bits "
+            "(ESP-IDF contract 16; 15 = pinned QEMU slave-model DATA_BITLEN limitation; "
+            "real ESP32-S3 short-transfer behaviour unmeasured).\n"
         )
         result_path.write_text(result, encoding="utf-8")
         print(result, end="")
