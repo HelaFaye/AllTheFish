@@ -280,7 +280,7 @@ def parts():
         "10 uF before the chip (Espressif PCB layout guide)")
 
     # RF supply: LC filter to VDD3P3 (pins 2, 3), 10 uF per pin
-    add("L1", "Device:L", "TBD (>=500 mA)", F_L0402, (147.32, 60.96), {"1": "+3V3", "2": "VDD3P3"},
+    add("L1", "Device:L", "2.0nH +-0.1nH >=500mA", F_L0402, (147.32, 60.96), {"1": "+3V3", "2": "VDD3P3"},
         "LC filter on VDD3P3; inductance not given in the checklist")
     add("C6", "Device:C", "10uF", F_C0603, (157.48, 71.12), {"1": "VDD3P3", "2": "GND"}, "pin 2")
     add("C7", "Device:C", "10uF", F_C0603, (165.1, 71.12), {"1": "VDD3P3", "2": "GND"}, "pin 3")

@@ -931,7 +931,7 @@
   (symbol (lib_id "Device:L") (at 147.32 60.96 0) (unit 1) (in_bom yes) (on_board yes) (dnp no)
     (uuid a1b4571a-943c-5b08-b7bd-90dd73dee5f5)
     (property "Reference" "L1" (at 149.86 54.61 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "TBD (>=500 mA)" (at 149.86 67.31 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "2.0nH +-0.1nH >=500mA" (at 149.86 67.31 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Inductor_SMD:L_0402_1005Metric" (at 147.32 60.96 0) (effects (font (size 1.27 1.27)) hide))
     (property "Note" "LC filter on VDD3P3; inductance not given in the checklist" (at 147.32 60.96 0) (effects (font (size 1.27 1.27)) hide))
     (pin "1" (uuid e60aa2c9-d475-5833-9031-884500e94ea3))

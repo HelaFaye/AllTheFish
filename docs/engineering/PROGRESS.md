@@ -1,3 +1,10 @@
+## 2026-12-22 — Component details looked up
+
+- Read Espressif's ESP32-S3 hardware design guidelines (schematic checklist and reference schematic, online). Adopted L1 = 2.0 nH ±0.1 nH, ≥500 mA (committed schematic and `gen_schematic.py`; the generator's full output still differs from the hand-edited files, so only that line changed). Confirmed the RF matching ranges, 24 nH XTAL_P inductor, 10 kΩ/1 µF CHIP_PU RC, 40 MHz ±10 ppm crystal and ESD recommendations. Noted VDDA/VDD3P3 decoupling differences from the reference.
+- Candidates, not adopted: onsemi ESD10201MUT5G for D2 (datasheet Rev. 2 read: 0.3 pF, ±21 V, 0201); Nexperia PESD3V3S1ULS for D1 (Nexperia refused automated datasheet download); Murata XRCGB40M000F1S1BR0 crystal (forum-reported, unverified), giving a derived C16/C17 starting estimate of 10–12 pF.
+- No published SP2 3.3 V current limit found; one forum report says the pin is fed through a filter bead. Still a DOL-001 measurement item.
+- Recorded in `hardware/sp2-board/study/component-selection.md` with sources. Board CI for `e65167b` passed ([50991937107](https://github.com/HelaFaye/AllTheFish/actions/runs/50991937107)).
+
 ## 2026-12-22 — Mainboard inner planes
 
 - Generator now adds filled GND (In1.Cu) and +3V3 (In2.Cu) pours over the Pro outline, excluded from the antenna corner, with both layers marked as power layers. Filling runs on a saved-and-reloaded board (filling the in-memory board segfaults pcbnew 9.0.9).
