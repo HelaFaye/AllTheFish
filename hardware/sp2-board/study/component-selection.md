@@ -34,7 +34,30 @@ Espressif gives C_L = (C1 × C4)/(C1 + C4) + C_stray, then tuning to within ±10
 
 ## Still unknown
 
-- **SP2 3.3 V source current:** no published limit found. A forum report says the DOL-001 SP2 3.3 V pin is fed through a filter bead, which limits current, but gives no rating. Measure on a DOL-001 before fixing the C2 (CT) value and the inrush budget.
+- **SP2 3.3 V source current:** no published limit. See "SP2 power budget" below. Measure on a DOL-001 before fixing the C2 (CT) value, the inrush budget and the Wi-Fi transmit power.
+
+## SP2 power budget (2026-12-22)
+
+**Provenance:** the owner supplied a summary on 2026-12-22 (source not named) that cites ConsoleArtisan's GameCube reference (https://consoleartisan.com/reference/gamecube/), a Reddit thread on missing SP2 parts on later DOL-001 boards (https://www.reddit.com/r/Gamecube/comments/18c0c0j/missing_sp2_components_on_later_dol001s/) and GBAtemp SD2SP2 threads (pages 4–5). Those pages were not re-read from this environment.
+
+Reported, from those sources:
+- Nintendo published no schematic or current rating for SP2's 3.3 V pin.
+- SP2 3.3 V comes from the console's main 3.3 V logic rail (DC-DC board, P1 connector pins 3 and 4), shared with Flipper, 1T-SRAM, memory cards and controller logic.
+- The feed passes through an SMD ferrite bead, FIL22, on the motherboard underside. Later DOL-001 boards without the SP2 connector leave FIL22 unpopulated, so the pads have no 3.3 V unless it is bridged.
+
+Generic estimates in that summary, not measurements of the GameCube: small 0603/0805 beads "typically" saturate or drop voltage above 200–500 mA; card-edge pins and thin traces "generally" stay under 300–500 mA continuous; an SD2SP2 draws about 30–100 mA.
+
+**Checked here:** ESP32-S3 datasheet v2.2 Table 5-7 (3.3 V, 25 °C, TX at 100 % duty): Wi-Fi TX peak 340 mA (802.11b 1 Mbps @ 21 dBm), 283–291 mA (802.11g/n), RX 88–91 mA; Table 5-8: BLE TX 335 mA @ 21 dBm. The summary's "350–500+ mA" overstates the chip figure.
+
+**Correction:** the SP2 connector carries 3.3 V only (pins: 3.3 V, GND, INT, CLK, DO, DI, CS, GND). 5 V or 12 V would need extra wiring inside the console and would break the drop-in SP2 design.
+
+**Derived estimate (not measured):** ESP32-S3 TX peak ~340 mA plus a microSD card writing (~30–100 mA reported above) gives ~370–440 mA peak, inside the range the summary gives for small-bead saturation. Treat FIL22's drop at that load as the main power risk.
+
+**Mitigations to evaluate:**
+- Cap Wi-Fi TX power in firmware (`esp_wifi_set_max_tx_power`) and avoid 802.11b at 21 dBm; the datasheet does not list Wi-Fi current at reduced power, so measure it.
+- Schedule firmware so SD writes and Wi-Fi TX bursts do not overlap.
+- Keep local bulk capacitance after U2 (C3/C4/C5/C22) for TX-burst transients; the load switch CT (C2) bounds turn-on inrush only, not steady draw.
+- Measure on a DOL-001 with FIL22 fitted: SP2 3.3 V at the connector, idle and during TX bursts, and the console's own rail, before fixing the power budget.
 - **Fabricator capabilities** (copper-to-edge, minimum silk height, thermal spokes) depend on the chosen fabricator.
 
 ## Sources
@@ -43,4 +66,5 @@ Espressif gives C_L = (C1 × C4)/(C1 + C4) + C_stray, then tuning to within ±10
 - onsemi ESD10201/D Rev. 2: https://www.onsemi.com/download/data-sheet/pdf/esd10201-d.pdf
 - Nexperia PESD3V3S1ULS product page: https://www.nexperia.com/product/PESD3V3S1ULS (not retrievable here)
 - esp32.com thread on ESP32 crystal recommendation: https://esp32.com/viewtopic.php?p=98190
+- ESP32-S3 Series Datasheet v2.2, Tables 5-7 and 5-8 (Espressif).
 - GBAtemp thread on SP2 power through a filter bead: https://gbatemp.net/threads/diy-sd2sp2-installed-internally-soldering-a-micro-sd-adapter-to-gamecube-serial-port-2.550301/page-4

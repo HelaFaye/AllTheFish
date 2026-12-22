@@ -1,3 +1,9 @@
+## 2026-12-22 — SP2 power budget
+
+- Recorded an owner-supplied summary on SP2 power (sources cited but not re-read here: ConsoleArtisan, Reddit, GBAtemp): no official rating; SP2 3.3 V comes off the main 3.3 V rail through ferrite bead FIL22, which later DOL-001 boards leave unpopulated. Its bead/trace current figures are generic estimates, not GameCube measurements.
+- Checked the ESP32-S3 datasheet v2.2: Wi-Fi TX peak 340 mA (802.11b @ 21 dBm), 283–291 mA (g/n), RX 88–91 mA. With an SD card writing, the derived peak is ~370–440 mA, inside the summary's 200–500 mA bead-saturation range, so FIL22 drop is the main power risk. Corrected the summary's suggestion of 5 V/12 V: the SP2 connector carries 3.3 V only.
+- Mitigations and measurements listed in `hardware/sp2-board/study/component-selection.md` → "SP2 power budget". No design file changed.
+
 ## 2026-12-22 — Component details looked up
 
 - Read Espressif's ESP32-S3 hardware design guidelines (schematic checklist and reference schematic, online). Adopted L1 = 2.0 nH ±0.1 nH, ≥500 mA (committed schematic and `gen_schematic.py`; the generator's full output still differs from the hand-edited files, so only that line changed). Confirmed the RF matching ranges, 24 nH XTAL_P inductor, 10 kΩ/1 µF CHIP_PU RC, 40 MHz ±10 ppm crystal and ESD recommendations. Noted VDDA/VDD3P3 decoupling differences from the reference.
