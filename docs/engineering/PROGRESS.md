@@ -1,3 +1,16 @@
+## 2026-12-22 — CI results through `ab9bce7`
+
+| Commit | Board workflow | Platform workflow |
+|---|---|---|
+| `9142f2d` placement rework + notch rule | [51045390501](https://github.com/HelaFaye/AllTheFish/actions/runs/51045390501) pass, 97/97 + 22 | [51045390429](https://github.com/HelaFaye/AllTheFish/actions/runs/51045390429) fail: `sp2-exi-emulation` `result_B_partial` (pre-existing since `9b49526`) |
+| `58b17d8` accept QEMU partial `trans_len` | pass | [51047190324](https://github.com/HelaFaye/AllTheFish/actions/runs/51047190324) fail: `ready_line_released` |
+| `c597395` INT pin input enabled | [51048747145](https://github.com/HelaFaye/AllTheFish/actions/runs/51048747145) pass | [51048747272](https://github.com/HelaFaye/AllTheFish/actions/runs/51048747272) fail: lost `DRIVER_REINIT_READY` marker |
+| `ab9bce7` console reconnect wait/retry | [51057637394](https://github.com/HelaFaye/AllTheFish/actions/runs/51057637394) pass, 97/97 + 22 | [51057637392](https://github.com/HelaFaye/AllTheFish/actions/runs/51057637392) **pass, 4/4** |
+
+- `ab9bce7` board: netlists 34/144 and 8/20; ERC 0 errors (2 and 1 warnings); daughterboard DRC 6 report-only; mainboard gate `{'isolated_copper': 2}`, 113 unrouted.
+- `ab9bce7` platform: EXI emulation `all reads ok` at both clocks, read 23 status `a7f11700`; SPI-slave runtime test PASS on two boots, partial `trans_len` `[15, 15]`, console reconnect waits/retries `[(1, 0), (0, 0)]` (CI hit the condition the fix handles). HW-747 platform job unchanged and passing.
+- Handoff "Current verified state" moved to `ab9bce7`.
+
 ## 2026-12-22 — SPI-slave runtime test: partial-transfer trans_len vs the QEMU model
 
 - Platform workflow `sp2-exi-emulation` failed on `9b49526`, `c49696f` and `9142f2d` (runs [51034163651](https://github.com/HelaFaye/AllTheFish/actions/runs/51034163651), [51041843391](https://github.com/HelaFaye/AllTheFish/actions/runs/51041843391), [51045390429](https://github.com/HelaFaye/AllTheFish/actions/runs/51045390429)) with `stage=result_B_partial detail=trans_len=15 expected=16 bits`; RX bytes matched.

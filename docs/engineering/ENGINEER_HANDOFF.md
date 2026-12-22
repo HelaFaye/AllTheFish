@@ -1,7 +1,19 @@
 # AllTheFish — Engineer Handoff
 
 
-## Current verified state — 2026-12-21 UTC
+## Current verified state — 2026-12-22 UTC
+
+**Repository:** `HelaFaye/AllTheFish`; branch `claude/sp2-board-design`. Exact-head validated commit: `ab9bce76ca8fac3d3d6d512e15061b02bb119911` (`test: keep SPI runtime markers when the QEMU USB console blips`). The branch also carries another session's SP2 EXI test-strategy commits (`a2093b8`…`9b49526`), merged at `c49696f`.
+
+**Board and schematic validation:** workflow [51057637394](https://github.com/HelaFaye/AllTheFish/actions/runs/51057637394) passed **2/2 jobs, 97/97 regression tests** (including `test_parts_under_the_daughterboard_edge_sit_in_notches`) and the 22-test Phase A suite. Netlists: mainboard 34 nets/144 pins, daughterboard 8 nets/20 pins. ERC: 0 errors (mainboard 2 warnings, daughterboard 1). Daughterboard DRC: 6 report-only findings (unchanged by the C13 notch). Mainboard placement DRC gate: `{'isolated_copper': 2}`, 113 unrouted (report-only); the `DAUGHTERBOARD_EDGE_STRIP_*` rule areas raise nothing. KiCad artifact [17546172676](https://github.com/HelaFaye/AllTheFish/actions/runs/51057637394/artifacts/17546172676).
+
+**Platform/QEMU:** workflow [51057637392](https://github.com/HelaFaye/AllTheFish/actions/runs/51057637392) passed **4/4 jobs**. SP2 EXI emulation: `exi-slave: all reads ok` at 27 MHz and 1 MHz, read 23 status `a7f11700` (virtual-time turnaround 58.5 µs at 1 MHz). The ESP-IDF v6.1.1 SPI-slave runtime test passed on two QEMU boots for the first time: partial-transfer `trans_len` reported `[15, 15]` (ESP-IDF contract 16; 15 is the pinned qemu_esp32 slave model's `DATA_BITLEN` limitation), console reconnect waits/retries `[(1, 0), (0, 0)]`. Artifacts: EXI emulation [17547095981](https://github.com/HelaFaye/AllTheFish/actions/runs/51057637392/artifacts/17547095981), SP2 EXI QEMU [17546074960](https://github.com/HelaFaye/AllTheFish/actions/runs/51057637392/artifacts/17546074960), HW-747 platform qualification [17546427469](https://github.com/HelaFaye/AllTheFish/actions/runs/51057637392/artifacts/17546427469). Emulation evidence only.
+
+**CI history since the 2026-12-21 checkpoint:** board workflow passed on every commit. Platform `sp2-exi-emulation` failed on `9b49526`, `c49696f`, `9142f2d` (`result_B_partial`), `58b17d8` (`ready_line_released`) and `c597395` (lost `DRIVER_REINIT_READY` marker); each failure exposed the next runtime-test bug, all fixed by `ab9bce7` (see PROGRESS). Firmware/test changes after `c49696f` touched only `firmware/sp2-exi/` and the workflow's copy step.
+
+**Open:** two qemu_esp32 model gaps (slave `DATA_BITLEN` on short transfers; USB-Serial-JTAG SOF timing under `-icount sleep=off`) belong upstream in `HelaFaye/qemu_esp32`; mainboard routability regressed to 12 unrouted signal connections after the strip rework; power-entry hold-up architecture not started.
+
+## Previous verified state — 2026-12-21 UTC (superseded)
 
 **Repository:** `HelaFaye/AllTheFish`; branch `claude/sp2-board-design`. PR [#6](https://github.com/HelaFaye/AllTheFish/pull/6) remains open, draft, unmerged and mergeable; Issue [#1](https://github.com/HelaFaye/AllTheFish/issues/1) remains open. Exact-head validated commit: `f8fdc4752a144fcde0294082baa1acfcc2e66442` (`docs: identify the microSD-slot projection as the mainboard's lower-right section`). Every commit from `08c3749` through `f8fdc47` passed both workflows except `282fec5`, whose board run [50949380983](https://github.com/HelaFaye/AllTheFish/actions/runs/50949380983) failed the new mainboard DRC gate because the mainboard `.kicad_pro` was not yet committed; `cb2850e` fixed it. The `d7dc04e` and earlier checkpoints are superseded.
 
