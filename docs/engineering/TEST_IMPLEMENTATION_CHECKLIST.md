@@ -1,0 +1,102 @@
+# AllTheFish test implementation checklist
+
+**Date:** 2026-12-22  
+**Status:** proposed; no executable test implementation is included in this documentation change.  
+**Parent strategy:** [TEST_STRATEGY.md](TEST_STRATEGY.md)  
+**Execution branch:** claude/sp2-board-design (PR #6).
+
+This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF and QEMU pins stable while adding coverage. Do not combine the work with PCB, connector, power-design or unrelated firmware changes.
+
+## P0 — preserve the validated baseline
+
+- [ ] Keep the HW-747 QEMU pin and its cache independent from the SP2 EXI QEMU pin/cache.
+- [ ] Keep ESP-IDF v6.1.1 pinned to commit 051e4c4eb20346e043cdd47bc388fde75ff8af63.
+- [ ] Keep the SP2 fixture QEMU pin at 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff until a separately reviewed emulator update is ready.
+- [ ] Preserve the existing 24-read sweeps at 27 MHz and 1 MHz, full payload byte checks, status sequence/state checks, ready-line checks and descriptor-length checks.
+- [ ] Attach the exact AllTheFish, ESP-IDF, QEMU and Espressif QEMU base revisions to every result artifact.
+- [ ] Re-run the existing board and platform workflows on the first code-bearing follow-up; docs-only updates must not be described as hardware or firmware revalidation.
+
+**Exit:** baseline evidence remains independently reproducible and its limitations remain explicit.
+
+## P1 — pin-map and ESP-IDF driver-contract coverage
+
+- [ ] Add a deterministic validator that compares the five schematic/netlist SP2 signal assignments with the constants in the exact pinned EXI-slave fixture fetched by CI.
+- [ ] Add host-side framing tests for byte order, command/count/LBA fields, reserved bytes, status sequence/state, and expected payload pattern.
+- [ ] Add firmware-side tests for descriptor capacity, 4-byte RX DMA alignment, multiple-of-four RX lengths, actual trans_len, queue-full behavior, timeout/retrieval, and buffer ownership.
+- [ ] Add negative/recovery tests for short headers, unsupported opcodes, zero/oversized counts, partial transfers, missing ready, stuck ready and reset/re-arm.
+- [ ] Keep test-only fixture framing separate from any eventual production protocol header/codec.
+
+**Exit:** wrong GPIO wiring, descriptor misuse and malformed-frame handling produce deterministic, actionable failures.
+
+## P2 — QEMU device-model QTests
+
+- [ ] In the existing build-sp2-exi-qemu path, build and run esp32s3-exi-host-test.
+- [ ] Build and run esp32s3-gpspi-test for the GP-SPI controller and modeled pin behavior.
+- [ ] Build and run esp32s3-gpio-test for the INT/open-drain/pull/interrupt model.
+- [ ] Build and run esp32s3-brownout-test for modeled supply and reset transitions.
+- [ ] Upload QTest logs and emulator/base revision metadata as artifacts.
+- [ ] Keep the SD-card SPI-device test out of any claim of 4-bit SDMMC coverage.
+- [ ] Run the QEMU test suite under ASan/UBSan when QEMU model code is changed, as directed by qemu_esp32 testing documentation.
+
+**Exit:** each used QEMU model has direct register-level regression evidence, not just a successful QEMU binary build.
+
+## P3 — Dolphin host conformance with a deterministic mock
+
+- [ ] Add a fork-only SP2 test-device implementation in HelaFaye/dolphin; do not submit AI-assisted changes upstream.
+- [ ] Make the test guest exercise actual EXI channel 2/device 0 through Dolphin's EXI MMIO path.
+- [ ] Verify SetCS, immediate read/write/read-write, DMA read/write, transfer completion and repeated operations.
+- [ ] Verify that the guest driver can operate by polling and does not require an SP2 interrupt.
+- [ ] Add bounded guest-side timeouts and machine-readable pass/fail markers.
+- [ ] Run Dolphin headless in CI with a pinned commit and test guest image hash.
+
+**Exit:** the GameCube-side driver behavior is tested against Dolphin's real EXI controller/device dispatch, independently of the ESP32 model.
+
+## P4 — Dolphin-to-QEMU emulated bridge
+
+- [ ] Write down the CS lifetime and byte/word-order contract between Dolphin EXI operations and ESP32 GP-SPI transactions.
+- [ ] Extend the test-side socket protocol if required to represent persistent select/session boundaries; current xfer is one CS-framed GP-SPI transfer.
+- [ ] Map GameCube immediate transfers and GameCube DMA deliberately; do not equate them to ESP32 GDMA.
+- [ ] Test select/deselect, multi-operation command sequences, short transfers, timeout, ready polling and reset/recovery.
+- [ ] Run a GameCube test guest through Dolphin while the exact pinned ESP-IDF firmware runs in QEMU; collect traces from both sides.
+- [ ] Keep this bridge test-only and fork-local. Do not turn it into a production Dolphin feature.
+
+**Exit:** a named GameCube guest test drives the pinned emulated ESP32-S3 firmware through the actual Dolphin EXI path and the explicit bridge, with all framing and DMA semantics accounted for.
+
+## P5 — OpenEMS-inspired scenario runner and result schema
+
+- [ ] Define an AllTheFish-owned JSON/CSV scenario profile with deterministic virtual-time steps and explicit expected results.
+- [ ] Include normal, repeated-read, boundary, malformed-header, delayed-ready, timeout, reset and modeled power-cut scenarios.
+- [ ] Reuse the OpenEMS pattern of explicit input profiles, controlled lifecycle, named observations and serialized results; do not add OpenEMS as a dependency.
+- [ ] Do not invoke OpenEMS Simulator-App; its documented behavior replaces/deletes the active Edge component configuration.
+- [ ] Record hashes and exact source/tool pins, virtual timestamps, actual transfer lengths, status/ready state, reset cause and payload digests.
+- [ ] Keep virtual-time values clearly distinct from instrument timestamps and physical measurements.
+
+**Exit:** one scenario definition can be replayed deterministically by the appropriate QEMU and/or Dolphin runner and produces a comparable machine-readable report.
+
+## P6 — physical bench tests
+
+- [ ] Complete the applicable unpowered continuity/isolation and physical safety gates before applying power or connecting a console.
+- [ ] Use a controlled 3.3 V host/master fixture before any GameCube connection.
+- [ ] Capture CS, SCLK, GC_OUT, GC_IN and INT at 1 MHz, 10 MHz and the measured target-console EXI clock.
+- [ ] Measure actual slave output-valid time, setup/hold margin, CS framing, ready assertion/release and reset behavior with suitable instruments.
+- [ ] Measure raw SP2 rail and switched rail, current, inrush, reset ramp and brown-out response on the actual power path.
+- [ ] Verify real 4-bit SDMMC initialization, card detection, mount and read/write integrity; do not substitute an SPI-mode SD QEMU test.
+- [ ] Run the finalized Swiss driver against the physical board and exact protocol revision.
+- [ ] Archive raw captures, instrument setup, board revision, firmware hash, source hashes, conditions and independent review.
+
+**Exit:** hardware claims are supported by identified physical hardware, raw evidence and approved project qualification records.
+
+## Deferred until the product interfaces exist
+
+- [ ] Production command/protocol conformance: only after the command set, framing, timeout, reset and error behavior are versioned.
+- [ ] SDMMC firmware-in-QEMU: only after the exact SDMMC peripheral/controller path is supported and validated by the selected emulator. Until then, use physical SDMMC tests.
+- [ ] Wi-Fi/BBA application compatibility: only after the board-side network service, host protocol and Swiss integration are implemented. QEMU Wi-Fi model tests alone are not BBA compatibility.
+- [ ] Long-duration throughput and stress: keep separate from fast PR regression jobs; publish load, duration, seed, thermal and power conditions.
+- [ ] Physical RF, antenna, enclosure, mechanical retention and DOL-001 clearance: keep outside emulator acceptance.
+
+## Change-control rules
+
+- [ ] Integrate new checks into the existing board/platform workflows when their purpose and triggers fit; do not duplicate workflow setup.
+- [ ] Keep exact QEMU and ESP-IDF pins visible in logs and artifacts.
+- [ ] Update this checklist, TEST_STRATEGY.md, PLAN.md, PROGRESS.md and ENGINEER_HANDOFF.md when a gate changes.
+- [ ] Report passed, failed, skipped and not-yet-implemented cases separately.

@@ -92,6 +92,7 @@ The opt-in firmware's vector result is explicitly limited to a fixed-buffer comp
 - [GPIO resource assessment](docs/engineering/gpio-resource-assessment.md) — silicon routing, board-level pin penalties, and SPI slave driver constraints.
 - [SPI capture architecture](docs/engineering/spi-capture-architecture.md) — proposed SPI2 MOSI + SPI3 MISO-tap capture topology and falsifiable bench tests.
 - [Engineering plan](docs/engineering/PLAN.md) and [progress log](docs/engineering/PROGRESS.md) — current gates, verified checkpoint and next actions.
+- [Test strategy](docs/engineering/TEST_STRATEGY.md) and [implementation checklist](docs/engineering/TEST_IMPLEMENTATION_CHECKLIST.md) — layered GameCube EXI, ESP32-S3 QEMU, deterministic scenario and physical qualification coverage.
 - [Pinout validator](tools/validate_hw747_pinout.py) — checks the exact pad inventory and mirrored underside views.
 - [HW-747 platform firmware](firmware/hw747-platform) — pinned ESP-IDF 6.1.1 startup, flash/PSRAM and internal DMA-heap smoke test; its pinned QEMU is master-only. The separate experimental SP2 EXI fixture under `firmware/sp2-exi/` tests a synthetic slave protocol in a different, separately pinned emulator.
 

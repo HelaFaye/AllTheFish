@@ -535,3 +535,12 @@ The rule for future work is same-function reuse of exact Pro 2.0 README MPNs and
 Samtec SSW/TSW Product Specification Revision B, Section 1.1, says the specification information defaults to a through-hole socket / through-hole terminal mated configuration unless otherwise noted. Sections 4.1.1 and 4.1.2 describe initial and final alignment allowances for applications where at least one half can float. The selected SSW-104 part is surface-mount; the general PSS alignment numbers are therefore family-level context only, not guaranteed acceptance limits for this SSW-SMT variant. Obtain variant-specific guidance from Samtec before using those numbers as requirements. Keep the fixed-board tolerance/alignment gate open without inferring a float requirement solely from this through-hole-scoped PSS. Source: https://suddendocs.samtec.com/productspecs/tsw-ssw.pdf, §§1.1, 4.1.1–4.1.2.
 
 The candidate generic female aperture grid is now regression-checked against the Amphenol post grid as an unordered X/Z set with a 5.84 mm candidate axial interval. It does not establish pin-indexed correspondence or physical row polarity. This candidate remains a coordinate screen, not a placed female footprint or qualified mating assembly.
+
+
+## 2026-12-22 — layered GameCube EXI and ESP32-S3 test design
+
+The proposed test architecture is documented in [TEST_STRATEGY.md](TEST_STRATEGY.md), with the ordered execution gates in [TEST_IMPLEMENTATION_CHECKLIST.md](TEST_IMPLEMENTATION_CHECKLIST.md).
+
+The design separates GameCube EXI host behavior (Dolphin), ESP32-S3 device/firmware behavior (the exact pinned qemu_esp32 model and ESP-IDF v6.1.1 fixture), deterministic scenario scheduling/telemetry (patterns adapted from OpenEMS), and physical qualification. It does not add OpenEMS as a dependency, change either QEMU pin, alter firmware or PCB sources, or claim physical qualification.
+
+Priority order: preserve the current 24-read / 27 MHz and 1 MHz baseline; add schematic-to-fixture pin-map and ESP-IDF descriptor-contract tests; run the relevant QEMU device QTests in the existing SP2 QEMU build path; add a fork-only Dolphin SP2 mock-device test; then implement the explicitly framed Dolphin-to-QEMU bridge and deterministic scenario profiles. Physical SPI timing, power/inrush, SDMMC, RF and Swiss compatibility remain separate hardware/product gates.

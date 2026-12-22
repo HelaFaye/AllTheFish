@@ -2007,3 +2007,18 @@ Samtec SSW/TSW PSS Revision B §1.1 explicitly defaults the specification to a t
 
 
 > **Current aperture-grid screen (2026-12-21):** a new common-datum regression computes all eight generic female model aperture centres in the candidate common frame and compares them against the male post-grid X/Z set as an **unordered** pattern. It protects the 2.54 mm grid and candidate 5.84 mm axial separation only; it deliberately does not pair the aperture pins with physical unshrouded Amphenol pins. Mainboard footprint remains unplaced. Exact Samtec MPN-native housing CAD remains unavailable through checked public routes: Samtec is email-gated, Ultra Librarian requires login, SnapMagic is the base non-`-TR` page with request-only 3D model, Adom is a generic KiCad model with package-fit validation skipped. No request was sent.
+
+
+## 2026-12-22 handoff update — cross-repository test strategy
+
+**Branch/ref before this documentation change:** claude/sp2-board-design, parent 1f0b56680129fdab413f527368cb473024b8d1aa. PR #6 remains open/draft; this change is documentation-only.
+
+- New authoritative design: [TEST_STRATEGY.md](TEST_STRATEGY.md). Ordered implementation gates: [TEST_IMPLEMENTATION_CHECKLIST.md](TEST_IMPLEMENTATION_CHECKLIST.md).
+- Existing AllTheFish source/test checkpoint: f8fdc4752a144fcde0294082baa1acfcc2e66442. Board CI [51001226754](https://github.com/HelaFaye/AllTheFish/actions/runs/51001226754) passed 2/2 jobs and 96/96 regressions plus the 22-test Phase A suite; platform CI [51001226845](https://github.com/HelaFaye/AllTheFish/actions/runs/51001226845) passed 4/4 jobs. SP2 synthetic firmware-in-QEMU ran 24 reads each at 27 MHz and 1 MHz. These runs predate this documentation-only update.
+- Exact firmware/emulator baseline remains ESP-IDF v6.1.1 commit 051e4c4eb20346e043cdd47bc388fde75ff8af63 and separate SP2 QEMU commit 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff. Do not alter the HW-747 QEMU pin/cache as part of SP2 test work.
+- Dolphin source audit: SP2 is EXI channel 2/device 0; the channel calls the device interface for chip-select, immediate transfers and DMA. Build the first host test around a fork-only mock SP2 device and a small GameCube test guest. A future QEMU bridge must explicitly preserve CS/session framing and distinguish GameCube EXI DMA from ESP32 GDMA.
+- QEMU boundary: esp32s3.exi-host is a GP-SPI master test device, not a GameCube EXI controller. It does not model GameCube channel arbitration or DMA. Its per-command xfer operation is one CS-framed GP-SPI transfer.
+- OpenEMS boundary: reuse deterministic scenario profiles, time-stepped test cases and collected result patterns only. No OpenEMS runtime or test dependency is proposed; do not run Simulator-App for this task because its documented behavior replaces/deletes OpenEMS Edge component configurations.
+- ESP-IDF driver-test requirements include 4-byte RX DMA alignment and length, configured maximum transfer size, actual descriptor trans_len, buffer ownership until result retrieval, queue-full/timeout, ISR callback restrictions and recovery/re-arm cases.
+- No physical qualification is claimed. Actual SP2 timing/voltage, rail droop/inrush, 4-bit SDMMC, RF, mechanical fit and Swiss compatibility remain hardware/product gates.
+- **Next owner/engineer actions:** implement P1 and P2 in AllTheFish CI using the existing platform workflow; implement P3/P4 only in the HelaFaye Dolphin fork; add P5 scenario files/runner after the event/telemetry schema is agreed; plan P6 on the actual board with controlled 3.3 V instrumentation and the project's physical safety gates.
