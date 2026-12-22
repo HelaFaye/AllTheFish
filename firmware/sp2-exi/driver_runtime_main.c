@@ -125,8 +125,29 @@ static void check_result(const char *stage, spi_slave_transaction_t *actual,
                          spi_slave_transaction_t *expected, size_t bits,
                          const uint8_t *rx, const uint8_t *expected_rx, size_t rx_len)
 {
-    require_true(stage, actual == expected);
-    require_true(stage, actual->trans_len == bits);
+    if (actual == NULL) {
+        runtime_fail_text(stage, "driver returned a NULL descriptor");
+    }
+    printf("runtime: OBS stage=%s actual=%p expected=%p trans_len=%u expected_bits=%u rx=",
+           stage, (void *)actual, (void *)expected, (unsigned)actual->trans_len, (unsigned)bits);
+    for (size_t i = 0; i < rx_len; ++i) {
+        printf("%02x", rx[i]);
+    }
+    printf(" expected_rx=");
+    for (size_t i = 0; i < rx_len; ++i) {
+        printf("%02x", expected_rx[i]);
+    }
+    printf("\\n");
+    fflush(stdout);
+    if (actual != expected) {
+        runtime_fail_text(stage, "driver returned a different transaction descriptor");
+    }
+    if (actual->trans_len != bits) {
+        char detail[96];
+        snprintf(detail, sizeof(detail), "trans_len=%u expected=%u bits",
+                 (unsigned)actual->trans_len, (unsigned)bits);
+        runtime_fail_text(stage, detail);
+    }
     if (rx_len && memcmp(rx, expected_rx, rx_len) != 0) {
         runtime_fail_text(stage, "RX bytes differ from the host payload");
     }
