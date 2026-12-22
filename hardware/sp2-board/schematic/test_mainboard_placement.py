@@ -98,8 +98,10 @@ class MainboardPlacementTests(unittest.TestCase):
         zone = [b for b in top_level_blocks(self.text, "zone") if "ANTENNA_NO_GROUND_6P5MM" in b]
         self.assertEqual(len(zone), 1)
         z = zone[0]
-        for rule in ("(tracks not_allowed)", "(vias not_allowed)", "(copperpour not_allowed)"):
+        for rule in ("(vias not_allowed)", "(copperpour not_allowed)"):
             self.assertIn(rule, z)
+        # The antenna feed must be able to cross into the corner.
+        self.assertIn("(tracks allowed)", z)
         pts = [(float(x), float(y)) for x, y in re.findall(r"\(xy ([-\d.]+) ([-\d.]+)\)", z)]
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
         self.assertAlmostEqual(max(xs) - min(xs), 6.5, places=6)

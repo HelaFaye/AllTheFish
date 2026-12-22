@@ -1,3 +1,10 @@
+## 2026-12-22 — Mainboard routability study
+
+- CI for `4a07adb` (3D-model note) passed: board [50986656936](https://github.com/HelaFaye/AllTheFish/actions/runs/50986656936), platform [50986656960](https://github.com/HelaFaye/AllTheFish/actions/runs/50986656960). The previous entry's note that the first autorouting attempt did not finish is superseded below.
+- Autorouted the generated placement with Freerouting 1.9.0 under Xvfb (2.1.0 never wrote a result headless). 108 of 113 connections routed with 430 segments and 43 vias on 4 signal layers; DRC on the routed scratch copy reports no violations. Five connections (`CHIP_PU`, `GND`, `BOOT`, `SD_CLK_MCU`, `SP2_GC_IN`) were left, and the leftover set changed between runs, which suggests congestion rather than a blocked net. Method, versions, hashes and caveats are in `hardware/sp2-board/mainboard/ROUTABILITY.md`. The routed copy is not committed.
+- The antenna no-ground corner now allows tracks (vias and copper pour still excluded), because the first run could not reach the antenna feed; Johanson's layout runs the feed into the no-ground area. Generator, regenerated board and `test_mainboard_placement.py` updated.
+- Freerouting's analytics calls (`api.freerouting.app`, `api.segment.io`) were refused by the proxy and were not allowed.
+
 ## 2026-12-22 — Mainboard 3D models
 
 - The pinned `kicad/kicad:9.0.9` image ships no `3dmodels` directory, so earlier local renders showed stock parts as bare pads. Every stock footprint on the mainboard already links KiCad's official model via `${KICAD9_3DMODEL_DIR}`; no board change is needed.

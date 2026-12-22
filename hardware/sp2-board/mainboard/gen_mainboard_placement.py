@@ -80,8 +80,8 @@ PLACEMENT = {
 
 # Antenna no-ground corner: 6.5 x 6.5 mm, as on Johanson's 2450AT18A100-EB1SMA evaluation board
 # (datasheet 2450AT18A100E-AEC, 12/22/2017, page 2), with the feed end toward the ground plane.
-# Tracks, vias and copper pours are excluded on all copper layers; the matching network sits just
-# outside. Matching values must be re-tuned on this board.
+# Vias and copper pours are excluded on all copper layers (tracks are allowed for the antenna
+# feed); the matching network sits just outside. Matching values must be re-tuned on this board.
 ANTENNA_KEEPOUT = [(74.064286, 94.5), (80.564286, 94.5), (80.564286, 101.0), (74.064286, 101.0)]
 
 
@@ -161,7 +161,9 @@ def build(footprint_dir: Path, output: Path) -> None:
 
     zone = pcbnew.ZONE(board)
     zone.SetIsRuleArea(True)
-    zone.SetDoNotAllowTracks(True)
+    # Tracks stay allowed so the 50 ohm feed can reach the antenna pad, as in Johanson's layout;
+    # vias and copper pour are excluded so the corner stays free of ground.
+    zone.SetDoNotAllowTracks(False)
     zone.SetDoNotAllowVias(True)
     zone.SetDoNotAllowPads(False)
     zone.SetDoNotAllowCopperPour(True)
