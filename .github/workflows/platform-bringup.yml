@@ -126,16 +126,16 @@ jobs:
           DIST="$RUNNER_TEMP/sp2-exi-qemu-dist"
           BUILD="$RUNNER_TEMP/sp2-esp-qemu/build"
           mkdir -p "$DIST/qtests"
-          printf 'AllTheFish source: %s\\n' "${{ github.event.pull_request.head.sha || github.sha }}" > "$DIST/qtests/manifest.txt"
-          printf 'qemu_esp32 pin: %s\\n' "$(cat "$DIST/qemu_esp32.commit")" >> "$DIST/qtests/manifest.txt"
-          printf 'Espressif QEMU base: %s\\n' "$(cat "$DIST/espressif-qemu.BASE")" >> "$DIST/qtests/manifest.txt"
-          printf 'QTests: esp32s3-exi-host-test, esp32s3-gpspi-test, esp32s3-gpio-test, esp32s3-brownout-test\\n' >> "$DIST/qtests/manifest.txt"
+          printf 'AllTheFish source: %s\n' "${{ github.event.pull_request.head.sha || github.sha }}" > "$DIST/qtests/manifest.txt"
+          printf 'qemu_esp32 pin: %s\n' "$(cat "$DIST/qemu_esp32.commit")" >> "$DIST/qtests/manifest.txt"
+          printf 'Espressif QEMU base: %s\n' "$(cat "$DIST/espressif-qemu.BASE")" >> "$DIST/qtests/manifest.txt"
+          printf 'QTests: esp32s3-exi-host-test, esp32s3-gpspi-test, esp32s3-gpio-test, esp32s3-brownout-test\n' >> "$DIST/qtests/manifest.txt"
           cd "$BUILD"
           for qtest in esp32s3-exi-host-test esp32s3-gpspi-test esp32s3-gpio-test esp32s3-brownout-test; do
             ninja "tests/qtest/$qtest" 2>&1 | tee "$DIST/qtests/$qtest.build.log"
             QTEST_QEMU_BINARY=./qemu-system-xtensa ./tests/qtest/"$qtest" > "$DIST/qtests/$qtest.log" 2>&1
             cat "$DIST/qtests/$qtest.log"
-            printf 'PASS: %s\\n' "$qtest" | tee -a "$DIST/qtests/manifest.txt"
+            printf 'PASS: %s\n' "$qtest" | tee -a "$DIST/qtests/manifest.txt"
           done
       - name: Validate pinned fixture pin map and host contracts
         env:

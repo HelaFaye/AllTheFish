@@ -27,7 +27,7 @@ class FixtureContractTests(unittest.TestCase):
         self.assertEqual(header, bytes.fromhex("10 02 12 34 56 78 00 00"))
         self.assertEqual(
             self.contract.decode_read_header(header),
-            (2, 0x12345678, b"\\x00\\x00"),
+            (2, 0x12345678, b"\x00\x00"),
         )
 
     def test_header_codec_rejects_bad_length_opcode_and_sector_count(self):
@@ -69,12 +69,12 @@ class FixtureContractTests(unittest.TestCase):
 
     def test_fixture_declares_spi2_slave_mode_zero_with_the_mapped_signals(self):
         for expression in (
-            r"spi_slave_initialize\\(SPI2_HOST",
-            r"\\.spics_io_num\\s*=\\s*PIN_CS",
-            r"\\.mosi_io_num\\s*=\\s*PIN_IN",
-            r"\\.miso_io_num\\s*=\\s*PIN_OUT",
-            r"\\.sclk_io_num\\s*=\\s*PIN_SCLK",
-            r"\\.mode\\s*=\\s*0",
+            r"spi_slave_initialize\(SPI2_HOST",
+            r"\.spics_io_num\s*=\s*PIN_CS",
+            r"\.mosi_io_num\s*=\s*PIN_IN",
+            r"\.miso_io_num\s*=\s*PIN_OUT",
+            r"\.sclk_io_num\s*=\s*PIN_SCLK",
+            r"\.mode\s*=\s*0",
         ):
             with self.subTest(expression=expression):
                 self.assertRegex(self.source, expression)
@@ -82,11 +82,11 @@ class FixtureContractTests(unittest.TestCase):
     def test_receive_buffers_request_dma_memory_and_have_aligned_sizes(self):
         self.assertRegex(
             self.source,
-            r"hdr_rx\\s*=\\s*heap_caps_malloc\\(\\s*HEADER_LEN\\s*,\\s*MALLOC_CAP_DMA\\s*\\)",
+            r"hdr_rx\s*=\s*heap_caps_malloc\(\s*HEADER_LEN\s*,\s*MALLOC_CAP_DMA\s*\)",
         )
         self.assertRegex(
             self.source,
-            r"pay_rx\\s*=\\s*heap_caps_malloc\\(\\s*MAX_SECTORS\\s*\\*\\s*512\\s*,\\s*MALLOC_CAP_DMA\\s*\\)",
+            r"pay_rx\s*=\s*heap_caps_malloc\(\s*MAX_SECTORS\s*\*\s*512\s*,\s*MALLOC_CAP_DMA\s*\)",
         )
         self.assertEqual(self.contract.header_len % 4, 0)
         self.assertEqual((self.contract.max_sectors * 512) % 4, 0)
@@ -94,16 +94,16 @@ class FixtureContractTests(unittest.TestCase):
     def test_payload_descriptor_is_bounded_and_reports_the_completed_length(self):
         self.assertRegex(
             self.source,
-            r"\\.max_transfer_sz\\s*=\\s*MAX_SECTORS\\s*\\*\\s*512",
+            r"\.max_transfer_sz\s*=\s*MAX_SECTORS\s*\*\s*512",
         )
         self.assertRegex(
             self.source,
-            r"spi_slave_transaction_t\\s+b\\s*=\\s*\\{\\s*\\.length\\s*=\\s*n\\s*\\*\\s*8",
+            r"spi_slave_transaction_t\s+b\s*=\s*\{\s*\.length\s*=\s*n\s*\*\s*8",
         )
         self.assertIn("done->trans_len", self.source)
         self.assertRegex(
             self.source,
-            r"a\\.trans_len\\s*!=\\s*HEADER_LEN\\s*\\*\\s*8",
+            r"a\.trans_len\s*!=\s*HEADER_LEN\s*\*\s*8",
         )
 
     def test_queued_payload_descriptor_result_is_retrieved_before_loop_reuse(self):
@@ -114,10 +114,10 @@ class FixtureContractTests(unittest.TestCase):
 
     def test_firmware_rejects_short_or_malformed_headers_before_payload_queue(self):
         guard = re.search(
-            r"if\\s*\\(\\s*a\\.trans_len\\s*!=\\s*HEADER_LEN\\s*\\*\\s*8"
-            r".*?op\\s*!=\\s*OP_READ_PREP"
-            r".*?count\\s*==\\s*0"
-            r".*?count\\s*>\\s*MAX_SECTORS\\s*\\)",
+            r"if\s*\(\s*a\.trans_len\s*!=\s*HEADER_LEN\s*\*\s*8"
+            r".*?op\s*!=\s*OP_READ_PREP"
+            r".*?count\s*==\s*0"
+            r".*?count\s*>\s*MAX_SECTORS\s*\)",
             self.source,
             re.DOTALL,
         )

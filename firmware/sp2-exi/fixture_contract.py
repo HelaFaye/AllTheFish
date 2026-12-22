@@ -14,7 +14,7 @@ REQUIRED_DEFINES = (
 
 def _numeric_define(source, name):
     matches = re.findall(
-        rf"^\\s*#define\\s+{re.escape(name)}\\s+([^\\s/]+)",
+        rf"^\s*#define\s+{re.escape(name)}\s+([^\s/]+)",
         source,
         re.MULTILINE,
     )
@@ -32,10 +32,10 @@ class FixtureContract:
         self.defines = {name: _numeric_define(source, name) for name in REQUIRED_DEFINES}
 
         status = re.search(
-            r"hdr_tx\\[0\\]\\s*=\\s*(0x[0-9a-fA-F]+)\\s*;\\s*"
-            r"hdr_tx\\[1\\]\\s*=\\s*(0x[0-9a-fA-F]+)\\s*;\\s*"
-            r"hdr_tx\\[2\\]\\s*=\\s*seq\\s*;\\s*"
-            r"hdr_tx\\[3\\]\\s*=\\s*(\\d+)\\s*;",
+            r"hdr_tx\[0\]\s*=\s*(0x[0-9a-fA-F]+)\s*;\s*"
+            r"hdr_tx\[1\]\s*=\s*(0x[0-9a-fA-F]+)\s*;\s*"
+            r"hdr_tx\[2\]\s*=\s*seq\s*;\s*"
+            r"hdr_tx\[3\]\s*=\s*(\d+)\s*;",
             source,
         )
         if not status:
@@ -44,9 +44,9 @@ class FixtureContract:
         self.status_state = int(status.group(3), 10)
 
         pattern = re.search(
-            r"pay_tx\\[i\\]\\s*=\\s*\\(uint8_t\\)\\s*"
-            r"\\(\\s*lba\\s*\\*\\s*(\\d+)\\s*\\+\\s*"
-            r"i\\s*\\*\\s*(\\d+)\\s*\\)\\s*;",
+            r"pay_tx\[i\]\s*=\s*\(uint8_t\)\s*"
+            r"\(\s*lba\s*\*\s*(\d+)\s*\+\s*"
+            r"i\s*\*\s*(\d+)\s*\)\s*;",
             source,
         )
         if not pattern:
@@ -78,7 +78,7 @@ class FixtureContract:
             raise ValueError(f"count must be between 1 and {self.max_sectors}")
         if not 0 <= lba <= 0xFFFFFFFF:
             raise ValueError("LBA must fit in 32 bits")
-        header = bytes((self.read_opcode, count)) + lba.to_bytes(4, "big") + b"\\x00\\x00"
+        header = bytes((self.read_opcode, count)) + lba.to_bytes(4, "big") + b"\x00\x00"
         if len(header) != self.header_len:
             raise ValueError("encoded header length disagrees with the pinned fixture")
         return header
