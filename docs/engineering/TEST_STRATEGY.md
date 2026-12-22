@@ -232,6 +232,7 @@ Every report must state what was not tested. In particular, do not report a gene
 - [Dolphin EXI device interface](https://github.com/HelaFaye/dolphin/blob/dace086c4f9c1954bb9306a5a15b489dc5a98483/Source/Core/Core/HW/EXI/EXI_Device.h)
 - [Dolphin EXI default device operations](https://github.com/HelaFaye/dolphin/blob/dace086c4f9c1954bb9306a5a15b489dc5a98483/Source/Core/Core/HW/EXI/EXI_Device.cpp)
 - [Dolphin fork contribution policy](https://github.com/HelaFaye/dolphin/blob/dace086c4f9c1954bb9306a5a15b489dc5a98483/AGENTS.md)
+- [Dolphin coding style and legal requirements](https://github.com/HelaFaye/dolphin/blob/dace086c4f9c1954bb9306a5a15b489dc5a98483/Contributing.md)
 
 ### QEMU ESP32
 
@@ -246,5 +247,3 @@ Every report must state what was not tested. In particular, do not report a gene
 - [OpenEMS simulator component test example](https://github.com/OpenEMS/openems/blob/517119ccaf1906666676cfeeee2662b4513e5aad/io.openems.edge.simulator/test/io/openems/edge/simulator/io/SimulatorIoDigitalInputOutputImplTest.java)
 - [OpenEMS ComponentTest harness](https://github.com/OpenEMS/openems/blob/517119ccaf1906666676cfeeee2662b4513e5aad/io.openems.edge.common/src/io/openems/edge/common/test/ComponentTest.java)
 - [OpenEMS simulator app test and lifecycle](https://github.com/OpenEMS/openems/blob/517119ccaf1906666676cfeeee2662b4513e5aad/io.openems.edge.simulator/test/io/openems/edge/simulator/app/SimulatorAppImplTest.java)
-
-- [Dolphin coding style and legal requirements](https://github.com/HelaFaye/dolphin/blob/dace086c4f9c1954bb9306a5a15b489dc5a98483/Contributing.md)
