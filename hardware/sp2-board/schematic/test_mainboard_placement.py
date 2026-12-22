@@ -89,5 +89,10 @@ class MainboardPlacementTests(unittest.TestCase):
         self.assertEqual(set(nets) - placed, set())
 
 
+    def test_project_carries_the_provisional_clearance(self):
+        project = json.loads(BOARD.with_suffix(".kicad_pro").read_text(encoding="utf-8"))
+        default = [c for c in project["net_settings"]["classes"] if c["name"] == "Default"][0]
+        self.assertAlmostEqual(default["clearance"], 0.15, places=6)
+
 if __name__ == "__main__":
     unittest.main()

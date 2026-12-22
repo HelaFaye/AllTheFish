@@ -6,7 +6,8 @@ Run inside KiCad 9's Python (pcbnew), for example in the pinned CI image:
     python3 hardware/sp2-board/mainboard/gen_mainboard_placement.py \
         --footprint-dir /usr/share/kicad/footprints
 
-It writes hardware/sp2-board/AllTheFish_SP2_Mainboard.kicad_pcb from:
+It writes hardware/sp2-board/AllTheFish_SP2_Mainboard.kicad_pcb (and pcbnew writes the
+matching .kicad_pro, which holds the net-class clearance; commit both) from:
   * the pinned SD2SP2 Pro 2.0 outer-board outline (copied below verbatim),
   * the mainboard schematic's reference -> footprint assignments, and
   * schematic/nets.json for pad nets (so KiCad shows the ratsnest).
