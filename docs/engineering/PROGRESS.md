@@ -1,3 +1,11 @@
+## 2026-12-22 — Daughterboard arc reserve above J2
+
+- Owner located the arc/notch clearance on the daughterboard top edge next to the J2 mating header and chose a 2.0 mm reserve, accepting a deviation from the Pro inner-board copper (previously identical: 40 segments, 19 vias).
+- Changes to `AllTheFish_SP2_Daughterboard.kicad_pcb` (via pcbnew 9.0.9, so the file is now in KiCad 9 format): ground-stitch vias moved (76.5, 102.7)→(75.0, 104.0), (82.88, 102.7)→(88.6, 102.2) and (89.2, 103.6)→(90.6, 102.2); the `SP2_3V3` stretch from (98.06, 109.16) to the header diagonal rerouted from y 102.5 to y 103.5 (17.9 mm vs the Pro's 18.6 mm, within 4 %, owner asked to keep lengths roughly the same; no signal trace changed); rule area `SP2_BAY_ARC_RESERVE_PROVISIONAL` added (x 75.564–87.564, y 101.5–103.0, both layers, no tracks/vias/pads/pour/footprints); zones refilled. Segment and via counts stay 40 and 19.
+- A first route at y 104.75 shorted to the Pro stitching via at (89.2, 105.12) and was discarded.
+- DRC (report-only) now lists 6 findings: the previous 5 plus a starved thermal on edge-finger pad J1.2. Refilling the untouched board in KiCad 9 produces the same sixth finding, so it comes from KiCad 9's zone filler, not from this edit. No shorts, no unconnected items.
+- `test_j2_3d_model.py` now parses the J2 model transform instead of matching KiCad 7 one-line text (KiCad 9 writes each value on its own line; values unchanged). New `test_daughterboard_arc_reserve.py`. Local: 94/94 board tests. AGENTS.md, the SP2 README and `donor-inspection.md` record the reserve.
+
 ## 2026-12-22 — Polymer bulk capacitor verified; height evidence
 
 - Read KEMET's T52X/T530 datasheet (2026-12-03; `content.kemet.com` allowed in this environment on the owner's approval). Corrected the candidate to **T520V477M006ATE035**: 470 µF, 6.3 V, V case 7.3 × 4.3 × 1.9 ± 0.1 mm, 35 mΩ max ESR, 2.3 A rms ripple; the previously named "ATE015" does not exist. 3.3 V is 52 % of rating. Stock not checked.

@@ -13,7 +13,7 @@ Owner direction (2026-12-19): assume the retail SD2SP TF V1.3 is like the SD2SP2
 
 The candidate reuse strategy is to retain the physical vertical SP2 insertion PCB as a temporary/donor module and design a new AllTheFish horizontal main PCB around it. The boards remain perpendicular. AllTheFish's unified-slave architecture remains authoritative: the ESP32-S3 is the only SP2 device and the microSD card is behind it on SDMMC. Do not copy the donor's direct-SD circuit or its component placement.
 
-Keep the curved/arc-shaped SP2-bay feature and adjacent clearance volume unallocated for possible future use. No part, track, via, mounting feature, or board outline may consume that reserved region until its three-dimensional shape and height are measured against a DOL-001. The arc is a design reserve, not a present component requirement.
+Keep the curved/arc-shaped SP2-bay feature and adjacent clearance volume unallocated for possible future use. No part, track, via, mounting feature, or board outline may consume that reserved region until its three-dimensional shape and height are measured against a DOL-001. The arc is a design reserve, not a present component requirement. **Located and reserved (2026-12-22, owner direction):** the arc/notch clearance belongs on the daughterboard's top edge next to J2. `AllTheFish_SP2_Daughterboard.kicad_pcb` now carries rule area `SP2_BAY_ARC_RESERVE_PROVISIONAL`: x 75.564–87.564 mm, from the existing 0.5 mm Pro step (y 101.5) to y 103.0 (2.0 mm from the original top edge), F.Cu and B.Cu, no tracks, vias, pads, pour or footprints. The outline is unchanged; the actual arc shape still needs measuring on a DOL-001. Checked by `schematic/test_daughterboard_arc_reserve.py`.
 
 ## 2. Public reference source audit
 

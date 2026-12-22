@@ -27,6 +27,20 @@ PAD_RE = re.compile(
 )
 
 
+def model_transform(block):
+    """Return (path, offset, scale, rotate) from a KiCad model block in any layout."""
+    m = re.search(r'\(model "([^"]+)"', block)
+    vals = {}
+    for key in ("offset", "scale", "rotate"):
+        found = re.search(r"\(" + key + r"\s*\(xyz\s+(" + NUMBER + r")\s+(" + NUMBER + r")\s+(" + NUMBER + r")\s*\)", block)
+        vals[key] = tuple(float(v) for v in found.groups()) if found else None
+    return (m.group(1) if m else None, vals["offset"], vals["scale"], vals["rotate"])
+
+
+EXPECTED_MODEL = ("${KIPRJMOD}/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp",
+                  (6.4, -8.89, 2.415), (1.0, 1.0, 1.0), (0.0, 0.0, 180.0))
+
+
 def rounded(value):
     return round(float(value), 3)
 
@@ -109,13 +123,7 @@ class AmphenolJ2StepModelTests(unittest.TestCase):
         self.assertEqual(anchor_parts[3], "90")
         board_x, board_y = float(anchor_parts[1]), float(anchor_parts[2])
 
-        offset_line = next(
-            line.strip() for line in self.j2_block.splitlines()
-            if line.strip().startswith("(offset ")
-        )
-        offset_values = offset_line[len("(offset (xyz"):].split(")")[0].split()
-        self.assertEqual(len(offset_values), 3)
-        offset_x, offset_y = float(offset_values[0]), float(offset_values[1])
+        offset_x, offset_y, _offset_z = model_transform(self.j2_block)[1]
         self.assertEqual((offset_x, offset_y), (6.4, -8.89))
 
         # KiCad STEP frame: X=board_x-offset_y+native_y;
@@ -139,8 +147,11 @@ class AmphenolJ2StepModelTests(unittest.TestCase):
 
 
     def test_library_and_embedded_j2_use_identical_model_transform(self):
+        # The library file keeps KiCad 7 one-line layout; the board is saved by KiCad 9,
+        # which writes each value on its own line. Compare the parsed transform.
         self.assertIn(MODEL_BLOCK, self.footprint_block)
-        self.assertIn(MODEL_BLOCK, self.j2_block)
+        self.assertEqual(model_transform(self.footprint_block), EXPECTED_MODEL)
+        self.assertEqual(model_transform(self.j2_block), EXPECTED_MODEL)
         self.assertIn("(at 77.160286 116.25 90)", self.j2_block)
 
     def test_step_file_is_in_the_companion_3dshapes_directory(self):
