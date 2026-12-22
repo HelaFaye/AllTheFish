@@ -51,6 +51,8 @@ Generic estimates in that summary, not measurements of the GameCube: small 0603/
 
 **Correction:** the SP2 connector carries 3.3 V only (pins: 3.3 V, GND, INT, CLK, DO, DI, CS, GND). 5 V or 12 V would need extra wiring inside the console and would break the drop-in SP2 design.
 
+**Owner decision (2026-12-22):** no 5 V or 12 V supply. The board is powered from SP2's 3.3 V only; the power budget must close within it.
+
 **Derived estimate (not measured):** ESP32-S3 TX peak ~340 mA plus a microSD card writing (~30–100 mA reported above) gives ~370–440 mA peak, inside the range the summary gives for small-bead saturation. Treat FIL22's drop at that load as the main power risk.
 
 **Mitigations to evaluate:**
