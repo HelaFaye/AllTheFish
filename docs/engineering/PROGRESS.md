@@ -2028,3 +2028,42 @@ The official MSD-4-A datasheet specifies a 0.5 A rated current, 30 V rated volta
 - The selected SSW-104 female is surface-mount. The general PSS alignment figures are now explicitly classified as family-level context only, not SSW-SMT acceptance limits. Variant-specific alignment guidance remains to be obtained from Samtec. No float requirement is inferred solely from the through-hole-scoped PSS, and no fixed-board alignment pass is claimed.
 - Updated the machine-readable input, simulator report, regression, AGENTS.md and engineering/board documentation to preserve this scope boundary. No connector or PCB geometry changed.
 
+
+
+## 2026-12-22 — test architecture designed from Dolphin, qemu_esp32, OpenEMS and ESP-IDF
+
+- Added docs/engineering/TEST_STRATEGY.md and docs/engineering/TEST_IMPLEMENTATION_CHECKLIST.md to the existing PR #6 branch. This is a documentation-only design update; no firmware, emulator pin, schematic, PCB or production protocol source changed.
+- Reviewed HelaFaye/dolphin at dace086c4f9c1954bb9306a5a15b489dc5a98483: SP2 maps to EXI channel 2/device 0; Dolphin's EXI channel routes CS, immediate and DMA operations through the device interface. The fork's AGENTS.md prohibits AI-assisted upstream contributions, so any test adapter must remain fork-local.
+- Reviewed qemu_esp32's pinned AllTheFish revision 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff and its QTest strategy. The esp32s3.exi-host is a test-side GP-SPI master, not a GameCube EXI controller; its xfer command is one CS-framed GP-SPI transfer and it does not implement GameCube EXI arbitration or GameCube-side DMA.
+- Reviewed OpenEMS develop at 517119ccaf1906666676cfeeee2662b4513e5aad. Its deterministic profile/time-leap, component-test lifecycle and collected-result patterns are useful design references only. Do not add OpenEMS to AllTheFish runtime or invoke its Simulator-App, which takes over and clears the active OpenEMS Edge component configuration.
+- Included the normative ESP-IDF SPI-slave API guide and the exact v6.1.1 driver header/source references. Key planned driver tests cover DMA RX alignment/length, descriptor capacity and actual transfer length, queue ownership/result retrieval, timeout, ISR callback constraints and re-arm/fault recovery.
+- Current baseline remains the f8fdc4752a144fcde0294082baa1acfcc2e66442 source/test checkpoint: board run [51001226754](https://github.com/HelaFaye/AllTheFish/actions/runs/51001226754), platform run [51001226845](https://github.com/HelaFaye/AllTheFish/actions/runs/51001226845). The latter's 24 reads at each frequency are synthetic firmware-in-QEMU evidence only. The new documentation does not re-run or upgrade that evidence.
+- Next: implement P1 pin-map/API contract checks, P2 relevant QTests in the existing build path, P3 Dolphin fork-only host mock, P4 an explicitly CS-aware Dolphin/QEMU bridge, and P5 deterministic scenario profiles. P6 physical measurements remain mandatory for electrical/timing/power/SDMMC/Swiss claims.
+
+
+## 2026-12-22 — P1/P2 source-contract and QTest implementation
+
+Implementation commit [9d7e8ae57b4f40998fbcec847172058c296c83e8](https://github.com/HelaFaye/AllTheFish/commit/9d7e8ae57b4f40998fbcec847172058c296c83e8) adds three host-side test utilities under firmware/sp2-exi/ and integrates the QTests in the existing platform workflow.
+
+- validate_fixture_pinmap.py compares the exact pinned fixture's PIN_CS, PIN_SCLK, PIN_IN, PIN_OUT, and PIN_INT macro values against the ESP32-S3 pin symbol, generated U1 net map, schematic nets.json, and SP2 connector map. All five pass: GPIO10→CS/J1.7, GPIO12→CLK/J1.4, GPIO11→console-out/J1.5, GPIO13→console-in/J1.6, GPIO14→INT/J1.3.
+- fixture_contract.py parses the pinned fixture's own constants/status/payload expression and hosts test-only encode/decode helpers; it does not define a production protocol.
+- test_fixture_contract.py passed 9/9 source/host tests, including fixed golden header/status/payload vectors, malformed-header/count rejection, source checks for DMA-capable receive allocations, 4-byte-compatible lengths, descriptor max length, actual trans_len handling and queue/result ordering.
+- Added esp32s3-exi-host-test, esp32s3-gpspi-test, esp32s3-gpio-test and esp32s3-brownout-test to the existing SP2 QEMU build job. All 22 QTest cases passed (3 + 8 + 8 + 3). Artifact: [17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059).
+- Board workflow [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432) passed 2/2 jobs. Platform workflow [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773) passed both QEMU builds, SP2 QTest/host-contract job and HW-747 platform qualification. The separate SP2 firmware-in-QEMU EXI sweep subsequently passed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz, both ending at a7f11700. Platform workflow concluded success (4/4).
+- Pins unchanged: ESP-IDF 051e4c4eb20346e043cdd47bc388fde75ff8af63, qemu_esp32 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff, Espressif QEMU base 7411393a2f61e6f0b05af00276d30780769e0839; the HW-747 QEMU pin/cache remains separate. No firmware, emulator source, schematic or PCB content changed.
+- Boundaries: QTests and source/host tests are not physical timing/voltage tests, GameCube EXI controller/DMA tests, SDMMC tests, or power/RF/mechanical/Swiss qualification. The fixture's 8-byte frame is synthetic-only.
+
+Next: implement the missing runtime queue/timeout/partial-transfer/ready-fault/reset-rearm tests; P3/P4 remain fork-only in Dolphin; P5 remains a separate deterministic scenario runner; P6 remains physical measurement and review.
+
+
+## 2026-12-22 — complete exact-head P1/P2 and platform regression
+
+The exact-head platform workflow [51027407773](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773) completed successfully **4/4 jobs** on implementation checkpoint 9d7e8ae57b4f40998fbcec847172058c296c83e8:
+- build-qemu: passed.
+- build-sp2-exi-qemu: passed; four QTests 22/22, pin-map validator 5/5, host/source tests 9/9.
+- hw747-platform: passed. The FH4R2 QEMU profile reported 4,194,304-byte flash, 2,097,152-byte PSRAM, 4/64/256 KiB PSRAM tests pass, internal-DMA-heap test pass; 381,152 bytes free in internal DMA heap and 2,205,368 bytes minimum free heap.
+- sp2-exi-emulation: passed. The ESP-IDF v6.1.1 fixture passed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz. All bytes were checked; both sweeps reached status a7f11700. The observed turnarounds are virtual QEMU timestamps only.
+
+The board workflow [51027407432](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407432) passed 2/2 jobs. Artifacts from platform run: SP2 QEMU [17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059), SP2 EXI emulation [17532684020](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17532684020), HW-747 QEMU [17533297408](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17533297408), HW-747 platform [17534187603](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534187603).
+
+No QEMU/ESP-IDF pin, firmware, schematic, PCB or connector source changed. Physical electrical, timing, power/inrush, RF, SDMMC, mechanical and Swiss qualification remain open.

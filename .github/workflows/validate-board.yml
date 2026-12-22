@@ -7,6 +7,7 @@ on:
       - "hardware/boards/**"
       - "hardware/qualification/**"
       - "hardware/sp2-board/**"
+      - "firmware/sp2-exi/**"
       - "docs/engineering/board-design.md"
       - "tools/validate_*_pinout.py"
       - "tools/validate_hw747_phase_a.py"
