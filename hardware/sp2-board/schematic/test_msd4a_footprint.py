@@ -151,5 +151,20 @@ class Msd4aFootprintTests(unittest.TestCase):
         lab = self.dims["housing_mm"]["labelled"]
         self.assertTrue(lab["height_min"] <= h <= lab["height_max"])
 
+    def test_vendor_model_is_committed_linked_and_credited(self):
+        import hashlib
+        cross = self.dims["vendor_step_crosscheck"]
+        model = BOARD / "AllTheFish_SP2.3dshapes" / "Same_Sky_MSD-4-A.step"
+        self.assertEqual(hashlib.sha256(model.read_bytes()).hexdigest(), cross["step_sha256"])
+        note = (BOARD / "AllTheFish_SP2.3dshapes" / "Same_Sky_MSD-4-A.LICENSE.md").read_text(encoding="utf-8")
+        self.assertIn(cross["step_sha256"], note)
+        self.assertIn("https://www.sameskydevices.com/cad-model-terms", note)
+        self.assertIn("© Same Sky", note)
+        text = FOOTPRINT.read_text(encoding="utf-8")
+        self.assertIn('(model "${KIPRJMOD}/AllTheFish_SP2.3dshapes/Same_Sky_MSD-4-A.step"', text)
+        t = cross["kicad_model_transform"]
+        self.assertIn("(offset (xyz %g %g %g))" % tuple(t["offset_xyz_mm"]), text)
+        self.assertIn("(rotate (xyz %g %g %g))" % tuple(t["rotate_xyz_deg"]), text)
+
 if __name__ == "__main__":
     unittest.main()

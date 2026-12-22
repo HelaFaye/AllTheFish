@@ -260,6 +260,18 @@ jobs:
           )
           PY
 
+      - name: Export and validate Same Sky MSD-4-A STEP registration
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          # Scratch board in the project directory so ${KIPRJMOD} resolves the 3dshapes path.
+          BOARD="hardware/sp2-board/msd4a-step-check.kicad_pcb"
+          python3 hardware/sp2-board/schematic/validate_msd4a_step_registration.py make-board --board "$BOARD"
+          kicad-cli pcb export step --output "$OUT/msd4a-step-check.step" --component-filter J2 "$BOARD"
+          python3 hardware/sp2-board/schematic/validate_msd4a_step_registration.py validate \
+            --board "$BOARD" --step "$OUT/msd4a-step-check.step"
+          rm -f "$BOARD"
+
       - name: Upload KiCad ERC report and fresh schematic renders
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

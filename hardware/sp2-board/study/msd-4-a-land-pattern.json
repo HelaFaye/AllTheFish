@@ -37,7 +37,6 @@
   },
   "interpretation": "Pixel measurements of the 200 dpi render (40.9 px/mm, from the 8.80 mm span) agree with every labelled dimension within about 0.05 mm. The 0.60 mm callout runs from the upper-left ground land's right edge to the CD land centre. The CD switch land is the ninth land in the signal row; the four large lands are cover ground.",
   "unresolved": [
-    "Vendor STEP not committed pending Same Sky CAD Model Terms review; no 3D model linked in the footprint.",
     "Not placed on a PCB; card-access clearance to the enclosure is unverified."
   ],
   "derived_lands_mm": [
@@ -196,11 +195,10 @@
   },
   "card_access_keepout_note": "The card protrudes up to 5.60 mm REF beyond the body during push-to-eject (y up to 9.60 mm, x -6.45 to 4.55 mm). This is drawn on F.Fab and must be kept clear of the board edge/enclosure for card access; it is not part of the courtyard.",
   "vendor_step_crosscheck": {
-    "status": "MODEL_INSPECTED_LOCALLY_NOT_COMMITTED",
+    "status": "MODEL_COMMITTED_WITH_DECLARED_TERMS",
     "source": "Same Sky CAD model library, STEP AP214 export for MSD-4-A (file name inside: CUI_DEVICES_MSD-4-A.step, SolidWorks 2024, dated 2024-08-01), retrieved 2026-12-22 via the product page's 3D-model download",
     "zip_url": "https://3dcadfiles.3dexchange.net/step_ap214/205/8638047/Same_Sky_MSD-4-A.zip",
     "step_sha256": "054d9b5c65a2245df39bf612f587a42f69ec54ee486423f37f5e3fd448e5b06e",
-    "why_not_committed": "The download form requires agreeing to Same Sky's CAD Model Terms; their text could not be read from this environment, so redistribution rights are unconfirmed.",
     "method": "OpenCascade (cadquery-ocp) read the STEP (inch units, one solid). Peg cylinders and downward-facing planar faces at the board plane were located and mapped to the footprint frame.",
     "model_frame": "model +Y is height above board, model Z runs along the card axis; footprint x = model x - 7.47, footprint y = model z + 4.00",
     "measured": {
@@ -388,7 +386,9 @@
       }
     ],
     "result": "All 13 terminal feet lie inside the transcribed lands; the nine signal/CD tails are centred on the land centres. Pegs at footprint (-4.95, 0) and (3.05, 0), \u00d80.80 mm, match the \u00d81.00 mm NPTH. Height 1.836 mm is within the datasheet 1.80-2.00 mm.",
-    "kicad_model_transform_candidate": {
+    "committed_file": "hardware/sp2-board/AllTheFish_SP2.3dshapes/Same_Sky_MSD-4-A.step",
+    "licence_note": "hardware/sp2-board/AllTheFish_SP2.3dshapes/Same_Sky_MSD-4-A.LICENSE.md (Same Sky 3D Model and PCB CAD Data Terms and Conditions; committed on the owner's instruction, 2026-12-22)",
+    "kicad_model_transform": {
       "rotate_xyz_deg": [
         -90,
         0,
@@ -399,7 +399,7 @@
         -4.0,
         0
       ],
-      "status": "NOT_VERIFIED_IN_KICAD; the X-rotation sign follows KiCad's usual Y-up import convention and must be checked by a KiCad STEP export before use"
+      "status": "LINKED; registration checked in CI by validate_msd4a_step_registration.py after kicad-cli STEP export"
     }
   }
 }
