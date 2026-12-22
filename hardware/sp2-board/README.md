@@ -28,6 +28,8 @@ Keep the curved/arc-shaped SP2-bay feature and its adjacent clearance volume res
 unallocated for possible future use. Do not place parts, route signals or expand the board into
 that volume until its shape and height are measured on a DOL-001. No dimensions are inferred.
 
+**Owner height assumption (2026-12-22):** the GameCube SP2 panel accommodates at least the height of the SD2SP2 Pro daughterboard (its outline, plus parts no taller than its tallest, the Amphenol right-angle header on the front face; on the back face the Pro has only the header's solder tails, about 1 mm). **Exception:** a small projection that sits under the microSD card slot; its position and size are not yet recorded, so no clearance is claimed there.
+
 **Located and reserved (2026-12-22, owner direction):** the arc/notch clearance belongs on the daughterboard's top edge next to J2. `AllTheFish_SP2_Daughterboard.kicad_pcb` now carries rule area `SP2_BAY_ARC_RESERVE_PROVISIONAL`: x 75.564–87.564 mm, from the existing 0.5 mm Pro step (y 101.5) to y 103.0 (2.0 mm from the original top edge), F.Cu and B.Cu, no tracks, vias, pads, pour or footprints. The outline is unchanged; the actual arc shape still needs measuring on a DOL-001. Checked by `schematic/test_daughterboard_arc_reserve.py`.
 
 The original AllTheFish circuit architecture and SD2SP2-derived mating geometry remain the

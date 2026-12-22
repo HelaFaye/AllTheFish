@@ -76,13 +76,23 @@ class DaughterboardArcReserveTests(unittest.TestCase):
             self.assertFalse(segment_hits_box(a, b, width / 2, RESERVE), msg=(a, b, net))
 
     def test_pro_routing_deviation_is_the_documented_one(self):
-        self.assertEqual(len(self.segments), 40)
-        self.assertEqual(len(self.vias), 19)
+        # 40 / 19 Pro items plus the C101/C102 bulk feed (4 segments, 1 via).
+        self.assertEqual(len(self.segments), 44)
+        self.assertEqual(len(self.vias), 20)
         positions = {p for p, _s in self.vias}
         for moved_from in ((76.5, 102.7), (82.88, 102.7), (89.2, 103.5995)):
             self.assertNotIn(moved_from, positions)
         for moved_to in ((75.0, 104.0), (88.6, 102.2), (90.6, 102.2)):
             self.assertIn(moved_to, positions)
+
+    def test_bulk_capacitors_sit_on_the_header_side_outside_the_reserve(self):
+        for ref, x in (("C101", 104.0), ("C102", 106.5)):
+            fp = [b for b in blocks(self.text, "footprint") if '"Reference" "%s"' % ref in b]
+            self.assertEqual(len(fp), 1, ref)
+            self.assertIn('(layer "F.Cu")', fp[0].split("(property", 1)[0])
+            at = re.search(r"\n\t\t\(at (%s) (%s)(?: %s)?\)" % (NUM, NUM, NUM), fp[0])
+            self.assertEqual(float(at.group(1)), x)
+            self.assertIn('"C_0805_2012Metric"', fp[0].split("\n", 1)[0].replace("Capacitor_SMD:", ""))
 
     def test_rerouted_3v3_keeps_roughly_the_pro_length(self):
         new = [((98.064286, 109.164286), (92.4, 103.5)), ((92.4, 103.5), (84.2, 103.5)), ((84.2, 103.5), (83.0, 104.7))]

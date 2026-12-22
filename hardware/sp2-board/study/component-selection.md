@@ -11,6 +11,10 @@
 | C2 (TPS22917 CT) | 47 nF X7R ≥10 V, 0402 | `study/power_entry_ct.py` with the 2 × 470 µF bulk: 57.6 mA bracketed inrush, ~179 ms typical turn-on, 33 ms CHIP_PU margin. |
 | C20 (CHIP_PU RC) | 10 µF, 0603 (was 1 µF 0402) | Needed with the slower rail ramp: with 1 µF no CT value passes both the inrush and the reset-timing bound. R1 stays 10 kΩ (τ = 100 ms). |
 
+### Daughterboard bulk C101/C102 (2026-12-22)
+
+On the owner's request, two 22 µF 10 V X5R 0805 capacitors (C101, C102) sit on the daughterboard between `SP2_3V3` and `SP2_GND_CONTACT_2`, on the front (header) face at (104.0, 106.5) and (106.5, 106.5), fed by a back-layer tee from the 3.3 V finger track, one via at (103.0, 111.6) and a front-layer track. They are ahead of the mainboard load switch, so they charge straight from the console at power-up with no ramp control: inrush ≈ C × (console 3.3 V rise rate), and that rise rate is unknown. 44 µF nominal (roughly half that effective at 3.3 V for 0805 X5R, DC-bias derived, not measured) is twice the single 22 µF the SD2SP2 Pro puts directly on the same rail. They add little to TX-burst support next to the mainboard's 940 µF; their main value is local decoupling at the connector. Height: 0805 is about 1.25 mm, below the Amphenol header on the same face, so within the owner's height assumption.
+
 ### Height check (2026-12-22)
 
 - KiCad's `CP_EIA-7343-20_Kemet-V` model (kicad-packages3D 9.0.0) measures 7.5 × 4.6 × 2.0 mm with OpenCascade; KEMET gives 1.9 ± 0.1 mm, so ≤2.0 mm. The microSD (Same Sky STEP) is 1.836 mm; the Samtec female socket on the same board is 8.51 mm per Samtec's SSW drawing.

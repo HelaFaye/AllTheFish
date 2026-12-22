@@ -359,7 +359,12 @@ def parts():
 
 
 def daughterboard_parts():
-    """Passive eight-way pass-through: SP2 edge contacts to same-numbered 2x4 header pins."""
+    """Passive eight-way pass-through: SP2 edge contacts to same-numbered 2x4 header pins.
+
+    The committed daughterboard sheet has since been edited by hand (Pro footprints, and
+    2026-12-22 bulk capacitors C101/C102, 22 uF on SP2_3V3 to SP2_GND_CONTACT_2), so this
+    function no longer reproduces it; edit the committed sheet and daughterboard-nets.json.
+    """
     nets = {
         "1": "SP2_3V3", "2": "SP2_GND_CONTACT_2", "3": "SP2_INT", "4": "SP2_CLK",
         "5": "SP2_GC_OUT", "6": "SP2_GC_IN", "7": "SP2_CS", "8": "SP2_GND_CONTACT_8",

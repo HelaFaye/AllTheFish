@@ -1,3 +1,11 @@
+## 2026-12-22 — Daughterboard bulk capacitors; height assumption
+
+- Added C101/C102 (22 µF 10 V X5R 0805) on the daughterboard between `SP2_3V3` and `SP2_GND_CONTACT_2`: committed daughterboard sheet (Device:C copied from the mainboard sheet, labels at pin ends), `daughterboard-nets.json`, and the board (front face at (104.0, 106.5)/(106.5, 106.5); back-layer tee from the 3.3 V finger track at y 111.6, via at (103.0, 111.6), front-layer feed; zones refilled). KiCad netlist export matches the contract (8 nets, 20 pins). DRC unchanged at 6 report-only findings, no shorts, nothing unconnected. The generator's daughterboard function no longer reproduces the committed sheet; its docstring says so.
+- Caveat recorded: these charge uncontrolled from the console at power-up (ahead of the load switch); inrush depends on the unknown console rail rise rate. 44 µF nominal is twice the Pro's single 22 µF on the same rail.
+- Owner height assumption: the SP2 panel fits at least the SD2SP2 Pro daughterboard's height, except a small projection under the microSD card slot (position and size not yet recorded). Recorded in AGENTS.md, the SP2 README and `study/component-selection.md`.
+- Tests updated for 44 segments / 20 vias and the new netlist pins; new check that C101/C102 sit on the front face. Local: 95/95 board tests.
+- CI for `fc193de` (arc reserve) passed the board workflow: daughterboard DRC 6 findings, 94/94 tests.
+
 ## 2026-12-22 — Daughterboard arc reserve above J2
 
 - Owner located the arc/notch clearance on the daughterboard top edge next to the J2 mating header and chose a 2.0 mm reserve, accepting a deviation from the Pro inner-board copper (previously identical: 40 segments, 19 vias).

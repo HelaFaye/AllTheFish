@@ -171,8 +171,10 @@ class DaughterboardReferenceLayoutTests(unittest.TestCase):
         self.assertIn('(copper_finish "ENIG")', board)
         self.assertIn("PRELIMINARY - NOT FOR FABRICATION", board)
         self.assertIn("Copyright (c) 2019 citrus300psi", board)
-        self.assertEqual(board.count("(segment"), 40)
-        self.assertEqual(len(re.findall(r'\(via\s+\(at ', board)), 19)
+        # Pro inner copper is 40 segments / 19 vias; 2026-12-22 adds the C101/C102 bulk
+        # feed (4 segments, 1 via). The arc-reserve reroute kept the Pro counts.
+        self.assertEqual(board.count("(segment"), 44)
+        self.assertEqual(len(re.findall(r'\(via\s+\(at ', board)), 20)
         hs = board.index('(footprint "AllTheFish_SP2:Amphenol_EconoStik_10129382_908002BLF"')
         es = board.index('(footprint "AllTheFish_SP2:SP2_EdgeFinger_Pro2"')
         header, edge = board[hs:es], board[es:board.index('(gr_arc', es)]
