@@ -132,5 +132,23 @@ class MainboardPlacementTests(unittest.TestCase):
         for ref in rf_parts:
             self.assertLess(self.footprints[ref][1][1], min(ys), ref)
 
+    def test_only_the_microsd_sits_under_the_pro_cover_envelope(self):
+        # The SD2SP2 Pro 2.0 printed cover (SD2SP2 Cover.stl, 11.55 x 21.20 x 17.10 mm) sits on top
+        # of the microSD slot and takes the clearance above it (owner, 2026-12-22). Registration
+        # inferred: flush with the +x board edge and spanning the lower section (y 79.78-101.0).
+        x0, y0, x1, y1 = 110.564286 - 11.552, 79.78, 110.564286, 101.0
+        import math
+        for block in top_level_blocks(self.text, "footprint"):
+            ref = re.search(r'\(property "Reference" "([^"]+)"', block).group(1)
+            if ref == "J2":
+                continue
+            at = re.search(r"\n\t\t\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)", block)
+            fx, fy, rot = float(at.group(1)), float(at.group(2)), math.radians(float(at.group(3) or 0))
+            for px, py in re.findall(r'\(pad "[^"]*" \w+ \w+\s*\(at ([-\d.]+) ([-\d.]+)', block):
+                px, py = float(px), float(py)
+                bx = fx + px * math.cos(rot) + py * math.sin(rot)
+                by = fy - px * math.sin(rot) + py * math.cos(rot)
+                self.assertFalse(x0 <= bx <= x1 and y0 <= by <= y1, msg=(ref, round(bx, 3), round(by, 3)))
+
 if __name__ == "__main__":
     unittest.main()

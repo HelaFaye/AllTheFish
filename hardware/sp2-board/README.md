@@ -30,6 +30,8 @@ that volume until its shape and height are measured on a DOL-001. No dimensions 
 
 **Owner height assumption (2026-12-22):** the GameCube SP2 panel accommodates at least the height of the SD2SP2 Pro daughterboard (its outline, plus parts no taller than its tallest, the Amphenol right-angle header on the front face; on the back face the Pro has only the header's solder tails, about 1 mm). **Exception:** a small projection that sits under the microSD card slot; its position and size are not yet recorded, so no clearance is claimed there.
 
+**Pro cover over the microSD slot (owner, 2026-12-22):** the SD2SP2 Pro 2.0 printed cover (`SD2SP2-Pro 2.0/STL Cover/SD2SP2 Cover.stl`, MIT, 11.55 × 21.20 × 17.10 mm) sits on top of the microSD card slot and takes the remaining clearance above it. Registration inferred from its size: flush with the mainboard's +x edge and spanning the lower section, x 99.01–110.56, y 79.78–101.00. Nothing but the microSD (J2, 1.836 mm tall) may sit there; `test_mainboard_placement.py` checks that no other part has a pad inside it.
+
 **Located and reserved (2026-12-22, owner direction):** the arc/notch clearance belongs on the daughterboard's top edge next to J2. `AllTheFish_SP2_Daughterboard.kicad_pcb` now carries rule area `SP2_BAY_ARC_RESERVE_PROVISIONAL`: x 75.564–87.564 mm, from the existing 0.5 mm Pro step (y 101.5) to y 103.0 (2.0 mm from the original top edge), F.Cu and B.Cu, no tracks, vias, pads, pour or footprints. The outline is unchanged; the actual arc shape still needs measuring on a DOL-001. Checked by `schematic/test_daughterboard_arc_reserve.py`.
 
 The original AllTheFish circuit architecture and SD2SP2-derived mating geometry remain the

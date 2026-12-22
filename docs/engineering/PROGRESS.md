@@ -1,3 +1,9 @@
+## 2026-12-22 — Pro cover envelope over the microSD slot
+
+- Owner: the SD2SP2 Pro's printed cover sits on top of the microSD card slot and takes the remaining clearance above it. Registered (inferred from its 11.55 × 21.20 mm footprint) at x 99.01–110.56, y 79.78–101.00 on the mainboard. New regression `test_only_the_microsd_sits_under_the_pro_cover_envelope`: of 252 pads, only 4 fall inside, all J2's (its lower cover-ground tabs and holes at the card-entry end). Recorded in AGENTS.md, the SP2 README and `study/component-selection.md`. Local: 96/96 board tests.
+- Still open: the separate projection under the microSD slot (owner exception to the height assumption) needs a position and size.
+- CI for `ac1977b` (daughterboard bulk) passed the board workflow: daughterboard netlist 8 nets/20 pins matches, ERC 0 errors, DRC 6 report-only, 95/95 tests.
+
 ## 2026-12-22 — Daughterboard bulk capacitors; height assumption
 
 - Added C101/C102 (22 µF 10 V X5R 0805) on the daughterboard between `SP2_3V3` and `SP2_GND_CONTACT_2`: committed daughterboard sheet (Device:C copied from the mainboard sheet, labels at pin ends), `daughterboard-nets.json`, and the board (front face at (104.0, 106.5)/(106.5, 106.5); back-layer tee from the 3.3 V finger track at y 111.6, via at (103.0, 111.6), front-layer feed; zones refilled). KiCad netlist export matches the contract (8 nets, 20 pins). DRC unchanged at 6 report-only findings, no shorts, nothing unconnected. The generator's daughterboard function no longer reproduces the committed sheet; its docstring says so.
