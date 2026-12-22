@@ -1,3 +1,10 @@
+## 2026-12-22 — Mainboard inner planes
+
+- Generator now adds filled GND (In1.Cu) and +3V3 (In2.Cu) pours over the Pro outline, excluded from the antenna corner, with both layers marked as power layers. Filling runs on a saved-and-reloaded board (filling the in-memory board segfaults pcbnew 9.0.9).
+- Re-ran the routability study: Freerouting 1.9.0 routed all but four signal connections (`TXD`, `SD_D0`, `SP2_CLK`, `VDD3P3`) on F.Cu/B.Cu with 28 vias, but did not fan GND/+3V3 pads out to the planes (41 open). Details in `hardware/sp2-board/mainboard/ROUTABILITY.md`.
+- The mainboard DRC gate now also tolerates `isolated_copper` (planes have no vias while the board is unrouted). New regression `test_inner_planes_are_gnd_and_3v3`.
+- Platform CI for `e66fbe6` was still running at the time of this entry; board CI [50991034573](https://github.com/HelaFaye/AllTheFish/actions/runs/50991034573) passed.
+
 ## 2026-12-22 — Mainboard routability study
 
 - CI for `4a07adb` (3D-model note) passed: board [50986656936](https://github.com/HelaFaye/AllTheFish/actions/runs/50986656936), platform [50986656960](https://github.com/HelaFaye/AllTheFish/actions/runs/50986656960). The previous entry's note that the first autorouting attempt did not finish is superseded below.

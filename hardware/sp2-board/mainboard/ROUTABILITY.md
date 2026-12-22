@@ -26,3 +26,11 @@ Freerouting 2.1.0 was tried first: headless, it ignored its pass limit, plateaue
 An earlier run with tracks forbidden in the antenna corner routed 107 of 113 and could not reach the antenna feed (`RF_ANT`); Johanson's layout runs the 50 Ω feed into the no-ground area, so the corner now forbids only vias and copper pour. The leftover nets changed between runs (that run left `CHIP_PU`, `GND`, `SD_D0`, `XTAL_N`), which points to local congestion rather than a blocked net.
 
 **Interpretation:** the placement looks routable on 4 layers. Not shown: a ground plane and power distribution (planes would remove `GND`/`+3V3` from the signal routing), controlled-impedance RF feed geometry, QFN exposed-pad via stitching, SD/EXI length and return-path quality, and anything about manufacturability. The autorouter also ran tracks under the microSD body on F.Cu, which a real layout would avoid.
+
+## 2026-12-22 — Second run with inner planes
+
+**Change:** the generator now adds a filled GND pour on In1.Cu and a +3V3 pour on In2.Cu over the whole outline (both kept out of the antenna corner) and marks both layers as power layers, so the Specctra export passes them to Freerouting as planes. Filling is done on a saved-and-reloaded board because `ZONE_FILLER` on a freshly built in-memory board segfaults in pcbnew 9.0.9.
+
+**Result (Freerouting 1.9.0, same options; routing 2 min 5 s):** 354 segments and 28 vias, all on F.Cu and B.Cu. Four signal connections were left unrouted (`TXD`, `SD_D0`, `SP2_CLK`, `VDD3P3`), down from five. Freerouting's command line did not fan GND and +3V3 pads out to the planes, so 41 pad-to-plane connections stayed open; that fan-out (via next to each GND/+3V3 pad) is layout work and was not attempted. DRC on the routed copy also flagged three `copper_edge_clearance` findings on one `TXD` track: the Specctra export does not carry KiCad's 0.5 mm board-edge clearance, so the autorouter does not respect it.
+
+**Interpretation:** with planes, signal routing nearly closes on the outer layers alone. A real layout still needs plane fan-out vias, exposed-pad stitching, edge clearance and the RF feed geometry.

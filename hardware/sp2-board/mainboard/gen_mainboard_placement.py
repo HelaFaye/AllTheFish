@@ -179,6 +179,25 @@ def build(footprint_dir: Path, output: Path) -> None:
         outline.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
     board.Add(zone)
 
+    # Inner planes: In1.Cu solid GND reference under the RF/digital layer, In2.Cu +3V3. Both are
+    # marked as power layers so Specctra export hands them to the autorouter as planes. The
+    # antenna rule area above keeps both pours out of the no-ground corner.
+    outline_pts = [a for a, _b in PRO_OUTER_EDGE]
+    for layer, net in ((pcbnew.In1_Cu, "GND"), (pcbnew.In2_Cu, "+3V3")):
+        board.SetLayerType(layer, pcbnew.LT_POWER)
+        plane = pcbnew.ZONE(board)
+        plane.SetLayer(layer)
+        plane.SetNet(net_items[net])
+        plane.SetZoneName(f"PLANE_{net.replace('+', 'P')}")
+        plane.SetMinThickness(pcbnew.FromMM(0.2))
+        plane.SetLocalClearance(pcbnew.FromMM(0.2))
+        plane.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+        poly = plane.Outline()
+        poly.NewOutline()
+        for x, y in outline_pts:
+            poly.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
+        board.Add(plane)
+
     note = pcbnew.PCB_TEXT(board)
     note.SetText("PRELIMINARY PLACEMENT STUDY - NOT FOR FABRICATION")
     note.SetLayer(pcbnew.Cmts_User)
@@ -186,6 +205,11 @@ def build(footprint_dir: Path, output: Path) -> None:
     note.SetTextSize(vec(1.0, 1.0))
     board.Add(note)
 
+    pcbnew.SaveBoard(str(output), board)
+    # Fill the planes on a reloaded copy: filling a freshly built in-memory BOARD crashes pcbnew 9.0.9.
+    board = pcbnew.LoadBoard(str(output))
+    board.BuildConnectivity()
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(str(output), board)
     print(f"Wrote {output}: {len(parts)} footprints, {len(nets)} nets, 4 copper layers, 2.0 mm")
 

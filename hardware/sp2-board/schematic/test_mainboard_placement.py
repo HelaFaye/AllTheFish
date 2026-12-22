@@ -82,6 +82,22 @@ class MainboardPlacementTests(unittest.TestCase):
         self.assertRegex(self.text, r"\(general\s*\(thickness 2\)")
         self.assertIn("PRELIMINARY PLACEMENT STUDY - NOT FOR FABRICATION", self.text)
         self.assertNotRegex(self.text, r"\n\t\((segment|via|arc) ")
+        self.assertIn('(4 "In1.Cu" power)', self.text)
+        self.assertIn('(6 "In2.Cu" power)', self.text)
+
+    def test_inner_planes_are_gnd_and_3v3(self):
+        zones = {}
+        for block in top_level_blocks(self.text, "zone"):
+            name = re.search(r'\(name "([^"]+)"\)', block)
+            if name and name.group(1).startswith("PLANE_"):
+                zones[name.group(1)] = block
+        self.assertEqual(set(zones), {"PLANE_GND", "PLANE_P3V3"})
+        self.assertRegex(zones["PLANE_GND"], r'\(net_name "GND"\)')
+        self.assertIn('(layer "In1.Cu")', zones["PLANE_GND"])
+        self.assertRegex(zones["PLANE_P3V3"], r'\(net_name "\+3V3"\)')
+        self.assertIn('(layer "In2.Cu")', zones["PLANE_P3V3"])
+        for block in zones.values():
+            self.assertIn("filled_polygon", block)
 
     def test_pad_nets_match_netlist_contract(self):
         nets = json.loads(NETS.read_text(encoding="utf-8"))
