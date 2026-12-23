@@ -15,8 +15,12 @@
   - `esp32s3-exi-host-test` 7/7, including chunked, short and unarmed sessions;
   - all 24 qtest suites in qemu_esp32's CI, 105 tests;
   - `firmware/exi-slave` at 27 MHz and 1 MHz: 24 of 24 reads, full length.
+- Step 2a done locally: protocol v2 in qemu_esp32 `firmware/exi-slave` (branch `claude/exi-slave-protocol-v2`, `a6e0381`, no PR).
+  - Status `A7 F1 seq state`; ready after 3 polls; status and payload in one chip select; a declined payload is armed again.
+  - `check.py` drives every session with `sel`/`clk`/`desel`.
+  - ESP-IDF v6.1.1: 24 of 24 reads and 8 of 8 declines at 27 MHz and at 1 MHz.
 - Next:
-  1. fixture protocol v2 in qemu_esp32 `firmware/exi-slave`, and the P3 mock and guest moved to v2;
+  1. the P3 mock and guest moved to v2 (in the Dolphin fork); move `firmware/sp2-exi/qemu_esp32.commit` once v2 is on qemu_esp32 master;
   2. the Dolphin fork bridge device;
   3. a runner with both sides' traces;
   4. CI.
