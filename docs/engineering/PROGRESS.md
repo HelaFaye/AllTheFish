@@ -15,9 +15,13 @@
     - one matching and one differing DMA write;
     - 64 polls, one ignored short header, and 11 read payloads.
 - Negative checks: no device on SP2 gives no verdict (exit 2, bounded at 20 s); a guest built to expect the wrong payload fails at its DMA payload check (exit 1).
-- Open:
-  - the CI job: build the fork at a pinned commit, build the guest in the pinned image, run, and upload `result.json`;
-  - P4.
+- CI: `dolphin-sp2-conformance` added to `platform-bringup.yml`, with pins in `firmware/sp2-exi/dolphin.json`. On `3543974`, platform run [51398540993](https://github.com/HelaFaye/AllTheFish/actions/runs/51398540993) passed 5/5 jobs and board run [51398541014](https://github.com/HelaFaye/AllTheFish/actions/runs/51398541014) passed.
+  - The new job took 10 min uncached, building Dolphin with `-DENCODE_FRAMEDUMPS=OFF`.
+  - Both guest hashes on the runner matched the pins (`6501938e…7895`, `6ae1fc47…f5a`): the guest build is reproducible.
+  - Conformance: PASS, 52 checks. No device: exit 2. Wrong pattern: exit 1.
+  - Artifact `dolphin-sp2-conformance`.
+  - P3 is complete.
+- Open: P4 (the Dolphin ↔ QEMU bridge), starting with the readiness and chip-select contract.
 - Not shown: anything about the AllTheFish hardware or firmware (the mock stands in for both), real EXI timing, Swiss or game behaviour.
 
 ## 2026-12-23 — Concurrent AVX2 + GPU openEMS test; planning splits by hardware

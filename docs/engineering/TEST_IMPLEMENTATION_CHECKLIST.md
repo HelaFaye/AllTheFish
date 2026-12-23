@@ -48,7 +48,7 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 - [x] Verify SetCS, immediate read/write/read-write, DMA read/write, transfer completion and repeated operations.
 - [x] Verify that the guest driver can operate by polling and does not require an SP2 interrupt.
 - [x] Add bounded guest-side timeouts and machine-readable pass/fail markers.
-- [ ] Run Dolphin headless in CI with a pinned commit and test guest image hash.
+- [x] Run Dolphin headless in CI with a pinned commit and test guest image hash. (2026-12-23: `dolphin-sp2-conformance` in `platform-bringup.yml`, pins in `firmware/sp2-exi/dolphin.json`; first pass on `3543974`, run [51398540993](https://github.com/HelaFaye/AllTheFish/actions/runs/51398540993).)
 
 **Exit:** the GameCube-side driver behavior is tested against Dolphin's real EXI controller/device dispatch, independently of the ESP32 model.
 
