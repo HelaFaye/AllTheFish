@@ -1,3 +1,12 @@
+## 2026-12-23 — EXI nets on the daughterboard in openEMS (derived)
+
+- New `hardware/sp2-board/study/exi-si/` (README, `exi-si.json` raw S-parameters + reduction, `pinsim-lines.json`) from HelaFaye/qemu_esp32 `kicad/emsim.py` at `f485860` (branch `claude/kicad-emsim-openems`, pushed, no PR); openEMS-Project `71dec6f`, not vendored.
+- Board `AllTheFish_SP2_Daughterboard.kicad_pcb` sha256 `8663ddf111b9…0a61`; five EXI nets J1→J2; reference `SP2_GND_CONTACT_2`/`_8` plus an assumed console-ground bar and two F.Cu tabs; 0.15 mm, 4 GHz, 1.59 M cells; each run converged at −25 dB (80,745–86,128 steps), 71 min total.
+- Results (effective, ports and pads included): CLK 83.3 Ω/259 ps, GC_OUT 88.1/234, GC_IN 100.2/236, CS 102.4/163, INT 89.0/276; S21 at 200 MHz −0.37 to −0.81 dB; near-end coupling CS↔GC_OUT −17.2 dB, CS↔GC_IN −17.6 dB, GC_OUT↔INT −19.2, GC_IN↔GC_OUT −19.3, CLK to any ≤ −25.5 dB. Near-end coupling reciprocal within 0.13 dB for pairs above −20 dB.
+- Negative result kept: a first solve with ports crossing other fingers, along their own track or to a floating ground gave −4 to −15 dB S21 on GC_IN, GC_OUT, INT; discarded, and the port rules fixed in emsim.py.
+- New `schematic/test_exi_si.py` (4 tests: nets match `daughterboard-nets.json`; Z0/td/S21 plausible; near-end reciprocity < 1 dB; pinsim lines match the reduction and `nets.json` U1 pins). Skips as stale if the daughterboard hash changes. Local board suite 103/103.
+- Not shown: console side, mainboard traces, connector inductance, edge rates, anything physical.
+
 ## 2026-12-22 — CI on `28e251f`; qemu_esp32 patch 0046 for slave DATA_BITLEN
 
 - CI on `28e251f`: board [51148552990](https://github.com/HelaFaye/AllTheFish/actions/runs/51148552990) pass (99/99 + 22; netlists 34/142 and 10/44 match; ERC 0 errors, 2 and 1 warnings; daughterboard DRC 6 report-only; mainboard gate `{'isolated_copper': 2}`, 111 unrouted); platform [51148553018](https://github.com/HelaFaye/AllTheFish/actions/runs/51148553018) pass (EXI `all reads ok` at both clocks; runtime test PASS, partial `trans_len` [15, 15], console waits [(1, 0), (0, 0)]).

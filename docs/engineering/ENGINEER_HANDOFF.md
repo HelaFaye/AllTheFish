@@ -11,7 +11,9 @@
 
 **CI history since the 2026-12-21 checkpoint:** board workflow passed on every commit. Platform `sp2-exi-emulation` failed on `9b49526`, `c49696f`, `9142f2d` (`result_B_partial`), `58b17d8` (`ready_line_released`) and `c597395` (lost `DRIVER_REINIT_READY` marker); each failure exposed the next runtime-test bug, all fixed by `ab9bce7` (see PROGRESS). Firmware/test changes after `c49696f` touched only `firmware/sp2-exi/` and the workflow's copy step.
 
-**Open:** two qemu_esp32 model gaps (slave `DATA_BITLEN` on short transfers; USB-Serial-JTAG SOF timing under `-icount sleep=off`) belong upstream in `HelaFaye/qemu_esp32`; mainboard routability regressed to 12 unrouted signal connections after the strip rework; power-entry hold-up architecture not started.
+**EXI signal-integrity study (2026-12-23, derived, not measured):** `hardware/sp2-board/study/exi-si/` solves the five EXI nets on the daughterboard (sha256 `8663ddf1…0a61`, as at `93b80e8`) in openEMS with qemu_esp32 `kicad/emsim.py` (`f485860`, branch `claude/kicad-emsim-openems`, no PR). Effective Z0 83–102 Ω, one-way delay 163–276 ps, 1.6–3.1 pF, S21 −0.4 to −0.8 dB at 200 MHz; strongest coupling CS ↔ GC_OUT/GC_IN at −17 to −18 dB at 200 MHz, CLK ≤ −25.5 dB. The console side is an assumed ground bar. `schematic/test_exi_si.py` skips as stale when the daughterboard changes. `pinsim-lines.json` feeds qemu_esp32 `la/pinsim.py`.
+
+**Open:** qemu_esp32 PR [#12](https://github.com/HelaFaye/qemu_esp32/pull/12) (slave `DATA_BITLEN`, patch 0046) awaits merge; then bump the pin here and require `trans_len` 16. The hold-up power path and the mainboard routing pass landed at `28e251f` (3 unrouted signal connections, `mainboard/ROUTABILITY.md`). The EXI study needs re-solving after any daughterboard copper change and has no hardware counterpart yet (TDR/VNA).
 
 ## Previous verified state — 2026-12-21 UTC (superseded)
 
