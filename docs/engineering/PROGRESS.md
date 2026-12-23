@@ -1,3 +1,22 @@
+## 2026-12-23 — SP2 fixture pin to qemu_esp32 f42b2da (protocol v2); qemu_esp32 PR review
+
+- `firmware/sp2-exi/qemu_esp32.commit`: `575b64f` → `f42b2da` (qemu_esp32 master after PRs #11–#16), committed as `0eeeafb`.
+  - It brings patch 0047 and protocol v2.
+  - `fixture_contract.py` and `test_fixture_contract.py` are rewritten for v2 and refuse the v1 source.
+  - The workflow no longer patches the v1 `check.py`; it checks that the pinned v2 checker keeps its assertions.
+- CI on `0eeeafb`: platform run [51418913736](https://github.com/HelaFaye/AllTheFish/actions/runs/51418913736) passed 5/5 jobs.
+  - v2 fixture (ESP-IDF v6.1.1): 24 of 24 reads and 8 of 8 declines at 27 MHz and at 1 MHz.
+  - Runtime test PASS on two boots.
+  - 10 fixture contract tests OK, and the pin map matches.
+  - The Dolphin conformance job also passed.
+  - The board workflow passed.
+- qemu_esp32 open-PR review, at the owner's request:
+  - **#11** (`firmware/spi-slave-contract`, the owner's draft): GitHub's update-branch merged master into it (`ad2e046`). CI then passed 11/11 with ESP-IDF v5.5.6, and its contract passed every stage. It was marked ready and merged at `f42b2da`.
+    - Finding: built with ESP-IDF **v6.1.1**, the same contract fails 4 checks in its `align` stage, for misaligned and odd-length RX buffers. The failure is the same at patch 0046, so 0047 is not the cause. The v6.1.1 driver behaves differently from v5.5.6 there. AllTheFish builds with v6.1.1; it is not yet established which version the contract's expectations match on silicon.
+  - **#7** (GP-SPI slave reset and GDMA chain qtests), **#8** (GPIO pads to the peripheral input matrix, stacked on #7) and **#3** (LEDC PWM, a WIP draft) conflict with master.
+    - Their patches are numbered 0045, 0046 and 0031, which master already uses, and they touch files changed since.
+    - Merging needs their patches regenerated on the current series. That is left to the owner's decision.
+
 ## 2026-12-23 — P4 started: contract, and persistent chip select in QEMU
 
 - Contract written before any bridge code: `docs/engineering/sp2-p4-bridge-contract.md` (`e3ae7d7`, proposed).
