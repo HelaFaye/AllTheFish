@@ -6,7 +6,7 @@
   - GameCube EXI DMA and ESP32 GDMA are unrelated.
   - Readiness travels in the protocol and hosts poll. Protocol v2 arms the status and payload as one transaction, so a host that reads "ready" clocks the payload in the same select.
   - No shared clock: results are poll counts and data, never latency.
-- Step 1 done locally: qemu_esp32 patch 0047 (branch `claude/exi-host-persistent-cs`, `7bfc6a7`, no PR).
+- Step 1 done: qemu_esp32 patch 0047, merged to master by PR [#15](https://github.com/HelaFaye/qemu_esp32/pull/15) at `8393f72` after 12/12 checks passed on `7bfc6a7`.
   - The exi-host gains `sel`, `clk HZ HEX` and `desel`.
   - The GP-SPI slave transfer is split into select, clock and deselect; select takes the TX data once, because the GDMA model rereads a chain from its head.
   - `xfer` is unchanged by construction.
