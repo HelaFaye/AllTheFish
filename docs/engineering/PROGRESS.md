@@ -1,3 +1,22 @@
+## 2026-12-23 — Concurrent AVX2 + GPU openEMS test; planning splits by hardware
+
+- Laptop (Ryzen 7 7730U APU), `exi-si` model, `allthefish-ems/concurrent_test.sh`:
+
+  | Plan | Wall time |
+  |---|---|
+  | AVX2 alone, SP2_CLK then SP2_GC_OUT | 300 + 316 = 616 s |
+  | SP2_CLK on AVX2 alongside SP2_GC_OUT on the GPU | 674 s |
+
+- While both ran: AVX2 276 MCells/s, GPU 173 MCells/s, about 450 combined against about 430 for AVX2 alone. They share the APU's memory bandwidth.
+- AVX2 finished at 494 s and then idled. A balanced split could save about 5% at most.
+- The merged cross-engine result (`emsim --merge`, qemu_esp32 `f856972`) matches `exi-si.json` (max |ΔS| ≤ 1.7e-6).
+- The GPU's alone speed varied between 237 and 293 MCells/s across runs.
+- Planning splits for a new hardware configuration:
+  1. Measure each engine alone on the reference model (MCells/s), then each pair at once. Devices with separate memory (a discrete GPU, another machine) should add up; an APU's do not.
+  2. Estimate each net's work as cells × steps; the steps vary by net, 80–87 k on the daughterboard.
+  3. Assign nets so that the devices finish together, using the concurrent rates while all are busy.
+  4. Run a split only if its predicted wall time beats the best single engine by more than run-to-run noise (about 10% on this GPU).
+
 ## 2026-12-23 — openEMS engine benchmark on the owner's laptop
 
 - Reference model of `study/exi-si` (SP2_CLK excited, five nets ported), openEMS-Project `71dec6f` source build on the Ryzen 7 7730U laptop.
