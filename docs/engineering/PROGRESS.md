@@ -15,7 +15,7 @@
   - `esp32s3-exi-host-test` 7/7, including chunked, short and unarmed sessions;
   - all 24 qtest suites in qemu_esp32's CI, 105 tests;
   - `firmware/exi-slave` at 27 MHz and 1 MHz: 24 of 24 reads, full length.
-- Step 2a done locally: protocol v2 in qemu_esp32 `firmware/exi-slave` (branch `claude/exi-slave-protocol-v2`, `a6e0381`, no PR).
+- Step 2a done: protocol v2 in qemu_esp32 `firmware/exi-slave`, merged to master by PR [#16](https://github.com/HelaFaye/qemu_esp32/pull/16) at `98b78b9`. CI on `a6e0381` passed 10/10; its `exi-slave` job gave 6 of 6 reads and 2 of 2 declines (run [51409106330](https://github.com/HelaFaye/qemu_esp32/actions/runs/51409106330)).
   - Status `A7 F1 seq state`; ready after 3 polls; status and payload in one chip select; a declined payload is armed again.
   - `check.py` drives every session with `sel`/`clk`/`desel`.
   - ESP-IDF v6.1.1: 24 of 24 reads and 8 of 8 declines at 27 MHz and at 1 MHz.
