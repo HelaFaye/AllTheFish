@@ -16,6 +16,12 @@
   - **#7** (GP-SPI slave reset and GDMA chain qtests), **#8** (GPIO pads to the peripheral input matrix, stacked on #7) and **#3** (LEDC PWM, a WIP draft) conflict with master.
     - Their patches are numbered 0045, 0046 and 0031, which master already uses, and they touch files changed since.
     - Merging needs their patches regenerated on the current series. That is left to the owner's decision.
+  - Then, at the owner's request, #7 and #8 were reworked and merged:
+    - #7's patch was regenerated as 0048 (`5ba763a`) and #8's as 0049 (`404d8c0`), with the author, date and message kept, via merge commits (no force-push).
+    - Locally: the series 0001–0049 applies to BASE; 24 qtest suites, 108 tests, pass.
+    - CI passed 12/12 on both heads.
+    - #7 merged at `df71de4`. #8 was retargeted to master, marked ready, and merged at `d6e3366`; master's tree equals #8's tested tree.
+    - #3 (LEDC, WIP draft) stays open.
 
 ## 2026-12-23 — P4 started: contract, and persistent chip select in QEMU
 
