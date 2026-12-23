@@ -2,8 +2,9 @@
  "about": "P3 Dolphin host conformance (docs/engineering/TEST_IMPLEMENTATION_CHECKLIST.md). Fork-only Dolphin code; never upstream.",
  "repository": "HelaFaye/dolphin",
  "branch": "claude/allthefish-sp2-p3",
- "commit": "de5a87315178cdbe1143a4c70482b95aac2b49d7",
+ "commit": "01ed19debeb60f30c1d411f39359b05232df8b82",
  "devkitppc_image": "devkitpro/devkitppc@sha256:04bab308c032848c1ca5a09c02b4aaa4d505efd7996aab05b9a4eb15231b2868",
- "guest_dol_sha256": "6501938e02d3f4c991ff850836badd1f8c806f03e1e08451b93b62c8b8547895",
- "negative_dol_sha256": "6ae1fc473a32b8454a2ae5c56adc2aba7647f8698443274f2fabc228da2d8f5a"
+ "guest_dol_sha256": "155b910093c10562b57994d453e22d8eb1d275417ec22997c4ecb70a6de33eff",
+ "negative_dol_sha256": "9c4728a5f78b58c8cee7ff642ad04dda27d92fc4d55cc0e3532d6407c873cf6f",
+ "protocol": "v2 (docs/engineering/sp2-p4-bridge-contract.md section 4; qemu_esp32 firmware/exi-slave since 98b78b9)"
 }

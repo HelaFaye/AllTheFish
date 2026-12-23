@@ -129,3 +129,13 @@ the deliberately wrong `sp2test-negative.dol`). The platform workflow's
 
 `dolphin-sp2/*/result.json` and `trace.jsonl` are uploaded as the `dolphin-sp2-conformance`
 artifact. The mock, guest and runner live in the fork under `Tools/AllTheFishSP2Test/`.
+
+### Protocol v2 — 2026-12-23
+
+The pins moved to HelaFaye/dolphin `01ed19d`, where the mock and guest speak protocol v2:
+- every session opens with the 8-byte status exchange;
+- the payload is carried in the same chip select as the "ready" status;
+- a host may decline a ready payload, which is then carried again.
+
+The guest hashes moved with the commit. Locally: PASS with 203 guest checks, and both negative
+runs fail as required.
