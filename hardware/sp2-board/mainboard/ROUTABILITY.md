@@ -58,3 +58,40 @@ An earlier run with tracks forbidden in the antenna corner routed 107 of 113 and
 | + RF chain fix (committed) | 3 (`RXD`, `CHIP_PU`, `SD_D1`; another run gave `CHIP_PU`, `TXD`, `SD_D1`); 308 segments, 25 vias |
 
 Plane fan-out (43 GND/+3V3 connections) is still not attempted, and Specctra does not carry the 0.5 mm edge clearance (3 findings). The remaining nets are long, slow signals that a manual layout would finish.
+
+## 2026-12-23 — Fifth run: plane fan-out, edge keepout, pre-routed nets
+
+**Method:** `routing_study/route_study.sh` (KiCad 9.0.9 under chroot, Freerouting 1.9.0) on the committed placement (`AllTheFish_SP2_Mainboard.kicad_pcb` sha256 `54a2c433…8f5e`), in this order:
+
+1. `fanout.py … ep`: a 3 × 3 array of 0.5/0.3 mm vias in U1's exposed pad (1.2 mm pitch).
+2. `finish.py`: VDD3P3 (U1.3–C8.1), SP2_INT (U1.19–R6.2, sent to B.Cu at once), CHIP_PU (U1.4–TP3.1) and SD_D0 (U1.39–R9.2) are routed first. It uses an A* search over F.Cu and B.Cu on a 0.05 mm grid, with 0.15 mm clearance, 0.5 mm from the edge, and vias only where both lands and the hole clear. U1.20's fan-out via site (85.3, 82.6) is reserved, because SP2_INT's via otherwise takes the only spot it can use.
+3. `fanout.py … rest`: a 0.5/0.3 mm via beside every other GND/+3V3 SMD pad, joined by a 0.2 mm stub. The 0.5 mm board-edge clearance becomes seven rule-area strips (no tracks, no vias), which the Specctra export carries.
+4. Freerouting, with the study's net class via at 0.5/0.3 mm, the board's minimum.
+
+**Result (150 passes; 60 and 100 give the same):**
+
+| Measure | Result |
+|---|---|
+| GND/+3V3 plane connections | all made (56 fan-out vias + 9 exposed-pad vias; was 43 open) |
+| DRC violations | none (edge clearance now respected; `isolated_copper` gone) |
+| Unrouted signal connections | 3: `SD_CLK_MCU` (U1.40–R7), `SD_D1` (U1.38–R10), `SP2_GC_IN` (U1.18–J1.6) |
+| Track segments / vias | 375 / 103 |
+
+**Variants tried and not adopted:**
+
+| Variant | Unrouted signal connections |
+|---|---|
+| Fan-out only, Freerouting 60 or 200 passes | 3 (`CHIP_PU`, `SD_D0`, `SP2_INT`) |
+| + 0.5 mm via | 3 (`CHIP_PU`, `SD_D1`, `SP2_INT`) |
+| In2 (+3V3) opened to signals | 4 |
+| Pre-route 3 nets (no VDD3P3) | 4 |
+| SD series resistors re-stacked in microSD pin order (R11, R12, R8, R7, R9, R10 top to bottom) | 5 |
+| `finish.py` on the routed copy for the last 3 | no path (Freerouting's tracks block U1's pin exits) |
+
+**What blocks the last three:**
+- U1's 0.4 mm pin pitch. A 0.5 mm via needs about 0.65 mm between neighbours' via centres. Escapes from adjacent pins 38–40 (SD) and 18–20 (SP2_GC_IN, SP2_INT, +3V3) therefore need vias staggered at two distances, which neither router places.
+- SP2_GC_IN and SP2_INT must cross. GC_IN's pin (U1.18) is below INT's (U1.19), but GC_IN's J1 pad is in J1's left column and INT's targets (R6, J1.3) are on the right.
+- Swapping the two GPIOs is not an option: GC_IN uses an SPI2 IO-MUX pin (`split-board-interface.json`; `docs/engineering/gpio-resource-assessment.md`).
+- A manual layout would add one via and staggered escapes.
+
+**Interpretation:** the placement routes on four layers except for three escape problems at U1, each needing a via a manual layout would place. This is still a feasibility check of the preliminary placement, not a layout. The routed copy is not committed, and `route_study.sh` recreates it.

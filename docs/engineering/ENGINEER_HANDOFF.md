@@ -13,7 +13,7 @@
 
 **EXI signal-integrity study (2026-12-23, derived, not measured):** `hardware/sp2-board/study/exi-si/` solves the five EXI nets on the daughterboard (sha256 `8663ddf1…0a61`, as at `93b80e8`) in openEMS with qemu_esp32 `kicad/emsim.py` (`f485860`, branch `claude/kicad-emsim-openems`, no PR). Effective Z0 83–102 Ω, one-way delay 163–276 ps, 1.6–3.1 pF, S21 −0.4 to −0.8 dB at 200 MHz; strongest coupling CS ↔ GC_OUT/GC_IN at −17 to −18 dB at 200 MHz, CLK ≤ −25.5 dB. The console side is an assumed ground bar. `schematic/test_exi_si.py` skips as stale when the daughterboard changes. `pinsim-lines.json` feeds qemu_esp32 `la/pinsim.py`.
 
-**Open:** qemu_esp32 PR [#12](https://github.com/HelaFaye/qemu_esp32/pull/12) (slave `DATA_BITLEN`, patch 0046) awaits merge; then bump the pin here and require `trans_len` 16. The hold-up power path and the mainboard routing pass landed at `28e251f` (3 unrouted signal connections, `mainboard/ROUTABILITY.md`). The EXI study needs re-solving after any daughterboard copper change and has no hardware counterpart yet (TDR/VNA).
+**Open:** qemu_esp32 PR [#12](https://github.com/HelaFaye/qemu_esp32/pull/12) (slave `DATA_BITLEN`, patch 0046) awaits merge; then bump the pin here and require `trans_len` 16. The hold-up power path landed at `28e251f`. Mainboard routability study, fifth run (`mainboard/routing_study/route_study.sh`, 2026-12-23): all plane fan-out made, DRC clean including edge clearance, 3 unrouted signal connections left at U1's 0.4 mm-pitch escapes (`SD_CLK_MCU`, `SD_D1`, `SP2_GC_IN`); not a layout. The EXI study needs re-solving after any daughterboard copper change and has no hardware counterpart yet (TDR/VNA).
 
 ## Previous verified state — 2026-12-21 UTC (superseded)
 

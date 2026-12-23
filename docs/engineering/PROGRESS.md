@@ -1,3 +1,22 @@
+## 2026-12-23 — Mainboard routability, fifth run (study only)
+
+- New `hardware/sp2-board/mainboard/routing_study/`:
+  - `fanout.py`: plane fan-out vias and 0.5 mm edge-keepout strips.
+  - `finish.py`: two-layer A* router for the nets Freerouting leaves open.
+  - `route_study.sh`: driver for KiCad 9.0.9 under chroot and Freerouting 1.9.0.
+- Result on the committed placement:
+  - every GND/+3V3 plane connection made (65 vias);
+  - DRC clean, including board-edge clearance;
+  - 3 unrouted signal connections (`SD_CLK_MCU`, `SD_D1`, `SP2_GC_IN`), stable at 60, 100 and 150 passes; 375 segments, 103 vias.
+- Variants rejected:
+  - In2 opened to signals: 4 unrouted;
+  - SD series resistors re-stacked in microSD pin order: 5 unrouted.
+- What remains:
+  - The last three are U1 escape problems at 0.4 mm pitch: neighbouring pins need vias staggered at two distances.
+  - SP2_GC_IN (GPIO13, SPI2 IO-MUX MISO) must cross SP2_INT (GPIO14), so a GPIO swap is not an option.
+  - A manual layout would add one via and the staggered escapes. Details in `mainboard/ROUTABILITY.md`.
+- Not a layout: the routed copy is not committed. AGENTS.md still blocks production layout.
+
 ## 2026-12-23 — EXI nets on the daughterboard in openEMS (derived)
 
 - New `hardware/sp2-board/study/exi-si/` (README, `exi-si.json` raw S-parameters + reduction, `pinsim-lines.json`) from HelaFaye/qemu_esp32 `kicad/emsim.py` at `f485860` (branch `claude/kicad-emsim-openems`, pushed, no PR); openEMS-Project `71dec6f`, not vendored.
