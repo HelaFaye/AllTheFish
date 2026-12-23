@@ -5,6 +5,7 @@
 - Runtime test: the 16-bit partial transfer must report `trans_len` 16 (firmware `check_result(..., 16, 0, ...)`, runner `require(... == 16)`); 15 is no longer accepted. The HW-747 platform pin (`4732746`) is unchanged.
 - CI on `685bb68`: board [51226190226](https://github.com/HelaFaye/AllTheFish/actions/runs/51226190226) pass; platform [51226190140](https://github.com/HelaFaye/AllTheFish/actions/runs/51226190140) pass, 4/4: QEMU built at the new pin; SPI-slave runtime test PASS on two boots, partial `trans_len` `[16, 16]` (now required); console waits `[(0, 0), (0, 0)]`; EXI `all reads ok` at both clocks, read 23 status `a7f11700`; no watchdog fired with patch 0045. `37faad6` (routing study): board [51222992071](https://github.com/HelaFaye/AllTheFish/actions/runs/51222992071) and platform [51222991963](https://github.com/HelaFaye/AllTheFish/actions/runs/51222991963) pass.
 - The owner stopped the laptop `ems-upstream-71dec6f` service (2026-12-23) while benchmarking on that machine; the source build and its benchmark have no result.
+- Laptop benchmark deferred by the owner: the source build of `71dec6f` finished there in 7 min; a clean rerun (`ems-bench-71dec6f`, idle machine) was started and then stopped on request before its first solve finished. Resume steps are in the handoff ("Deferred — laptop openEMS benchmark").
 
 ## 2026-12-23 — Mainboard routability, fifth run (study only)
 
