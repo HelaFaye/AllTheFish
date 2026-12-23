@@ -6,6 +6,7 @@
 - Negative result kept: a first solve with ports crossing other fingers, along their own track or to a floating ground gave −4 to −15 dB S21 on GC_IN, GC_OUT, INT; discarded, and the port rules fixed in emsim.py.
 - New `schematic/test_exi_si.py` (4 tests: nets match `daughterboard-nets.json`; Z0/td/S21 plausible; near-end reciprocity < 1 dB; pinsim lines match the reduction and `nets.json` U1 pins). Skips as stale if the daughterboard hash changes. Local board suite 103/103.
 - Not shown: console side, mainboard traces, connector inductance, edge rates, anything physical.
+- CI on `4357600`: board [51213218811](https://github.com/HelaFaye/AllTheFish/actions/runs/51213218811) pass (103/103 + 22; the four `test_exi_si` checks ran, none skipped); platform [51213218789](https://github.com/HelaFaye/AllTheFish/actions/runs/51213218789) pass. qemu_esp32 `f485860`: Espressif QEMU patches [51212898279](https://github.com/HelaFaye/qemu_esp32/actions/runs/51212898279), Firmware in QEMU [51212898015](https://github.com/HelaFaye/qemu_esp32/actions/runs/51212898015) and Legacy [51212898005](https://github.com/HelaFaye/qemu_esp32/actions/runs/51212898005) pass.
 
 ## 2026-12-22 — CI on `28e251f`; qemu_esp32 patch 0046 for slave DATA_BITLEN
 
