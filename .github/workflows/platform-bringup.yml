@@ -353,3 +353,90 @@ jobs:
           name: hw747-platform-qualification
           path: ${{ runner.temp }}/hw747-platform
           if-no-files-found: warn
+
+  dolphin-sp2-conformance:
+    # P3: the GameCube side of SP2 against Dolphin's real EXI controller, with the HelaFaye
+    # fork's deterministic SP2 mock in place of AllTheFish (no ESP32 model). Pins in
+    # firmware/sp2-exi/dolphin.json. The Dolphin code is fork-only and never goes upstream.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read the Dolphin and guest pins
+        id: pin
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          p = json.load(open("firmware/sp2-exi/dolphin.json"))
+          for k in ("repository", "commit", "devkitppc_image", "guest_dol_sha256", "negative_dol_sha256"):
+              print(f"{k}={p[k]}")
+          PY
+      - name: Fetch HelaFaye/dolphin at the pinned commit
+        env:
+          DOLPHIN_REPO: ${{ steps.pin.outputs.repository }}
+          DOLPHIN_COMMIT: ${{ steps.pin.outputs.commit }}
+        run: |
+          git init -q "$RUNNER_TEMP/dolphin"
+          git -C "$RUNNER_TEMP/dolphin" fetch -q --depth 1 "https://github.com/$DOLPHIN_REPO.git" "$DOLPHIN_COMMIT"
+          git -C "$RUNNER_TEMP/dolphin" checkout -q FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/dolphin" rev-parse HEAD)" = "$DOLPHIN_COMMIT"
+      - name: Restore the headless Dolphin build
+        id: dolphin-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/dolphin-bin
+          key: dolphin-nogui-${{ runner.os }}-${{ steps.pin.outputs.commit }}-noffmpeg-v1
+      - name: Install Dolphin build dependencies
+        if: steps.dolphin-cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build pkg-config libudev-dev
+      - name: Build dolphin-emu-nogui (headless, Null video)
+        if: steps.dolphin-cache.outputs.cache-hit != 'true'
+        run: |
+          git -C "$RUNNER_TEMP/dolphin" submodule update -q --init --recursive --depth 1 --jobs 4
+          cmake -S "$RUNNER_TEMP/dolphin" -B "$RUNNER_TEMP/dolphin-build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_QT=OFF -DENABLE_NOGUI=ON -DENABLE_HEADLESS=ON -DENABLE_TESTS=OFF \
+            -DENABLE_X11=OFF -DENABLE_EGL=OFF -DENABLE_VULKAN=OFF -DENABLE_LLVM=OFF \
+            -DUSE_DISCORD_PRESENCE=OFF -DUSE_MGBA=OFF -DENABLE_AUTOUPDATE=OFF \
+            -DUSE_RETRO_ACHIEVEMENTS=OFF -DENABLE_ANALYTICS=OFF -DENABLE_CUBEB=OFF \
+            -DENABLE_SDL=OFF -DENABLE_EVDEV=OFF -DENABLE_PULSEAUDIO=OFF -DENABLE_ALSA=OFF \
+            -DUSE_UPNP=OFF -DENABLE_LTO=OFF -DENCODE_FRAMEDUMPS=OFF
+          ninja -C "$RUNNER_TEMP/dolphin-build" dolphin-emu-nogui
+          mkdir -p "$RUNNER_TEMP/dolphin-bin"
+          cp "$RUNNER_TEMP/dolphin-build/Binaries/dolphin-emu-nogui" "$RUNNER_TEMP/dolphin-bin/"
+      - name: Build the guest in the pinned devkitPPC image and check its hash
+        env:
+          IMAGE: ${{ steps.pin.outputs.devkitppc_image }}
+          GUEST_SHA: ${{ steps.pin.outputs.guest_dol_sha256 }}
+          NEGATIVE_SHA: ${{ steps.pin.outputs.negative_dol_sha256 }}
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test/guest:/guest" "$IMAGE" \
+            make -C /guest all negative
+          G="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test/guest"
+          sha256sum "$G/sp2test.dol" "$G/sp2test-negative.dol"
+          test "$(sha256sum < "$G/sp2test.dol" | cut -d' ' -f1)" = "$GUEST_SHA"
+          test "$(sha256sum < "$G/sp2test-negative.dol" | cut -d' ' -f1)" = "$NEGATIVE_SHA"
+      - name: Run the SP2 conformance guest in headless Dolphin
+        run: |
+          T="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test"
+          python3 "$T/run_test.py" --dolphin "$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui" \
+            --dol "$T/guest/sp2test.dol" --out dolphin-sp2/pass --timeout 120
+      - name: Negative checks (no device on SP2; a guest expecting the wrong payload)
+        run: |
+          T="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test"
+          D="$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui"
+          set +e
+          python3 "$T/run_test.py" --dolphin "$D" --dol "$T/guest/sp2test.dol" --out dolphin-sp2/no-device \
+            --sp2-device 255 --timeout 20
+          none=$?
+          python3 "$T/run_test.py" --dolphin "$D" --dol "$T/guest/sp2test-negative.dol" --out dolphin-sp2/wrong-pattern
+          wrong=$?
+          echo "no device: exit $none (want 2); wrong pattern: exit $wrong (want 1)"
+          test "$none" = 2 && test "$wrong" = 1
+      - name: Upload the conformance results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dolphin-sp2-conformance
+          path: dolphin-sp2
+          if-no-files-found: warn

@@ -22,6 +22,7 @@ These instructions inherit the repository root AGENTS.md.
 
 
 - The unified SP2 EXI fixture is fetched from the exact revision in firmware/sp2-exi/qemu_esp32.commit. The existing platform workflow also runs source-derived GPIO/netlist checks and host-side fixture framing tests against that exact main.c; these are source/codec checks, not runtime coverage of queue exhaustion, timeouts, ISR callback behavior or recovery.
+- The `dolphin-sp2-conformance` job (P3) builds HelaFaye/dolphin at the commit in firmware/sp2-exi/dolphin.json, headless with Null video, and caches only the binary keyed by that commit. It builds the libogc guest in the pinned devkitPPC image and checks both guest hashes against that file. It runs the guest against the fork's SP2 test mock and requires the two negative runs to fail: no device on SP2 exits 2, and the wrong-pattern guest exits 1. Move the Dolphin commit and the guest hashes together. The Dolphin code is fork-only; never propose it upstream. A pass covers the GameCube-side EXI protocol path in Dolphin only. It says nothing about AllTheFish firmware, hardware, real EXI timing, Swiss or games.
 - The same platform job builds and runs the four SP2-relevant QTests (esp32s3-exi-host-test, esp32s3-gpspi-test, esp32s3-gpio-test, esp32s3-brownout-test) from the cached pinned patched-QEMU build. Logs and the QEMU/base/source revisions are included in the sp2-exi-qemu artifact. These test the emulator models only; they do not qualify the GameCube electrical interface or 4-bit SDMMC.
 
 

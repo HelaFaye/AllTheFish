@@ -115,3 +115,17 @@ test can require 16.
 - `kicad/emsim.py`, which is not used here.
 
 `firmware/exi-slave` is byte-identical between the two pins; `test_fixture_contract.py` passes 9/9 against the new pin's `main.c`. The runtime test now requires `trans_len` 16 on both boots (`driver_runtime_main.c`, `run_driver_runtime_tests.py`); 15 is no longer accepted. Before merge the same patches (0045 + 0046 on the series base) gave `trans_len` 16 on two boots in three local runs. The exact-pin result is the platform workflow on this commit.
+
+## Dolphin host conformance (P3) — 2026-12-23
+
+`dolphin.json` pins HelaFaye/dolphin `de5a873` (branch `claude/allthefish-sp2-p3`, fork only),
+the `devkitpro/devkitppc` image digest and the SHA-256 of the two guests (`sp2test.dol` and
+the deliberately wrong `sp2test-negative.dol`). The platform workflow's
+`dolphin-sp2-conformance` job:
+1. builds `dolphin-emu-nogui` at that commit;
+2. builds both guests in the image and checks their hashes;
+3. runs the guest against the fork's SP2 test mock on EXI channel 2, device 0;
+4. requires the no-device run to exit 2 and the wrong-pattern run to exit 1.
+
+`dolphin-sp2/*/result.json` and `trace.jsonl` are uploaded as the `dolphin-sp2-conformance`
+artifact. The mock, guest and runner live in the fork under `Tools/AllTheFishSP2Test/`.

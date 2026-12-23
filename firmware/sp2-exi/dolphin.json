@@ -1,0 +1,9 @@
+{
+ "about": "P3 Dolphin host conformance (docs/engineering/TEST_IMPLEMENTATION_CHECKLIST.md). Fork-only Dolphin code; never upstream.",
+ "repository": "HelaFaye/dolphin",
+ "branch": "claude/allthefish-sp2-p3",
+ "commit": "de5a87315178cdbe1143a4c70482b95aac2b49d7",
+ "devkitppc_image": "devkitpro/devkitppc@sha256:04bab308c032848c1ca5a09c02b4aaa4d505efd7996aab05b9a4eb15231b2868",
+ "guest_dol_sha256": "6501938e02d3f4c991ff850836badd1f8c806f03e1e08451b93b62c8b8547895",
+ "negative_dol_sha256": "6ae1fc473a32b8454a2ae5c56adc2aba7647f8698443274f2fabc228da2d8f5a"
+}
