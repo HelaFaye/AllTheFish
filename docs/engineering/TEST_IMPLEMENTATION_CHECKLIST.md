@@ -54,7 +54,7 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 
 ## P4 — Dolphin-to-QEMU emulated bridge
 
-- [ ] Write down the CS lifetime and byte/word-order contract between Dolphin EXI operations and ESP32 GP-SPI transactions.
+- [x] Write down the CS lifetime and byte/word-order contract between Dolphin EXI operations and ESP32 GP-SPI transactions. (2026-12-23, proposed: `sp2-p4-bridge-contract.md`, which also covers readiness by polling, protocol v2, and EXI DMA vs GDMA.)
 - [ ] Extend the test-side socket protocol if required to represent persistent select/session boundaries; current xfer is one CS-framed GP-SPI transfer.
 - [ ] Map GameCube immediate transfers and GameCube DMA deliberately; do not equate them to ESP32 GDMA.
 - [ ] Test select/deselect, multi-operation command sequences, short transfers, timeout, ready polling and reset/recovery.
