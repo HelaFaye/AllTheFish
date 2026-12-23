@@ -1,3 +1,15 @@
+## 2026-12-23 — openEMS engine benchmark on the owner's laptop
+
+- Reference model of `study/exi-si` (SP2_CLK excited, five nets ported), openEMS-Project `71dec6f` source build on the Ryzen 7 7730U laptop.
+  - Container SSE: 12.6 min.
+  - Laptop SSE: 25.2 min, with other load present.
+  - Laptop AVX2 `cpu` engine: 5.0 min.
+  - Laptop GPU (HIP, gfx90c run as gfx900 via `HSA_OVERRIDE_GFX_VERSION=9.0.0`, plugin rebuilt with `CMAKE_HIP_ARCHITECTURES=gfx900`): 9.0 min.
+- Every run took 80,745 steps and matches `exi-si.json` with max |ΔS| ≤ 1.7e-6.
+- The gfx90c-native GPU plugin aborts in HIP's xnack compatibility check; `HSA_XNACK=0` does not change that.
+- Negative result kept: the first batch modelled one net only (1.52 M cells, Z0 90.7 Ω, ~117 k steps). Use the five-net command.
+- Details and recommendation (AVX2 engine for the mainboard solve) in the handoff.
+
 ## 2026-12-23 — qemu_esp32 PRs merged; SP2 fixture pin moved; trans_len 16 required
 
 - qemu_esp32 [#12](https://github.com/HelaFaye/qemu_esp32/pull/12) merged at `7410515` (patch 0046, slave `DATA_BITLEN`) and [#13](https://github.com/HelaFaye/qemu_esp32/pull/13) at `575b64f` (`kicad/emsim.py`, `la/pinsim.py` `delay_s`), at the owner's request. #13 conflicted in `docs/progress.md` after #12. Fixed by merging master into its branch (`bb90f5c`, both entries kept); CI passed on all 12 checks, including `exi-slave` and `fault-injection`.
