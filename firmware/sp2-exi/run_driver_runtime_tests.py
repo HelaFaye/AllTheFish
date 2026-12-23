@@ -80,9 +80,8 @@ def wait_marker(node, name, occurrence, timeout=120):
         )
 
 
-# trans_len reported for the 16-bit partial transfer, per boot cycle. ESP-IDF documents 16;
-# the pinned qemu_esp32 slave model stores DATA_BITLEN = bits - 1 for every transfer, so 15
-# is accepted and reported as a model limitation (see driver_runtime_main.c).
+# trans_len reported for the 16-bit partial transfer, per boot cycle. ESP-IDF documents 16, and
+# the pinned qemu_esp32 (patch 0046) reports it; the firmware fails on anything else.
 PARTIAL_OBSERVATIONS = []
 # (waits, retries) per boot: times the firmware held a console line until ESP-IDF's USB-Serial-JTAG
 # connection monitor saw the host again after late, replayed ticks (see rt_printf() in driver_runtime_main.c).
@@ -120,6 +119,8 @@ def run_cycle(node, host, hz, cycle):
                           r"qemu_model_limitation=(yes|no)", node.log())
     require(len(observed) > cycle, f"cycle {cycle + 1}: partial trans_len observation missing")
     PARTIAL_OBSERVATIONS.append(int(observed[cycle][0]))
+    require(PARTIAL_OBSERVATIONS[-1] == 16,
+            f"cycle {cycle + 1}: partial trans_len {PARTIAL_OBSERVATIONS[-1]}, ESP-IDF contract 16")
     wait_marker(node, "B_DONE_STUCK_LOW", cycle)
     require(host.int_level() == 0, f"cycle {cycle + 1}: INT did not remain low after B")
     require(not host.waitint(1, 1_000_000),
@@ -192,8 +193,7 @@ def main():
             "The EXI-host is a test-side GP-SPI master. This is emulated software evidence, "
             "not a physical GameCube or electrical timing qualification.\n"
             f"Partial transfer trans_len per boot: {PARTIAL_OBSERVATIONS} bits "
-            "(ESP-IDF contract 16; 15 = pinned QEMU slave-model DATA_BITLEN limitation; "
-            "real ESP32-S3 short-transfer behaviour unmeasured).\n"
+            "(ESP-IDF contract 16, required; real ESP32-S3 short-transfer behaviour unmeasured).\n"
             f"Console reconnect waits/retries per boot: {CONSOLE_WAITS} "
             "(USB-Serial-JTAG connection monitor after late ticks; see driver_runtime_main.c).\n"
         )

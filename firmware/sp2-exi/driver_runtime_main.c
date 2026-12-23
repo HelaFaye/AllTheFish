@@ -282,14 +282,13 @@ static void app_test(void)
     /*
      * ESP-IDF documents trans_len as the actual length of a transfer shorter than .length
      * (16 bits here); spi_slave_hal_store_result() adds the missing bit back only when
-     * SLAVE1.DATA_BITLEN reads length - 1. The pinned qemu_esp32 GP-SPI slave model
-     * (79ab3c1, patch 0044) always stores bits - 1 and says short transfers were not checked
-     * against the chip, so under QEMU the driver reports 15. Accept exactly 16 (contract) or
-     * 15 (documented model limitation) and report which; real ESP32-S3 behaviour for a short
-     * transfer is unmeasured.
+     * SLAVE1.DATA_BITLEN reads length - 1. qemu_esp32 patch 0046 (merged in 7410515; pinned
+     * 575b64f) reports a short transfer's received bits, as the driver expects, so exactly 16
+     * is required. The earlier pin (79ab3c1, patch 0044 alone) reported 15. Real ESP32-S3
+     * behaviour for a short transfer is unmeasured.
      */
     const uint8_t rx_b_expected[2] = {0x21, 0x22};
-    check_result("result_B_partial", done, &trans_b, 16, 15, rx_b, rx_b_expected, sizeof(rx_b_expected));
+    check_result("result_B_partial", done, &trans_b, 16, 0, rx_b, rx_b_expected, sizeof(rx_b_expected));
     require_true("partial_rx_tail_unchanged", rx_b[2] == 0xCC && rx_b[3] == 0xCC);
     rt_printf("runtime: PARTIAL_TRANS_LEN observed=%u contract=16 qemu_model_limitation=%s\n",
            (unsigned)done->trans_len, done->trans_len == 16 ? "no" : "yes");

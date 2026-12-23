@@ -46,12 +46,12 @@ Contacts 1, 2 and 8 are power/ground contacts, not additional SPI signals. The S
 
 AllTheFish pins ESP-IDF v6.1.1 at commit 051e4c4eb20346e043cdd47bc388fde75ff8af63, using the existing container image digest in firmware/AGENTS.md.
 
-The SP2 fixture uses a separate QEMU pin, 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff, in firmware/sp2-exi/qemu_esp32.commit. Keep it separate from the older, independently qualified HW-747 QEMU pin in firmware/hw747-platform/qemu_esp32.commit. Do not float either dependency to a branch head as part of test work.
+The SP2 fixture uses a separate QEMU pin, 575b64f8e3ea2f9c272b2b22f102e1c15d8a7945 (moved from 79ab3c1 on 2026-12-23 for patches 0045/0046), in firmware/sp2-exi/qemu_esp32.commit. Keep it separate from the older, independently qualified HW-747 QEMU pin in firmware/hw747-platform/qemu_esp32.commit. Do not float either dependency to a branch head as part of test work.
 
 ### Reference repository revisions reviewed
 
 - Dolphin: HelaFaye/dolphin master at dace086c4f9c1954bb9306a5a15b489dc5a98483.
-- QEMU ESP32: the AllTheFish fixture pin is 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff; repository master was separately inspected at dbb1aafa8245dec52d98238caac979a3917f3121. No dependency update is proposed.
+- QEMU ESP32: the AllTheFish fixture pin is 575b64f8e3ea2f9c272b2b22f102e1c15d8a7945 (qemu_esp32 master after PRs #12/#13, 2026-12-23; was 79ab3c1).
 - OpenEMS: OpenEMS/openems develop at 517119ccaf1906666676cfeeee2662b4513e5aad.
 
 ## 3. Test architecture
@@ -236,10 +236,10 @@ Every report must state what was not tested. In particular, do not report a gene
 
 ### QEMU ESP32
 
-- [Pinned QEMU test strategy](https://github.com/HelaFaye/qemu_esp32/blob/79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff/docs/testing.md)
-- [Pinned synthetic EXI-slave fixture](https://github.com/HelaFaye/qemu_esp32/tree/79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff/firmware/exi-slave)
-- [Pinned GP-SPI/EXI-host implementation patch](https://github.com/HelaFaye/qemu_esp32/blob/79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff/patches/espressif-qemu/0044-esp32s3.gpspi-slave-mode-and-an-EXI-host-to-drive-it.patch)
-- [QEMU patch-series base](https://github.com/HelaFaye/qemu_esp32/blob/79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff/patches/espressif-qemu/BASE)
+- [Pinned QEMU test strategy](https://github.com/HelaFaye/qemu_esp32/blob/575b64f8e3ea2f9c272b2b22f102e1c15d8a7945/docs/testing.md)
+- [Pinned synthetic EXI-slave fixture](https://github.com/HelaFaye/qemu_esp32/tree/575b64f8e3ea2f9c272b2b22f102e1c15d8a7945/firmware/exi-slave)
+- [Pinned GP-SPI/EXI-host implementation patch](https://github.com/HelaFaye/qemu_esp32/blob/575b64f8e3ea2f9c272b2b22f102e1c15d8a7945/patches/espressif-qemu/0044-esp32s3.gpspi-slave-mode-and-an-EXI-host-to-drive-it.patch)
+- [QEMU patch-series base](https://github.com/HelaFaye/qemu_esp32/blob/575b64f8e3ea2f9c272b2b22f102e1c15d8a7945/patches/espressif-qemu/BASE)
 
 ### OpenEMS
 
@@ -279,7 +279,7 @@ Implementation checkpoint: [9d7e8ae57b4f40998fbcec847172058c296c83e8](https://gi
 - Pin-map validator: all five fixture macros match the ESP32-S3 symbol, U1 net assignment, nets.json, and connector contact: GPIO10/12/11/13/14.
 - Host/source-contract suite: 9/9 tests passed, including the golden read-header vector, fixed status signature, fixed payload byte vectors, DMA buffer/length constraints, descriptor capacity and queue/result retrieval ordering.
 - QEMU QTests: 22/22 cases passed — EXI-host 3, GP-SPI 8, GPIO 8, brown-out 3. Logs and manifest: [SP2 QEMU artifact 17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059).
-- Exact pins: ESP-IDF 051e4c4eb20346e043cdd47bc388fde75ff8af63; qemu_esp32 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff; Espressif QEMU base 7411393a2f61e6f0b05af00276d30780769e0839.
+- Exact pins: ESP-IDF 051e4c4eb20346e043cdd47bc388fde75ff8af63; qemu_esp32 575b64f8e3ea2f9c272b2b22f102e1c15d8a7945; Espressif QEMU base 7411393a2f61e6f0b05af00276d30780769e0839.
 
 This evidence validates the named host/source contracts and emulator models. It does not validate the real GameCube EXI controller or channel arbitration, GameCube-side DMA, physical timing/levels, 4-bit SDMMC, board power/inrush, RF, mechanical fit, or Swiss compatibility. P1 runtime queue/timeout/recovery cases remain open.
 

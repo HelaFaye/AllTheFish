@@ -1,3 +1,10 @@
+## 2026-12-23 — qemu_esp32 PRs merged; SP2 fixture pin moved; trans_len 16 required
+
+- qemu_esp32 [#12](https://github.com/HelaFaye/qemu_esp32/pull/12) merged at `7410515` (patch 0046, slave `DATA_BITLEN`) and [#13](https://github.com/HelaFaye/qemu_esp32/pull/13) at `575b64f` (`kicad/emsim.py`, `la/pinsim.py` `delay_s`), at the owner's request. #13 conflicted in `docs/progress.md` after #12. Fixed by merging master into its branch (`bb90f5c`, both entries kept); CI passed on all 12 checks, including `exi-slave` and `fault-injection`.
+- `firmware/sp2-exi/qemu_esp32.commit` and the `platform-bringup.yml` exact-pin assertion: `79ab3c1` → `575b64f8e3ea2f9c272b2b22f102e1c15d8a7945`. This adds patch 0045, so ESP32-S3 watchdogs can now fire under QEMU, and patch 0046. `firmware/exi-slave` is unchanged between the pins; `test_fixture_contract.py` passes 9/9 on the new pin's source.
+- Runtime test: the 16-bit partial transfer must report `trans_len` 16 (firmware `check_result(..., 16, 0, ...)`, runner `require(... == 16)`); 15 is no longer accepted. The HW-747 platform pin (`4732746`) is unchanged.
+- The laptop openEMS build/benchmark is paused from this session's side: the owner is benchmarking on that machine. The `ems-upstream-71dec6f` user service started there may still be running.
+
 ## 2026-12-23 — Mainboard routability, fifth run (study only)
 
 - New `hardware/sp2-board/mainboard/routing_study/`:

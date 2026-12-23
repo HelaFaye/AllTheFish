@@ -34,7 +34,7 @@ The reusable GP-SPI slave and test-side EXI host were merged into `qemu_esp32` m
 `qemu_esp32.commit`; it does not follow a floating branch head.
 
 The previous corrected-head AllTheFish platform pass [50530242589](https://github.com/HelaFaye/AllTheFish/actions/runs/50530242589)
-used the earlier baseline `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`; it is historical baseline evidence, not validation of the merged QEMU PR #6 revision. The exact-merge-SHA ESP-IDF v6.1.1 integration gate passed on AllTheFish head `0249ed88371665b0664686016b5cdc61cfc29136` in platform run [50561771473](https://github.com/HelaFaye/AllTheFish/actions/runs/50561771473): 24 two-phase reads at 27 MHz and 24 at 1 MHz, all successful with full-length reports and sequence/state validation. Keep the pin fixed at `79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff` unless a separately reviewed emulator update is intentionally adopted. Do not change the separate `firmware/hw747-platform/qemu_esp32.commit` as part of this work.
+used the earlier baseline `4ebff77b4e4cc0c4a48f1fdd8ae4b034028569f8`; it is historical baseline evidence, not validation of the merged QEMU PR #6 revision. The exact-merge-SHA ESP-IDF v6.1.1 integration gate passed on AllTheFish head `0249ed88371665b0664686016b5cdc61cfc29136` in platform run [50561771473](https://github.com/HelaFaye/AllTheFish/actions/runs/50561771473): 24 two-phase reads at 27 MHz and 24 at 1 MHz, all successful with full-length reports and sequence/state validation. That pin was later moved, as a reviewed update, to `575b64f8e3ea2f9c272b2b22f102e1c15d8a7945` (see the 2026-12-23 section below). Keep the pin fixed unless a separately reviewed emulator update is intentionally adopted. Do not change the separate `firmware/hw747-platform/qemu_esp32.commit` as part of this work.
 
 
 The Swiss source-backed SP2 address is EXI channel 2/device 0. The QEMU host argument
@@ -105,3 +105,13 @@ Patch 0046 on `HelaFaye/qemu_esp32` branch `claude/esp32s3-gpspi-slave-bitlen` (
 merged or pinned here) makes the slave model report short transfers as ESP-IDF expects; with it
 the runtime test reads `trans_len` 16. Once it is merged and `qemu_esp32.commit` is bumped, the
 test can require 16.
+
+## Pin update — 2026-12-23
+
+`qemu_esp32.commit` and the workflow's exact-pin assertion now name
+`575b64f8e3ea2f9c272b2b22f102e1c15d8a7945` (qemu_esp32 master after PRs #12 and #13). Since `79ab3c1` that adds:
+- patch 0045: ESP32-S3 watchdog stages take effect, so the Task and interrupt watchdogs can now fire under QEMU;
+- patch 0046: a GP-SPI slave short transfer reports the bits received, so ESP-IDF's `trans_len` reads 16 for the 16-bit partial transfer;
+- `kicad/emsim.py`, which is not used here.
+
+`firmware/exi-slave` is byte-identical between the two pins; `test_fixture_contract.py` passes 9/9 against the new pin's `main.c`. The runtime test now requires `trans_len` 16 on both boots (`driver_runtime_main.c`, `run_driver_runtime_tests.py`); 15 is no longer accepted. Before merge the same patches (0045 + 0046 on the series base) gave `trans_len` 16 on two boots in three local runs. The exact-pin result is the platform workflow on this commit.
