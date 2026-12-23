@@ -86,6 +86,19 @@ Checks on the model:
 - openEMS's 20 "Unused primitive (type: Polygon)" warnings per run are via pads lying wholly
   inside pads or pours of the same copper. Removing either the vias or the pads clears them.
 
+## Cross-check on HelaFaye/openEMS (2026-12-23)
+
+SP2_CLK was solved again on openEMS-Project `71dec6f` with only its openEMS submodule moved to HelaFaye/openEMS `master` (`40a3dcd`, `v0.37.0-106-g40a3dcd`). That adds four commits, two of which change lumped elements:
+- `1f11cdb`: lumped elements replace their edges' material;
+- `4a837f7`: the series RLC share is stored instead of its factor.
+
+The model was the same: all five nets ported, SP2_CLK excited (`--excite SP2_CLK`), the same 1,589,520 cells. The result is bit-identical to the run above:
+- raw S-parameters at both CLK ports: difference 0 from 50 MHz to 4 GHz;
+- Z0, td, C, S11, S21 and CLK's coupling to the other four nets: unchanged;
+- 80,745 steps, as before.
+
+So those commits do not reach these 50 ohm resistive ports, and the results hold on either build.
+
 ## Reading the numbers against EXI (interpretation, not verified)
 
 - **Delay.** 0.16–0.28 ns one way is under 1 % of a 37 ns period at the 27 MHz EXI clock
