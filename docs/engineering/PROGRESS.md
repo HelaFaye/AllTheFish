@@ -19,8 +19,13 @@
   - Status `A7 F1 seq state`; ready after 3 polls; status and payload in one chip select; a declined payload is armed again.
   - `check.py` drives every session with `sel`/`clk`/`desel`.
   - ESP-IDF v6.1.1: 24 of 24 reads and 8 of 8 declines at 27 MHz and at 1 MHz.
+- Step 2b done: the P3 mock and guest in HelaFaye/dolphin moved to v2 (`01ed19d`, fork only).
+  - Every session opens with the status exchange and seq counts every session.
+  - The payload is taken in the ready status's select, by DMA or immediates; two ready payloads are declined and carried again.
+  - The runner also requires every taken payload to share its status's select.
+  - `firmware/sp2-exi/dolphin.json` moved with both guest hashes (`27fab83`). Platform run [51412623929](https://github.com/HelaFaye/AllTheFish/actions/runs/51412623929) passed 5/5 jobs: conformance PASS with 203 guest checks, guest hashes reproduced on the runner, negative runs as required. Board run [51412623916](https://github.com/HelaFaye/AllTheFish/actions/runs/51412623916) passed.
 - Next:
-  1. the P3 mock and guest moved to v2 (in the Dolphin fork); move `firmware/sp2-exi/qemu_esp32.commit` once v2 is on qemu_esp32 master;
+  1. move `firmware/sp2-exi/qemu_esp32.commit` to qemu_esp32 master (v2 fixture and patch 0047), with the fixture contract tests updated for v2;
   2. the Dolphin fork bridge device;
   3. a runner with both sides' traces;
   4. CI.
