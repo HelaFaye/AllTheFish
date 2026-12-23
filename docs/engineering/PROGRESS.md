@@ -1,3 +1,26 @@
+## 2026-12-23 — P4 started: contract, and persistent chip select in QEMU
+
+- Contract written before any bridge code: `docs/engineering/sp2-p4-bridge-contract.md` (`e3ae7d7`, proposed).
+  - One Dolphin chip select is one ESP32 SPI transaction.
+  - MSB-first byte order with no swapping.
+  - GameCube EXI DMA and ESP32 GDMA are unrelated.
+  - Readiness travels in the protocol and hosts poll. Protocol v2 arms the status and payload as one transaction, so a host that reads "ready" clocks the payload in the same select.
+  - No shared clock: results are poll counts and data, never latency.
+- Step 1 done locally: qemu_esp32 patch 0047 (branch `claude/exi-host-persistent-cs`, `7bfc6a7`, no PR).
+  - The exi-host gains `sel`, `clk HZ HEX` and `desel`.
+  - The GP-SPI slave transfer is split into select, clock and deselect; select takes the TX data once, because the GDMA model rereads a chain from its head.
+  - `xfer` is unchanged by construction.
+- Verification (local):
+  - the series 0001–0047 applies to `BASE` and gives the tested tree;
+  - `esp32s3-exi-host-test` 7/7, including chunked, short and unarmed sessions;
+  - all 24 qtest suites in qemu_esp32's CI, 105 tests;
+  - `firmware/exi-slave` at 27 MHz and 1 MHz: 24 of 24 reads, full length.
+- Next:
+  1. fixture protocol v2 in qemu_esp32 `firmware/exi-slave`, and the P3 mock and guest moved to v2;
+  2. the Dolphin fork bridge device;
+  3. a runner with both sides' traces;
+  4. CI.
+
 ## 2026-12-23 — P3: Dolphin host conformance with a deterministic SP2 mock (local pass)
 
 - HelaFaye/dolphin branch `claude/allthefish-sp2-p3` at `de5a873` (fork only, no PR; upstream does not accept AI-assisted code), on top of fork master `dace086`:
