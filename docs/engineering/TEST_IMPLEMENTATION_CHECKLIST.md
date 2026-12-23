@@ -43,11 +43,11 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 
 ## P3 — Dolphin host conformance with a deterministic mock
 
-- [ ] Add a fork-only SP2 test-device implementation in HelaFaye/dolphin; do not submit AI-assisted changes upstream.
-- [ ] Make the test guest exercise actual EXI channel 2/device 0 through Dolphin's EXI MMIO path.
-- [ ] Verify SetCS, immediate read/write/read-write, DMA read/write, transfer completion and repeated operations.
-- [ ] Verify that the guest driver can operate by polling and does not require an SP2 interrupt.
-- [ ] Add bounded guest-side timeouts and machine-readable pass/fail markers.
+- [x] Add a fork-only SP2 test-device implementation in HelaFaye/dolphin; do not submit AI-assisted changes upstream. (2026-12-23: `EXI_DeviceAllTheFishSP2Test`, branch `claude/allthefish-sp2-p3` at `de5a873`.)
+- [x] Make the test guest exercise actual EXI channel 2/device 0 through Dolphin's EXI MMIO path. (libogc EXI calls; `Tools/AllTheFishSP2Test/guest`.)
+- [x] Verify SetCS, immediate read/write/read-write, DMA read/write, transfer completion and repeated operations.
+- [x] Verify that the guest driver can operate by polling and does not require an SP2 interrupt.
+- [x] Add bounded guest-side timeouts and machine-readable pass/fail markers.
 - [ ] Run Dolphin headless in CI with a pinned commit and test guest image hash.
 
 **Exit:** the GameCube-side driver behavior is tested against Dolphin's real EXI controller/device dispatch, independently of the ESP32 model.

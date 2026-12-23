@@ -1,3 +1,25 @@
+## 2026-12-23 — P3: Dolphin host conformance with a deterministic SP2 mock (local pass)
+
+- HelaFaye/dolphin branch `claude/allthefish-sp2-p3` at `de5a873` (fork only, no PR; upstream does not accept AI-assisted code), on top of fork master `dace086`:
+  - `EXI_DeviceAllTheFishSP2Test` on Serial Port 2 (EXI channel 2, device 0), selected only by `Dolphin.Core.SerialPort2=15`. It speaks the qemu_esp32 `exi-slave` two-phase protocol, plus write, poll and report operations and a ready state in the status byte.
+  - Immediate read-write is a real exchange; Dolphin's default does nothing.
+  - Every chip-select session goes to a JSON-lines trace.
+  - `Tools/AllTheFishSP2Test`: a libogc guest, a headless runner and a README.
+- Finding (Dolphin source): `ExpansionInterfaceManager::UpdateInterrupts` overwrites channel 2's EXIINT with SP1's (channel 0, device 2). An SP2 device's interrupt counts only while it is selected. So the guest polls the status byte. The qemu_esp32 fixture signals readiness only on INT, which is an open item for the P4 contract.
+- Local run in the cloud container:
+  - Dolphin `de5a873`, `dolphin-emu-nogui`, Null video, HLE audio; built with GCC 13.3 in 12.5 min; binary sha256 `81a1b8d3…e308`.
+  - Guest built with devkitPPC GCC 16.2.0 and libogc 3.2.1 from `devkitpro/devkitppc@sha256:04bab308…2868`; `sp2test.dol` sha256 `6501938e…7895`.
+  - **PASS, 52 guest checks, 0.6 s.** The trace shows:
+    - immediate read-write of 1–4 bytes, and write and read of 1, 2 and 4 bytes;
+    - DMA reads of 512 bytes and 4 × 256 bytes in one select;
+    - one matching and one differing DMA write;
+    - 64 polls, one ignored short header, and 11 read payloads.
+- Negative checks: no device on SP2 gives no verdict (exit 2, bounded at 20 s); a guest built to expect the wrong payload fails at its DMA payload check (exit 1).
+- Open:
+  - the CI job: build the fork at a pinned commit, build the guest in the pinned image, run, and upload `result.json`;
+  - P4.
+- Not shown: anything about the AllTheFish hardware or firmware (the mock stands in for both), real EXI timing, Swiss or game behaviour.
+
 ## 2026-12-23 — Concurrent AVX2 + GPU openEMS test; planning splits by hardware
 
 - Laptop (Ryzen 7 7730U APU), `exi-si` model, `allthefish-ems/concurrent_test.sh`:

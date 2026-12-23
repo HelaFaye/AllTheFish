@@ -50,7 +50,7 @@ The SP2 fixture uses a separate QEMU pin, 575b64f8e3ea2f9c272b2b22f102e1c15d8a79
 
 ### Reference repository revisions reviewed
 
-- Dolphin: HelaFaye/dolphin master at dace086c4f9c1954bb9306a5a15b489dc5a98483.
+- Dolphin: HelaFaye/dolphin master at dace086c4f9c1954bb9306a5a15b489dc5a98483. P3 conformance code: branch `claude/allthefish-sp2-p3` at `de5a873` (fork only).
 - QEMU ESP32: the AllTheFish fixture pin is 575b64f8e3ea2f9c272b2b22f102e1c15d8a7945 (qemu_esp32 master after PRs #12/#13, 2026-12-23; was 79ab3c1).
 - OpenEMS: OpenEMS/openems develop at 517119ccaf1906666676cfeeee2662b4513e5aad.
 
