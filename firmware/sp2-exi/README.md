@@ -139,3 +139,25 @@ The pins moved to HelaFaye/dolphin `01ed19d`, where the mock and guest speak pro
 
 The guest hashes moved with the commit. Locally: PASS with 203 guest checks, and both negative
 runs fail as required.
+
+## Pin update to protocol v2 — 2026-12-23
+
+`qemu_esp32.commit` and the workflow's exact-pin assertion now name
+`f42b2daea08c0789b9c2b456ceaa9051d14152a4`: qemu_esp32 master after PRs #11–#16. Since
+`575b64f` that adds:
+- patch 0047: the EXI host's `sel`/`clk`/`desel`, for a transaction clocked in pieces;
+- protocol v2 in `firmware/exi-slave` (`exi-slave-2`): readiness in the status, the payload in
+  the same chip select, declines re-armed;
+- `firmware/spi-slave-contract` (PR #11), not used here.
+
+What changed here:
+- `fixture_contract.py` and `test_fixture_contract.py` were rewritten for v2: the three states,
+  status plus payload as one transaction, ready after `READY_AFTER_POLLS`, a declined payload
+  armed again. They now refuse the v1 source.
+- The workflow no longer patches the v1 `check.py`. It checks instead that the pinned v2 checker
+  still asserts the sequence, the poll count, INT, declines and the payload bytes.
+
+Local, before pushing:
+- the 10 fixture contract tests pass on master's `main.c`, and the pin-map validator agrees;
+- the v2 fixture (ESP-IDF v6.1.1) reads 24 of 24, with 8 of 8 declines, at 27 MHz and 1 MHz;
+- the runtime test passes on two boots with partial `trans_len` `[16, 16]`.

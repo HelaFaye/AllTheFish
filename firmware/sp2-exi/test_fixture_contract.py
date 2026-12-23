@@ -1,4 +1,4 @@
-"""Host-side and static source-contract tests for the pinned synthetic EXI fixture.
+"""Host-side and static source-contract tests for the pinned synthetic EXI fixture (protocol v2).
 
 Set SP2_EXI_FIXTURE_MAIN to main.c from the exact qemu_esp32 pin. These tests do not claim
 runtime coverage of queue exhaustion, timeouts, ISR behavior, or electrical timing.
@@ -29,6 +29,7 @@ class FixtureContractTests(unittest.TestCase):
             self.contract.decode_read_header(header),
             (2, 0x12345678, b"\x00\x00"),
         )
+        self.assertEqual(self.contract.encode_poll_header(), bytes(8))
 
     def test_header_codec_rejects_bad_length_opcode_and_sector_count(self):
         valid = self.contract.encode_read_header(1, 0x10203040)
@@ -39,21 +40,26 @@ class FixtureContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.contract.decode_read_header(bytes([valid[0], 0]) + valid[2:])
         with self.assertRaises(ValueError):
-            self.contract.decode_read_header(
-                bytes([valid[0], self.contract.max_sectors + 1]) + valid[2:]
-            )
+            self.contract.decode_read_header(bytes([valid[0], self.contract.max_sectors + 1]) + valid[2:])
         with self.assertRaises(ValueError):
-            self.contract.encode_read_header(1, -1)
+            self.contract.encode_read_header(0, 1)
 
-    def test_status_magic_sequence_state_and_reserved_bytes(self):
-        status = self.contract.encode_status(0xA5)
-        self.assertEqual(status[:4], bytes.fromhex("a7 f1 a5 00"))
-        self.assertEqual(status[4:], bytes(self.contract.header_len - 4))
-        self.assertEqual(self.contract.decode_status(status, 0xA5), (0xA5, self.contract.status_state))
+    def test_status_magic_sequence_three_states_and_reserved_bytes(self):
+        self.assertEqual(self.contract.states, {"STATE_IDLE": 0, "STATE_PREPARING": 1, "STATE_READY": 2})
+        for state in (0, 1, 2):
+            status = self.contract.encode_status(0xA5, state)
+            self.assertEqual(status[:4], bytes((0xA7, 0xF1, 0xA5, state)))
+            self.assertEqual(status[4:], bytes(self.contract.header_len - 4))
+            self.assertEqual(self.contract.decode_status(status, 0xA5, state), (0xA5, state))
+        status = self.contract.encode_status(0xA5, 2)
         with self.assertRaises(ValueError):
-            self.contract.decode_status(status, 0xA4)
+            self.contract.decode_status(status, 0xA4, 2)
         with self.assertRaises(ValueError):
-            self.contract.decode_status(status[:-1], 0xA5)
+            self.contract.decode_status(status, 0xA5, 1)
+        with self.assertRaises(ValueError):
+            self.contract.decode_status(status[:-1], 0xA5, 2)
+        with self.assertRaises(ValueError):
+            self.contract.encode_status(1, 3)
 
     def test_payload_pattern_matches_fixture_for_one_and_two_sectors(self):
         vectors = (
@@ -67,6 +73,12 @@ class FixtureContractTests(unittest.TestCase):
                 self.assertEqual(data[:8], prefix)
                 self.assertEqual(data[-1], last_byte)
 
+    def test_ready_transaction_is_status_then_payload(self):
+        t = self.contract.ready_transaction(7, 1000, 1)
+        self.assertEqual(len(t), self.contract.header_len + 512)
+        self.assertEqual(t[:4], bytes((0xA7, 0xF1, 7, 2)))
+        self.assertEqual(t[self.contract.header_len:], self.contract.expected_payload(1000, 1))
+
     def test_fixture_declares_spi2_slave_mode_zero_with_the_mapped_signals(self):
         for expression in (
             r"spi_slave_initialize\(SPI2_HOST",
@@ -79,51 +91,38 @@ class FixtureContractTests(unittest.TestCase):
             with self.subTest(expression=expression):
                 self.assertRegex(self.source, expression)
 
-    def test_receive_buffers_request_dma_memory_and_have_aligned_sizes(self):
-        self.assertRegex(
-            self.source,
-            r"hdr_rx\s*=\s*heap_caps_malloc\(\s*HEADER_LEN\s*,\s*MALLOC_CAP_DMA\s*\)",
-        )
-        self.assertRegex(
-            self.source,
-            r"pay_rx\s*=\s*heap_caps_malloc\(\s*MAX_SECTORS\s*\*\s*512\s*,\s*MALLOC_CAP_DMA\s*\)",
-        )
+    def test_buffers_request_dma_memory_for_status_plus_payload(self):
+        self.assertRegex(self.source, r"max_len\s*=\s*HEADER_LEN\s*\+\s*MAX_SECTORS\s*\*\s*512")
+        self.assertRegex(self.source, r"\brx\s*=\s*heap_caps_malloc\(\s*max_len\s*,\s*MALLOC_CAP_DMA\s*\)")
+        self.assertRegex(self.source, r"\btx\s*=\s*heap_caps_malloc\(\s*max_len\s*,\s*MALLOC_CAP_DMA\s*\)")
+        self.assertRegex(self.source, r"\.max_transfer_sz\s*=\s*max_len")
         self.assertEqual(self.contract.header_len % 4, 0)
         self.assertEqual((self.contract.max_sectors * 512) % 4, 0)
 
-    def test_payload_descriptor_is_bounded_and_reports_the_completed_length(self):
-        self.assertRegex(
-            self.source,
-            r"\.max_transfer_sz\s*=\s*MAX_SECTORS\s*\*\s*512",
-        )
-        self.assertRegex(
-            self.source,
-            r"spi_slave_transaction_t\s+b\s*=\s*\{\s*\.length\s*=\s*n\s*\*\s*8",
-        )
-        self.assertIn("done->trans_len", self.source)
-        self.assertRegex(
-            self.source,
-            r"a\.trans_len\s*!=\s*HEADER_LEN\s*\*\s*8",
-        )
+    def test_one_transaction_carries_the_status_and_the_ready_payload(self):
+        # status-only while not ready; status plus count x 512 when ready, as one transaction
+        self.assertRegex(self.source, r"n\s*=\s*\(state\s*==\s*STATE_READY\)\s*\?\s*\(size_t\)count\s*\*\s*512\s*:\s*0")
+        self.assertRegex(self.source, r"\.length\s*=\s*\(HEADER_LEN\s*\+\s*n\)\s*\*\s*8")
+        self.assertIn("t.trans_len", self.source)
 
-    def test_queued_payload_descriptor_result_is_retrieved_before_loop_reuse(self):
-        queued = self.source.find("spi_slave_queue_trans(SPI2_HOST, &b")
-        retrieved = self.source.find("spi_slave_get_trans_result(SPI2_HOST, &done")
-        self.assertGreaterEqual(queued, 0)
-        self.assertGreater(retrieved, queued)
+    def test_ready_after_polls_and_a_declined_payload_is_armed_again(self):
+        self.assertEqual(self.contract.ready_after_polls, 3)
+        self.assertRegex(self.source, r"state\s*==\s*STATE_PREPARING\s*&&\s*\+\+polls\s*>=\s*READY_AFTER_POLLS")
+        delivered = re.search(r"if\s*\(\s*bits\s*>=\s*\(HEADER_LEN\s*\+\s*n\)\s*\*\s*8\s*\)", self.source)
+        self.assertIsNotNone(delivered)
+        # only a complete payload returns to idle; a short one leaves the state ready
+        self.assertIn("state = STATE_IDLE;", self.source[delivered.end():delivered.end() + 400])
+        self.assertIn("declined", self.source[delivered.end():delivered.end() + 600])
 
-    def test_firmware_rejects_short_or_malformed_headers_before_payload_queue(self):
-        guard = re.search(
-            r"if\s*\(\s*a\.trans_len\s*!=\s*HEADER_LEN\s*\*\s*8"
-            r".*?op\s*!=\s*OP_READ_PREP"
-            r".*?count\s*==\s*0"
-            r".*?count\s*>\s*MAX_SECTORS\s*\)",
-            self.source,
-            re.DOTALL,
-        )
+    def test_firmware_rejects_short_or_malformed_headers(self):
+        guard = re.search(r"if\s*\(\s*bits\s*!=\s*HEADER_LEN\s*\*\s*8\s*\)", self.source)
         self.assertIsNotNone(guard)
-        queue = self.source.find("spi_slave_queue_trans(SPI2_HOST, &b")
-        self.assertGreater(queue, guard.start())
+        read = re.search(
+            r"op\s*==\s*OP_READ\s*&&\s*state\s*==\s*STATE_IDLE\s*&&\s*c\s*>=\s*1\s*&&\s*c\s*<=\s*MAX_SECTORS",
+            self.source,
+        )
+        self.assertIsNotNone(read)
+        self.assertGreater(read.start(), guard.start())
 
 
 if __name__ == "__main__":

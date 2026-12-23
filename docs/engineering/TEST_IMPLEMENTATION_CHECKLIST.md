@@ -13,6 +13,7 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 - [x] Keep ESP-IDF v6.1.1 pinned to commit 051e4c4eb20346e043cdd47bc388fde75ff8af63.
 - [x] Keep the SP2 fixture QEMU pin at 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff; no emulator pin bump was needed.
 - [x] 2026-12-23: SP2 fixture QEMU pin moved to 575b64f8e3ea2f9c272b2b22f102e1c15d8a7945 (patches 0045/0046); the runtime test now requires partial `trans_len` 16.
+- [x] 2026-12-23: SP2 fixture QEMU pin moved to f42b2daea08c0789b9c2b456ceaa9051d14152a4 (patch 0047, exi-slave protocol v2); fixture contract tests rewritten for v2.
 - [x] Preserve the existing 24-read sweeps at 27 MHz and 1 MHz, full payload byte checks, status sequence/state checks, ready-line checks and descriptor-length checks. the exact-head platform rerun also passed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz.
 - [x] Add exact AllTheFish, qemu_esp32 and Espressif QEMU base revisions to the SP2 QTest artifact manifest; the separate ESP-IDF jobs verify the pinned ESP-IDF version.
 - [x] Re-run both existing board and platform workflows on the first code-bearing follow-up. Board workflow passed 2/2; platform workflow passed 4/4, including the QEMU/QTest job, HW-747 qualification and SP2 firmware-in-QEMU repeat-read sweeps.

@@ -179,7 +179,7 @@ jobs:
         run: |
           EXPECTED="$(cat firmware/sp2-exi/qemu_esp32.commit)"
           test "$(cat "$RUNNER_TEMP/sp2-exi-qemu/qemu_esp32.commit")" = "$EXPECTED"
-          test "$(cat firmware/sp2-exi/qemu_esp32.commit)" = "575b64f8e3ea2f9c272b2b22f102e1c15d8a7945"
+          test "$(cat firmware/sp2-exi/qemu_esp32.commit)" = "f42b2daea08c0789b9c2b456ceaa9051d14152a4"
           sha256sum "$RUNNER_TEMP/sp2-exi-qemu/qemu-system-xtensa" > "$RUNNER_TEMP/sp2-exi-qemu/qemu.sha256"
       - name: Build synthetic SP2 EXI-slave fixture with ESP-IDF v6.1.1
         shell: bash
@@ -191,22 +191,28 @@ jobs:
           cp "$RUNNER_TEMP/sp2-exi/build/sdkconfig" "$RUNNER_TEMP/sp2-exi-qemu/sdkconfig"
           cp "$RUNNER_TEMP/sp2-exi/flash.bin" "$RUNNER_TEMP/sp2-exi-qemu/"
           cp "$RUNNER_TEMP/sp2-exi/exi-slave.elf" "$RUNNER_TEMP/sp2-exi-qemu/"
-      - name: Strengthen synthetic EXI fixture status validation
+      - name: Check the pinned protocol-v2 checker keeps its assertions
         run: |
           python3 - "$RUNNER_TEMP/sp2-exi-qemu/firmware/exi-slave/check.py" <<'PY'
           import pathlib
           import sys
 
-          path = pathlib.Path(sys.argv[1])
-          source = path.read_text()
-          old = 'ok_status = armed and status[:2] == b"\\xa7\\xf1"'
-          new = ('ok_status = armed and status[:2] == b"\\xa7\\xf1" '
-                 'and status[2] == (k & 0xff) and status[3] == 0')
-          if source.count(old) != 1:
-              raise SystemExit("fixture status assertion anchor changed; review pinned upstream source")
-          path.write_text(source.replace(old, new))
+          # The pinned check.py (protocol v2) must still check the status sequence of every
+          # session, the poll count, INT, declined payloads and the payload bytes itself.
+          source = pathlib.Path(sys.argv[1]).read_text()
+          required = (
+              '"seq %d after %d"',
+              '"%d preparing polls"',
+              '"INT not low while ready"',
+              'firmware reports of a declined payload (64 bits)',
+              'data != pattern(lba, count * 512)',
+              'h.sel()',
+          )
+          missing = [r for r in required if r not in source]
+          if missing:
+              raise SystemExit("pinned fixture checker changed; review it: missing %s" % missing)
           PY
-      - name: Repeated two-phase reads through the GP-SPI2 EXI host
+      - name: Repeated protocol-v2 reads through the GP-SPI2 EXI host
         shell: bash
         env:
           QEMU_XTENSA: ${{ runner.temp }}/sp2-exi-qemu/qemu-system-xtensa
