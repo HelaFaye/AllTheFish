@@ -6,6 +6,9 @@ on:
     paths:
       - "hardware/boards/**"
       - "hardware/qualification/**"
+      - "hardware/sp2-board/**"
+      - "firmware/sp2-exi/**"
+      - "docs/engineering/board-design.md"
       - "tools/validate_*_pinout.py"
       - "tools/validate_hw747_phase_a.py"
       - "tools/test_validate_hw747_phase_a.py"
@@ -13,6 +16,9 @@ on:
   pull_request:
     paths:
       - "hardware/boards/**"
+      - "hardware/qualification/**"
+      - "hardware/sp2-board/**"
+      - "docs/engineering/board-design.md"
       - "tools/validate_*_pinout.py"
       - ".github/workflows/validate-board.yml"
 
@@ -35,3 +41,262 @@ jobs:
         run: python -m unittest discover -s tools -p 'test_validate_hw747_phase_a.py' -v
       - name: Validate blank Phase A record against canonical inventory
         run: python tools/validate_hw747_phase_a.py
+      - name: Test SP2 schematic source/net contracts
+        run: python -m unittest discover -s hardware/sp2-board/schematic -p "test_*.py" -v
+      - name: Check SP2 placement-study geometry and generated board stability
+        run: |
+          python hardware/sp2-board/study/placement_study.py
+          git diff --exit-code -- hardware/sp2-board/study/placement-study.kicad_pcb
+
+  sp2-schematic-erc:
+    name: KiCad 9.0.9 SP2 schematic ERC report and renders
+    runs-on: ubuntu-24.04
+    container:
+      # Official KiCad CLI image; 9.0.9 manifest digest pins the exact Linux/amd64 image.
+      image: kicad/kicad:9.0.9@sha256:cef4a572df1465b98fa63cdac88780e0f8d39f03c5493434802bcd92f62123fb
+      # GitHub's mounted runner-command files are owned by root; the image's default kicad user cannot write them.
+      options: --user 0:0
+    env:
+      HOME: /root
+      KICAD_CONFIG_HOME: /root/.config/kicad
+      KICAD9_SYMBOL_DIR: /usr/share/kicad/symbols
+      KICAD9_FOOTPRINT_DIR: /usr/share/kicad/footprints
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify KiCad CLI version
+        shell: bash
+        run: |
+          VERSION="$(kicad-cli version)"
+          printf 'KiCad CLI: %s\n' "$VERSION"
+          test "$VERSION" = "9.0.9"
+      - name: Configure deterministic KiCad 9 stock and project library tables
+        shell: bash
+        run: |
+          python3 hardware/sp2-board/schematic/configure_kicad_libraries.py \
+            --symbol-dir "$KICAD9_SYMBOL_DIR" \
+            --footprint-dir "$KICAD9_FOOTPRINT_DIR" \
+            --config-dir "$KICAD_CONFIG_HOME/9.0" \
+            --workspace "$GITHUB_WORKSPACE" \
+            --schematic hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch \
+            --schematic hardware/sp2-board/schematic/AllTheFish_SP2_Daughterboard.kicad_sch
+      - name: Run conditional Samtec/Amphenol mating-interface analytical screen
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          mkdir -p "$OUT"
+          python3 hardware/sp2-board/study/simulate_mating_interface.py \
+            --output "$OUT/mating-interface-tolerance-report.json"
+      - name: Export KiCad netlist, run ERC, and render schematic
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          MAIN="hardware/sp2-board/schematic/AllTheFish_SP2.kicad_sch"
+          DAUGHTER="hardware/sp2-board/schematic/AllTheFish_SP2_Daughterboard.kicad_sch"
+          mkdir -p "$OUT/main-svg" "$OUT/daughterboard-svg"
+          kicad-cli sch export netlist --format kicadsexpr --output "$OUT/AllTheFish_SP2.net" "$MAIN"
+          python3 hardware/sp2-board/schematic/check_schematic.py "$OUT/AllTheFish_SP2.net" hardware/sp2-board/schematic/nets.json
+          kicad-cli sch export netlist --format kicadsexpr --output "$OUT/AllTheFish_SP2_Daughterboard.net" "$DAUGHTER"
+          python3 hardware/sp2-board/schematic/check_schematic.py "$OUT/AllTheFish_SP2_Daughterboard.net" hardware/sp2-board/schematic/daughterboard-nets.json
+          # Initial ERC is report-only: findings must be reviewed before severity thresholds become a gate.
+          kicad-cli sch erc --format report --output "$OUT/AllTheFish_SP2.erc.rpt" "$MAIN"
+          kicad-cli sch erc --format report --output "$OUT/AllTheFish_SP2_Daughterboard.erc.rpt" "$DAUGHTER"
+          cat "$OUT/AllTheFish_SP2.erc.rpt"
+          cat "$OUT/AllTheFish_SP2_Daughterboard.erc.rpt"
+          kicad-cli sch export pdf --output "$OUT/AllTheFish_SP2.pdf" "$MAIN"
+          kicad-cli sch export pdf --output "$OUT/AllTheFish_SP2_Daughterboard.pdf" "$DAUGHTER"
+          kicad-cli sch export svg --output "$OUT/main-svg" "$MAIN"
+          kicad-cli sch export svg --output "$OUT/daughterboard-svg" "$DAUGHTER"
+          test -s "$OUT/AllTheFish_SP2.erc.rpt"
+          test -s "$OUT/AllTheFish_SP2_Daughterboard.erc.rpt"
+          test -s "$OUT/AllTheFish_SP2.pdf"
+          test -s "$OUT/AllTheFish_SP2_Daughterboard.pdf"
+          test -n "$(find "$OUT/main-svg" -maxdepth 1 -type f -name '*.svg' -print -quit)"
+          test -n "$(find "$OUT/daughterboard-svg" -maxdepth 1 -type f -name '*.svg' -print -quit)"
+
+      - name: KiCad 9.0.9 PCB DRC report for preliminary SP2 insertion board (report-only)
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          BOARD="hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb"
+          DRC_STATUS=0
+          kicad-cli pcb drc --severity-all --output "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt" "$BOARD" || DRC_STATUS=$?
+          printf 'PCB DRC command exit status (report-only): %s\n' "$DRC_STATUS"
+          cat "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
+          test -s "$OUT/AllTheFish_SP2_Daughterboard.drc.rpt"
+
+      - name: KiCad 9.0.9 DRC for preliminary mainboard placement study (fails on placement violations)
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          BOARD="hardware/sp2-board/AllTheFish_SP2_Mainboard.kicad_pcb"
+          kicad-cli pcb drc --severity-all --format json --output "$OUT/AllTheFish_SP2_Mainboard.drc.json" "$BOARD" || true
+          kicad-cli pcb drc --severity-all --output "$OUT/AllTheFish_SP2_Mainboard.drc.rpt" "$BOARD" || true
+          python3 - "$OUT/AllTheFish_SP2_Mainboard.drc.json" <<'PY'
+          import collections, json, sys
+          report = json.load(open(sys.argv[1]))
+          counts = collections.Counter(v["type"] for v in report.get("violations", []))
+          unconnected = len(report.get("unconnected_items", []))
+          print(f"Mainboard placement DRC: {dict(counts)}; unconnected (unrouted, report-only): {unconnected}")
+          # isolated_copper: the inner GND/+3V3 planes have no vias until the board is routed.
+          allowed = {"lib_footprint_issues", "lib_footprint_mismatch", "isolated_copper"}
+          blocking = {k: v for k, v in counts.items() if k not in allowed}
+          if blocking:
+              raise SystemExit(f"Placement violations on preliminary mainboard: {blocking}")
+          PY
+
+      - name: Verify embedded/project-library footprint parity with KiCad Python API
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import pcbnew
+
+          root = Path.cwd()
+          board_path = root / "hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb"
+          library_path = root / "hardware/sp2-board/AllTheFish_SP2.pretty"
+          expected = {
+              "J1": "SP2_EdgeFinger_Pro2",
+              "J2": "Amphenol_EconoStik_10129382_908002BLF",
+          }
+
+          board = pcbnew.LoadBoard(str(board_path))
+          seen = set()
+          for footprint in board.GetFootprints():
+              ref = str(footprint.GetReference())
+              if ref not in expected:
+                  continue
+
+              lib_id = footprint.GetFPID()
+              nickname = str(lib_id.GetLibNickname())
+              name = str(lib_id.GetLibItemName())
+              if nickname != "AllTheFish_SP2" or name != expected[ref]:
+                  raise SystemExit(f"{ref}: unexpected library ID {nickname}:{name}")
+
+              lib_fp = pcbnew.FootprintLoad(str(library_path), name, True)
+              if lib_fp is None:
+                  raise SystemExit(f"{ref}: failed to load {name} from {library_path}")
+
+              board_pads = {str(p.GetNumber()): p for p in footprint.Pads()}
+              library_pads = {str(p.GetNumber()): p for p in lib_fp.Pads()}
+              if board_pads.keys() != library_pads.keys():
+                  raise SystemExit(f"{ref}: board/library pad-number sets differ")
+
+              for number, pad in board_pads.items():
+                  board_angle = pad.GetFPRelativeOrientation().AsDegrees()
+                  library_angle = library_pads[number].GetFPRelativeOrientation().AsDegrees()
+                  delta = abs((board_angle - library_angle + 180.0) % 360.0 - 180.0)
+                  if delta > 1e-6:
+                      raise SystemExit(
+                          f"{ref} pad {number}: relative rotation {board_angle} "
+                          f"does not match library {library_angle} modulo 360"
+                      )
+
+              if footprint.FootprintNeedsUpdate(lib_fp, 0x01):
+                  raise SystemExit(f"{ref}: KiCad reports a library footprint mismatch")
+
+              print(
+                  f"{ref} {nickname}:{name}: "
+                  f"{len(board_pads)} pads match; FootprintNeedsUpdate(DRC)=False"
+              )
+              seen.add(ref)
+
+          missing = set(expected) - seen
+          if missing:
+              raise SystemExit("Missing footprint instances: " + ", ".join(sorted(missing)))
+          PY
+
+      - name: Load Same Sky MSD-4-A project footprint with KiCad and compare to datasheet transcription
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import pcbnew
+
+          root = Path.cwd()
+          library = root / "hardware/sp2-board/AllTheFish_SP2.pretty"
+          dims = json.loads((root / "hardware/sp2-board/study/msd-4-a-land-pattern.json").read_text())
+          fp = pcbnew.FootprintLoad(str(library), "SameSky_MSD-4-A", True)
+          if fp is None:
+              raise SystemExit("KiCad failed to load AllTheFish_SP2:SameSky_MSD-4-A")
+          mm = pcbnew.ToMM
+          smd = sorted(
+              (str(p.GetNumber()), round(mm(p.GetPosition().x), 4), round(mm(p.GetPosition().y), 4),
+               round(mm(p.GetSize().x), 4), round(mm(p.GetSize().y), 4))
+              for p in fp.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD
+          )
+          expected = sorted((d["pad"], d["x"], d["y"], d["w"], d["h"]) for d in dims["derived_lands_mm"])
+          if smd != expected:
+              raise SystemExit(f"SMD lands differ from transcription:\n{smd}\n{expected}")
+          npth = sorted(
+              (round(mm(p.GetPosition().x), 4), round(mm(p.GetPosition().y), 4), round(mm(p.GetDrillSize().x), 4))
+              for p in fp.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH
+          )
+          if npth != sorted((d["x"], d["y"], d["d"]) for d in dims["derived_npth_mm"]):
+              raise SystemExit(f"NPTH differ from transcription: {npth}")
+          print(f"SameSky_MSD-4-A loaded by KiCad: {len(smd)} SMD lands and {len(npth)} NPTH match the datasheet transcription")
+          PY
+
+      - name: Export and validate Amphenol J2 component STEP geometry
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          BOARD="hardware/sp2-board/AllTheFish_SP2_Daughterboard.kicad_pcb"
+          BOARD_ONLY="$OUT/AllTheFish_SP2_Daughterboard_board_only.step"
+          WITH_J2="$OUT/AllTheFish_SP2_Daughterboard_board_plus_J2.step"
+          kicad-cli pcb export step --output "$BOARD_ONLY" --board-only "$BOARD"
+          kicad-cli pcb export step --output "$WITH_J2" --component-filter J2 "$BOARD"
+          python3 hardware/sp2-board/schematic/validate_j2_step_registration.py \
+            --board "$BOARD" \
+            --source-model hardware/sp2-board/AllTheFish_SP2.3dshapes/s10129382-X08002XLF.stp \
+            --assembly-step "$WITH_J2" \
+            --tolerance-mm 0.02
+          python3 - "$BOARD_ONLY" "$WITH_J2" <<'PY'
+          from pathlib import Path
+          import sys
+
+          def inspect(path):
+              data = Path(path).read_text(encoding="utf-8")
+              if not data.startswith("ISO-10303-21;") or not data.rstrip().endswith("END-ISO-10303-21;"):
+                  raise SystemExit(f"Invalid STEP exchange file: {path}")
+              faces = data.count("ADVANCED_FACE(") + data.count("ADVANCED_FACE (")
+              points = data.count("CARTESIAN_POINT(") + data.count("CARTESIAN_POINT (")
+              return Path(path).stat().st_size, faces, points
+
+          board_size, board_faces, board_points = inspect(sys.argv[1])
+          full_size, full_faces, full_points = inspect(sys.argv[2])
+          face_delta = full_faces - board_faces
+          point_delta = full_points - board_points
+          if face_delta < 50 or point_delta < 200:
+              raise SystemExit(
+                  f"J2 STEP model not present in KiCad export: "
+                  f"face delta={face_delta}, point delta={point_delta}"
+              )
+          print(
+              "J2 STEP model resolved and exported: "
+              f"board-only={board_size} bytes/{board_faces} faces/{board_points} points; "
+              f"board+J2={full_size} bytes/{full_faces} faces/{full_points} points; "
+              f"J2 delta={face_delta} faces/{point_delta} points"
+          )
+          PY
+
+      - name: Export and validate Same Sky MSD-4-A STEP registration
+        shell: bash
+        run: |
+          OUT="$RUNNER_TEMP/sp2-kicad"
+          # Scratch board in the project directory so ${KIPRJMOD} resolves the 3dshapes path.
+          BOARD="hardware/sp2-board/msd4a-step-check.kicad_pcb"
+          python3 hardware/sp2-board/schematic/validate_msd4a_step_registration.py make-board --board "$BOARD"
+          kicad-cli pcb export step --output "$OUT/msd4a-step-check.step" --component-filter J2 "$BOARD"
+          python3 hardware/sp2-board/schematic/validate_msd4a_step_registration.py validate \
+            --board "$BOARD" --step "$OUT/msd4a-step-check.step"
+          rm -f "$BOARD"
+
+      - name: Upload KiCad ERC report and fresh schematic renders
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sp2-kicad-erc-and-renders
+          path: ${{ runner.temp }}/sp2-kicad
+          if-no-files-found: warn

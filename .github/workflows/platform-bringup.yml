@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "firmware/hw747-platform/**"
+      - "firmware/sp2-exi/**"
       - "firmware/AGENTS.md"
       - ".github/workflows/platform-bringup.yml"
   pull_request:
     paths:
       - "firmware/hw747-platform/**"
+      - "firmware/sp2-exi/**"
       - "firmware/AGENTS.md"
       - ".github/workflows/platform-bringup.yml"
   workflow_dispatch:
@@ -66,6 +68,213 @@ jobs:
         with:
           name: hw747-qemu
           path: ${{ runner.temp }}/qemu-dist
+
+  build-sp2-exi-qemu:
+    # Separate emulator pin: this revision adds the GP-SPI slave and the EXI host fixture.
+    # Keep the HW-747 qualification QEMU pin and cache unchanged.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Restore pinned SP2 EXI QEMU cache
+        id: sp2-qemu-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/sp2-esp-qemu
+            ${{ runner.temp }}/sp2-exi-qemu-dist
+          key: sp2-exi-qemu-qtests-${{ runner.os }}-${{ hashFiles('firmware/sp2-exi/qemu_esp32.commit') }}
+      - name: Install QEMU build dependencies
+        if: steps.sp2-qemu-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libglib2.0-dev libpixman-1-dev libgcrypt20-dev libslirp-dev flex bison
+      - name: Fetch pinned qemu_esp32 and build GP-SPI-slave QEMU
+        if: steps.sp2-qemu-cache.outputs.cache-hit != 'true'
+        run: |
+          QEMU_PIN="$(cat firmware/sp2-exi/qemu_esp32.commit)"
+          mkdir -p "$RUNNER_TEMP/sp2-qemu-src"
+          git -C "$RUNNER_TEMP/sp2-qemu-src" init -q
+          git -C "$RUNNER_TEMP/sp2-qemu-src" remote add origin https://github.com/HelaFaye/qemu_esp32.git
+          git -C "$RUNNER_TEMP/sp2-qemu-src" fetch --depth 1 origin "$QEMU_PIN"
+          git -C "$RUNNER_TEMP/sp2-qemu-src" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/sp2-qemu-src" rev-parse HEAD)" = "$QEMU_PIN"
+          test -f "$RUNNER_TEMP/sp2-qemu-src/firmware/exi-slave/main/main.c"
+          test -f "$RUNNER_TEMP/sp2-qemu-src/firmware/exi-slave/check.py"
+          "$RUNNER_TEMP/sp2-qemu-src/patches/espressif-qemu/build.sh" "$RUNNER_TEMP/sp2-esp-qemu"
+          mkdir -p "$RUNNER_TEMP/sp2-exi-qemu-dist/bios"
+          cp "$RUNNER_TEMP/sp2-esp-qemu/build/qemu-system-xtensa" "$RUNNER_TEMP/sp2-exi-qemu-dist/"
+          cp "$RUNNER_TEMP/sp2-esp-qemu"/pc-bios/esp32* "$RUNNER_TEMP/sp2-exi-qemu-dist/bios/"
+          cp -R "$RUNNER_TEMP/sp2-qemu-src/firmware" "$RUNNER_TEMP/sp2-exi-qemu-dist/firmware"
+          git -C "$RUNNER_TEMP/sp2-qemu-src" rev-parse HEAD > "$RUNNER_TEMP/sp2-exi-qemu-dist/qemu_esp32.commit"
+          cat "$RUNNER_TEMP/sp2-qemu-src/patches/espressif-qemu/BASE" > "$RUNNER_TEMP/sp2-exi-qemu-dist/espressif-qemu.BASE"
+      - name: Verify emulator payload
+        run: |
+          EXPECTED_QEMU="$(cat firmware/sp2-exi/qemu_esp32.commit)"
+          test "$(cat "$RUNNER_TEMP/sp2-exi-qemu-dist/qemu_esp32.commit")" = "$EXPECTED_QEMU"
+          test -s "$RUNNER_TEMP/sp2-exi-qemu-dist/qemu-system-xtensa"
+          test -f "$RUNNER_TEMP/sp2-exi-qemu-dist/firmware/boards.py"
+          test -f "$RUNNER_TEMP/sp2-exi-qemu-dist/firmware/exi-slave/main/main.c"
+          test -f "$RUNNER_TEMP/sp2-exi-qemu-dist/firmware/exi-slave/check.py"
+          test -f "$RUNNER_TEMP/sp2-esp-qemu/build/build.ninja"
+      - name: Install SP2 QTest runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0
+      - name: Run SP2-relevant QEMU device QTests
+        run: |
+          DIST="$RUNNER_TEMP/sp2-exi-qemu-dist"
+          BUILD="$RUNNER_TEMP/sp2-esp-qemu/build"
+          mkdir -p "$DIST/qtests"
+          printf 'AllTheFish source: %s\n' "${{ github.event.pull_request.head.sha || github.sha }}" > "$DIST/qtests/manifest.txt"
+          printf 'qemu_esp32 pin: %s\n' "$(cat "$DIST/qemu_esp32.commit")" >> "$DIST/qtests/manifest.txt"
+          printf 'Espressif QEMU base: %s\n' "$(cat "$DIST/espressif-qemu.BASE")" >> "$DIST/qtests/manifest.txt"
+          printf 'QTests: esp32s3-exi-host-test, esp32s3-gpspi-test, esp32s3-gpio-test, esp32s3-brownout-test\n' >> "$DIST/qtests/manifest.txt"
+          cd "$BUILD"
+          for qtest in esp32s3-exi-host-test esp32s3-gpspi-test esp32s3-gpio-test esp32s3-brownout-test; do
+            ninja "tests/qtest/$qtest" 2>&1 | tee "$DIST/qtests/$qtest.build.log"
+            QTEST_QEMU_BINARY=./qemu-system-xtensa ./tests/qtest/"$qtest" > "$DIST/qtests/$qtest.log" 2>&1
+            cat "$DIST/qtests/$qtest.log"
+            printf 'PASS: %s\n' "$qtest" | tee -a "$DIST/qtests/manifest.txt"
+          done
+      - name: Validate pinned fixture pin map and host contracts
+        env:
+          SP2_EXI_FIXTURE_MAIN: ${{ runner.temp }}/sp2-exi-qemu-dist/firmware/exi-slave/main/main.c
+        run: |
+          python3 firmware/sp2-exi/validate_fixture_pinmap.py --fixture "$SP2_EXI_FIXTURE_MAIN"
+          python3 -m unittest discover -s firmware/sp2-exi -p 'test_*.py' -v
+      - name: Upload SP2 EXI QEMU
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sp2-exi-qemu
+          path: ${{ runner.temp }}/sp2-exi-qemu-dist
+
+  sp2-exi-emulation:
+    needs: build-sp2-exi-qemu
+    runs-on: ubuntu-24.04
+    container:
+      image: espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify ESP-IDF v6.1.1
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          EXPECTED="051e4c4eb20346e043cdd47bc388fde75ff8af63"
+          ACTUAL="$(git -C "$IDF_PATH" rev-parse HEAD)"
+          idf.py --version
+          test "$ACTUAL" = "$EXPECTED"
+      - name: Install QEMU runtime libraries
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0 >/dev/null
+      - name: Download SP2 EXI QEMU
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sp2-exi-qemu
+          path: ${{ runner.temp }}/sp2-exi-qemu
+      - name: Verify QEMU and fixture pins
+        run: |
+          EXPECTED="$(cat firmware/sp2-exi/qemu_esp32.commit)"
+          test "$(cat "$RUNNER_TEMP/sp2-exi-qemu/qemu_esp32.commit")" = "$EXPECTED"
+          test "$(cat firmware/sp2-exi/qemu_esp32.commit)" = "a7296cafdb0a245d5a088537915b58cdbffeff8f"
+          sha256sum "$RUNNER_TEMP/sp2-exi-qemu/qemu-system-xtensa" > "$RUNNER_TEMP/sp2-exi-qemu/qemu.sha256"
+      - name: Build synthetic SP2 EXI-slave fixture with ESP-IDF v6.1.1
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          sh "$RUNNER_TEMP/sp2-exi-qemu/firmware/exi-slave/build.sh" "$RUNNER_TEMP/sp2-exi"
+          cp "$RUNNER_TEMP/sp2-exi/SHA256SUMS" "$RUNNER_TEMP/sp2-exi-qemu/"
+          test -s "$RUNNER_TEMP/sp2-exi/build/sdkconfig"
+          cp "$RUNNER_TEMP/sp2-exi/build/sdkconfig" "$RUNNER_TEMP/sp2-exi-qemu/sdkconfig"
+          cp "$RUNNER_TEMP/sp2-exi/flash.bin" "$RUNNER_TEMP/sp2-exi-qemu/"
+          cp "$RUNNER_TEMP/sp2-exi/exi-slave.elf" "$RUNNER_TEMP/sp2-exi-qemu/"
+      - name: Check the pinned protocol-v2 checker keeps its assertions
+        run: |
+          python3 - "$RUNNER_TEMP/sp2-exi-qemu/firmware/exi-slave/check.py" <<'PY'
+          import pathlib
+          import sys
+
+          # The pinned check.py (protocol v2) must still check the status sequence of every
+          # session, the poll count, INT, declined payloads and the payload bytes itself, and
+          # (exi-slave-3) every write's result byte, state 3 and the firmware's write reports.
+          source = pathlib.Path(sys.argv[1]).read_text()
+          required = (
+              '"seq %d after %d"',
+              '"%d preparing polls"',
+              '"INT not low while ready"',
+              'firmware reports of a declined payload (64 bits)',
+              'data != pattern(lba, count * 512)',
+              'h.sel()',
+              # exi-slave-3 writes: the result byte, the corrupted write, declines, the reports
+              'want = WRITE_MISMATCHED if corrupt else WRITE_MATCHED',
+              'status[4] != want',
+              '"state %d, not receiving"',
+              'firmware reports of a declined write (64 bits)',
+              'mismatched \\(first at byte 100\\)',
+          )
+          missing = [r for r in required if r not in source]
+          if missing:
+              raise SystemExit("pinned fixture checker changed; review it: missing %s" % missing)
+          PY
+      - name: Repeated protocol-v2 reads through the GP-SPI2 EXI host
+        shell: bash
+        env:
+          QEMU_XTENSA: ${{ runner.temp }}/sp2-exi-qemu/qemu-system-xtensa
+          QEMU_BIOS: ${{ runner.temp }}/sp2-exi-qemu/bios
+        run: |
+          chmod +x "$QEMU_XTENSA"
+          python3 "$RUNNER_TEMP/sp2-exi-qemu/firmware/exi-slave/check.py" \
+            "$RUNNER_TEMP/sp2-exi/flash.bin" "$RUNNER_TEMP/sp2-exi/run-27mhz" \
+            --icount 2 --hz 27000000 --reads 24
+          python3 "$RUNNER_TEMP/sp2-exi-qemu/firmware/exi-slave/check.py" \
+            "$RUNNER_TEMP/sp2-exi/flash.bin" "$RUNNER_TEMP/sp2-exi/run-1mhz" \
+            --icount 2 --hz 1000000 --reads 24
+          cp -R "$RUNNER_TEMP/sp2-exi/run-27mhz" "$RUNNER_TEMP/sp2-exi-qemu/run-27mhz"
+          cp -R "$RUNNER_TEMP/sp2-exi/run-1mhz" "$RUNNER_TEMP/sp2-exi-qemu/run-1mhz"
+      - name: Build and run ESP-IDF SPI-slave runtime contracts
+        shell: bash
+        env:
+          QEMU_XTENSA: ${{ runner.temp }}/sp2-exi-qemu/qemu-system-xtensa
+          QEMU_BIOS: ${{ runner.temp }}/sp2-exi-qemu/bios
+        run: |
+          source "$IDF_PATH/export.sh"
+          DIST="$RUNNER_TEMP/sp2-exi-qemu"
+          TEST="$DIST/driver-runtime"
+          PROJECT="$RUNNER_TEMP/sp2-driver-runtime-project"
+          mkdir -p "$TEST"
+          cp -R "$DIST/firmware/exi-slave" "$PROJECT"
+          cp firmware/sp2-exi/driver_runtime_main.c "$PROJECT/main/main.c"
+          cp firmware/sp2-exi/driver_runtime_CMakeLists.txt "$PROJECT/main/CMakeLists.txt"
+          if ! sh "$PROJECT/build.sh" "$RUNNER_TEMP/sp2-driver-runtime-build" > "$TEST/build.log" 2>&1; then
+            cat "$TEST/build.log"
+            exit 1
+          fi
+          cat "$TEST/build.log"
+          cp "$RUNNER_TEMP/sp2-driver-runtime-build/flash.bin" "$TEST/"
+          cp "$RUNNER_TEMP/sp2-driver-runtime-build/exi-slave.elf" "$TEST/driver-runtime.elf"
+          cp "$RUNNER_TEMP/sp2-driver-runtime-build/SHA256SUMS" "$TEST/SHA256SUMS"
+          cp "$RUNNER_TEMP/sp2-driver-runtime-build/build/sdkconfig" "$TEST/sdkconfig"
+          printf 'AllTheFish source: %s\\n' "${{ github.event.pull_request.head.sha || github.sha }}" > "$TEST/manifest.txt"
+          printf 'ESP-IDF: %s\\n' "$(git -C "$IDF_PATH" rev-parse HEAD)" >> "$TEST/manifest.txt"
+          printf 'qemu_esp32: %s\\n' "$(cat "$DIST/qemu_esp32.commit")" >> "$TEST/manifest.txt"
+          printf 'Espressif QEMU base: %s\\n' "$(cat "$DIST/espressif-qemu.BASE")" >> "$TEST/manifest.txt"
+          sha256sum "$QEMU_XTENSA" "$TEST/flash.bin" "$TEST/driver-runtime.elf" >> "$TEST/manifest.txt"
+          if ! python3 firmware/sp2-exi/run_driver_runtime_tests.py \
+            "$TEST/flash.bin" "$TEST/run" --qemu-firmware "$DIST/firmware" --hz 1000000 \
+            > "$TEST/runtime-test.log" 2>&1; then
+            cat "$TEST/runtime-test.log"
+            exit 1
+          fi
+          cat "$TEST/runtime-test.log"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: sp2-exi-emulation
+          path: ${{ runner.temp }}/sp2-exi-qemu
+          if-no-files-found: warn
 
   hw747-platform:
     needs: build-qemu
@@ -156,4 +365,185 @@ jobs:
         with:
           name: hw747-platform-qualification
           path: ${{ runner.temp }}/hw747-platform
+          if-no-files-found: warn
+
+  dolphin-sp2-conformance:
+    # P3: the GameCube side of SP2 against Dolphin's real EXI controller, with the HelaFaye
+    # fork's deterministic SP2 mock in place of AllTheFish (no ESP32 model). Pins in
+    # firmware/sp2-exi/dolphin.json. The Dolphin code is fork-only and never goes upstream.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read the Dolphin and guest pins
+        id: pin
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          p = json.load(open("firmware/sp2-exi/dolphin.json"))
+          for k in ("repository", "commit", "devkitppc_image", "guest_dol_sha256", "negative_dol_sha256"):
+              print(f"{k}={p[k]}")
+          PY
+      - name: Fetch HelaFaye/dolphin at the pinned commit
+        env:
+          DOLPHIN_REPO: ${{ steps.pin.outputs.repository }}
+          DOLPHIN_COMMIT: ${{ steps.pin.outputs.commit }}
+        run: |
+          git init -q "$RUNNER_TEMP/dolphin"
+          git -C "$RUNNER_TEMP/dolphin" fetch -q --depth 1 "https://github.com/$DOLPHIN_REPO.git" "$DOLPHIN_COMMIT"
+          git -C "$RUNNER_TEMP/dolphin" checkout -q FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/dolphin" rev-parse HEAD)" = "$DOLPHIN_COMMIT"
+      - name: Restore the headless Dolphin build
+        id: dolphin-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/dolphin-bin
+          key: dolphin-nogui-${{ runner.os }}-${{ steps.pin.outputs.commit }}-noffmpeg-v1
+      - name: Install Dolphin build dependencies
+        if: steps.dolphin-cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build pkg-config libudev-dev
+      - name: Build dolphin-emu-nogui (headless, Null video)
+        if: steps.dolphin-cache.outputs.cache-hit != 'true'
+        run: |
+          git -C "$RUNNER_TEMP/dolphin" submodule update -q --init --recursive --depth 1 --jobs 4
+          cmake -S "$RUNNER_TEMP/dolphin" -B "$RUNNER_TEMP/dolphin-build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_QT=OFF -DENABLE_NOGUI=ON -DENABLE_HEADLESS=ON -DENABLE_TESTS=OFF \
+            -DENABLE_X11=OFF -DENABLE_EGL=OFF -DENABLE_VULKAN=OFF -DENABLE_LLVM=OFF \
+            -DUSE_DISCORD_PRESENCE=OFF -DUSE_MGBA=OFF -DENABLE_AUTOUPDATE=OFF \
+            -DUSE_RETRO_ACHIEVEMENTS=OFF -DENABLE_ANALYTICS=OFF -DENABLE_CUBEB=OFF \
+            -DENABLE_SDL=OFF -DENABLE_EVDEV=OFF -DENABLE_PULSEAUDIO=OFF -DENABLE_ALSA=OFF \
+            -DUSE_UPNP=OFF -DENABLE_LTO=OFF -DENCODE_FRAMEDUMPS=OFF
+          ninja -C "$RUNNER_TEMP/dolphin-build" dolphin-emu-nogui
+          mkdir -p "$RUNNER_TEMP/dolphin-bin"
+          cp "$RUNNER_TEMP/dolphin-build/Binaries/dolphin-emu-nogui" "$RUNNER_TEMP/dolphin-bin/"
+      - name: Build the guest in the pinned devkitPPC image and check its hash
+        env:
+          IMAGE: ${{ steps.pin.outputs.devkitppc_image }}
+          GUEST_SHA: ${{ steps.pin.outputs.guest_dol_sha256 }}
+          NEGATIVE_SHA: ${{ steps.pin.outputs.negative_dol_sha256 }}
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test/guest:/guest" "$IMAGE" \
+            make -C /guest all negative
+          G="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test/guest"
+          sha256sum "$G/sp2test.dol" "$G/sp2test-negative.dol"
+          test "$(sha256sum < "$G/sp2test.dol" | cut -d' ' -f1)" = "$GUEST_SHA"
+          test "$(sha256sum < "$G/sp2test-negative.dol" | cut -d' ' -f1)" = "$NEGATIVE_SHA"
+      - name: Run the SP2 conformance guest in headless Dolphin
+        run: |
+          T="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test"
+          python3 "$T/run_test.py" --dolphin "$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui" \
+            --dol "$T/guest/sp2test.dol" --out dolphin-sp2/pass --timeout 120
+      - name: Negative checks (no device on SP2; a guest expecting the wrong payload)
+        run: |
+          T="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test"
+          D="$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui"
+          set +e
+          python3 "$T/run_test.py" --dolphin "$D" --dol "$T/guest/sp2test.dol" --out dolphin-sp2/no-device \
+            --sp2-device 255 --timeout 20
+          none=$?
+          python3 "$T/run_test.py" --dolphin "$D" --dol "$T/guest/sp2test-negative.dol" --out dolphin-sp2/wrong-pattern
+          wrong=$?
+          echo "no device: exit $none (want 2); wrong pattern: exit $wrong (want 1)"
+          test "$none" = 2 && test "$wrong" = 1
+      - name: Upload the conformance results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dolphin-sp2-conformance
+          path: dolphin-sp2
+          if-no-files-found: warn
+      - name: Hand the Dolphin binary to the P4 job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dolphin-nogui
+          path: ${{ runner.temp }}/dolphin-bin/dolphin-emu-nogui
+          if-no-files-found: error
+          retention-days: 3
+
+  dolphin-qemu-p4:
+    # P4: the GameCube test guest in the HelaFaye fork's Dolphin drives the real exi-slave
+    # firmware (built in sp2-exi-emulation at the pinned qemu_esp32 revision) through the fork's
+    # AllTheFish QEMU bridge and QEMU's EXI host. The runner checks both sides' records against
+    # each other. Emulated chain only: no console, board or timing claim.
+    needs: [sp2-exi-emulation, dolphin-sp2-conformance]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read the Dolphin and guest pins
+        id: pin
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          p = json.load(open("firmware/sp2-exi/dolphin.json"))
+          for k in ("repository", "commit", "devkitppc_image", "p4_dol_sha256"):
+              print(f"{k}={p[k]}")
+          PY
+      - name: Fetch HelaFaye/dolphin at the pinned commit
+        env:
+          DOLPHIN_REPO: ${{ steps.pin.outputs.repository }}
+          DOLPHIN_COMMIT: ${{ steps.pin.outputs.commit }}
+        run: |
+          git init -q "$RUNNER_TEMP/dolphin"
+          git -C "$RUNNER_TEMP/dolphin" fetch -q --depth 1 "https://github.com/$DOLPHIN_REPO.git" "$DOLPHIN_COMMIT"
+          git -C "$RUNNER_TEMP/dolphin" checkout -q FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/dolphin" rev-parse HEAD)" = "$DOLPHIN_COMMIT"
+      - name: Download the Dolphin binary
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dolphin-nogui
+          path: ${{ runner.temp }}/dolphin-bin
+      - name: Download the exi-slave firmware and QEMU
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sp2-exi-emulation
+          path: ${{ runner.temp }}/sp2-exi-qemu
+      - name: Check the inputs and install QEMU's runtime libraries
+        run: |
+          Q="$RUNNER_TEMP/sp2-exi-qemu"
+          test "$(cat "$Q/qemu_esp32.commit")" = "$(cat firmware/sp2-exi/qemu_esp32.commit)"
+          test -s "$Q/flash.bin" && test -s "$Q/qemu-system-xtensa" && ls "$Q/bios"/esp32s3*
+          chmod +x "$Q/qemu-system-xtensa" "$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui"
+          sudo apt-get update -q && sudo apt-get install -y -q libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0
+          sha256sum "$Q/qemu-system-xtensa" "$Q/flash.bin" "$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui"
+      - name: Build the P4 guest in the pinned devkitPPC image and check its hash
+        env:
+          IMAGE: ${{ steps.pin.outputs.devkitppc_image }}
+          P4_SHA: ${{ steps.pin.outputs.p4_dol_sha256 }}
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test/guest:/guest" "$IMAGE" make -C /guest p4
+          G="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test/guest"
+          sha256sum "$G/sp2test-p4.dol"
+          test "$(sha256sum < "$G/sp2test-p4.dol" | cut -d' ' -f1)" = "$P4_SHA"
+      - name: Unit-test the runner's cross-checks
+        run: python3 "$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test/test_run_p4.py"
+      - name: Run the P4 guest in Dolphin against the firmware in QEMU (three runs)
+        run: |
+          T="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test"
+          Q="$RUNNER_TEMP/sp2-exi-qemu"
+          for k in 1 2 3; do
+            python3 "$T/run_p4.py" --dolphin "$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui" \
+              --dol "$T/guest/sp2test-p4.dol" --qemu "$Q/qemu-system-xtensa" --qemu-bios "$Q/bios" \
+              --flash "$Q/flash.bin" --out "dolphin-qemu-p4/run$k" --timeout 180 || exit 1
+          done
+      - name: Negative check (no firmware behind the bridge)
+        run: |
+          T="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test"
+          Q="$RUNNER_TEMP/sp2-exi-qemu"
+          head -c 4194304 /dev/zero > "$RUNNER_TEMP/blank.bin"
+          set +e
+          python3 "$T/run_p4.py" --dolphin "$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui" \
+            --dol "$T/guest/sp2test-p4.dol" --qemu "$Q/qemu-system-xtensa" --qemu-bios "$Q/bios" \
+            --flash "$RUNNER_TEMP/blank.bin" --out dolphin-qemu-p4/blank --timeout 30
+          code=$?
+          echo "blank flash: exit $code (want 2)"
+          test "$code" = 2
+      - name: Upload the P4 results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dolphin-qemu-p4
+          path: dolphin-qemu-p4
           if-no-files-found: warn

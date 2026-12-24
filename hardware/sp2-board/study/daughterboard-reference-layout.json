@@ -1,0 +1,356 @@
+{
+  "schema_version": 1,
+  "status": "owner-approved Pro-equivalent baseline for provisional AllTheFish split-board layout; public-CAD analysis only, not a V1.3 qualification or physical specimen measurement, and not an AllTheFish routed PCB",
+  "source": {
+    "repository": "silverstee1/SD2SP2-Pro",
+    "commit": "ea0657616986a5dfb90fe1a38fafc9c63941c21b",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2019 citrus300psi",
+    "first_generation_inner": "Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb",
+    "pro_2_inner": "SD2SP2-Pro 2.0/Kicad/Inner/Gamecube_SD2SP2PRO.kicad_pcb",
+    "readme": "README.md",
+    "bom": "Kicad/Inner/jlcpcb/assembly/BOM-Gamecube_SD2SP2PRO.csv",
+    "pro_2_outer": "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
+    "pro_2_outer_connector_bom_reference": "README.md (Outside PCB J2; exact MPN and LCSC C5160819)"
+  },
+  "shared_reference_geometry": {
+    "footprint_count": 2,
+    "footprints": [
+      {
+        "reference": "P1",
+        "role": "SP2 edge fingers",
+        "library_id": "gc_sp2:SP2_FootPrint",
+        "origin_mm": [
+          98.064286,
+          115.9
+        ],
+        "rotation_deg": 180,
+        "pads": 8,
+        "pad_size_mm": [
+          1.5,
+          7
+        ],
+        "contact_pitch_mm": 1,
+        "odd_contact_layer": "B.Cu",
+        "even_contact_layer": "F.Cu"
+      },
+      {
+        "reference": "J1",
+        "role": "2x4 right-angle male header",
+        "library_id": "Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Horizontal",
+        "origin_mm": [
+          77.160286,
+          116.25
+        ],
+        "rotation_deg": 90,
+        "pads": 8,
+        "pad_pitch_mm": [
+          2.54,
+          2.54
+        ],
+        "pad_size_mm": [
+          1.7,
+          1.7
+        ],
+        "drill_mm": 1
+      }
+    ],
+    "outline_bbox_mm": {
+      "xmin": 74.064286,
+      "xmax": 110.564286,
+      "ymin": 101,
+      "ymax": 120,
+      "width": 36.5,
+      "height": 19
+    },
+    "board_thickness_metadata_mm": 1.6,
+    "readme_recommended_inner_board_thickness_mm": 1.2,
+    "routing": {
+      "copper_segments": 40,
+      "ground_stitch_vias": 19,
+      "signal_vias": 0,
+      "via_size_mm": 0.8,
+      "via_drill_mm": 0.4
+    },
+    "pin_paths": [
+      {
+        "contact": 1,
+        "header_pin": 1,
+        "public_net": "Net-(J1-Pad1)",
+        "mainboard_net": "SP2_3V3",
+        "daughterboard_local_net": "SP2_3V3",
+        "layer": "B.Cu",
+        "track_width_mm": 1,
+        "segments": 8,
+        "approx_track_length_mm": 41.54
+      },
+      {
+        "contact": 2,
+        "header_pin": 2,
+        "public_net": "/GND",
+        "mainboard_net": "GND",
+        "daughterboard_local_net": "SP2_GND_CONTACT_2",
+        "layer": "ground_zone",
+        "track_width_mm": null,
+        "segments": 0,
+        "approx_track_length_mm": null
+      },
+      {
+        "contact": 3,
+        "header_pin": 3,
+        "public_net": "Net-(J1-Pad3)",
+        "mainboard_net": "SP2_INT",
+        "daughterboard_local_net": "SP2_INT",
+        "layer": "B.Cu",
+        "track_width_mm": 0.25,
+        "segments": 6,
+        "approx_track_length_mm": 29.82
+      },
+      {
+        "contact": 4,
+        "header_pin": 4,
+        "public_net": "Net-(J1-Pad4)",
+        "mainboard_net": "SP2_CLK",
+        "daughterboard_local_net": "SP2_CLK",
+        "layer": "F.Cu",
+        "track_width_mm": 0.25,
+        "segments": 5,
+        "approx_track_length_mm": 30.24
+      },
+      {
+        "contact": 5,
+        "header_pin": 5,
+        "public_net": "Net-(J1-Pad5)",
+        "mainboard_net": "SP2_GC_OUT",
+        "daughterboard_local_net": "SP2_GC_OUT",
+        "layer": "B.Cu",
+        "track_width_mm": 0.25,
+        "segments": 6,
+        "approx_track_length_mm": 21.92
+      },
+      {
+        "contact": 6,
+        "header_pin": 6,
+        "public_net": "Net-(J1-Pad6)",
+        "mainboard_net": "SP2_GC_IN",
+        "daughterboard_local_net": "SP2_GC_IN",
+        "layer": "F.Cu",
+        "track_width_mm": 0.25,
+        "segments": 5,
+        "approx_track_length_mm": 21.11
+      },
+      {
+        "contact": 7,
+        "header_pin": 7,
+        "public_net": "Net-(J1-Pad7)",
+        "mainboard_net": "SP2_CS",
+        "daughterboard_local_net": "SP2_CS",
+        "layer": "B.Cu",
+        "track_width_mm": 0.25,
+        "segments": 6,
+        "approx_track_length_mm": 13.45
+      },
+      {
+        "contact": 8,
+        "header_pin": 8,
+        "public_net": "Net-(J1-Pad8)",
+        "mainboard_net": "GND",
+        "daughterboard_local_net": "SP2_GND_CONTACT_8",
+        "layer": "F.Cu",
+        "track_width_mm": 0.25,
+        "segments": 4,
+        "approx_track_length_mm": 12.65
+      }
+    ],
+    "ground_plane": {
+      "net": "/GND",
+      "first_generation_layers": [
+        "F.Cu"
+      ],
+      "pro_2_layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "stitching_vias": 19
+    },
+    "relative_placement": {
+      "coordinate_frame": "common PCB coordinates in the public inner-board source files",
+      "edge_finger_reference": "P1",
+      "edge_finger_origin_mm": [
+        98.064286,
+        115.9
+      ],
+      "edge_finger_rotation_deg": 180,
+      "header_reference": "J1",
+      "header_origin_mm": [
+        77.160286,
+        116.25
+      ],
+      "header_rotation_deg": 90,
+      "header_origin_relative_to_edge_finger_origin_mm": [
+        -20.904,
+        0.35
+      ],
+      "origin_to_origin_distance_mm": 20.90693,
+      "note": "This is a coordinate relationship extracted from the public source PCB, not a physical clearance, actual V1.3 placement, connector mating dimension, or AllTheFish placement decision."
+    }
+  },
+  "variants": {
+    "first_generation": {
+      "board_thickness_metadata_mm": 1.6,
+      "edge_cuts_primitive_count": 30,
+      "ground_zone_layers": [
+        "F.Cu"
+      ]
+    },
+    "pro_2": {
+      "board_thickness_metadata_mm": 1.6,
+      "edge_cuts_primitive_count": 38,
+      "ground_zone_layers": [
+        "F.Cu",
+        "B.Cu"
+      ]
+    }
+  },
+  "electrical_observations": [
+    "Both public inner-board variants show only two footprints: the SP2 edge-finger set and a 2x4 right-angle through-hole male header.",
+    "In both variants, P1 contacts 1-8 connect one-to-one to J1 header pins 1-8.",
+    "Contact 2 is assigned to the GND plane; contact 8 is a separate routed net named Net-(J1-Pad8), not joined to /GND on the inner board.",
+    "The 19 board vias are GND-plane stitching vias; the eight contact-to-header paths use no signal vias.",
+    "Odd/even edge-contact copper-face assignment is mirrored relative to the current AllTheFish V1.2a-derived footprint: Pro inner P1 is on B.Cu at 180 degrees, with odd contacts on B.Cu and even contacts on F.Cu."
+  ],
+  "engineering_discrepancies": [
+    "The PCB metadata says 1.6 mm, while the public README explicitly says to order the inner PCB at 1.2 mm. Under the owner's Pro-equivalence instruction, use 1.2 mm / ENIG minimum for the provisional daughterboard baseline and 2.0 mm for the horizontal/outside board; retain the 1.6 mm KiCad metadata as a source discrepancy, not the working thickness.",
+    "First-generation and Pro 2.0 outline primitive counts differ (30 vs 38) despite identical bounding boxes and extracted connector placement/route statistics. Do not assume their contours are interchangeable.",
+    "The Pro 2.0 BOM names Amphenol 10129382-908002BLF-ND; the embedded inner PCB footprint is the generic KiCad horizontal 2x4 header. Verify the actual manufacturer's drawing against the component before use.",
+    "The Pro 2.0 outer J2 source instance is the Samtec SSW-104-22-F-D-VS-K-TR BOM part and stock KiCad footprint. Its 5.04 mm SMT solder-land row spacing is distinct from the 2.54 × 2.54 mm mating-aperture pitch. Preserve the Pro lands per owner direction; the 6.10 mm / 2.54 × 1.27 mm Samtec recommendation remains a comparison datum. No supplier-acceptance request or footprint change is required; ordinary fabricator DFM/solderability and physical mating checks remain open."
+  ],
+  "limits": [
+    "The public source files establish the Pro CAD baseline; this analysis is not a qualification of the commercial SD2SP TF V1.3 specimen, which has not been measured. Its Pro-equivalent construction is the owner's approved working assumption unless they say otherwise.",
+    "The AllTheFish mainboard schematic assigns the exact Pro BOM Samtec female and Pro outer J2 stock footprint ID, but no mainboard PCB placement or complete common two-board 3D mating/retention model is created by this study.",
+    "The curved/arc SP2-bay reserve remains unallocated.",
+    "Known Samtec SSW-DVS copper mismatch (owner-selected variance): Pro outer J2 uses 5.04 mm row centres / 3 x 1 mm pads; Samtec Rev A recommends 6.10 mm / 2.54 x 1.27 mm. Preserve donor geometry per owner instruction. No written Samtec acceptance or footprint change is required, and this does not imply supplier approval. Complete ordinary fabricator DFM/solderability and physical engagement/contact/retention checks before fabrication release."
+  ],
+  "working_assumptions": {
+    "inner_board_thickness_mm": 1.2,
+    "outer_horizontal_board_thickness_mm": 2,
+    "inner_board_finish": "ENIG minimum",
+    "source_conflict": "Pro 2.0 KiCad thickness metadata says 1.6 mm; README explicitly says order inner board at 1.2 mm. Owner-approved working value is 1.2 mm."
+  },
+  "pro_2_0_outer_connector_reference": {
+    "reference": "J2",
+    "role": "mainboard vertical-SMT/top-entry female receptacle",
+    "manufacturer": "Samtec",
+    "part_number": "SSW-104-22-F-D-VS-K-TR",
+    "distributor_part_number": "LCSC C5160819",
+    "bom_source": "README.md (SD2SP2 Pro 2.0 Outside PCB J2)",
+    "board_path": "SD2SP2-Pro 2.0/Kicad/Outer/Gamecube_SD2SP2PRO.kicad_pcb",
+    "board_origin_mm": [
+      89.064,
+      65
+    ],
+    "board_rotation_deg": 0,
+    "footprint_id": "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical_SMD",
+    "model_path": "${KICAD6_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x04_P2.54mm_Vertical_SMD.wrl",
+    "model_status": "Generic KiCad VRML model referenced by the pinned Pro PCB; not Samtec-native CAD.",
+    "mating_grid": {
+      "positions": 8,
+      "rows": 2,
+      "columns": 4,
+      "pitch_mm": [
+        2.54,
+        2.54
+      ],
+      "basis": "Samtec SSW series print: -D is double row; nominal .100 inch [2.54 mm] pitch."
+    },
+    "embedded_smt_solder_lands": {
+      "count": 8,
+      "pad_size_mm": [
+        3,
+        1
+      ],
+      "pad_pitch_along_row_mm": 2.54,
+      "row_spacing_mm": 5.04,
+      "row_spacing_semantics": "Centre-to-centre spacing of PCB solder-land rows; not the female socket's mating-aperture row pitch.",
+      "pad_centres": [
+        [
+          1,
+          2.52,
+          -3.81
+        ],
+        [
+          2,
+          -2.52,
+          -3.81
+        ],
+        [
+          3,
+          2.52,
+          -1.27
+        ],
+        [
+          4,
+          -2.52,
+          -1.27
+        ],
+        [
+          5,
+          2.52,
+          1.27
+        ],
+        [
+          6,
+          -2.52,
+          1.27
+        ],
+        [
+          7,
+          2.52,
+          3.81
+        ],
+        [
+          8,
+          -2.52,
+          3.81
+        ]
+      ]
+    },
+    "drawing_reference": {
+      "series_print": "https://suddendocs.samtec.com/prints/ssw-1xx-xx-xxx-x-xx-xxx-xx-mkt.pdf",
+      "polarization_location": "Sheet 3, Figure 3",
+      "locking_lead_option": "Sheet 2, Figure 4",
+      "note": "Preserve pin numbering/orientation from Pro outer J2; do not label Figure 4 as a pin-number view."
+    },
+    "land_pattern_status": "OWNER-DIRECTED PRO DONOR GEOMETRY RETAINED AS-IS. Pro outer J2 is 5.04 mm row centres / 3 x 1 mm; Samtec SSW-DVS Rev A recommends 6.10 mm / 2.54 x 1.27 mm. Preserve donor copper, footprint, pad numbering and orientation unchanged. No written Samtec acceptance or footprint change is required; this is not supplier approval. Complete normal fabricator DFM/solderability and physical engagement/contact/retention checks.",
+    "design_disposition": "Exact Pro BOM MPN and stock footprint retained as-is by owner direction. Copper land geometry remains an explicitly documented dimensional variance from Samtec's published recommendation, not a supplier-approved or manufacturer-recommended pattern. No mainboard PCB placement or common assembly transform exists; ordinary DFM/solderability and physical mating/retention qualification remain open.",
+    "samtec_recommended_land_pattern": {
+      "source": "Samtec SSW-DVS recommended PCB layout, Rev A",
+      "url": "https://suddendocs.samtec.com/prints/ssw-dvs.pdf",
+      "pad_pitch_along_row_mm": 2.54,
+      "pad_row_spacing_center_to_center_mm": 6.1,
+      "pad_size_mm": [
+        2.54,
+        1.27
+      ],
+      "outer_edge_to_outer_edge_mm": 8.64,
+      "centerline_to_inner_pad_edge_mm": 1.78,
+      "derivation": "8.64 mm is outside-edge span; 1.78 mm is centreline to inner pad edge. With 2.54 mm pad length, recommended pad-row centres are 6.10 mm apart.",
+      "release_gate": "The owner has selected the Pro donor geometry as-is; no written Samtec acceptance or alternate-footprint request is pending. This does not imply supplier approval. Preserve the 5.04 mm / 3 x 1 mm donor lands and complete ordinary fabricator DFM/solderability plus physical mating/engagement/contact/retention checks before fabrication release."
+    },
+    "land_pattern_comparison": {
+      "donor_row_spacing_mm": 5.04,
+      "recommended_row_spacing_mm": 6.1,
+      "row_spacing_delta_mm": -1.06,
+      "donor_pad_size_mm": [
+        3,
+        1
+      ],
+      "recommended_pad_size_mm": [
+        2.54,
+        1.27
+      ],
+      "disposition": "KNOWN_MANUFACTURER_LAND_PATTERN_VARIANCE_OWNER_DIRECTED_DONOR_GEOMETRY_RETAINED",
+      "release_gate": "Preserve Pro outer J2's 3 x 1 mm / 5.04 mm donor pattern as-is per owner direction. No written Samtec acceptance or footprint change is required; this is not supplier approval. Complete ordinary fabricator DFM/solderability and physical mating/engagement/contact/retention checks before fabrication release."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+ "about": "P3 Dolphin host conformance and P4 Dolphin-to-QEMU run (docs/engineering/TEST_IMPLEMENTATION_CHECKLIST.md). Fork-only Dolphin code; never upstream.",
+ "repository": "HelaFaye/dolphin",
+ "branch": "claude/allthefish-sp2-p3",
+ "commit": "466926ab0fa070d931268de95fd58610bbf0c737",
+ "devkitppc_image": "devkitpro/devkitppc@sha256:04bab308c032848c1ca5a09c02b4aaa4d505efd7996aab05b9a4eb15231b2868",
+ "guest_dol_sha256": "af22e410dfba6381e6465d5d5f1064623a0e9b31c7d028eae274ae8ea2df9aa3",
+ "negative_dol_sha256": "e01e0400f7f0c5a3df0203b1e2632cccad435b440872970f7b0f3e6a0965291f",
+ "p4_dol_sha256": "2185a6e8ba89902893a47bccbe350dd5055b5039c9008b34dfe3c741e382f32e",
+ "protocol": "v2 with writes (docs/engineering/sp2-p4-bridge-contract.md section 4, steps 1-7; qemu_esp32 firmware/exi-slave exi-slave-3 since 9afe296, reports on UART0 since a7296ca)"
+}
