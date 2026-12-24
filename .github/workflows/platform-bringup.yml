@@ -179,7 +179,7 @@ jobs:
         run: |
           EXPECTED="$(cat firmware/sp2-exi/qemu_esp32.commit)"
           test "$(cat "$RUNNER_TEMP/sp2-exi-qemu/qemu_esp32.commit")" = "$EXPECTED"
-          test "$(cat firmware/sp2-exi/qemu_esp32.commit)" = "9afe296e77c059258d41ba75fe99cf4235d09f3e"
+          test "$(cat firmware/sp2-exi/qemu_esp32.commit)" = "a7296cafdb0a245d5a088537915b58cdbffeff8f"
           sha256sum "$RUNNER_TEMP/sp2-exi-qemu/qemu-system-xtensa" > "$RUNNER_TEMP/sp2-exi-qemu/qemu.sha256"
       - name: Build synthetic SP2 EXI-slave fixture with ESP-IDF v6.1.1
         shell: bash

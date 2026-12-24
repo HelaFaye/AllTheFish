@@ -14,7 +14,7 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 - [x] Keep the SP2 fixture QEMU pin at 79ab3c1a3189337cf761bd5d4b4d9ea1d86e10ff; no emulator pin bump was needed.
 - [x] 2026-12-23: SP2 fixture QEMU pin moved to 575b64f8e3ea2f9c272b2b22f102e1c15d8a7945 (patches 0045/0046); the runtime test now requires partial `trans_len` 16.
 - [x] 2026-12-23: SP2 fixture QEMU pin moved to f42b2daea08c0789b9c2b456ceaa9051d14152a4 (patch 0047, exi-slave protocol v2); fixture contract tests rewritten for v2.
-- [x] 2026-12-24: SP2 fixture QEMU pin moved to 9afe296e77c059258d41ba75fe99cf4235d09f3e (exi-slave-3 writes, patch 0050) with HelaFaye/dolphin `2130051`; P3 and P4 run writes.
+- [x] 2026-12-24: SP2 fixture QEMU pin moved to a7296ca (reports on UART0), with HelaFaye/dolphin `466926a` (failure-path scenarios). Earlier the same day: to 9afe296e77c059258d41ba75fe99cf4235d09f3e (exi-slave-3 writes, patch 0050) with HelaFaye/dolphin `2130051`; P3 and P4 run writes.
 - [x] Preserve the existing 24-read sweeps at 27 MHz and 1 MHz, full payload byte checks, status sequence/state checks, ready-line checks and descriptor-length checks. the exact-head platform rerun also passed 24/24 full-length reads at 27 MHz and 24/24 at 1 MHz.
 - [x] Add exact AllTheFish, qemu_esp32 and Espressif QEMU base revisions to the SP2 QTest artifact manifest; the separate ESP-IDF jobs verify the pinned ESP-IDF version.
 - [x] Re-run both existing board and platform workflows on the first code-bearing follow-up. Board workflow passed 2/2; platform workflow passed 4/4, including the QEMU/QTest job, HW-747 qualification and SP2 firmware-in-QEMU repeat-read sweeps.
@@ -57,10 +57,10 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 ## P4 — Dolphin-to-QEMU emulated bridge
 
 - [x] Write down the CS lifetime and byte/word-order contract between Dolphin EXI operations and ESP32 GP-SPI transactions. (2026-12-23, proposed: `sp2-p4-bridge-contract.md`, which also covers readiness by polling, protocol v2, and EXI DMA vs GDMA.)
-- [ ] Extend the test-side socket protocol if required to represent persistent select/session boundaries; current xfer is one CS-framed GP-SPI transfer.
-- [ ] Map GameCube immediate transfers and GameCube DMA deliberately; do not equate them to ESP32 GDMA.
-- [ ] Test select/deselect, multi-operation command sequences, short transfers, timeout, ready polling and reset/recovery.
-- [ ] Run a GameCube test guest through Dolphin while the exact pinned ESP-IDF firmware runs in QEMU; collect traces from both sides. (2026-12-24: bridge in HelaFaye/dolphin `aad4659`; runner `run_p4.py` cross-checks both sides, `4a771be`; CI job `dolphin-qemu-p4`.)
+- [x] Extend the test-side socket protocol if required to represent persistent select/session boundaries; current xfer is one CS-framed GP-SPI transfer. (done: patch 0047 `sel`/`clk`/`desel`)
+- [x] Map GameCube immediate transfers and GameCube DMA deliberately; do not equate them to ESP32 GDMA. (done: contract §3; the bridge records the operation kind)
+- [x] Test select/deselect, multi-operation command sequences, short transfers, timeout, ready polling and reset/recovery. (2026-12-24: P4 guest in HelaFaye/dolphin `466926a`: short read and short write, a refused request with a bounded wait, and a reset with a read pending through QEMU's monitor; the runner cross-checks each. Timeout here is the host's bounded wait; a slave that never arms is covered by the spi-slave contract.)
+- [x] Run a GameCube test guest through Dolphin while the exact pinned ESP-IDF firmware runs in QEMU; collect traces from both sides. (2026-12-24: bridge in HelaFaye/dolphin `aad4659`; runner `run_p4.py` cross-checks both sides, `4a771be`; CI job `dolphin-qemu-p4`.)
 - [ ] Keep this bridge test-only and fork-local. Do not turn it into a production Dolphin feature.
 
 **Exit:** a named GameCube guest test drives the pinned emulated ESP32-S3 firmware through the actual Dolphin EXI path and the explicit bridge, with all framing and DMA semantics accounted for.

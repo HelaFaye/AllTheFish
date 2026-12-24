@@ -205,3 +205,16 @@ What the jobs check:
   declined write carried again.
 - `dolphin-qemu-p4`: runs the guest's writes against the firmware, with four write
   cross-checks.
+
+## Failure paths, and reports on UART0 — 2026-12-24
+
+- **`qemu_esp32.commit` moves to `a7296ca`.** The fixture now sends its `exi-slave:` reports
+  over UART0, which blocks rather than drops. ESP-IDF's USB-Serial-JTAG console drops output
+  while its connection monitor judges the host gone, and it lost a line in 2 of 21 P4 runs.
+- **`dolphin.json` moves to HelaFaye/dolphin `466926a`.** P4 now also runs:
+  - a short read and a short write;
+  - a refused 3-sector request, with a bounded wait;
+  - a reset with a read pending. The runner resets QEMU through its monitor when it sees the
+    guest's `0xE1` hook.
+
+  The runner cross-checks each.

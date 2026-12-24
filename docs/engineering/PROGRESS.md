@@ -1,3 +1,11 @@
+## 2026-12-24 — Pins moved: fixture reports on UART0 (qemu_esp32 a7296ca), failure paths (dolphin 466926a)
+
+- [HelaFaye/qemu_esp32#20](https://github.com/HelaFaye/qemu_esp32/pull/20) merged at `a7296ca`, after CI passed 11/11 on `ec52e25`. The exi-slave fixture's reports now go to UART0, which blocks rather than drops.
+- `qemu_esp32.commit` moves to `a7296ca`, and `dolphin.json` to `466926a`, with the three guest hashes rebuilt from the committed source in the pinned devkitPPC image. That puts the failure-path scenarios into `dolphin-sp2-conformance` and `dolphin-qemu-p4`: short transfers, a refused request and a reset with a read pending.
+- `fixture_contract.py` and its 11 tests pass on the merged `main.c`.
+- TEST_IMPLEMENTATION_CHECKLIST: P4's socket-protocol, operation-mapping, scenario and guest-run items are ticked, with evidence. The test-only rule stays open as a standing rule.
+- HelaFaye/dolphin `466926a` also untracks a bytecode file, `__pycache__/run_p4.cpython-313.pyc`, committed by mistake in `4a771be`.
+
 ## 2026-12-24 — Root-causing the lost firmware console line: mechanism confirmed, trigger not reproduced
 
 - **Confirmed:**
