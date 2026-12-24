@@ -59,7 +59,7 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 - [ ] Extend the test-side socket protocol if required to represent persistent select/session boundaries; current xfer is one CS-framed GP-SPI transfer.
 - [ ] Map GameCube immediate transfers and GameCube DMA deliberately; do not equate them to ESP32 GDMA.
 - [ ] Test select/deselect, multi-operation command sequences, short transfers, timeout, ready polling and reset/recovery.
-- [ ] Run a GameCube test guest through Dolphin while the exact pinned ESP-IDF firmware runs in QEMU; collect traces from both sides.
+- [ ] Run a GameCube test guest through Dolphin while the exact pinned ESP-IDF firmware runs in QEMU; collect traces from both sides. (2026-12-24: done locally with the bridge in HelaFaye/dolphin `aad4659`, three passing runs; still to come: a runner that checks both sides' traces, and CI.)
 - [ ] Keep this bridge test-only and fork-local. Do not turn it into a production Dolphin feature.
 
 **Exit:** a named GameCube guest test drives the pinned emulated ESP32-S3 firmware through the actual Dolphin EXI path and the explicit bridge, with all framing and DMA semantics accounted for.

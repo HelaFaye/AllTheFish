@@ -1,3 +1,19 @@
+## 2026-12-24 — P4 step 3: the Dolphin bridge device; first end-to-end runs (local)
+
+- HelaFaye/dolphin `aad4659` (branch `claude/allthefish-sp2-p3`, fork only): `EXI_DeviceAllTheFishQemuBridge`, device type 16 via `Dolphin.Core.SerialPort2=16`.
+  - It carries the guest's SP2 traffic to qemu_esp32's `esp32s3.exi-host` over a Unix socket (`ATF_SP2_BRIDGE`): select → `sel`, every immediate or DMA byte → `clk`, deselect → `desel` and `int`. One chip select is one ESP32 transaction, as the contract's sections 1–4 require.
+  - It traces every session and records the guest's report header as the verdict.
+  - On a QEMU timeout or no socket, the guest reads 0xFF and the error is traced.
+- The guest gains an `ATF_P4` build (`sp2test-p4.dol`) for the real firmware: requests are retried with a 100 µs pause while the slave is between transactions, seq is checked as the firmware counts it, and the mock-only tests are left out.
+- First end-to-end runs: the P4 guest in Dolphin → bridge → QEMU (patch 0047) → qemu_esp32 `exi-slave` v2 firmware (ESP-IDF v6.1.1).
+  - The first try failed: 11 of 12 reads, then a request was lost. The guest's 64 tries in 100 ms ran out while the firmware, in QEMU, re-armed in host time; Dolphin and QEMU share no clock (contract §5). The retry pause and wider bounds fixed it.
+  - Then three runs passed, each with 193 guest checks. The firmware reported 12/12 full-length reads and 2 declines at 64 bits; there were no bridge errors.
+  - Between 688 and 969 sessions per run found the slave between transactions; the count varies run to run, the results do not.
+- Negative checks: a P4 guest expecting the wrong payload fails at its payload check; the bridge with no QEMU behind it fails (67 checks).
+- P3 on the mock still passes (203).
+- `firmware/sp2-exi/dolphin.json` is still at `01ed19d`; it moves with the P4 runner and CI (steps 4 and 5).
+- Not shown: anything beyond the emulated chain (this firmware, this ESP32-S3 model, Dolphin's EXI); no timing.
+
 ## 2026-12-23 — SP2 fixture pin to qemu_esp32 f42b2da (protocol v2); qemu_esp32 PR review
 
 - `firmware/sp2-exi/qemu_esp32.commit`: `575b64f` → `f42b2da` (qemu_esp32 master after PRs #11–#16), committed as `0eeeafb`.
