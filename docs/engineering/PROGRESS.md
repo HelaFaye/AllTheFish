@@ -1,3 +1,22 @@
+## 2026-12-24 — P4 failure paths (local), and a lossy firmware console found in emulation
+
+- **HelaFaye/dolphin `ec7cd26` / `a02f06d`** (fork only) add failure-path scenarios:
+  - **short transfers:** a read clocked halfway is carried again; a write cut short is reported mismatched;
+  - **a refused request:** 3 sectors; the guest's wait for ready is bounded;
+  - **P4 only, a reset with a read pending:** a test-hook header `0xE1` makes `run_p4.py` send QEMU `system_reset` through the monitor. The device must come back idle with seq 0, and the pending read must never be delivered.
+  - Cross-checks for each; 25 runner unit tests. The trace reader no longer crashes on a partly written line.
+- **Local results:**
+  - P3 PASS, 271 checks.
+  - P4, 21 runs: 18 passed; 1 crashed on the trace-reader bug, since fixed; 2 lost one firmware console line and failed a cross-check.
+  - A probe without Dolphin confirmed that `system_reset` reboots the firmware with the EXI host still connected: ready again about 0.9 s later, idle, seq 0.
+- **Finding:** the fixture's console, ESP-IDF's USB-Serial-JTAG, is lossy in emulation.
+  - IDF drops all output (`EIO`) while its SOF-based connection monitor reports no host. It reports that after 4 or more ticks without SOF.
+  - `SysTickIsrHandler` (ESP-IDF v6.1.1 `freertos/port_systick.c`) runs late ticks back to back, and only the first can see a fresh SOF.
+  - A diagnostic build counted exactly one failed `printf` where a line went missing.
+  - Not established: why a core's tick is 4 ms or more late in emulation, and only under Dolphin's load. The hypothesis is QEMU's scheduling of the two emulated cores.
+  - This also exposes the existing `dolphin-qemu-p4` job (pinned `2130051`) to an occasional lost line, though it has passed in every CI run so far.
+- **Not moved:** `dolphin.json` stays at `2130051`. These scenarios go into CI once the console loss is fixed.
+
 ## 2026-12-24 — P4 writes: fixture, mock, guest and runner (local; pins not moved yet)
 
 - **Protocol v2 writes** (contract §4 step 7):
