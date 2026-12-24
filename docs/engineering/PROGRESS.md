@@ -10,6 +10,8 @@
   - the host completes anything a version accepts, using the public API only, since `spi_slave_queue_reset` is a private API;
   - the `exi-slave` CI job runs under both v5.5.6 and v6.1.1.
   - Local under v6.1.1: the contract passes all stages.
+  - Merged as [HelaFaye/qemu_esp32#17](https://github.com/HelaFaye/qemu_esp32/pull/17) at `5d69c39` after CI passed 11/11 on `e4f31b2`, `exi-slave (v5.5.6)` and `exi-slave (v6.1.1)` among them.
+  - AllTheFish's QEMU pin (`f42b2da`) is unchanged: the fix touches only the contract and CI, not the patches.
 - **Also recorded, under both versions:** the model writes up to the next 4-byte boundary past an rx length, for example 2 bytes past a 6-byte buffer. This is not new in v6.
 - **AllTheFish impact:** none found. The capture experiment's buffers are 16 bytes, 4-byte aligned and DMA-capable, and every `spi_slave_queue_trans` result is checked. `firmware/AGENTS.md` gains the rule for future SPI-slave code.
 - **Not shown:** the silicon's behaviour past a buffer's length.
