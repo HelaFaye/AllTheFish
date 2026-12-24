@@ -1,3 +1,11 @@
+## 2026-12-24 — qemu_esp32 patch 0050: the EXI host's line buffer fits its advertised maximum
+
+- **The bug:** the EXI host advertised 8192-byte transfers, but its 16384-byte line buffer couldn't hold that much hex plus the command. It silently cut the line and ran it anyway. An even cut clocked fewer bytes with `ok`: locally, `clk 27000000 ` with 8192 bytes clocked 8185.
+- **The fix:** 0050 sizes the buffer from `XFER_MAX` and refuses an over-long line whole (`err line too long`). The new `max-transfer` qtest fails without the fix and passes with it.
+- **Merged** as [HelaFaye/qemu_esp32#18](https://github.com/HelaFaye/qemu_esp32/pull/18) at `c2fe67e`, after CI passed on `dc22036`: both `build-and-test` runs, the IDF v5.5.6 and v6.1.1 matrix jobs, and all firmware checks.
+- **AllTheFish:** never affected, since the fixture and the P4 bridge send at most 1 KiB a command. Reads of 5 to 8 sectors would have been.
+- `firmware/sp2-exi/qemu_esp32.commit` stays at `f42b2da` for now. Move it when SP2 work needs transfers over 4 KiB, or with the write work.
+
 ## 2026-12-24 — ESP-IDF v6.1.1 `spi_slave` alignment failures investigated: a driver change
 
 - **Finding:** qemu_esp32's spi-slave contract failed 4 `align` checks under ESP-IDF v6.1.1 (our pin), while v5.5.6 passed. The cause is an upstream driver change, not the QEMU model.
