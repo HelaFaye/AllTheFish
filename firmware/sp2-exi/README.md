@@ -161,3 +161,23 @@ Local, before pushing:
 - the 10 fixture contract tests pass on master's `main.c`, and the pin-map validator agrees;
 - the v2 fixture (ESP-IDF v6.1.1) reads 24 of 24, with 8 of 8 declines, at 27 MHz and 1 MHz;
 - the runtime test passes on two boots with partial `trans_len` `[16, 16]`.
+
+## Dolphin to QEMU (P4) — 2026-12-24
+
+`dolphin.json` now pins HelaFaye/dolphin `4a771be` (fork only). It adds the AllTheFish QEMU
+bridge (SP2 device 16), the P4 guest `sp2test-p4.dol` and the runner `run_p4.py`.
+
+The `dolphin-qemu-p4` job:
+1. takes the Dolphin binary from `dolphin-sp2-conformance`, and the exi-slave `flash.bin` and
+   QEMU from `sp2-exi-emulation`, all at the pins;
+2. builds the P4 guest in the pinned devkitPPC image and checks its hash;
+3. runs the cross-check unit tests;
+4. runs the guest three times against the firmware in QEMU;
+5. checks that blank flash gives no verdict.
+
+Each run needs the guest's PASS and every cross-check of the bridge trace against the firmware
+console (the list is in the fork's `Tools/AllTheFishSP2Test/README.md`). Results go up as the
+`dolphin-qemu-p4` artifact.
+
+This is evidence for the emulated chain only: this firmware, the ESP32-S3 model, the bridge and
+Dolphin's EXI. It says nothing about console, board or timing behaviour.

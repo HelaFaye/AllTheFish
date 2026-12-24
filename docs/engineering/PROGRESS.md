@@ -1,3 +1,13 @@
+## 2026-12-24 — P4 steps 4 and 5: the runner and the `dolphin-qemu-p4` CI job
+
+- HelaFaye/dolphin `4a771be` (fork only): `Tools/AllTheFishSP2Test/run_p4.py` starts QEMU with the exi-slave firmware, waits for its ready line, starts Dolphin with the bridge and the P4 guest, and stops both at the verdict.
+  - It then checks the bridge trace against the firmware console: no bridge errors; `A7 F1` and every byte taken in each armed session; seq +1 per transaction; the firmware's reads are the guest's requests, in order, at full length; payloads taken in ready sessions of their size; declines match; no header ignored but the report.
+  - `test_run_p4.py`: 12 unit tests of those checks on synthetic traces, each a fault the guest need not see.
+  - Local: 6/6 passes, about 4 s each; a wrong-payload guest gives FAIL (exit 1); blank flash gives NO_VERDICT (exit 2).
+- AllTheFish: `firmware/sp2-exi/dolphin.json` moves to `4a771be` with the three guest hashes (P3 guest, negative, P4 guest), all rebuilt locally in the pinned devkitPPC image.
+- `.github/workflows/platform-bringup.yml`: `dolphin-sp2-conformance` hands its binary on as an artifact. The new job `dolphin-qemu-p4` (after that job and `sp2-exi-emulation`) checks the P4 guest hash, runs the unit tests, three runs and the blank-flash negative.
+- Not shown: anything beyond the emulated chain.
+
 ## 2026-12-24 — P4 step 3: the Dolphin bridge device; first end-to-end runs (local)
 
 - HelaFaye/dolphin `aad4659` (branch `claude/allthefish-sp2-p3`, fork only): `EXI_DeviceAllTheFishQemuBridge`, device type 16 via `Dolphin.Core.SerialPort2=16`.

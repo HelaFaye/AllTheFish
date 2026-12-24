@@ -446,3 +446,97 @@ jobs:
           name: dolphin-sp2-conformance
           path: dolphin-sp2
           if-no-files-found: warn
+      - name: Hand the Dolphin binary to the P4 job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dolphin-nogui
+          path: ${{ runner.temp }}/dolphin-bin/dolphin-emu-nogui
+          if-no-files-found: error
+          retention-days: 3
+
+  dolphin-qemu-p4:
+    # P4: the GameCube test guest in the HelaFaye fork's Dolphin drives the real exi-slave
+    # firmware (built in sp2-exi-emulation at the pinned qemu_esp32 revision) through the fork's
+    # AllTheFish QEMU bridge and QEMU's EXI host. The runner checks both sides' records against
+    # each other. Emulated chain only: no console, board or timing claim.
+    needs: [sp2-exi-emulation, dolphin-sp2-conformance]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out AllTheFish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read the Dolphin and guest pins
+        id: pin
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          p = json.load(open("firmware/sp2-exi/dolphin.json"))
+          for k in ("repository", "commit", "devkitppc_image", "p4_dol_sha256"):
+              print(f"{k}={p[k]}")
+          PY
+      - name: Fetch HelaFaye/dolphin at the pinned commit
+        env:
+          DOLPHIN_REPO: ${{ steps.pin.outputs.repository }}
+          DOLPHIN_COMMIT: ${{ steps.pin.outputs.commit }}
+        run: |
+          git init -q "$RUNNER_TEMP/dolphin"
+          git -C "$RUNNER_TEMP/dolphin" fetch -q --depth 1 "https://github.com/$DOLPHIN_REPO.git" "$DOLPHIN_COMMIT"
+          git -C "$RUNNER_TEMP/dolphin" checkout -q FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/dolphin" rev-parse HEAD)" = "$DOLPHIN_COMMIT"
+      - name: Download the Dolphin binary
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dolphin-nogui
+          path: ${{ runner.temp }}/dolphin-bin
+      - name: Download the exi-slave firmware and QEMU
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sp2-exi-emulation
+          path: ${{ runner.temp }}/sp2-exi-qemu
+      - name: Check the inputs and install QEMU's runtime libraries
+        run: |
+          Q="$RUNNER_TEMP/sp2-exi-qemu"
+          test "$(cat "$Q/qemu_esp32.commit")" = "$(cat firmware/sp2-exi/qemu_esp32.commit)"
+          test -s "$Q/flash.bin" && test -s "$Q/qemu-system-xtensa" && ls "$Q/bios"/esp32s3*
+          chmod +x "$Q/qemu-system-xtensa" "$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui"
+          sudo apt-get update -q && sudo apt-get install -y -q libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0
+          sha256sum "$Q/qemu-system-xtensa" "$Q/flash.bin" "$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui"
+      - name: Build the P4 guest in the pinned devkitPPC image and check its hash
+        env:
+          IMAGE: ${{ steps.pin.outputs.devkitppc_image }}
+          P4_SHA: ${{ steps.pin.outputs.p4_dol_sha256 }}
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test/guest:/guest" "$IMAGE" make -C /guest p4
+          G="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test/guest"
+          sha256sum "$G/sp2test-p4.dol"
+          test "$(sha256sum < "$G/sp2test-p4.dol" | cut -d' ' -f1)" = "$P4_SHA"
+      - name: Unit-test the runner's cross-checks
+        run: python3 "$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test/test_run_p4.py"
+      - name: Run the P4 guest in Dolphin against the firmware in QEMU (three runs)
+        run: |
+          T="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test"
+          Q="$RUNNER_TEMP/sp2-exi-qemu"
+          for k in 1 2 3; do
+            python3 "$T/run_p4.py" --dolphin "$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui" \
+              --dol "$T/guest/sp2test-p4.dol" --qemu "$Q/qemu-system-xtensa" --qemu-bios "$Q/bios" \
+              --flash "$Q/flash.bin" --out "dolphin-qemu-p4/run$k" --timeout 180 || exit 1
+          done
+      - name: Negative check (no firmware behind the bridge)
+        run: |
+          T="$RUNNER_TEMP/dolphin/Tools/AllTheFishSP2Test"
+          Q="$RUNNER_TEMP/sp2-exi-qemu"
+          head -c 4194304 /dev/zero > "$RUNNER_TEMP/blank.bin"
+          set +e
+          python3 "$T/run_p4.py" --dolphin "$RUNNER_TEMP/dolphin-bin/dolphin-emu-nogui" \
+            --dol "$T/guest/sp2test-p4.dol" --qemu "$Q/qemu-system-xtensa" --qemu-bios "$Q/bios" \
+            --flash "$RUNNER_TEMP/blank.bin" --out dolphin-qemu-p4/blank --timeout 30
+          code=$?
+          echo "blank flash: exit $code (want 2)"
+          test "$code" = 2
+      - name: Upload the P4 results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dolphin-qemu-p4
+          path: dolphin-qemu-p4
+          if-no-files-found: warn
