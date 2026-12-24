@@ -1,3 +1,18 @@
+## 2026-12-24 — Root-causing the lost firmware console line: mechanism confirmed, trigger not reproduced
+
+- **Confirmed:**
+  - When a line is lost, ESP-IDF's USB-Serial-JTAG console returned `EIO`, because its connection monitor reported no host. A diagnostic build counted exactly one failed `printf` where the line (write 99's report) went missing.
+  - The monitor reports no host after 4 or more FreeRTOS ticks without a SOF interrupt. Late ticks run back to back in `SysTickIsrHandler`.
+  - The QEMU model (`hw/misc/esp32c3_jtag.c`, shared by the S3) raises SOF every 1 ms of virtual time while a host chardev is attached; only reset and the firmware's own clear touch it.
+  - The systimer that drives the ticks is on virtual time too.
+- **Not reproduced since: 0 losses in 120 P4 runs**, against 2 in the first 21:
+  - 60 with a diagnostic build recording core 0's longest gap between tick interrupts: at most 2.0 ms, and never a disconnected tick;
+  - 40 with the unmodified pinned firmware;
+  - 20 with every host CPU saturated, where gaps were still at most 2.0 ms.
+- **Ruled out by measurement:** the firmware variant; host CPU load; how long the slave is held selected (20–43 ms of virtual time is normal in passing and failing runs alike).
+- **Unknown:** what made a core's tick 4 ms or more late, or stalled SOF, in those 2 runs.
+- **Consequence:** the USB console is lossy by design, on hardware as well (it drops output whenever it judges the host gone), so it is a weak channel for test evidence. The `dolphin-qemu-p4` job, in CI now, carries the same rare exposure. It has passed in every CI run so far.
+
 ## 2026-12-24 — P4 failure paths (local), and a lossy firmware console found in emulation
 
 - **HelaFaye/dolphin `ec7cd26` / `a02f06d`** (fork only) add failure-path scenarios:
