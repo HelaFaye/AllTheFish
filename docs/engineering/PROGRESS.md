@@ -1,3 +1,19 @@
+## 2026-12-24 — P4 writes: fixture, mock, guest and runner (local; pins not moved yet)
+
+- **Protocol v2 writes** (contract §4 step 7):
+  - op `0x20` from idle takes the state to 3 (receiving);
+  - the host clocks the payload only in a session it sees in state 3; deselecting after 8 bytes declines, and the write stays armed;
+  - status byte 4 carries the result: 1 matched, 2 mismatched or short.
+- **qemu_esp32** `feat/exi-slave-writes` (`f2b67d3`): `exi-slave-3` adds the write path. `check.py --writes` (default 6) corrupts every third write at byte 100 and declines every third once first.
+  - Local, ESP-IDF v6.1.1, `--icount 2`, at 27 MHz and 1 MHz: all reads and writes OK. 4 matched, 2 mismatched at byte 100, and 2 declined writes re-armed; the firmware's reports agree.
+- **HelaFaye/dolphin** `2130051` (fork only):
+  - the mock gains state 3 and write declines;
+  - the guest writes in both builds: matching, corrupted, declined once first, and 2 sectors;
+  - P3 requires that coverage;
+  - `run_p4.py` adds four write cross-checks; `test_run_p4.py` has 17 tests.
+  - Local: P3 PASS (228 checks), and the negative guest fails. P4 against `exi-slave-3`: 3 of 3 PASS (226 checks), every cross-check.
+- **Not moved yet:** `firmware/sp2-exi/qemu_esp32.commit` (`f42b2da`) and `dolphin.json` (`4a771be`). The new P4 guest writes, and the pinned fixture has no write path, so both pins must move together once the qemu_esp32 branch is merged. The same change updates `fixture_contract.py`, its tests and the CI assertion strings.
+
 ## 2026-12-24 — qemu_esp32 patch 0050: the EXI host's line buffer fits its advertised maximum
 
 - **The bug:** the EXI host advertised 8192-byte transfers, but its 16384-byte line buffer couldn't hold that much hex plus the command. It silently cut the line and ran it anyway. An even cut clocked fewer bytes with `ok`: locally, `clk 27000000 ` with 8192 bytes clocked 8185.

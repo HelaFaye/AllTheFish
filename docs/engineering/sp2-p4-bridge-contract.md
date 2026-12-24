@@ -73,6 +73,18 @@ console routes the SP2 INT contact to channel 2's EXIINT is not established. So:
   6. If the slave is not armed when the host selects (between transactions, or while booting),
      the model returns 0xFF. The host sees no `A7 F1`, treats it as "no answer" and retries
      within its bound.
+  7. **Writes** (added 2026-12-24; qemu_esp32 `exi-slave-3`, HelaFaye/dolphin `2130051`):
+     - A write request is op `0x20` with count 1–2, from idle. It takes the state to 3
+       (receiving), and the slave arms the 8 status bytes with room for count × 512 bytes
+       as one transaction.
+     - A host that reads state 3 keeps CS asserted and clocks the payload in the same
+       session. A host that deselects after 8 bytes has declined: the write stays armed,
+       as a ready read does in step 5.
+     - The write result is status byte 4 of every later status: 0 none yet, 1 the full
+       payload matched, 2 a byte differed or the payload was short. In the test fixtures,
+       "matched" is against the same synthetic pattern as reads.
+     - State 3 exists because the slave is sometimes between transactions. A host must not
+       clock a payload into a session it has not seen in state 3.
 - **What changes.** The qemu_esp32 `exi-slave` fixture and the P3 mock both need v2. The P3
   mock currently uses a separate payload session after a ready status; it is a small change.
   AllTheFish's own SP2 firmware protocol must follow the same rule.
