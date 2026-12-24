@@ -39,7 +39,7 @@ This checklist is intentionally ordered by dependency. Keep the existing ESP-IDF
 - [x] Build and run esp32s3-brownout-test: 3/3 cases passed.
 - [x] Upload QTest build/run logs and AllTheFish, qemu_esp32 and Espressif-QEMU revision metadata: [artifact 17534337059](https://github.com/HelaFaye/AllTheFish/actions/runs/51027407773/artifacts/17534337059).
 - [x] Keep the SD-card SPI-device test out of any claim of 4-bit SDMMC coverage.
-- [ ] Run the QEMU test suite under ASan/UBSan when QEMU model code is changed, as directed by qemu_esp32 testing documentation.
+- [ ] Run the QEMU test suite under ASan/UBSan when QEMU model code is changed, as directed by qemu_esp32 testing documentation. (2026-12-24: run after 0047/0050, all 24 suites, no sanitizer findings; two test-synchronisation fixes in qemu_esp32 0051. Repeat on each later model change.)
 
 **Exit:** each used QEMU model has direct register-level regression evidence, not just a successful QEMU binary build.
 
