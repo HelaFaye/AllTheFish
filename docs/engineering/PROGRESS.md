@@ -1,3 +1,19 @@
+## 2026-12-24 — ESP-IDF v6.1.1 `spi_slave` alignment failures investigated: a driver change
+
+- **Finding:** qemu_esp32's spi-slave contract failed 4 `align` checks under ESP-IDF v6.1.1 (our pin), while v5.5.6 passed. The cause is an upstream driver change, not the QEMU model.
+  - v6.x removed `spi_slave_queue_trans`'s check that a DMA rx buffer is word-aligned and a whole number of bytes. Each buffer now goes through `spicommon_dma_setup_priv_buffer`.
+  - So a misaligned rx buffer gets `ESP_ERR_NO_MEM` (the wrapped `ESP_ERR_INVALID_STATE`), and a 12-bit length is accepted.
+  - The accepted 12-bit transaction then took the host's next transfer, which explains the other two failures.
+  - Sources: ESP-IDF v6.1.1 `esp_driver_spi/src/gpspi/spi_slave.c` and `spi_common.c`, compared with v5.5.6's `spi_slave.c`.
+- **Fix** (qemu_esp32 branch `fix/spi-slave-contract-idf6`, `e4f31b2`):
+  - the contract asserts each major version's rules, and an unreviewed version fails;
+  - the host completes anything a version accepts, using the public API only, since `spi_slave_queue_reset` is a private API;
+  - the `exi-slave` CI job runs under both v5.5.6 and v6.1.1.
+  - Local under v6.1.1: the contract passes all stages.
+- **Also recorded, under both versions:** the model writes up to the next 4-byte boundary past an rx length, for example 2 bytes past a 6-byte buffer. This is not new in v6.
+- **AllTheFish impact:** none found. The capture experiment's buffers are 16 bytes, 4-byte aligned and DMA-capable, and every `spi_slave_queue_trans` result is checked. `firmware/AGENTS.md` gains the rule for future SPI-slave code.
+- **Not shown:** the silicon's behaviour past a buffer's length.
+
 ## 2026-12-24 — P4 steps 4 and 5: the runner and the `dolphin-qemu-p4` CI job
 
 - HelaFaye/dolphin `4a771be` (fork only): `Tools/AllTheFishSP2Test/run_p4.py` starts QEMU with the exi-slave firmware, waits for its ready line, starts Dolphin with the bridge and the P4 guest, and stops both at the verdict.
