@@ -12,7 +12,7 @@
   - P3 requires that coverage;
   - `run_p4.py` adds four write cross-checks; `test_run_p4.py` has 17 tests.
   - Local: P3 PASS (228 checks), and the negative guest fails. P4 against `exi-slave-3`: 3 of 3 PASS (226 checks), every cross-check.
-- **Not moved yet:** `firmware/sp2-exi/qemu_esp32.commit` (`f42b2da`) and `dolphin.json` (`4a771be`). The new P4 guest writes, and the pinned fixture has no write path, so both pins must move together once the qemu_esp32 branch is merged. The same change updates `fixture_contract.py`, its tests and the CI assertion strings.
+- **Pins moved** (same day, after [HelaFaye/qemu_esp32#19](https://github.com/HelaFaye/qemu_esp32/pull/19) merged at `9afe296`): `qemu_esp32.commit` to `9afe296`, which also brings patch 0050; `dolphin.json` to `2130051`, with the three guest hashes rebuilt locally in the pinned devkitPPC image. `fixture_contract.py` parses the write path; 11 tests pass on `exi-slave-3` and refuse `exi-slave-2`. The CI assertion strings cover the checker's writes. Previously: `f42b2da` and `4a771be`. The new P4 guest writes, and the pinned fixture has no write path, so both pins must move together once the qemu_esp32 branch is merged. The same change updates `fixture_contract.py`, its tests and the CI assertion strings.
 
 ## 2026-12-24 — qemu_esp32 patch 0050: the EXI host's line buffer fits its advertised maximum
 

@@ -181,3 +181,27 @@ console (the list is in the fork's `Tools/AllTheFishSP2Test/README.md`). Results
 
 This is evidence for the emulated chain only: this firmware, the ESP32-S3 model, the bridge and
 Dolphin's EXI. It says nothing about console, board or timing behaviour.
+
+## Writes — 2026-12-24
+
+The pins move together:
+- `qemu_esp32.commit` goes to `9afe296`, qemu_esp32 master after #17–#19. That adds the
+  `exi-slave-3` writes and patch 0050, the EXI host's line buffer.
+- `dolphin.json` goes to HelaFaye/dolphin `2130051`, where the mock, guest and runner do writes.
+
+Protocol v2's writes are the contract's §4 step 7:
+- a request takes the state to 3 (receiving);
+- the payload goes in the session that shows state 3;
+- declining after 8 bytes keeps the write armed;
+- status byte 4 holds the result.
+
+What the jobs check:
+- `sp2-exi-emulation`: the pinned `check.py` runs 6 writes beside its reads. One of every three
+  is corrupted at byte 100, and one of every three is declined first. The CI asserts the
+  checker still checks the result byte, state 3 and the firmware's write reports.
+- `fixture_contract.py`: parses `OP_WRITE`, `STATE_RECEIVING`, the result enum and status byte
+  4, and refuses the `exi-slave-2` source.
+- `dolphin-sp2-conformance`: requires writes of 1 and 2 sectors, matching and corrupted, and a
+  declined write carried again.
+- `dolphin-qemu-p4`: runs the guest's writes against the firmware, with four write
+  cross-checks.

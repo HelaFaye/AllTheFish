@@ -179,7 +179,7 @@ jobs:
         run: |
           EXPECTED="$(cat firmware/sp2-exi/qemu_esp32.commit)"
           test "$(cat "$RUNNER_TEMP/sp2-exi-qemu/qemu_esp32.commit")" = "$EXPECTED"
-          test "$(cat firmware/sp2-exi/qemu_esp32.commit)" = "f42b2daea08c0789b9c2b456ceaa9051d14152a4"
+          test "$(cat firmware/sp2-exi/qemu_esp32.commit)" = "9afe296e77c059258d41ba75fe99cf4235d09f3e"
           sha256sum "$RUNNER_TEMP/sp2-exi-qemu/qemu-system-xtensa" > "$RUNNER_TEMP/sp2-exi-qemu/qemu.sha256"
       - name: Build synthetic SP2 EXI-slave fixture with ESP-IDF v6.1.1
         shell: bash
@@ -198,7 +198,8 @@ jobs:
           import sys
 
           # The pinned check.py (protocol v2) must still check the status sequence of every
-          # session, the poll count, INT, declined payloads and the payload bytes itself.
+          # session, the poll count, INT, declined payloads and the payload bytes itself, and
+          # (exi-slave-3) every write's result byte, state 3 and the firmware's write reports.
           source = pathlib.Path(sys.argv[1]).read_text()
           required = (
               '"seq %d after %d"',
@@ -207,6 +208,12 @@ jobs:
               'firmware reports of a declined payload (64 bits)',
               'data != pattern(lba, count * 512)',
               'h.sel()',
+              # exi-slave-3 writes: the result byte, the corrupted write, declines, the reports
+              'want = WRITE_MISMATCHED if corrupt else WRITE_MATCHED',
+              'status[4] != want',
+              '"state %d, not receiving"',
+              'firmware reports of a declined write (64 bits)',
+              'mismatched \\(first at byte 100\\)',
           )
           missing = [r for r in required if r not in source]
           if missing:

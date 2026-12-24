@@ -44,13 +44,17 @@ class FixtureContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.contract.encode_read_header(0, 1)
 
-    def test_status_magic_sequence_three_states_and_reserved_bytes(self):
-        self.assertEqual(self.contract.states, {"STATE_IDLE": 0, "STATE_PREPARING": 1, "STATE_READY": 2})
-        for state in (0, 1, 2):
-            status = self.contract.encode_status(0xA5, state)
-            self.assertEqual(status[:4], bytes((0xA7, 0xF1, 0xA5, state)))
-            self.assertEqual(status[4:], bytes(self.contract.header_len - 4))
-            self.assertEqual(self.contract.decode_status(status, 0xA5, state), (0xA5, state))
+    def test_status_magic_sequence_four_states_write_result_and_reserved_bytes(self):
+        self.assertEqual(self.contract.states,
+                         {"STATE_IDLE": 0, "STATE_PREPARING": 1, "STATE_READY": 2, "STATE_RECEIVING": 3})
+        self.assertEqual(self.contract.write_results,
+                         {"WRITE_NONE": 0, "WRITE_MATCHED": 1, "WRITE_MISMATCHED": 2})
+        for state in (0, 1, 2, 3):
+            for result in (0, 1, 2):
+                status = self.contract.encode_status(0xA5, state, result)
+                self.assertEqual(status[:5], bytes((0xA7, 0xF1, 0xA5, state, result)))
+                self.assertEqual(status[5:], bytes(self.contract.header_len - 5))
+                self.assertEqual(self.contract.decode_status(status, 0xA5, state, result), (0xA5, state))
         status = self.contract.encode_status(0xA5, 2)
         with self.assertRaises(ValueError):
             self.contract.decode_status(status, 0xA4, 2)
@@ -59,7 +63,13 @@ class FixtureContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.contract.decode_status(status[:-1], 0xA5, 2)
         with self.assertRaises(ValueError):
-            self.contract.encode_status(1, 3)
+            self.contract.decode_status(status, 0xA5, 2, expected_write_result=1)
+        with self.assertRaises(ValueError):
+            self.contract.decode_status(status[:7] + b"\x01", 0xA5, 2)   # a reserved byte set
+        with self.assertRaises(ValueError):
+            self.contract.encode_status(1, 4)
+        with self.assertRaises(ValueError):
+            self.contract.encode_status(1, 0, 3)
 
     def test_payload_pattern_matches_fixture_for_one_and_two_sectors(self):
         vectors = (
@@ -101,7 +111,7 @@ class FixtureContractTests(unittest.TestCase):
 
     def test_one_transaction_carries_the_status_and_the_ready_payload(self):
         # status-only while not ready; status plus count x 512 when ready, as one transaction
-        self.assertRegex(self.source, r"n\s*=\s*\(state\s*==\s*STATE_READY\)\s*\?\s*\(size_t\)count\s*\*\s*512\s*:\s*0")
+        self.assertRegex(self.source, r"n\s*=\s*\(state\s*==\s*STATE_READY\s*\|\|\s*receiving\)\s*\?\s*\(size_t\)count\s*\*\s*512\s*:\s*0")
         self.assertRegex(self.source, r"\.length\s*=\s*\(HEADER_LEN\s*\+\s*n\)\s*\*\s*8")
         self.assertIn("t.trans_len", self.source)
 
@@ -113,6 +123,32 @@ class FixtureContractTests(unittest.TestCase):
         # only a complete payload returns to idle; a short one leaves the state ready
         self.assertIn("state = STATE_IDLE;", self.source[delivered.end():delivered.end() + 400])
         self.assertIn("declined", self.source[delivered.end():delivered.end() + 600])
+
+    def test_write_request_receiving_session_result_and_decline(self):
+        self.assertEqual(self.contract.encode_write_header(2, 0x01020304),
+                         bytes.fromhex("2002010203040000"))
+        with self.assertRaises(ValueError):
+            self.contract.encode_write_header(3, 0)
+        # from idle only, with a valid count, after the 8-byte guard
+        guard = re.search(r"if\s*\(\s*bits\s*!=\s*HEADER_LEN\s*\*\s*8\s*\)", self.source)
+        write = re.search(
+            r"op\s*==\s*OP_WRITE\s*&&\s*state\s*==\s*STATE_IDLE\s*&&\s*c\s*>=\s*1\s*&&\s*c\s*<=\s*MAX_SECTORS",
+            self.source,
+        )
+        self.assertIsNotNone(write)
+        self.assertGreater(write.start(), guard.start())
+        self.assertIn("state = STATE_RECEIVING;", self.source[write.end():write.end() + 200])
+        # a receiving session: 8 bytes is a decline (armed again), else the result, then idle
+        recv = re.search(r"if\s*\(\s*receiving\s*\)\s*\{", self.source)
+        self.assertIsNotNone(recv)
+        body = self.source[recv.end():recv.end() + 1600]
+        decline = re.search(r"if\s*\(\s*bits\s*==\s*HEADER_LEN\s*\*\s*8\s*\)\s*\{[^}]*declined[^}]*continue;", body)
+        self.assertIsNotNone(decline)
+        self.assertRegex(body, r"write_result\s*=\s*\(got\s*>=\s*n\s*&&\s*bad\s*==\s*n\)\s*\?\s*WRITE_MATCHED\s*:\s*WRITE_MISMATCHED")
+        self.assertIn("state = STATE_IDLE;", body)
+        # the payload is checked against the same pattern as reads
+        self.assertRegex(body, r"rx\[HEADER_LEN\s*\+\s*i\]\s*!=\s*\(uint8_t\)\(lba\s*\*\s*%d\s*\+\s*i\s*\*\s*%d\)"
+                         % (self.contract.pattern_lba_multiplier, self.contract.pattern_index_multiplier))
 
     def test_firmware_rejects_short_or_malformed_headers(self):
         guard = re.search(r"if\s*\(\s*bits\s*!=\s*HEADER_LEN\s*\*\s*8\s*\)", self.source)
