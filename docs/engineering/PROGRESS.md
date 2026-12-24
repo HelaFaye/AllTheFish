@@ -2,7 +2,7 @@
 
 - The run that `docs/testing.md` in qemu_esp32 requires after model changes, owed since patches 0047 and 0050: a build with `--enable-asan --enable-ubsan`, then all 24 qtest suites with abort-on-error options, each log searched for sanitizer reports.
 - **No AddressSanitizer or UndefinedBehaviorSanitizer findings.** The only failures were 2 in `esp32s3-exi-host-test`, from test synchronisation that relied on host time in the slower build.
-- Fixed in qemu_esp32 patch 0051, on branch `test/exi-host-sanitizer-sync`, `d7308da`, not merged yet. Under the sanitizers the suite then passed 5 runs of 5; the normal build passes too.
+- Fixed in qemu_esp32 patch 0051: [HelaFaye/qemu_esp32#21](https://github.com/HelaFaye/qemu_esp32/pull/21), merged at `3a55c63` after all 13 checks passed on `d7308da`, both `build-and-test` runs among them. CI applied 0051 and passed `max-transfer` and `soft-reset-pending-transfer`. AllTheFish's QEMU pin stays at `a7296ca`: 0051 changes tests only. Under the sanitizers the suite then passed 5 runs of 5; the normal build passes too.
 - The sanitizer run is manual, not a CI job.
 
 ## 2026-12-24 — Pins moved: fixture reports on UART0 (qemu_esp32 a7296ca), failure paths (dolphin 466926a)
