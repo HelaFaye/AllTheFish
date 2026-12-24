@@ -6,6 +6,11 @@
   - Local: 6/6 passes, about 4 s each; a wrong-payload guest gives FAIL (exit 1); blank flash gives NO_VERDICT (exit 2).
 - AllTheFish: `firmware/sp2-exi/dolphin.json` moves to `4a771be` with the three guest hashes (P3 guest, negative, P4 guest), all rebuilt locally in the pinned devkitPPC image.
 - `.github/workflows/platform-bringup.yml`: `dolphin-sp2-conformance` hands its binary on as an artifact. The new job `dolphin-qemu-p4` (after that job and `sp2-exi-emulation`) checks the P4 guest hash, runs the unit tests, three runs and the blank-flash negative.
+- CI: [platform run 51476946370](https://github.com/HelaFaye/AllTheFish/actions/runs/51476946370) on `cc2b12f` passed all 6 jobs.
+  - `dolphin-qemu-p4`: the P4 guest hash matched the pin (`e608a6a5…`); 12/12 unit tests passed.
+  - Three runs PASS, each with 193 guest checks, 12/12 firmware reads, 2 declines and every cross-check; 2.3 s each.
+  - Blank flash gave NO_VERDICT (exit 2), as required.
+  - `dolphin-sp2-conformance` rebuilt Dolphin at `4a771be` and P3 still passes.
 - Not shown: anything beyond the emulated chain.
 
 ## 2026-12-24 — P4 step 3: the Dolphin bridge device; first end-to-end runs (local)
