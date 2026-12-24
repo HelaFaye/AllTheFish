@@ -5,6 +5,11 @@
 - `fixture_contract.py` and its 11 tests pass on the merged `main.c`.
 - TEST_IMPLEMENTATION_CHECKLIST: P4's socket-protocol, operation-mapping, scenario and guest-run items are ticked, with evidence. The test-only rule stays open as a standing rule.
 - HelaFaye/dolphin `466926a` also untracks a bytecode file, `__pycache__/run_p4.cpython-313.pyc`, committed by mistake in `4a771be`.
+- **CI:** [platform run 51545094648](https://github.com/HelaFaye/AllTheFish/actions/runs/51545094648) on `e53eaa5` passed all 6 jobs.
+  - fixture: all reads and writes OK at both clocks;
+  - P3: PASS, 271 checks;
+  - P4: 3 of 3 PASS, 292 checks, each with the short read, the abandoned read and 2 boots; 26 runner unit tests OK;
+  - the no-device, wrong-pattern and blank-flash negatives behaved as required. Their MISS and FAIL lines are those negatives.
 
 ## 2026-12-24 — Root-causing the lost firmware console line: mechanism confirmed, trigger not reproduced
 
