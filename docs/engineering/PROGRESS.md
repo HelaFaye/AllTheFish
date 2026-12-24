@@ -12,7 +12,11 @@
   - P3 requires that coverage;
   - `run_p4.py` adds four write cross-checks; `test_run_p4.py` has 17 tests.
   - Local: P3 PASS (228 checks), and the negative guest fails. P4 against `exi-slave-3`: 3 of 3 PASS (226 checks), every cross-check.
-- **Pins moved** (same day, after [HelaFaye/qemu_esp32#19](https://github.com/HelaFaye/qemu_esp32/pull/19) merged at `9afe296`): `qemu_esp32.commit` to `9afe296`, which also brings patch 0050; `dolphin.json` to `2130051`, with the three guest hashes rebuilt locally in the pinned devkitPPC image. `fixture_contract.py` parses the write path; 11 tests pass on `exi-slave-3` and refuse `exi-slave-2`. The CI assertion strings cover the checker's writes. Previously: `f42b2da` and `4a771be`. The new P4 guest writes, and the pinned fixture has no write path, so both pins must move together once the qemu_esp32 branch is merged. The same change updates `fixture_contract.py`, its tests and the CI assertion strings.
+- **Pins moved** (same day, after [HelaFaye/qemu_esp32#19](https://github.com/HelaFaye/qemu_esp32/pull/19) merged at `9afe296`): `qemu_esp32.commit` to `9afe296`, which also brings patch 0050; `dolphin.json` to `2130051`, with the three guest hashes rebuilt locally in the pinned devkitPPC image. `fixture_contract.py` parses the write path; 11 tests pass on `exi-slave-3` and refuse `exi-slave-2`. The CI assertion strings cover the checker's writes. Previously: `f42b2da` and `4a771be`.
+- **CI after the pin move:** [platform run 51498823782](https://github.com/HelaFaye/AllTheFish/actions/runs/51498823782) on `6101271` passed all 6 jobs, and the board workflow passed.
+  - `sp2-exi-emulation`: at both clocks, all reads and writes OK (4 matched, 2 mismatched at byte 100, 2 of 2 declined writes).
+  - `dolphin-sp2-conformance`: P3 PASS, 228 checks, with the write coverage; the no-device and wrong-pattern negatives behaved as required.
+  - `dolphin-qemu-p4`: 3 of 3 PASS, 226 checks, with 4 writes and 1 declined write per run and every write cross-check; 17 unit tests OK; blank flash gave NO_VERDICT (exit 2). The new P4 guest writes, and the pinned fixture has no write path, so both pins must move together once the qemu_esp32 branch is merged. The same change updates `fixture_contract.py`, its tests and the CI assertion strings.
 
 ## 2026-12-24 — qemu_esp32 patch 0050: the EXI host's line buffer fits its advertised maximum
 
